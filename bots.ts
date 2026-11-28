@@ -65,7 +65,7 @@ const HUNT = (): any[] => HUNT0 || (HUNT0 = R.ZONES.filter((z: any) => !z.wb && 
   .map((z: any) => ({ ...z, reg: regOf(z.x, z.z), lo: R.MT[z.t].lv[0], hi: R.MT[z.t].lv[1] })));
 
 type Mon = { id: number; type: string; lvl: number; maxHp: number; inst: number; x: number; z: number; hp: number; alive: boolean };
-type Task = { x: number; z: number; r: number; reg: number; fn: () => void; why: string };
+type Task = { x: number; z: number; r: number; reg: number; fn: () => void; why: string; best: number; prog: number };
 
 class Bot {
   room: any = null; c: any = null; sid = ""; timer: any = null; alive = true;
@@ -232,6 +232,15 @@ class Bot {
   /* anda até (x,z) — devolve true quando chega */
   go(x: number, z: number, r = 1.2) {
     if (Math.hypot(x - this.pos.x, z - this.pos.z) <= r) { this.path = null; return true; }
+    { /* v3.1.7: desempacar — se em 6 s andou menos de 0,5 m (parede, casa, servidor corrigindo), refaz o caminho e dá 2,5 s de volta por um ponto livre ao lado */
+      const now = Date.now();
+      if (this.detour && now < this.detour.until && this.pos.x <= 450) { const dx = this.detour.x - this.pos.x, dz = this.detour.z - this.pos.z, d = Math.hypot(dx, dz);
+        if (d > 0.6) { const st = Math.min(d, SPEED * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; } }
+      this.detour = null;
+      if (now - this.stkT > 6000) { if (this.stkT && Math.hypot(this.stkP.x - this.pos.x, this.stkP.z - this.pos.z) < 0.5 && this.pos.x <= 450) {
+          this.path = null; this.pathAt = 0; const a = rnd(0, 6.28);
+          for (let k = 0; k < 8; k++) { const qx = this.pos.x + Math.cos(a + k * 0.8) * 4, qz = this.pos.z + Math.sin(a + k * 0.8) * 4; if (R.walkAt(qx, qz)) { this.detour = { x: qx, z: qz, until: now + 2500 }; break; } } }
+        this.stkT = now; this.stkP = { x: this.pos.x, z: this.pos.z }; } }
     if (this.pos.x <= 450 && x <= 450) {                                // v3.0.0: no mapa, contorna rios, montanhas e muros (A*)
       const now = Date.now();
       if (!this.path || Math.hypot(this.pathTo.x - x, this.pathTo.z - z) > 3 || now - this.pathAt > 20_000) { this.path = findPath(this.pos.x, this.pos.z, x, z) || [{ x, z }]; this.pathTo = { x, z }; this.pathAt = now; }
@@ -327,10 +336,17 @@ class Bot {
     for (const z of zs) { const cr = this.crowd(z) - (this.zone === z ? 0 : 0); if (cr < 2) return z; }
     return zs[0] || null;
   }
-  task(n: any, fn: () => void, why: string) { this.tasks.push({ x: n.x + rnd(-1.5, 1.5), z: n.z + rnd(1, 2.5), r: 2.2, reg: regOf(n.x, n.z), fn, why }); }
+  /* v3.1.7: o ponto de chegada era sorteado atrás do NPC e às vezes caía dentro de uma casa — o bot ficava empurrando a parede para sempre.
+     Agora ele só precisa chegar a 4,5 m do NPC (o servidor aceita até 8 m) e, se empacar, faz a ação de onde está ou contorna. */
+  task(n: any, fn: () => void, why: string) { this.tasks.push({ x: n.x, z: n.z, r: 4.5, reg: regOf(n.x, n.z), fn, why, best: 1e9, prog: 0 }); }
   runTasks(now: number) {
     const t = this.tasks[0];
     if (!this.travel(t.reg, now)) return;
+    const dn = Math.hypot(t.x - this.pos.x, t.z - this.pos.z);
+    if (dn < t.best - 0.5) { t.best = dn; t.prog = now; } else if (!t.prog) t.prog = now;
+    if (dn > t.r && now - t.prog > 8000) {   // empacou: perto o bastante já resolve; senão contorna por um ponto livre ao lado
+      if (dn <= 6.5) { this.path = null; this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {} return; }
+      t.prog = now; }
     if (!this.go(t.x, t.z, t.r)) { if (now - this.taskAt > 90_000) { this.tasks.shift(); this.taskAt = now; } return; }
     if (now - this.taskAt < 900) return;
     this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {}
@@ -435,7 +451,7 @@ class Bot {
   }
 
   /* ---------- PvP: duelo, Arena PK e guerra ---------- */
-  noHumanAt = 0;
+  noHumanAt = 0; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };
   /** v3.0.1: há algum jogador de verdade (não bot) vivo dentro da Arena PK? */
   humanInArena(): boolean {
     const P = this.room && this.room.state && this.room.state.players; if (!P) return false; let yes = false;

@@ -364,3 +364,11 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - não é conhecido: mundo, jogador, outros jogadores, monstros, palco e boneco da seleção.
 - Para o GM, a primeira ocorrência aparece no registro do jogo ("🔧 [GM] Boneco solto no centro do mapa removido: …"), com o nome do nó e das peças, para descobrir a causa.
 - Teste: um lanceiro montado à mão na origem sumiu em 2 s. Sem boneco solto, o vigia não acusou nada.
+
+## 49. Bots que empacavam (v3.1.7)
+- Vídeo: bot Nv 5 parado ao lado da casa da Patrulheira Lyra, sem seguir as missões.
+- `task()`: o bot ia a um ponto sorteado atrás do NPC; agora mira o próprio NPC e basta chegar a 4,5 m (o servidor aceita até 8 m).
+  - Se não se aproximar em 8 s e já estiver a até 6,5 m, faz a ação dali.
+  - Continua desistindo da tarefa depois de 90 s.
+- `go()`: detector de empacado. Se o bot andou menos de 0,5 m em 6 s (parede, casa, correção do servidor), refaz o caminho e passa 2,5 s indo para um ponto livre a 4 m.
+- Teste local, 60 bots por 8 min: nenhum ficou parado 60 s ou mais sem estar morto. ~80% do tempo caçando, o resto em missões, nação, pacote e loja.
