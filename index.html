@@ -4305,6 +4305,18 @@ setInterval(()=>{if(!MLAZY.length||typeof P==='undefined'||!P||!P.pos)return;con
  const c=[];for(let i=MLAZY.length-1;i>=0;i--){const m=MLAZY[i];if(!m.lazy){MLAZY.splice(i,1);continue;}const d=Math.hypot(m.pos.x-px,m.pos.z-pz);if(d<70)c.push([d,m]);}
  c.sort((a,b)=>a[0]-b[0]);   /* os mais perto primeiro; perto da tela monta mais de uma vez por rodada */
  for(const [d,m] of c){if(performance.now()-t0>(d<30?40:12))break;MLAZY.splice(MLAZY.indexOf(m),1);monVis(m);}},200);
+/* v3.0.9: vigia de "monstro fantasma" — às vezes um boneco de monstro aparecia parado no centro de Aurora (a origem do mapa, 0,0),
+   onde nenhum monstro de verdade pode estar (o servidor nunca deixa monstro entrar na cidade). A cada 2 s, perto da origem:
+   raiz de monstro solta (sem monstro dono), monstro morto/de calabouço ainda ligado, ou vivo mas longe da própria zona -> some ou volta ao lugar. */
+setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
+ const own=new Map();for(const m of monsters)if(m.root)own.set(m.root,m);
+ for(const n of scene.transformNodes){if(n.parent||!/^m(dg)?\d+$/.test(n.name)||!n.isEnabled())continue;const p=n.position;if(Math.abs(p.x)>3||Math.abs(p.z)>3)continue;
+  const m=own.get(n);
+  if(!m){n.setEnabled(false);console.warn('[fantasma] raiz de monstro solta na origem',n.name);continue;}
+  if(m.dg?!NET.inst:(!m.alive&&!m.dying)){n.setEnabled(false);if(m.plate)m.plate.style.display='none';console.warn('[fantasma] monstro desligado na origem',m.type,m.id);continue;}
+  if(!m.dg&&m.zone&&Math.hypot(m.zone.x,m.zone.z)>m.zone.r+20){const sp=m.spawn||{x:m.zone.x,z:m.zone.z};p.set(sp.x,0,sp.z);console.warn('[fantasma] monstro vivo fora da zona, de volta ao lugar',m.type,m.id);}}
+ if(!NET.inst)for(const m of DGV.values())if(m.root.isEnabled()&&!m.dying){m.alive=false;m.root.setEnabled(false);m.plate.style.display='none';console.warn('[fantasma] monstro de calabouço ligado fora do calabouço',m.type);}
+}catch(e){}},2000);
 function spawnMonster(zone,slot){
  const T=MT[zone.t];const id=++mid,lazy=true;   /* v3.0.3: mapa grande — o modelo do monstro só é montado quando ele chega a 70 m (antes só no iPhone) */const root=lazy?new BABYLON.TransformNode('m'+id,scene):buildMonster(T.model||zone.t,id,zone.t);if(!lazy&&T.tint)tintModel(root,T.tint,zone.t);
  const m={id,type:zone.t,T,zone,slot,root,pos:root.position,bs:(T.boss?1.6:1)*(T.sc||1),alive:false,plate:null};

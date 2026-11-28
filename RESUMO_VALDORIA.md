@@ -301,3 +301,14 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - Listras: as faixas de gelo (`strips`) tinham 0,4 m de sobra em cada borda. Com alfa 0,72, as sobreposições ficavam mais escuras. O gelo agora usa `pad=0`; a lava continua com 0,4 m, porque é opaca.
 - Cinza: as normais calculadas das faixas apontavam para baixo, então o gelo ficava sem luz. Agora as normais são fixas, para cima (0,1,0).
 - Textura nova `wIceTex()`: gelo azul-claro com manchas e rachaduras brancas, sem emenda (os desenhos se repetem nas bordas), em blocos de 15 m, com alfa 0,9.
+
+## 42. Vigia de "monstro fantasma" no centro de Aurora (v3.0.9)
+- Relato: às vezes aparecem bonecos de monstro (demônio, serpente) parados no centro de Aurora. É a origem do mapa (0,0), dentro da área amarela da praça.
+- Não reproduzido localmente. O servidor nunca envia monstros dentro da cidade (conferido), então é um modelo do cliente que ficou na posição de origem.
+- Vigia no cliente (perto de `spawnMonster`), a cada 2 s, para raízes de monstro (`m123`/`mdg..`) sem pai, ligadas e a menos de 3 m da origem:
+  - sem monstro dono: desliga a raiz;
+  - morto, ou de calabouço com o jogador fora do calabouço: desliga;
+  - vivo mas com zona longe da origem: volta para o ponto de nascimento.
+- Também desliga monstros de calabouço (`DGV`) que continuarem ligados fora do calabouço.
+- Cada caso fica registrado no console com o prefixo `[fantasma]`, para descobrir a causa se acontecer de novo.
+- Teste: um demônio criado à mão na origem sumiu em 2 s, e os 1.504 monstros vivos continuaram ligados.
