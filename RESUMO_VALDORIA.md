@@ -396,3 +396,10 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Mensagens `apw` (lista), `apwget` e `apwfx`. Os bots buscam bônus a até 18 m.
 - Teste local (60 bots Nv 60 com nação, GM na arena): 59 bots lutando, 10 quedas renasceram na própria arena em 2 min e nenhum saiu. A barra de vida dos bots caiu (ex.: 3091/4210). O GM pegou o bônus de vida (+500/s) e ficou escondido na moita.
 - Traduções em inglês (`lang_en.js`) para os textos novos.
+
+## 51. Mais 23 NPCs em imagem e Skadi corrigida (v3.2.1)
+- Novos em imagem:
+  - Nevasca: Skadi (imagem nova, não mais cópia do Bjorn), Hilda, Ingrid, Leif, Solveig, Odin, Freya (`gemas_n`), Torvald (`guilda_n`) e Bjarn (`arena_n`).
+  - Vulcânia: Vigia das Fornalhas (`guarda_lava`), Brakk (`ferreiro_lava`), Ember (`mercador4`), Rubro (`gemas_v`), Ignis, Pyra, Obsid, Magnus, Cinder, Vulkar, Ashen, Drakon, Kessa e o Arauto das Nações (`arauto_v`).
+- Atlas `npc_atlas_3.webp`: 2048×2048, 78 figuras (63 NPCs + 15 guardas), 1 MB. A escala caiu de 124 para 106 px/m para caber, ajustada sozinha por `atlas3.py`. Os tamanhos no jogo continuam os mesmos (0,00375 m por pixel da arte). O `npc_atlas_2` foi removido.
+- Ainda em 3D: Baú, Guardião da Arena (`arena_g`), Bolt e Rivet (Máquinas) e os 5 NPCs da Vila da Maré.
