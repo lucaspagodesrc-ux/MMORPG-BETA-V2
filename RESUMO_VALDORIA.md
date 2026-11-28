@@ -403,3 +403,8 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Vulcânia: Vigia das Fornalhas (`guarda_lava`), Brakk (`ferreiro_lava`), Ember (`mercador4`), Rubro (`gemas_v`), Ignis, Pyra, Obsid, Magnus, Cinder, Vulkar, Ashen, Drakon, Kessa e o Arauto das Nações (`arauto_v`).
 - Atlas `npc_atlas_3.webp`: 2048×2048, 78 figuras (63 NPCs + 15 guardas), 1 MB. A escala caiu de 124 para 106 px/m para caber, ajustada sozinha por `atlas3.py`. Os tamanhos no jogo continuam os mesmos (0,00375 m por pixel da arte). O `npc_atlas_2` foi removido.
 - Ainda em 3D: Baú, Guardião da Arena (`arena_g`), Bolt e Rivet (Máquinas) e os 5 NPCs da Vila da Maré.
+
+## 52. 70 bots (v3.2.2)
+- `MAX_SQUADS = 7`: o 7º personagem GM (o tanque) também lança o esquadrão dele. Limite de 7 × 10 = 70 bots, e o "Lançar todos" põe os 70.
+- A classe tanque continua desligada para os bots (`CLS_OFF`); eles usam as 6 classes ativas em rodízio.
+- Teste local com 7 GMs: 70 bots no mundo em menos de 30 s, e o "Retirar TODOS" tirou os 70.

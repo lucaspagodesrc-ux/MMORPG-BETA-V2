@@ -1,5 +1,5 @@
 /* v2.5.0 — Bots (jogadores automáticos) lançados por um GM.
-   Cada personagem da conta GM pode lançar 1 esquadrão: 10 bots (as classes ativas em rodízio; até 6 GMs × 10 = 60 bots).
+   Cada personagem da conta GM pode lançar 1 esquadrão: 10 bots (as classes ativas em rodízio; até 7 GMs × 10 = 70 bots).
    v3.1.1: o botão "Lançar todos" lança de uma vez o esquadrão de cada personagem GM da conta.
    Cada bot é uma conta própria (usuário "#bot_<personagem GM>_<classe>", impossível de criar ou entrar pelo site) e entra
    no mundo como um jogador comum, por WebSocket local — o servidor valida tudo igual (movimento, golpes, loja, leilão...).
@@ -27,7 +27,7 @@ function wsClient() {
 
 const LIFE_MS = 2 * 3600_000;        // 2 horas (cada bot, contando da entrada dele)
 const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots entram um a cada 5 minutos
-const MAX_SQUADS = 6;                // 6 GMs × 10 bots = 60
+const MAX_SQUADS = 7;                // v3.2.2: 7 GMs (o GM tanque também lança) × 10 bots = 70
 const PER = 10;                      // v3.1.1: bots por esquadrão (antes 6)
 const TICK = 200;
 const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20) • v3.1.4: e precisa ter nação
@@ -558,7 +558,7 @@ export class BotManager {
       if (sq.stopped) return; const ok = await this.join(sq, p); if (!ok) p.at = 0;   // não conseguiu: não tenta de novo depois
       sq.pend = Math.max(0, sq.pend - 1); sq.nextAt = list[k + 1] ? Math.max(Date.now(), list[k + 1].at) : 0; sq.save();
       if (!sq.bots.length && !sq.pend) sq.stop("sem bots");
-    }, Math.max(0, p.at - now) + k * 1000 * (p.at <= now ? 1 : 0))));   // atrasados/juntos: 1 por segundo (60 de uma vez travariam o servidor)
+    }, Math.max(0, p.at - now) + k * 1000 * (p.at <= now ? 1 : 0))));   // atrasados/juntos: 1 por segundo (70 de uma vez travariam o servidor)
   }
   async launch(gmChar: string, gmName: string, together = false): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
     if (!this.port) return "🤖 O servidor ainda está iniciando.";

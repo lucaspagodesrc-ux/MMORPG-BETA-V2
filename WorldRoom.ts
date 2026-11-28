@@ -961,7 +961,7 @@ export class WorldRoom extends Room<WorldState> {
       const s = this.S(client); if (!s || !s.c.gm || !this.okRate(s, 2)) return;
       const op = String(m?.op || "");
       if (op === "on") { BOTS.launch(s.charId, s.c.name).then((t) => { this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId)); }).catch(() => {}); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
-      if (op === "allon") {   // v3.1.1: lança o esquadrão de cada personagem GM desta conta (6 GMs × 10 = 60 bots)
+      if (op === "allon") {   // v3.1.1: lança o esquadrão de cada personagem GM desta conta (7 GMs × 10 = 70 bots)
         (async () => {
           const r = await pool.query("select id, name from characters where account_id=$1 and coalesce((data->>'gm')::int,0)=1 order by id", [s.acc.id]);
           let ok = 0, ja = 0; const err: string[] = [];
