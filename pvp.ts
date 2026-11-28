@@ -130,7 +130,7 @@ export class Pvp {
     }
     for (const id of this.arena) {
       if (id === sid) continue; const o = this.S(id), q = this.P(id);
-      if (o && q && !q.dead && o.pv && o.pv.mode === "arena" && now() >= o.pv.prot && !o.pv.rs && !this.sameParty(s, o)) out.push(this.px(o));
+      if (o && q && !q.dead && o.pv && o.pv.mode === "arena" && now() >= o.pv.prot && !o.pv.rs && !this.sameParty(s, o) && !(s.c.nat && o.c.nat && s.c.nat === o.c.nat)) out.push(this.px(o));   // v3.2.3: na Arena só se luta contra a OUTRA nação (sem nação: luta com todos)
     }
     return out;
   }

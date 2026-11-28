@@ -467,6 +467,7 @@ class Bot {
     const out: any[] = [];
     st.players.forEach((p: any, sid: string) => {
       if (sid === this.sid || p.dead || p.inst) return;
+      if (this.pv === "arena" && p.nt && this.c.nat && p.nt === this.c.nat) return;   // v3.2.3: mesma nação não se ataca na Arena
       if (this.pv === "arena" && R.arenaBush(p.x, p.z) >= 0 && R.arenaBush(p.x, p.z) !== R.arenaBush(this.pos.x, this.pos.z) && hyp(p, this.pos) > 2.5) return;   // v3.2.0: escondido na moita
       if (this.pv === "duel" ? sid !== this.foe : this.pv === "arena" ? p.x < 1650 : this.pv === "war" ? !(p.nt && p.nt !== this.c.nat && R.regAt(p.x, p.z) === -900) : true) return;
       out.push({ x: p.x, z: p.z, id: 0, pid: sid });

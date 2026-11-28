@@ -408,3 +408,14 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - `MAX_SQUADS = 7`: o 7º personagem GM (o tanque) também lança o esquadrão dele. Limite de 7 × 10 = 70 bots, e o "Lançar todos" põe os 70.
 - A classe tanque continua desligada para os bots (`CLS_OFF`); eles usam as 6 classes ativas em rodízio.
 - Teste local com 7 GMs: 70 bots no mundo em menos de 30 s, e o "Retirar TODOS" tirou os 70.
+
+## 53. Arena só entre nações e barra do alvo visível (v3.2.3)
+- **Nações:** na Arena PK, personagens da mesma nação não se atacam.
+  - Servidor: `pvp.foes()` exclui a mesma nação, o que vale para golpes, habilidades e área.
+  - Cliente: `foeOk` e a placa de vida em azul para aliados da nação. Bots: `foes()`.
+  - Quem não tem nação ainda luta com todos (Nv 20–49).
+  - Entre a mesma nação só no duelo (PvP).
+- Teste local (bots divididos entre as 2 nações): 14 abates, todos entre nações diferentes, nenhum na mesma nação.
+- **Barra do alvo:** o quadro do alvo ficava no topo (12 px), coberto pelos avisos do chefe do mundo e pela faixa do GM. Na Arena e na Guerra ele desce para 116 px (classe `.pk`) e mostra a vida em números ("1.364 / 4.324").
+  - Teste: a barra caiu de 31% para 6% enquanto o GM batia.
+- **Fantasma:** o vigia pegou o efeito do "X" do assassino (`xSlashFx`), que nascia na origem e ficava 110 ms lá. O efeito agora nasce no lugar certo, e o vigia só age se o boneco continuar no centro em duas verificações seguidas (≤3 s).

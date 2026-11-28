@@ -99,6 +99,7 @@
   #mm{position:relative;display:block;width:150px;height:150px;border-radius:10px;border:1px solid var(--line)}
   #tracker{position:absolute;top:158px;right:54px;width:150px;margin:0;padding:8px 10px;font-size:11.5px;line-height:1.5;min-height:34px}
   #target{top:12px;left:50%;transform:translateX(-50%);min-width:220px;text-align:center;padding:8px 14px;display:none;z-index:3}
+  #target.pk{top:116px;z-index:7}body.mob #target.pk{top:96px}
   #targetBar{height:7px;background:#3a2830;border-radius:8px;margin-top:5px;overflow:hidden}#targetFill{height:100%;background:#e45b65;width:100%}
   #skillbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:3}
   .sbrow{display:flex;gap:7px}#sbr2.hide{display:none}
@@ -4308,6 +4309,7 @@ setInterval(()=>{if(!MLAZY.length||typeof P==='undefined'||!P||!P.pos)return;con
  const c=[];for(let i=MLAZY.length-1;i>=0;i--){const m=MLAZY[i];if(!m.lazy){MLAZY.splice(i,1);continue;}const d=Math.hypot(m.pos.x-px,m.pos.z-pz);if(d<70)c.push([d,m]);}
  c.sort((a,b)=>a[0]-b[0]);   /* os mais perto primeiro; perto da tela monta mais de uma vez por rodada */
  for(const [d,m] of c){if(performance.now()-t0>(d<30?40:12))break;MLAZY.splice(MLAZY.indexOf(m),1);monVis(m);}},200);
+const GHOST=new WeakMap();
 /* v3.0.9: vigia de "monstro fantasma" — às vezes um boneco de monstro aparecia parado no centro de Aurora (a origem do mapa, 0,0),
    onde nenhum monstro de verdade pode estar (o servidor nunca deixa monstro entrar na cidade). A cada 2 s, perto da origem:
    raiz de monstro solta (sem monstro dono), monstro morto/de calabouço ainda ligado, ou vivo mas longe da própria zona -> some ou volta ao lugar. */
@@ -4326,6 +4328,7 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
   if(Math.abs(n.position.x)>.01||Math.abs(n.position.z)>.01||!n.getChildMeshes)continue;
   const ms=n.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);if(ms.length<3)continue;
   let far=false;for(const m of ms){const b=m.getBoundingInfo().boundingSphere;if(b.radiusWorld>6||Math.hypot(b.centerWorld.x,b.centerWorld.z)>3){far=true;break;}}if(far)continue;
+  {const g=GHOST.get(n),nw=performance.now();if(!g||nw-g>3000){GHOST.set(n,nw);continue;}}   /* v3.2.3: só age se continuar no centro na verificação seguinte (efeitos passam por lá por instantes) */
   const desc=n.name+' ['+[...new Set(ms.map(m=>m.name))].slice(0,6).join(',')+'] '+ms.length+' peças';
   n.setEnabled(false);console.warn('[fantasma] boneco solto no centro do mapa, removido:',desc,n);
   if(S&&S.gm&&!window.__ghMsg){window.__ghMsg=1;logMsg('<span style="color:#ff9a6a">🔧 [GM] Boneco solto no centro do mapa removido: <b>'+esc(desc)+'</b>. Se puder, mande um print desta linha.</span>');}}
@@ -5997,7 +6000,8 @@ function xSlashFx(o,dx,dz,len,col){
  const root=o.root||o,pos=root.position,r=new BABYLON.TransformNode('xs',scene),mt=new BABYLON.StandardMaterial('xsm',scene);mt.disableLighting=true;mt.emissiveColor=C3.FromHexString(col||'#c79bff');mt.alpha=.85;mt.backFaceCulling=false;
  for(const a of[.785,-.785]){const b=B.CreateBox('xb',{width:2.1,height:.18,depth:.05},scene);b.parent=r;b.rotation.z=a;b.material=mt;b.isPickable=false;const c=B.CreateBox('xc',{width:1.6,height:.07,depth:.06},scene);c.parent=r;c.rotation.z=a;c.position.z=.01;c.material=fxMat('#ffffff');c.isPickable=false;}
  const ry=Math.atan2(dx,dz),x0=pos.x,z0=pos.z;r.rotation.set(-1.05,ry,0);   /* inclinado para trás: o X aparece na câmera de cima */
- fx.push({t0:performance.now()+110,dur:320,upd:t=>{if(t<0)return;const d=.7+(len-.7)*t;r.position.set(x0+dx*d,1.15,z0+dz*d);r.scaling.setAll(.8+.5*t);mt.alpha=.85*(1-t*.8);},done:()=>{r.getChildMeshes().forEach(m=>m.dispose());r.dispose();mt.dispose();}});
+ r.position.set(x0+dx*.7,1.15,z0+dz*.7);r.setEnabled(false);   /* v3.2.3: nascia no centro do mapa (0,0) e ficava 110 ms lá antes de ir para o lugar */
+ fx.push({t0:performance.now()+110,dur:320,upd:t=>{if(t<0)return;if(!r.isEnabled())r.setEnabled(true);const d=.7+(len-.7)*t;r.position.set(x0+dx*d,1.15,z0+dz*d);r.scaling.setAll(.8+.5*t);mt.alpha=.85*(1-t*.8);},done:()=>{r.getChildMeshes().forEach(m=>m.dispose());r.dispose();mt.dispose();}});
 }
 function knifeFx(from,m,col,cb){const k=mkDagger();k.scaling.setAll(1.6);const A=new V3(from.x,1.2,from.z);k.position.copyFrom(A);const d=Math.max(.5,hyp(from,m.pos)),T=Math.max(120,d/24*1000);
  fx.push({t0:performance.now(),dur:T,upd:t=>{const B2=new V3(m.pos.x,1+(m.bs||1)*.6,m.pos.z),p=V3.Lerp(A,B2,t);k.position.copyFrom(p);k.lookAt(B2);},done:()=>{k.getChildMeshes().forEach(q=>q.dispose());k.dispose();ring(m.pos.x,m.pos.z,1.2,col,300);if(cb)cb();}});}
@@ -7039,7 +7043,9 @@ function cycleTarget(){
  const wasAtk=P.atkTarget&&P.atkTarget===P.sel;selectMonster(n);TGC.seen.add(n);if(wasAtk)P.atkTarget=n;}
 function tgtFocus(range){if(curTgt())return;const n=nearestMonster(range);if(n)selectMonster(n);}
 setInterval(()=>{if(!S||!P.sel)return;const m=P.sel;const vw=Math.abs((camera.orthoRight||0)-(camera.orthoLeft||0))/2||0;if(!m.alive||hyp(P.pos,m.pos)>Math.max(TGT_FAR,vw+4)){if(P.atkTarget===m)P.atkTarget=null;selectMonster(null);}},250);
-function updateTarget(){const t=$('target'),m=P.sel;if(m&&m.alive){t.style.display='block';$('targetName').innerHTML=m.T.dummy?`${m.T.n} <span style="color:#ffd27a">🎯 Treino</span>`:`${m.T.n} <span style="color:#ffd27a">Nv ${m.lvl}</span>`;$('targetFill').style.width=(m.hp/m.maxHp*100)+'%';m.pf.style.width=(m.hp/m.maxHp*100)+'%';}else t.style.display='none';}
+function updateTarget(){const t=$('target'),m=P.sel;if(m&&m.alive){t.style.display='block';$('targetName').innerHTML=m.T.dummy?`${m.T.n} <span style="color:#ffd27a">🎯 Treino</span>`:`${m.T.n} <span style="color:#ffd27a">Nv ${m.lvl}</span>`;$('targetFill').style.width=(Math.max(0,Math.min(1,m.hp/m.maxHp))*100)+'%';m.pf.style.width=(m.hp/m.maxHp*100)+'%';
+  if(m.isFoe){$('targetName').innerHTML+=` <span style="color:#ffb0b0;font-size:11px">${Math.max(0,Math.round(m.hp)).toLocaleString('pt-BR')} / ${Math.round(m.maxHp).toLocaleString('pt-BR')}</span>`;}
+  t.classList.toggle('pk',!!PKS.mode);}else t.style.display='none';}   /* v3.2.3: na Arena/Guerra a barra do alvo desce para baixo do painel PK (antes ficava escondida atrás dos avisos do topo) */
 function clickMark(pt){ring(pt.x,pt.z,.7,'#ffffff',350,.12);}
 canvas.addEventListener('pointerdown',e=>{
  $('pmenu').style.display='none';
@@ -8915,7 +8921,8 @@ function foeOk(o){
  if(!o||o.gone||o.dead||!S||!PKS.mode)return false;
  if(PKS.mode==='duel')return !!PKS.foe&&o.nid===PKS.foe.id;
  if(PKS.mode==='war')return !!o.nt&&o.nt!==S.nat&&!inMyParty(o.name);   // v1.91: Cidade das Máquinas — só a outra nação
- return !inMyParty(o.name);                        // Arena: todos contra todos, menos o seu grupo
+ if(o.nt&&S.nat&&o.nt===S.nat)return false;          // v3.2.3: Arena — mesma nação não se ataca (só no duelo)
+ return !inMyParty(o.name);                        // Arena: a outra nação (e quem não tem nação), menos o seu grupo
 }
 const curTgt=()=>(P.sel&&P.sel.alive&&(!PKS.mode||PKS.mode==='war'||P.sel.isFoe))?P.sel:null;
 const pkPvpPot=()=>!!PKS.mode&&(PKS.mode!=='war'||performance.now()-(PKS.at||0)<WARD.potWin);   // na guerra, poção com regra de PvP só logo depois de lutar com alguém
@@ -8928,7 +8935,7 @@ function pkPlate(o){
  const on=!!PKS.mode&&!o.gone&&(PKS.mode==='arena'||(PKS.mode==='war'&&foeOk(o))||(PKS.foe&&o.nid===PKS.foe.id))&&o.tier>=0&&o.d<30;
  if(!on){if(o.hpEl&&o.hpEl.style.display!=='none')o.hpEl.style.display='none';return;}
  if(!o.hpEl)o.hpEl=mkLabel('<div class="pb" style="margin:0"><i></i></div>','plate');
- const i=o.hpEl.firstChild.firstChild;i.style.width=(Math.max(0,Math.min(1,o.hp/o.maxHp))*100)+'%';i.style.background=inMyParty(o.name)?'#4cd964':'#e45b65';
+ const i=o.hpEl.firstChild.firstChild;i.style.width=(Math.max(0,Math.min(1,o.hp/o.maxHp))*100)+'%';i.style.background=inMyParty(o.name)?'#4cd964':foeOk(o)?'#e45b65':'#5aa0ff';   /* v3.2.3: azul = mesma nação (aliado) */
  place(o.hpEl,o.root.position,2.72);
 }
 
