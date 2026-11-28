@@ -433,3 +433,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - O aperto do jogador tem prioridade: o automático espera 0,8 s depois de cada aperto.
   - Desliga ao andar (teclado, joystick ou clique no chão), ao entrar em PvP ou na cidade, sem monstros por perto, ou clicando no selo "🤖 AUTO" acima da barra.
 - Teste (cavaleiro no spot das gosmas): saíram as habilidades 1, 3, 4, 5, 6 e de novo a 3, em ordem. Andar desligou o modo.
+
+## 55. XP técnica menor (v3.2.5)
+- `R.TXP_HIT = 0.2`: cada golpe de habilidade em monstro ou no fantoche soma 0,2% (antes 0,5%). Agora são 500 golpes por ponto de habilidade, em vez de 200.
+- Textos de ajuda (barra e janela de habilidades) e tradução em inglês atualizados.
