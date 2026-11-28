@@ -355,3 +355,12 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - `PRAIA_XP = 0.6` em `rules.js`, logo depois dos monstros da praia: os 6 monstros e os 2 chefes do Litoral da Maré dão 40% menos XP.
   - Exemplos: Caranguejo 60.473 → 36.284; Sacerdotisa 78.350 → 47.010; Leviatã 2.068.967 → 1.241.380.
 - As recompensas das missões da praia não mudaram. Para ajustar, basta mudar o número (1 = como antes).
+
+## 48. Vigia de fantasma ampliado (v3.1.6)
+- Novo relato: um lanceiro de armadura escura e dourada parado no centro de Aurora logo após entrar. Não é monstro, então o vigia da v3.0.9 não pegava. Não reproduzido localmente (login → seleção → mundo, sem sobras na origem).
+- O vigia, a cada 2 s, agora também desliga qualquer nó do topo da cena que:
+  - está exatamente na origem;
+  - tem 3 ou mais peças visíveis, todas a menos de 3 m da origem e com raio menor que 6 m;
+  - não é conhecido: mundo, jogador, outros jogadores, monstros, palco e boneco da seleção.
+- Para o GM, a primeira ocorrência aparece no registro do jogo ("🔧 [GM] Boneco solto no centro do mapa removido: …"), com o nome do nó e das peças, para descobrir a causa.
+- Teste: um lanceiro montado à mão na origem sumiu em 2 s. Sem boneco solto, o vigia não acusou nada.

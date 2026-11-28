@@ -4319,6 +4319,16 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
   if(m.dg?!NET.inst:(!m.alive&&!m.dying)){n.setEnabled(false);if(m.plate)m.plate.style.display='none';console.warn('[fantasma] monstro desligado na origem',m.type,m.id);continue;}
   if(!m.dg&&m.zone&&Math.hypot(m.zone.x,m.zone.z)>m.zone.r+20){const sp=m.spawn||{x:m.zone.x,z:m.zone.z};p.set(sp.x,0,sp.z);console.warn('[fantasma] monstro vivo fora da zona, de volta ao lugar',m.type,m.id);}}
  if(!NET.inst)for(const m of DGV.values())if(m.root.isEnabled()&&!m.dying){m.alive=false;m.root.setEnabled(false);m.plate.style.display='none';console.warn('[fantasma] monstro de calabouço ligado fora do calabouço',m.type);}
+ /* v3.1.6: qualquer boneco solto no centro do mapa (já apareceu um lanceiro de armadura) — nó do topo, parado exatamente na origem,
+    com peças visíveis num raio pequeno e que não é de ninguém conhecido (jogador, outros jogadores, monstros, NPCs, prévia da seleção) */
+ const known=new Set([WLD.root,P.root,PV.stage,PV.o&&PV.o.root]);for(const o of NET.others.values())known.add(o.root);for(const r of own.keys())known.add(r);
+ for(const n of scene.rootNodes){if(known.has(n)||n.parent||!n.position||!n.isEnabled||!n.isEnabled()||n.name==='pvstage')continue;
+  if(Math.abs(n.position.x)>.01||Math.abs(n.position.z)>.01||!n.getChildMeshes)continue;
+  const ms=n.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);if(ms.length<3)continue;
+  let far=false;for(const m of ms){const b=m.getBoundingInfo().boundingSphere;if(b.radiusWorld>6||Math.hypot(b.centerWorld.x,b.centerWorld.z)>3){far=true;break;}}if(far)continue;
+  const desc=n.name+' ['+[...new Set(ms.map(m=>m.name))].slice(0,6).join(',')+'] '+ms.length+' peças';
+  n.setEnabled(false);console.warn('[fantasma] boneco solto no centro do mapa, removido:',desc,n);
+  if(S&&S.gm&&!window.__ghMsg){window.__ghMsg=1;logMsg('<span style="color:#ff9a6a">🔧 [GM] Boneco solto no centro do mapa removido: <b>'+esc(desc)+'</b>. Se puder, mande um print desta linha.</span>');}}
 }catch(e){}},2000);
 function spawnMonster(zone,slot){
  const T=MT[zone.t];const id=++mid,lazy=true;   /* v3.0.3: mapa grande — o modelo do monstro só é montado quando ele chega a 70 m (antes só no iPhone) */const root=lazy?new BABYLON.TransformNode('m'+id,scene):buildMonster(T.model||zone.t,id,zone.t);if(!lazy&&T.tint)tintModel(root,T.tint,zone.t);
