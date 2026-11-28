@@ -59,10 +59,10 @@ export class MonsterSim {
     }
   }
 
-  /** Cria um monstro dentro de uma instância de dungeon. O id é inst*200+slot (único e previsível pelo cliente). */
+  /** Cria um monstro dentro de uma instância de dungeon. O id é DG_ID0+inst*200+slot (único e previsível pelo cliente). */
   addDynamic(type: string, x: number, z: number, inst: number, slot: number, hidden = false, tier = 0): Sim {
     const T = MT[type], m = new Monster();
-    m.id = inst * 200 + slot; m.type = type; m.inst = inst;
+    m.id = R.DG_ID0 + inst * 200 + slot; m.type = type; m.inst = inst;   // v3.2.4: faixa própria (não bate com os ids do mundo)
     const s: Sim = { m, T, zone: { x, z, r: 0 }, atk: 0, def: 0, bs: T.boss ? 1.6 : 1, sx: x, sz: z, aggro: null, returning: false, atkAt: 0, slowUntil: 0, stunUntil: 0, rootUntil: 0, liftUntil: 0, tauntUntil: 0, slamAt: Date.now() + 6000, wanderAt: 0, wx: x, wz: z, deadAt: 0, markUntil: 0, contrib: new Map(), boss: !!T.boss, lastHitBy: '', inst, noResp: true, tier };
     m.lvl = ri(T.lv[0], T.lv[1]); const k = m.lvl - T.lv[0];
     m.maxHp = Math.max(5, Math.round(T.hp * (1 + k * 0.2) * (Number(process.env.DG_HPX) || 1))); m.hp = m.maxHp; s.atk = T.atk * (1 + k * 0.14); s.def = T.def * (1 + k * 0.1);

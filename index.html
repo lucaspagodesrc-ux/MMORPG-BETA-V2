@@ -6654,6 +6654,35 @@ const rk=i=>(S.sk&&S.sk[i])||0;
 function skStat(i){return RULES.skStat(S.cls,i,rk(i));}
 /* v2.3.2: atrasos das habilidades (impactos) esticados pela lentidão da classe */
 function slowed(cls,fn){const K=RULES.skSlow?RULES.skSlow(cls):1;if(K===1)return fn();const L0=later;later=(ms,f)=>L0(ms*K,f);try{return fn();}finally{later=L0;}}
+/* ===== v3.2.4: ATAQUE AUTOMÁTICO — com um monstro selecionado (calabouço ou spot), apertar uma habilidade liga o modo automático:
+   o personagem persegue o alvo, usa o ataque básico e lança as habilidades da barra em ordem (1, 2, 3...), pulando as que estão em recarga,
+   sem mana ou fora de alcance. Caiu o alvo, pega o monstro mais perto (até 14 m). O aperto do jogador sempre tem prioridade (o automático
+   espera 0,8 s depois de um aperto). Para ao andar (teclado/clique no chão), ao entrar em PvP ou na cidade. */
+const AUTOS={on:false,ptr:0,man:0,t:0,tgt:null};
+const AUTO_SKIP=new Set(['dashBack','foilStep','roll','transform','cloak']);   /* mexem no personagem de um jeito que atrapalha a rotação */
+function autoBadge(){let b=$('autoBadge');if(!b){document.body.insertAdjacentHTML('beforeend','<div id="autoBadge" title="Clique para parar o ataque automático" style="display:none;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;background:rgba(20,40,24,.9);border:1px solid #5adf7a;color:#bfffcf;font-weight:800;font-size:12px;padding:3px 10px;border-radius:12px;cursor:pointer">🤖 AUTO — clique para parar</div>');b=$('autoBadge');b.addEventListener('click',()=>autoOff(''));}b.style.display=AUTOS.on?'block':'none';}
+function autoOff(why){if(!AUTOS.on)return;AUTOS.on=false;AUTOS.tgt=null;autoBadge();if(why)toast('🤖 Ataque automático desligado: '+why);}
+function autoArm(slot){const now=performance.now();AUTOS.man=now;
+ if(PKS.mode||!S||P.dead)return;const m=P.sel;if(!m||!m.alive||m.isFoe||(m.T&&(m.T.dummy||m.T.chest||m.T.node)))return;
+ if(!AUTOS.on){AUTOS.on=true;toast('🤖 Ataque automático ligado: as habilidades da barra saem em ordem. Ande para parar.');}
+ AUTOS.ptr=((slot|0)+1)%8;AUTOS.tgt=m;P.atkTarget=m;autoBadge();}
+function autoTick(now){
+ if(!AUTOS.on)return;if(now-AUTOS.t<200)return;AUTOS.t=now;
+ if(!S||P.dead){autoOff('');return;}if(PKS.mode){autoOff('PvP');return;}if(inTown(P.pos)){autoOff('zona segura');return;}
+ let m=AUTOS.tgt;
+ if(!m||!m.alive){const n=nearestMonster(14);if(n&&!n.isFoe&&!(n.T&&(n.T.dummy||n.T.chest||n.T.node))){m=AUTOS.tgt=n;selectMonster(n);P.atkTarget=n;}else{autoOff('sem monstros por perto');return;}}
+ else if(P.atkTarget!==m){if(P.atkTarget&&P.atkTarget.alive&&!P.atkTarget.isFoe){m=AUTOS.tgt=P.atkTarget;if(P.sel!==m)selectMonster(m);}else{autoOff('');return;}}   /* andou ou clicou no chão: o jogador assumiu */
+ if(now-AUTOS.man<800)return;                                  /* aperto do jogador tem prioridade */
+ if(now<(P.skUntil||0)||(S.cls!=='assassino'&&now<(P.actUntil||0))||P.roll||(P.lock||0)>now)return;
+ const bar=S.bar||RULES.defBar(),C=CLASSES[S.cls],d=hyp(P.pos,m.pos);
+ for(let k=0;k<8;k++){const sl=(AUTOS.ptr+k)%8,si=bar[sl];if(si==null||si<0||!C.skills[si]||!rk(si)||now<P.cd[si])continue;
+  const s=skStat(si);if(AUTO_SKIP.has(s.type)||P.mp<(s.mp||0))continue;
+  if(s.type==='heal'&&P.hp>D().maxHp*.7)continue;
+  const self=['buff','heal','clone'].includes(s.type);if(self&&autoBuffOn(s))continue;
+  if(!self&&d>Math.max(s.range||0,s.radius||0,C.range)+mReach(m)+.5)continue;   /* longe: o ataque básico vai chegando perto */
+  AUTOS.ptr=(sl+1)%8;castSkill(si);return;}
+}
+function autoBuffOn(s){if(!s.buffs)return false;const now=performance.now();for(const k in s.buffs){const b=P.buffs[k];if(b&&b.until>now&&b.nm===s.n)return true;}return false;}
 function castSkill(i){const c0=FXCTX;try{return slowed(S&&S.cls,()=>castSkill0(i));}finally{FXCTX=c0;}}
 function castSkill0(i){
  TUT.cast=performance.now();
@@ -6909,7 +6938,7 @@ function netMonsters(dt,now){
  for(const m of monsters){if(m.dg)continue;if(!m.dying&&(Math.abs(m.pos.x-px)>95||Math.abs(m.pos.z-pz)>95))continue;   /* v3.0.3: monstro longe: nada a atualizar (o servidor só manda os de perto) */
   const sm=MS.get(String(m.id));if(sm)syncMon(m,sm,dt,now);}
  if(NET.inst)MS.forEach(sm=>{
-  if(sm.inst!==NET.inst)return;const slot=sm.id-NET.inst*200,key=sm.type+'|'+slot;let m=DGV.get(key);
+  if(sm.inst!==NET.inst)return;const slot=sm.id-RULES.DG_ID0-NET.inst*200,key=sm.type+'|'+slot;let m=DGV.get(key);
   if(!m){if(!sm.alive)return;m=spawnDg(sm.type,slot,key);}
   m.id=sm.id;syncMon(m,sm,dt,now);
   if(m.alive&&DG.cur&&DG.cur.rooms){const hid=RULES.dgCell(DG.cur,sm.x-DG.cur.cx,sm.z)-1>dgSt();if(hid!==!!m.hid){m.hid=hid;m.root.setEnabled(!hid);if(hid)m.plate.style.display='none';}}   // monstro de sala trancada: escondido
@@ -7067,7 +7096,7 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held=false
 window.addEventListener('keydown',e=>{
  if(!S||e.target.tagName==='INPUT')return;if(e.key==='Enter'){if(NET.room){e.preventDefault();chatOpen();}return;}const k=e.key.toLowerCase();keys[k]=true;
  if(e.code==='Space'){e.preventDefault();if(!P.dead){const n=nearestMonster(CLASSES[S.cls].range+3);if(n){selectMonster(n);P.atkTarget=n;}else toast('Nenhum inimigo por perto');}return;}
- {const dm=/^Digit([1-8])$/.exec(e.code);if(dm){e.preventDefault();const bar=S.bar||RULES.defBar(),si=bar[(+dm[1]-1)+(e.shiftKey?8:0)];if(si>=0)castSkill(si);return;}}
+ {const dm=/^Digit([1-8])$/.exec(e.code);if(dm){e.preventDefault();const bar=S.bar||RULES.defBar(),si=bar[(+dm[1]-1)+(e.shiftKey?8:0)];if(si>=0){autoArm(+dm[1]-1+(e.shiftKey?8:0));castSkill(si);}return;}}
  if(k==='z'){e.preventDefault();cycleTarget();return;}   /* v2.3.8: trocar de alvo */
  if(k==='9'){usePot('hp');return;}if(k==='0'){usePot('mp');return;}
  if(k==='e'){const d=drops.some(o=>hyp(P.pos,{x:o.x,z:o.z})<3.6);if(d){collectNear(3.6);return;}const n=allNpcs().find(n=>hyp(P.pos,n.pos)<4.5);if(n)openDialog(n);else toast('Nada por perto.');return;}
@@ -7950,7 +7979,7 @@ function buildSkillbar(){
  $('skillbar').innerHTML=`<div class="sbrow${S.bar.slice(8).some(v=>v>=0)?'':' hide'}" id="sbr2">${r(8,16)}</div><div class="sbrow">${r(0,8)}`+['hp','mp'].map((k,i)=>`<div class="sk pot" data-pot="${k}" title="${POTS[k].n}"><span class="key">${i?0:9}</span>${qi(QP[k])}<span class="cnt"></span></div>`).join('')+'<div class="sk mtb" id="mtBtn" title="Montaria (V)"><span class="key">V</span><i>🐎</i></div></div>';setTimeout(()=>{try{mtBtnSync();}catch(e){}},0);
  SBSIG=S.bar.join();SBEL=[...$('skillbar').querySelectorAll('[data-slot]')];POTEL=[...$('skillbar').querySelectorAll('.pot')];
 }
-$('skillbar').addEventListener('pointerdown',e=>{if(e.target.closest('#mtBtn')){e.stopPropagation();mountBtn();return;}const s=e.target.closest('[data-slot]');if(s){e.stopPropagation();const si=S.bar[+s.dataset.slot];if(si>=0)castSkill(si);return;}const p=e.target.closest('[data-pot]');if(p){e.stopPropagation();usePot(p.dataset.pot);}});
+$('skillbar').addEventListener('pointerdown',e=>{if(e.target.closest('#mtBtn')){e.stopPropagation();mountBtn();return;}const s=e.target.closest('[data-slot]');if(s){e.stopPropagation();const si=S.bar[+s.dataset.slot];if(si>=0){autoArm(+s.dataset.slot);castSkill(si);}return;}const p=e.target.closest('[data-pot]');if(p){e.stopPropagation();usePot(p.dataset.pot);}});
 function updateSkillbar(now){
  if(!S.bar)S.bar=RULES.defBar();if(S.bar.join()!==SBSIG||!SBEL.length)buildSkillbar();
  const C=CLASSES[S.cls];
@@ -9586,7 +9615,7 @@ engine.runRenderLoop(()=>{
  if(PROF)PROF.t=now;
  if(PAUSED&&S){scene.render();return;}
  if(S){
-  updSnow();updRegionMood();pf('neve');updatePlayer(dt,now);pf('jogador');updateMonsters(dt,now);pf('monstros');updateLife(dt,now);pf('vida');updateNet(dt,now);updBubbles(now);tutFrame();pkTick(now);pf('rede');updateRecall(dt,now);updateDrops(dt,now);regen(dt,now);pf('outros');
+  updSnow();updRegionMood();pf('neve');updatePlayer(dt,now);pf('jogador');updateMonsters(dt,now);pf('monstros');updateLife(dt,now);pf('vida');updateNet(dt,now);updBubbles(now);tutFrame();autoTick(now);pkTick(now);pf('rede');updateRecall(dt,now);updateDrops(dt,now);regen(dt,now);pf('outros');
   const t=camera.target;t.x+=(P.pos.x-t.x)*.15;t.y=.6;t.z+=(P.pos.z-t.z)*.15;
  }
  if(!S&&PV.on&&PV.o){if(!PV.drag&&!PV.face)PV.rot+=dt*.55;PV.o.root.rotation.y=PV.rot;const L_=PV.o.limbs;if(L_&&L_.glb)try{GLB.anim(PV.o,PV.x,PV.z,now,0);}catch(e){}}   /* v1.87: prévia com a pose parada (arma na mão, para a frente) */

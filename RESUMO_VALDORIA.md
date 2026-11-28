@@ -419,3 +419,17 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **Barra do alvo:** o quadro do alvo ficava no topo (12 px), coberto pelos avisos do chefe do mundo e pela faixa do GM. Na Arena e na Guerra ele desce para 116 px (classe `.pk`) e mostra a vida em números ("1.364 / 4.324").
   - Teste: a barra caiu de 31% para 6% enquanto o GM batia.
 - **Fantasma:** o vigia pegou o efeito do "X" do assassino (`xSlashFx`), que nascia na origem e ficava 110 ms lá. O efeito agora nasce no lugar certo, e o vigia só age se o boneco continuar no centro em duas verificações seguidas (≤3 s).
+
+## 54. Dano nos calabouços e ataque automático (v3.2.4)
+- **Dano sumindo nos calabouços:** os monstros de calabouço tinham id `inst*200+slot` (200, 201…), o mesmo número de monstros do mundo, que agora passam de 1.500.
+  - Cliente: `monsters.find(id)` achava primeiro o monstro do mundo e desenhava o dano lá longe.
+  - Servidor: `sim.byId` e `mons` eram sobrescritos, então o monstro do mundo com o mesmo id podia parar de apanhar ou sumir depois que o calabouço fechava.
+  - Correção: id = `R.DG_ID0` (1.000.000) + inst*200 + slot em `monsters.ts`, `dungeon.ts` (recycle) e no cliente (cálculo do slot).
+- **Ataque automático** (cliente, `AUTOS`/`autoArm`/`autoTick`):
+  - Com um monstro selecionado, fora de PvP e da cidade, apertar uma habilidade (tecla 1–8 ou clique na barra) liga o modo.
+  - O personagem persegue o alvo com o ataque básico e lança as habilidades da barra em ordem (1, 2, 3…), a partir da seguinte à apertada.
+  - Pula as habilidades em recarga, sem mana, fora de alcance, buff já ativo e cura com vida acima de 70%. Pula também `dashBack`, `foilStep`, `roll`, `transform` e `cloak`.
+  - Quando o alvo cai, pega o monstro mais perto (até 14 m).
+  - O aperto do jogador tem prioridade: o automático espera 0,8 s depois de cada aperto.
+  - Desliga ao andar (teclado, joystick ou clique no chão), ao entrar em PvP ou na cidade, sem monstros por perto, ou clicando no selo "🤖 AUTO" acima da barra.
+- Teste (cavaleiro no spot das gosmas): saíram as habilidades 1, 3, 4, 5, 6 e de novo a 3, em ordem. Andar desligou o modo.

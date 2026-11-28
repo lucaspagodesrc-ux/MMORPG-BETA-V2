@@ -79,7 +79,7 @@ export class Dungeons {
   }
   /** v2.5.4: slot de um monstro morto há mais de 3 s (o mais antigo). Antes os slots nunca voltavam e as etapas finais ficavam sem monstros. */
   private recycle(inst: Inst): number {
-    const now = Date.now(), base = inst.id * 200, chest = new Set(inst.chests.values()); let best: Sim | null = null;
+    const now = Date.now(), base = R.DG_ID0 + inst.id * 200, chest = new Set(inst.chests.values()); let best: Sim | null = null;
     for (const s of this.h.sim.list as Sim[]) {
       if (s.inst !== inst.id || s.m.alive || chest.has(s)) continue;
       const k = s.m.id - base; if (k < 0 || k >= LAZY_MAX || inst.chests.has(k) || now - (s.deadAt || 0) < 3000) continue;
