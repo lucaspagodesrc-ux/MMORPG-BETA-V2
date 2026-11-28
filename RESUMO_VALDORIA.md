@@ -350,3 +350,8 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Peças vinculadas que não servem mais (pacote antigo) agora são vendidas (valem 0) para não lotar a mochila. Nunca vão para o leilão.
 - Teste local (bots no Nv 60, GM entrou na arena): 14 bots na arena após 1 min, e 36 de 60 já tinham pegado o pacote do Nv 60 em ~2 min.
 - v3.1.4: para ir à Arena PK, o bot também precisa ter jurado lealdade a uma nação (`c.nat`). Ele escolhe a nação ao chegar no Nv 50, e esse passo vem antes da arena na decisão.
+
+## 47. Menos XP na praia (v3.1.5)
+- `PRAIA_XP = 0.6` em `rules.js`, logo depois dos monstros da praia: os 6 monstros e os 2 chefes do Litoral da Maré dão 40% menos XP.
+  - Exemplos: Caranguejo 60.473 → 36.284; Sacerdotisa 78.350 → 47.010; Leviatã 2.068.967 → 1.241.380.
+- As recompensas das missões da praia não mudaram. Para ajustar, basta mudar o número (1 = como antes).

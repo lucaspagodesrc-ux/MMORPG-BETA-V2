@@ -1205,6 +1205,9 @@ Object.assign(OG, {
   b_sac: { sf: 'Abissal', col: '#2a6a9a', col2: '#08182a', el: 'ice', ft: 'crown', vset: 2 },
   b_boss1: { sf: 'do Capitão Barba-Coral', col: '#c84a3a', col2: '#2a0a08', el: 'ice', ft: 'skull', vset: 2 },
   b_boss2: { sf: 'do Leviatã', col: '#1a5a8a', col2: '#020a1a', el: 'ice', ft: 'crown', vset: 2 } });
+/* v3.1.5: a praia dava XP demais — monstros e chefes do Litoral da Maré dão 40% menos XP (×0,6) */
+const PRAIA_XP = 0.6;
+for (const k of ['b_cara', 'b_pir', 'b_ser', 'b_sapo', 'b_gol', 'b_sac', 'b_boss1', 'b_boss2']) MT[k].xp = Math.round(MT[k].xp * PRAIA_XP);
 for (const k in MT) MT[k].id = k;
 Object.assign(QNAME, { b_cara: 'caranguejos couraçados', b_pir: 'piratas afogados', b_ser: 'serpentes das marés', b_sapo: 'sapos-recife', b_gol: 'golens de coral', b_sac: 'sacerdotisas abissais',
   b_boss1: 'Capitão Barba-Coral', b_boss2: 'Leviatã Jovem' });
