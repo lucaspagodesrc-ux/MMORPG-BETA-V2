@@ -40,6 +40,31 @@ export class Pvp {
   war = new Set<string>();                                        // v1.91: jogadores na Cidade das Máquinas (PK entre nações)
   private seq = 0;
   private tkAt = 0;
+  /* v3.2.0: bônus da arena (ataque, defesa, vida) que aparecem no chão de tempos em tempos */
+  pws = new Map<number, { id: number; k: string; x: number; z: number; at: number }>();
+  private pwSeq = 0; private pwAt = 0;
+  private pwSend() { const L = [...this.pws.values()]; for (const id of this.arena) this.S(id)?.client.send("apw", { L }); }
+  private pwTick(t: number) {
+    const P = AR.pw; let ch = false;
+    for (const [id, w] of this.pws) if (t - w.at > P.life) { this.pws.delete(id); ch = true; }
+    if (!this.arena.size) { if (this.pws.size) { this.pws.clear(); } this.pwAt = t + 4000; return; }
+    if (t >= this.pwAt && this.pws.size < P.max) {
+      this.pwAt = t + P.every * (0.7 + Math.random() * 0.6);
+      for (let k = 0; k < 20; k++) { const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 22, x = AR.x + Math.cos(a) * r, z = AR.z + Math.sin(a) * r;
+        if (R.arenaWallAt(x, z, 1.2) || R.arenaBush(x, z) >= 0 || [...this.pws.values()].some((w) => Math.hypot(w.x - x, w.z - z) < 5)) continue;
+        const ks = ["atk", "def", "hp"], kk = ks[Math.floor(Math.random() * 3)]; const id = ++this.pwSeq; this.pws.set(id, { id, k: kk, x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, at: t }); ch = true; break; }
+    }
+    for (const sid of this.arena) { const q = this.P(sid), s = this.S(sid); if (!q || !s || q.dead || (s.pv && s.pv.rs)) continue;
+      for (const [id, w] of this.pws) if (Math.hypot(q.x - w.x, q.z - w.z) < P.pick) { this.pws.delete(id); ch = true; this.pwGive(s, w.k); break; } }
+    if (ch) this.pwSend();
+  }
+  private pwGive(s: any, k: string) {
+    const T = AR.pw.T[k]; if (!T) return; const t = now();
+    if (k === "hp") { for (let i = 1; i <= T.dur; i++) this.room.later(i * 1000, () => { if (s.pv && s.pv.mode === "arena") this.heal(s, T.val); }); }
+    else s.buffs["apw_" + k] = { val: T.val, until: t + T.dur * 1000 };
+    s.client.send("apwget", { k, dur: T.dur, val: T.val });
+    for (const id of this.arena) if (id !== s.client.sessionId) this.S(id)?.client.send("apwfx", { k, by: s.client.sessionId });
+  }
   constructor(private room: any) {}
 
   /* ---------- utilidades ---------- */
@@ -120,12 +145,12 @@ export class Pvp {
     vm.at = t; s.pv.at = t;
     const SA = room.stats(s), av = R.defRoll(V, SA, room.buff(ts, "evade"));        // Evasão (vs Acerto) e Taxa de Defesa/bloqueio (vs Ignorar Bloqueio)
     if (av) { this.near(sidB, "pdmg", { t: sidB, by: sidA, d: 0, dg: av === "block" ? 2 : 1 }, sidA); return; }
-    const buffs = { dmg: room.buff(s, "dmg"), defdmg: room.buff(s, "defdmg") * (PV.defDmg ?? 1),   // v2.3.3: Bastião não converte defesa em dano contra jogadores
+    const buffs = { dmg: room.buff(s, "dmg") + room.buff(s, "apw_atk"), defdmg: room.buff(s, "defdmg") * (PV.defDmg ?? 1),   // v2.3.3: Bastião não converte defesa em dano contra jogadores
                     crit: room.buff(s, "crit"), combo: room.buff(s, "combo"), flat: room.buff(s, "flat") };
     const defv = V.def * (1 - room.buff(ts, "defloss")) * PV.def * (1 - (o.pierce || 0));
     const r = R.hitDamage(SA, { mult, basic: o.basic, defMult: (o.defMult || 0) * (PV.defMult ?? 1), exec: o.exec, forceCrit: o.forceCrit, marked: t < q.markUntil, buffs }, { def: defv, hp: vm.hp, maxHp: vm.max, v: V });
     let d = r.dmg * R.pvpK(s.c.cls, s.c.level);
-    d *= 1 - Math.min(0.85, room.buff(ts, "shield"));
+    d *= 1 - Math.min(0.85, room.buff(ts, "shield") + room.buff(ts, "apw_def"));
     d = R.flatRed(V, SA, d);                                                              // Redução de Danos (menos o "Ignorar" do atacante)
     this.damage(s, ts, d, !!r.crit);
     // v1.53: a Absorção de HP/MP não funciona contra jogadores (duelo e Arena), só em monstros
@@ -133,7 +158,7 @@ export class Pvp {
   }
   dot(s: any, q: any, dmg: number, slow = 0) {
     const room = this.room, ts = q.pv; if (!this.foes(s).includes(q)) return;
-    const V = room.stats(ts); let d = dmg * (1 - Math.min(0.85, room.buff(ts, "shield"))) * (1 - (V.drate || 0));
+    const V = room.stats(ts); let d = dmg * (1 - Math.min(0.85, room.buff(ts, "shield") + room.buff(ts, "apw_def"))) * (1 - (V.drate || 0));
     d = Math.max(1, Math.round(d)); this.damage(s, ts, d, false);
     if (slow) this.cc(ts, { slow });
   }
@@ -315,13 +340,13 @@ export class Pvp {
       let md = 1e9; for (const id of this.arena) { if (id === except) continue; const q = this.P(id); if (q && !q.dead) md = Math.min(md, Math.hypot(q.x - x, q.z - z)); }
       if (md > bd) { bd = md; best = { x, z }; }
     }
-    return best;
+    return R.arenaPush(best.x, best.z, 0.8);
   }
   arenaMsg(s: any, m: any) {
     const op = String(m?.op || "");
     if (op === "enter") return this.enter(s);
     if (op === "leave") return this.leave(s, false);
-    if (op === "revive") { const p = this.P(s.client.sessionId); if (p && p.dead && s.pv && s.pv.mode === "arena") this.leave(s, true); return; }   // caído na Arena: volta à cidade e renasce
+    if (op === "revive") return;   // v3.2.0: caído na Arena renasce sozinho no início da arena (não volta mais à cidade)
     if (op === "rank") return void this.rank(s);
   }
   private enter(s: any) {
@@ -337,7 +362,8 @@ export class Pvp {
     this.fresh(s); this.arena.add(sid);
     p.x = sp.x; p.z = sp.z; s.budget = 20; s.t = s.tpAt = now();
     s.client.send("arena", { st: "in", x: sp.x, z: sp.z, ms: AR.prot, pk: s.c.pk || { k: 0, d: 0, p: 0, bs: 0 } });
-    this.sys(s, `🏟️ Você entrou na Arena PK! Todos lutam contra todos; ao cair você precisa voltar à cidade para renascer (sem perder nada).`);
+    this.sys(s, `🏟️ Você entrou na Arena PK! Todos lutam contra todos. Ao cair, você renasce no início da arena (sem perder nada). Esconda-se nas moitas e pegue os bônus que aparecem no chão!`);
+    s.client.send("apw", { L: [...this.pws.values()] });
     this.claim(s).catch(() => {});
   }
   leave(s: any, forced: boolean) {
@@ -355,7 +381,7 @@ export class Pvp {
   private arenaDeath(vs: any, killerSid: string) {
     const sid = vs.client.sessionId, p = this.P(sid), v = this.pv(vs), t = now(); if (!p || v.rs) return;
     const ks = this.S(killerSid), kn = ks ? this.name(killerSid) : "alguém";
-    v.deaths++; v.streak = 0; v.rs = Number.MAX_SAFE_INTEGER; v.zero = 0; p.dead = true;   // caído: só renasce voltando à cidade (op "revive")
+    v.deaths++; v.streak = 0; v.rs = t + AR.resp; v.zero = 0; p.dead = true;   // v3.2.0: renasce no início da arena depois de AR.resp (antes precisava voltar à cidade)
     vs.c.pk = vs.c.pk || { k: 0, d: 0, p: 0, bs: 0 }; vs.c.pk.d++; this.room.touch(vs);
     let pts = 0;
     if (ks && ks.pv && ks.pv.mode === "arena") {
@@ -367,7 +393,7 @@ export class Pvp {
       this.week(ks, pts, 1, 0); if (kv.streak >= 3) for (const id of this.arena) this.sys(this.S(id), `🏟️ ${kn} está em sequência de ${kv.streak} abates!`);
     }
     this.week(vs, 0, 0, 1);
-    vs.client.send("arena", { st: "dead", by: kn, ms: 0, pk: vs.c.pk });
+    vs.client.send("arena", { st: "dead", by: kn, ms: AR.resp, pk: vs.c.pk });
     for (const id of this.arena) this.S(id)?.client.send("pkfeed", { k: kn, v: this.name(sid), pts });
   }
   private week(s: any, pts: number, k: number, d: number) {
@@ -415,6 +441,7 @@ export class Pvp {
     for (const [to, r] of this.req) if (r.until < t) { this.req.delete(to); this.sys(this.S(r.from), `⚔️ ${this.name(to)} não respondeu ao desafio.`); }
     for (const d of [...this.duels.values()]) this.tickDuel(d, t);
     for (const sid of [...this.arena]) this.tickArena(sid, t);
+    this.pwTick(t);
     for (const [sid, s] of this.room.sess) {                       // v1.91: entra no modo guerra ao pisar na Cidade das Máquinas (com nação, fora de calabouço)
       if (this.war.has(sid) || (s.pv && s.pv.mode)) continue; const p = this.P(sid);
       if (p && !p.dead && !p.inst && s.c.nat && wr(p)) this.warEnter(s);

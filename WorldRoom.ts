@@ -788,6 +788,7 @@ export class WorldRoom extends Room<WorldState> {
       }
       if (!p.inst && p.x <= 450 && x <= 450 && !R.walkAt(x, z) && R.walkAt(p.x, p.z)) { x = p.x; z = p.z; client.send("correct", { x, z }); }   // v3.0.0: rio, mar, montanha, muro
       if (p.x > 1650) { const A = R.ARENA, ax = x - A.x, az = z - A.z, ad = Math.hypot(ax, az), lim = A.r - 0.8; if (ad > lim) { x = A.x + (ax / ad) * lim; z = A.z + (az / ad) * lim; client.send("correct", { x, z }); } }   // Arena PK: arena redonda
+      if (p.x > 1650 && R.arenaWallAt(x, z, 0.3)) { const q = R.arenaPush(x, z, 0.45); x = q.x; z = q.z; client.send("correct", { x, z }); }   // v3.2.0: muros da arena
       const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
       if (d > s.budget) {                          // rápido demais: limita e corrige o cliente
         const k = s.budget / d;

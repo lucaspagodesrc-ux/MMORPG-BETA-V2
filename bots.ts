@@ -65,7 +65,7 @@ const HUNT = (): any[] => HUNT0 || (HUNT0 = R.ZONES.filter((z: any) => !z.wb && 
   .map((z: any) => ({ ...z, reg: regOf(z.x, z.z), lo: R.MT[z.t].lv[0], hi: R.MT[z.t].lv[1] })));
 
 type Mon = { id: number; type: string; lvl: number; maxHp: number; inst: number; x: number; z: number; hp: number; alive: boolean };
-type Task = { x: number; z: number; r: number; reg: number; fn: () => void; why: string; best: number; prog: number };
+type Task = { x: number; z: number; r: number; reg: number; fn: () => void; why: string; best?: number; prog?: number };
 
 class Bot {
   room: any = null; c: any = null; sid = ""; timer: any = null; alive = true;
@@ -98,7 +98,7 @@ class Bot {
     room.onMessage("drop", (m: any) => this.drops.set(m.id, { id: m.id, item: m.item, x: m.x, z: m.z, free: Date.now() + (m.lock || 0) }));
     room.onMessage("drm", (m: any) => this.drops.delete(m.id));
     room.onMessage("mhit", (m: any) => this.hurtMon(Number(m.raw) || 0));
-    room.onMessage("phit", (m: any) => { if (this.dead || !Number.isFinite(m.d)) return; this.hp -= m.d; this.lastCombat = Date.now(); if (this.hp <= 0 && Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.room.send("pdown"); } });
+    room.onMessage("phit", (m: any) => { if (this.dead || !Number.isFinite(m.d)) return; this.hp -= m.d; this.lastCombat = Date.now(); this.hpSent = 0; if (this.hp <= 0 && Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.room.send("pdown"); } });
     room.onMessage("pvhp", (m: any) => { if (Number.isFinite(m.hp)) this.hp = Math.max(1, m.hp); });
     room.onMessage("correct", (m: any) => { if (Number.isFinite(m.x)) { this.pos.x = m.x; this.pos.z = m.z; } });
     room.onMessage("dinv", (m: any) => this.onDuelInvite(m));
@@ -106,8 +106,11 @@ class Bot {
       if (m.st === "count") { this.pv = "duel"; this.foe = m.foe && m.foe.id; this.pvAt = Date.now() + (m.ms || 5000); this.full(); }
       else if (m.st === "end") { this.pv = ""; this.foe = ""; this.full(); }
     });
+    room.onMessage("apw", (m: any) => { this.pws = Array.isArray(m && m.L) ? m.L : []; });
+    room.onMessage("apwget", (m: any) => { if (m && m.k === "hp") for (let i = 1; i <= (m.dur || 10); i++) setTimeout(() => { if (!this.dead) { const d = this.D(); this.hp = Math.min(d.maxHp, this.hp + (m.val || 500)); } }, i * 1000); });
     room.onMessage("arena", (m: any) => {
       if (m.st === "in") { this.pv = "arena"; this.pvAt = Date.now() + (m.ms || 5000); this.pos = { x: m.x, z: m.z }; this.full(); this.arenaUntil = Date.now() + 90 * 60_000; }   // v3.1.3: fica enquanto houver jogador (sai 30 s depois do último)
+      else if (m.st === "resp") { this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); this.wander = null; this.tgt = null; }   // v3.2.0: renasce no início da arena
       else if (m.st === "out") { this.pv = ""; this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); this.nextArena = Date.now() + rnd(30, 60) * 1000; }   // caiu/saiu: volta em 30–60 s se ainda houver jogador
       else if (m.st === "dead") { this.dead = true; this.deadAt = Date.now(); }
       else if (m.st === "resp") { this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); }
@@ -213,7 +216,7 @@ class Bot {
     const me = this.me();
     if (me && hyp(me, this.pos) > 5) { this.pos.x = me.x; this.pos.z = me.z; }   // teleporte (portal, retorno, renascer, avanço)
     this.regen(dt);
-    if (now - this.hpSent > 2500) { this.hpSent = now; const d = this.D(); this.send("hp", { hp: Math.max(0, Math.round(this.hp)), mhp: Math.round(d.maxHp) }); }
+    if (now - this.hpSent > (this.pv ? 400 : 2500)) { this.hpSent = now; const d = this.D(); this.send("hp", { hp: Math.max(0, Math.round(this.hp)), max: Math.round(d.maxHp) }); }   // v3.2.0: o servidor lê "max" (com "mhp" a barra do bot ficava sempre cheia)
     if (this.dead) { this.whileDead(now); return; }
     if (me && me.dead) { if (now - this.deadAt > 15_000) { this.dead = true; this.deadAt = now - 4000; } return; }
     this.potion();
@@ -343,6 +346,7 @@ class Bot {
     const t = this.tasks[0];
     if (!this.travel(t.reg, now)) return;
     const dn = Math.hypot(t.x - this.pos.x, t.z - this.pos.z);
+    if (t.best === undefined) t.best = 1e9;
     if (dn < t.best - 0.5) { t.best = dn; t.prog = now; } else if (!t.prog) t.prog = now;
     if (dn > t.r && now - t.prog > 8000) {   // empacou: perto o bastante já resolve; senão contorna por um ponto livre ao lado
       if (dn <= 6.5) { this.path = null; this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {} return; }
@@ -451,7 +455,7 @@ class Bot {
   }
 
   /* ---------- PvP: duelo, Arena PK e guerra ---------- */
-  noHumanAt = 0; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };
+  noHumanAt = 0; pws: any[] = []; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };
   /** v3.0.1: há algum jogador de verdade (não bot) vivo dentro da Arena PK? */
   humanInArena(): boolean {
     const P = this.room && this.room.state && this.room.state.players; if (!P) return false; let yes = false;
@@ -463,6 +467,7 @@ class Bot {
     const out: any[] = [];
     st.players.forEach((p: any, sid: string) => {
       if (sid === this.sid || p.dead || p.inst) return;
+      if (this.pv === "arena" && R.arenaBush(p.x, p.z) >= 0 && R.arenaBush(p.x, p.z) !== R.arenaBush(this.pos.x, this.pos.z) && hyp(p, this.pos) > 2.5) return;   // v3.2.0: escondido na moita
       if (this.pv === "duel" ? sid !== this.foe : this.pv === "arena" ? p.x < 1650 : this.pv === "war" ? !(p.nt && p.nt !== this.c.nat && R.regAt(p.x, p.z) === -900) : true) return;
       out.push({ x: p.x, z: p.z, id: 0, pid: sid });
     });
@@ -477,7 +482,10 @@ class Bot {
     for (const f of F) { const d = hyp(f, this.pos); if (d < bd) { bd = d; b = f; } }
     if (b) { this.fight(now, b); return; }
     if (this.pv === "war") { this.zone = this.zone && this.zone.reg === -900 ? this.zone : this.pickZone(-900); this.hunt(now); return; }   // sem inimigos por perto: caça na cidade das máquinas
-    if (this.pv === "arena") { const A = R.ARENA; if (!this.wander || hyp(this.wander, this.pos) < 2) { const a = rnd(0, 6.28), r = rnd(0, A.r * 0.7); this.wander = { x: A.x + Math.cos(a) * r, z: A.z + Math.sin(a) * r }; } this.go(this.wander.x, this.wander.z, 1.5); }
+    if (this.pv === "arena") { const A = R.ARENA; const pw = this.pws.filter((w: any) => hyp(w, this.pos) < 18).sort((a: any, b: any) => hyp(a, this.pos) - hyp(b, this.pos))[0];   // v3.2.0: pega bônus por perto
+      if (pw) this.wander = { x: pw.x, z: pw.z };
+      if (!this.wander || hyp(this.wander, this.pos) < 1) { const a = rnd(0, 6.28), r = rnd(0, A.r * 0.7), q = R.arenaPush(A.x + Math.cos(a) * r, A.z + Math.sin(a) * r, 1); this.wander = q; }
+      if (!this.go(this.wander.x, this.wander.z, 0.6)) { const q = R.arenaPush(this.pos.x, this.pos.z, 0.45); this.pos.x = q.x; this.pos.z = q.z; } }
   }
 }
 

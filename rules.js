@@ -2723,6 +2723,21 @@ const ARENA = { x: 1800, z: 0, r: 36, minLv: 20, prot: 5000, resp: 5000, leave: 
   pts: { kill: 10, streak: 2, cap: 10, same: 3, sameMs: 600000 },    // 10 pts por abate + 2 por abate seguido (até 10) • no máximo 3 abates da mesma vítima a cada 10 min
   minPts: 50, prize: [6e6, 3e6, 1.5e6] };                            // prêmio semanal do ranking (ouro, por correio) — mínimo de 50 pontos
 const arenaIn = x => x > 1650;
+/* v3.2.0: Arena PK — muros de cobertura, moitas (quem está dentro fica invisível para os outros) e bônus que aparecem no chão.
+   Coordenadas relativas ao centro da arena (ARENA.x, ARENA.z). Muro: [cx, cz, largura (x), profundidade (z)]. Moita: [x, z, raio]. */
+ARENA.walls = [[-18, 6, 8, 1.2], [18, -6, 8, 1.2], [-6, -18, 1.2, 8], [6, 18, 1.2, 8], [-25, -12, 1.2, 5], [25, 12, 1.2, 5]];
+ARENA.bushes = [[-22, -4, 3], [22, 4, 3], [4, -22, 3], [-4, 22, 3], [0, 0, 2.6], [-15, 17, 2.4], [15, -17, 2.4]];
+ARENA.pw = { every: 9000, max: 4, life: 45000, pick: 1.4,
+  T: { atk: { n: 'Bônus de Ataque', i: '⚔️', dur: 20, val: 0.3, d: '+30% de dano (físico e mágico)' },
+       def: { n: 'Bônus de Defesa', i: '🛡️', dur: 20, val: 0.3, d: '-30% de dano recebido' },
+       hp: { n: 'Bônus de Vida', i: '💚', dur: 10, val: 500, d: '+500 de vida por segundo' } } };
+/** ponto (x,z) do mundo dentro de um muro da arena (com folga `pad`)? Devolve o muro ou null */
+const arenaWallAt = (x, z, pad = 0) => { const lx = x - ARENA.x, lz = z - ARENA.z; for (const w of ARENA.walls) if (Math.abs(lx - w[0]) < w[2] / 2 + pad && Math.abs(lz - w[1]) < w[3] / 2 + pad) return w; return null; };
+/** tira o ponto de dentro dos muros (empurra pelo lado mais curto) */
+const arenaPush = (x, z, pad = 0.45) => { for (let k = 0; k < 3; k++) { const w = arenaWallAt(x, z, pad); if (!w) break; const lx = x - ARENA.x - w[0], lz = z - ARENA.z - w[1], ox = w[2] / 2 + pad - Math.abs(lx), oz = w[3] / 2 + pad - Math.abs(lz);
+  if (ox < oz) x += Math.sign(lx || 1) * (ox + 0.01); else z += Math.sign(lz || 1) * (oz + 0.01); } return { x, z }; };
+/** em qual moita está o ponto (índice) ou -1 */
+const arenaBush = (x, z) => { if (!arenaIn(x)) return -1; const lx = x - ARENA.x, lz = z - ARENA.z; for (let i = 0; i < ARENA.bushes.length; i++) { const b = ARENA.bushes[i]; if (Math.hypot(lx - b[0], lz - b[1]) < b[2]) return i; } return -1; };
 const arenaPrize = (c, i) => {
   const L = Math.max(1, c.level | 0), items = [{ k: 'pot', id: L >= 75 ? 'hp2' : 'hp', n: 10 * (3 - i) }];
   if (i === 0 && L >= 50) items.push(rollScroll(c.cls, L));
@@ -2789,6 +2804,7 @@ const castMs = (cls, i, x) => {
   return Math.round(Math.max(a, t) * skSlow(cls));
 };
 const animMs = (cls, i) => { const s = CLASSES[cls] && CLASSES[cls].skills[i]; return Math.round(((s && ANIM[s.anim]) || 260) * skSlow(cls)); };
+Object.assign(R, { arenaWallAt, arenaPush, arenaBush });
 Object.assign(R, { SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;

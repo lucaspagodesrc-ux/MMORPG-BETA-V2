@@ -372,3 +372,27 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Continua desistindo da tarefa depois de 90 s.
 - `go()`: detector de empacado. Se o bot andou menos de 0,5 m em 6 s (parede, casa, correção do servidor), refaz o caminho e passa 2,5 s indo para um ponto livre a 4 m.
 - Teste local, 60 bots por 8 min: nenhum ficou parado 60 s ou mais sem estar morto. ~80% do tempo caçando, o resto em missões, nação, pacote e loja.
+
+## 50. Arena PK: barra de vida dos bots, renascer na arena, muros, moitas e bônus (v3.2.0)
+- **Barra de vida dos bots:** o bot mandava `hp {hp, mhp}`, mas o servidor lê `max`, então a mensagem era ignorada e a barra ficava cheia.
+  - Agora manda `max` a cada 0,4 s em PvP e logo depois de apanhar.
+- **Renascer:** quem cai na arena renasce no início da arena depois de `ARENA.resp` (5 s).
+  - Usa o ponto de nascimento mais longe dos outros, com 3 s de proteção.
+  - Não volta mais à cidade; o `op:"revive"` foi desligado.
+  - Cliente: contagem e "Você renasce no início da arena", sem o botão de cidade.
+  - Bots tratam `st:"resp"`.
+- **Muros e moitas:** em `rules.js`, `ARENA.walls` (6 muros, `[cx,cz,larg,prof]`) e `ARENA.bushes` (7 moitas, `[x,z,r]`), relativos ao centro (1800,0).
+  - Funções `arenaWallAt`, `arenaPush` e `arenaBush`.
+  - Servidor: o `move` empurra para fora dos muros (com `correct`). Cliente: `clampMap` faz o mesmo, e `buildArena` desenha muros de pedra e moitas de folhas.
+- **Esconder na moita:** quem está dentro some para os outros (modelo, nome e barra), a não ser que o outro esteja na mesma moita ou a até 2,5 m.
+  - O próprio jogador fica meio transparente e recebe um aviso.
+  - Se o alvo some, a seleção é desfeita.
+  - Os bots também não enxergam quem está escondido.
+- **Bônus no chão** (`ARENA.pw`): um a cada ~9 s, no máximo 4 ao mesmo tempo, cada um durando 45 s. Pega quem passar a 1,4 m.
+  - ⚔️ Ataque: espada com seta para cima, `apw_atk` +30% de dano (físico e mágico) por 20 s.
+  - 🛡️ Defesa: escudo azul, `apw_def` −30% de dano recebido por 20 s.
+  - 💚 Vida: esfera verde com cruz, +500 de vida por segundo por 10 s.
+  - Aparecem como buff na barra. Desenho em canvas (`apwTex`), billboard flutuando com anel colorido.
+  - Mensagens `apw` (lista), `apwget` e `apwfx`. Os bots buscam bônus a até 18 m.
+- Teste local (60 bots Nv 60 com nação, GM na arena): 59 bots lutando, 10 quedas renasceram na própria arena em 2 min e nenhum saiu. A barra de vida dos bots caiu (ex.: 3091/4210). O GM pegou o bônus de vida (+500/s) e ficou escondido na moita.
+- Traduções em inglês (`lang_en.js`) para os textos novos.
