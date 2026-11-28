@@ -324,3 +324,12 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Resultado: guardas com 2,6–3,1 m, Ragnar 2,45 m, Astrid 2,87 m. O jogador tem ~2,95 m com o equipamento.
 - **Atlas:** um só, `npc_atlas_2.webp` (2048×2048, 855 KB, 124 px por metro) com as 55 figuras. O `npc_atlas_1` foi removido.
   - Scripts no scratchpad `npcimg/`: `key2.py` (recorte das novas) e `atlas2.py` (atlas + escala).
+
+## 44. 10 bots por GM e "Lançar todos" (v3.1.1)
+- Esquadrão com `PER = 10` bots (antes 6), as classes ativas em rodízio e metade em cada nação. Limite: 6 GMs × 10 = 60.
+  - Do 7º ao 10º bot de cada GM, a conta é `#bot_<gm>_<classe>_<slot>`. Os 6 primeiros continuam com as contas antigas, mantendo nível e itens.
+- Botão **🚀 Lançar todos** no Painel do GM (com confirmação): `bot {op:"allon"}` lança o esquadrão de cada personagem GM da conta (`characters` com `data.gm=1`).
+  - Quem já estava no jogo é pulado.
+  - Em cada esquadrão, 1 bot entra na hora e os outros 9 a cada 5 minutos, então os 60 estão no jogo em ~45 min.
+- Nomes: se dois esquadrões escolhem o mesmo nome ao mesmo tempo (`characters_name_lower`), o bot tenta outro nome, até 5 vezes.
+- Teste local (bots entrando a cada 20 s): 60 clientes no mundo. O tick do servidor subiu para ~15 ms em média (máx. 60 ms) com os 60 bots, contra um orçamento de 50 ms.

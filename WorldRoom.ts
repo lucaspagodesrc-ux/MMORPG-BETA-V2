@@ -10,6 +10,7 @@ import { WorldBosses, wbNow } from "./worldboss";
 import { guildMsg, guildAnswer, guildJoin, guildLeave, guildChat, gpAdd, gpFromOut, guildDispose } from "./guild";
 import { Pvp } from "./pvp";
 import { BOTS } from "./bots";
+import { pool } from "./db";
 const R: any = require("./rules.js");
 
 const W = R.WORLD;       // v3.0.0: mundo único (x -500..440, z -370..350)
@@ -959,6 +960,14 @@ export class WorldRoom extends Room<WorldState> {
       const s = this.S(client); if (!s || !s.c.gm || !this.okRate(s, 2)) return;
       const op = String(m?.op || "");
       if (op === "on") { BOTS.launch(s.charId, s.c.name).then((t) => { this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId)); }).catch(() => {}); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
+      if (op === "allon") {   // v3.1.1: lança o esquadrão de cada personagem GM desta conta (6 GMs × 10 = 60 bots)
+        (async () => {
+          const r = await pool.query("select id, name from characters where account_id=$1 and coalesce((data->>'gm')::int,0)=1 order by id", [s.acc.id]);
+          let ok = 0, ja = 0; const err: string[] = [];
+          for (const row of r.rows) { const id = String(row.id); if (BOTS.has(id)) { ja++; continue; } const t = await BOTS.launch(id, row.name || "GM"); if (BOTS.has(id)) ok++; else err.push(t); }
+          this.sysTo(s, `🤖 Esquadrões lançados: ${ok}${ja ? ` (${ja} já estavam no jogo)` : ""}. Em cada um, 1 bot entra agora e os outros 9 um a cada 5 minutos.${err.length ? ` (${err.length} não ${err.length > 1 ? "puderam" : "pôde"}: ${err[0].replace(/^🤖 /, "")})` : ""}`);
+          if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
+        })().catch((e) => { console.error("[bots] lançar todos", e); }); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
       if (op === "off") { BOTS.stop(s.charId, "GM"); this.sysTo(s, "🤖 Seus bots saíram do mundo."); }
       if (op === "all") { const n = BOTS.count(); BOTS.stopAll("GM " + s.c.name); this.sysTo(s, `🤖 Todos os bots saíram do mundo (${n}).`); client.send("botst", BOTS.status(s.charId)); }   // v3.0.3: retira os bots de todos os GMs
       if (op === "who") {   // v2.6.3: lista de quem está online (só GM), marcando os bots

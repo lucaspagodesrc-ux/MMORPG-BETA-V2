@@ -1,5 +1,6 @@
 /* v2.5.0 — Bots (jogadores automáticos) lançados por um GM.
-   Cada personagem da conta GM pode lançar 1 esquadrão: 6 bots, um de cada classe ativa (até 6 GMs × 6 = 36 bots).
+   Cada personagem da conta GM pode lançar 1 esquadrão: 10 bots (as classes ativas em rodízio; até 6 GMs × 10 = 60 bots).
+   v3.1.1: o botão "Lançar todos" lança de uma vez o esquadrão de cada personagem GM da conta.
    Cada bot é uma conta própria (usuário "#bot_<personagem GM>_<classe>", impossível de criar ou entrar pelo site) e entra
    no mundo como um jogador comum, por WebSocket local — o servidor valida tudo igual (movimento, golpes, loja, leilão...).
    O "cérebro" de cada bot faz o papel do cliente: anda, caça monstros do seu nível, usa habilidades, bebe poções, junta
@@ -25,8 +26,9 @@ function wsClient() {
 }
 
 const LIFE_MS = 2 * 3600_000;        // 2 horas (cada bot, contando da entrada dele)
-const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os 6 bots entram um a cada 5 minutos
-const MAX_SQUADS = 6;                // 6 GMs × 6 bots = 36
+const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots entram um a cada 5 minutos
+const MAX_SQUADS = 6;                // 6 GMs × 10 bots = 60
+const PER = 10;                      // v3.1.1: bots por esquadrão (antes 6)
 const TICK = 200;
 const SPEED = 6.4;                   // m/s a pé (o servidor aceita até 14)
 const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]));
@@ -468,7 +470,7 @@ class Squad {
 
 /* contas dos bots: uma por (personagem GM, classe) — ficam no banco e o bot continua evoluindo nas próximas vezes */
 async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: number): Promise<{ acc: { id: number; username: string }; charId: string }> {
-  const username = `#bot_${gmChar}_${cls}`;
+  const username = slot < 6 ? `#bot_${gmChar}_${cls}` : `#bot_${gmChar}_${cls}_${slot}`;   // v3.1.1: do 7º ao 10º bot, contas novas (a classe se repete)
   let r = await pool.query("select id,username from accounts where username=$1", [username]);
   if (!r.rows[0]) { await pool.query("insert into accounts(username,pass_hash) values($1,$2) on conflict do nothing", [username, bcrypt.hashSync(crypto.randomBytes(24).toString("hex"), 8)]); r = await pool.query("select id,username from accounts where username=$1", [username]); }
   const acc = r.rows[0];
@@ -497,13 +499,16 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
     c = R.newChar(cls, name, fem, lk); c.nmOk = 1; break;
   }
   if (!c) throw new Error("sem nome livre");
-  await saveChar(acc.id, c);
+  for (let t = 0; ; t++) {   // v3.1.1: dois esquadrões lançados juntos podem escolher o mesmo nome no mesmo instante — tenta outro
+    try { await saveChar(acc.id, c); break; }
+    catch (e: any) { if (t >= 4 || !/characters_name_lower/.test(String(e && e.message))) throw e; const [base] = NAMES[Math.floor(Math.random() * NAMES.length)]; c.name = base.split(" ")[0] + " " + ["II", "III", "do Norte", "do Sul", "Jr"][(t + Math.floor(Math.random() * 5)) % 5]; }
+  }
   return { acc, charId: c.id };
 }
 
 export class BotManager {
   port = 0; squads = new Map<string, Squad>();
-  status(gmChar: string) { const q = this.squads.get(gmChar); let total = 0; for (const s of this.squads.values()) total += s.bots.length; return { on: q ? 1 : 0, n: q ? q.bots.length : 0, pend: q ? q.pend : 0, next: q && q.pend ? Math.max(0, q.nextAt - Date.now()) : 0, left: q ? Math.max(0, q.until - Date.now()) : 0, total, squads: this.squads.size, max: MAX_SQUADS * 6, names: q ? q.bots.map((b) => (b.c ? `${b.c.name} (${b.c.cls}, Nv ${b.c.level}${b.c.nat ? ", " + R.NATIONS[b.c.nat].n : ""})` : "...")) : [] }; }
+  status(gmChar: string) { const q = this.squads.get(gmChar); let total = 0; for (const s of this.squads.values()) total += s.bots.length; return { on: q ? 1 : 0, n: q ? q.bots.length : 0, pend: q ? q.pend : 0, next: q && q.pend ? Math.max(0, q.nextAt - Date.now()) : 0, left: q ? Math.max(0, q.until - Date.now()) : 0, total, squads: this.squads.size, max: MAX_SQUADS * PER, names: q ? q.bots.map((b) => (b.c ? `${b.c.name} (${b.c.cls}, Nv ${b.c.level}${b.c.nat ? ", " + R.NATIONS[b.c.nat].n : ""})` : "...")) : [] }; }
   /** entra um bot do plano; o bot sai sozinho em at + 2 h */
   private async join(sq: Squad, p: Plan): Promise<boolean> {
     if (sq.stopped) return false;
@@ -527,12 +532,12 @@ export class BotManager {
   async launch(gmChar: string, gmName: string): Promise<string> {
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
     if (this.squads.has(gmChar)) return "🤖 Seus bots já estão no jogo.";
-    if (this.squads.size >= MAX_SQUADS) return `🤖 Limite de ${MAX_SQUADS * 6} bots no jogo (${MAX_SQUADS} GMs).`;
+    if (this.squads.size >= MAX_SQUADS) return `🤖 Limite de ${MAX_SQUADS * PER} bots no jogo (${MAX_SQUADS} GMs).`;
     const sq = new Squad(this, gmChar, gmName); this.squads.set(gmChar, sq);
     sq.idx = [...this.squads.keys()].indexOf(gmChar);
     // ordem embaralhada e um bot a cada 5 minutos (não fazem tudo ao mesmo tempo)
-    const now = Date.now(), cls = ACTIVE().slice(0, 6);
-    sq.plan = cls.map((c, i) => ({ c, i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: now + k * GAP_MS }));
+    const now = Date.now(), cls = ACTIVE();
+    sq.plan = Array.from({ length: PER }, (_, i) => ({ c: cls[i % cls.length], i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: now + k * GAP_MS }));
     if (!(await this.join(sq, sq.plan[0]))) { sq.stop("falha"); return "🤖 Não foi possível lançar os bots agora."; }
     this.schedule(sq, sq.plan.slice(1)); sq.save();
     console.log(`[bots] ${gmName} lançou os bots (1 agora, ${sq.plan.length - 1} a cada ${GAP_MS / 60000} min)`);
@@ -554,6 +559,7 @@ export class BotManager {
   }
   stop(gmChar: string, why = "GM") { const q = this.squads.get(gmChar); if (q) q.stop(why); }
   /** v2.6.3: de qual GM é o bot (nome do GM) */
+  has(gmChar: string) { return this.squads.has(String(gmChar)); }
   isBotSid(sid: string) { for (const q of this.squads.values()) if (q.bots.some((b) => b.sid === sid)) return true; return false; }
   ownerOf(charId: string) { for (const q of this.squads.values()) if (q.bots.some((b) => b.charId === charId)) return q.gmName; return ""; }
   stopAll(why = "servidor") { for (const q of [...this.squads.values()]) q.stop(why); }
