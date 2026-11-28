@@ -36,6 +36,11 @@ export class Monster extends Schema {
   inst = 0;
   st = 0;          // estados: 1 atordoado • 2 imobilizado • 4 levantado
 }
+/** v3.2.6: o monstro simulado é um objeto comum (sem Schema). Ele não vai pelo estado sincronizado (as posições saem pela mensagem "mo"),
+    mas como herdava de Schema cada leitura/escrita de x, z, hp... passava pelos getters/setters de sincronização — ~12% da CPU do servidor. */
+export class MonsterData {
+  id = 0; type = ""; lvl = 1; hp = 1; maxHp = 1; x = 0; z = 0; rot = 0; alive = true; inst = 0; st = 0;
+}
 defineTypes(Monster, {
   id: "uint32", type: "string", lvl: "uint8", hp: "float32", maxHp: "float32",
   x: "float32", z: "float32", rot: "float32", alive: "boolean", inst: "uint16", st: "uint8"

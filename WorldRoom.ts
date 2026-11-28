@@ -118,19 +118,28 @@ export class WorldRoom extends Room<WorldState> {
   /* v1.68: cada jogador recebe só os monstros perto dele (10x por segundo, só o que mudou). Formato compacto:
      f = entrou na visão [id, tipo, nível, vidaMáx, instância, x*10, z*10, giro*40, vida, vivo, estado]; u = mudou [id, x*10, z*10, giro*40, vida, vivo, estado]; r = saiu da visão [id] */
   private sendMonsters() {
-    const VR = ACTIVE_R;
+    /* v3.2.6: monstros agrupados em quadrados de 64 m uma vez por envio; cada jogador só olha os 9 quadrados em volta
+       (antes cada um dos ~70 jogadores/bots percorria os ~1.500 monstros a cada 100 ms). A "assinatura" de cada monstro também é feita uma vez só. */
+    const VR = ACTIVE_R, C = 64, cells = new Map<number, any[]>(), key = (i: number, cx: number, cz: number) => (i * 4096 + cx + 2048) * 4096 + cz + 2048;
+    for (const sim of this.sim.list) { const m = sim.m, k = key(m.inst || 0, Math.floor(m.x / C), Math.floor(m.z / C)); const c = cells.get(k); if (c) c.push(sim); else cells.set(k, [sim]); }
+    const memo = new Map<any, any[]>();
+    const info = (m: any) => { let o = memo.get(m); if (!o) { const x = Math.round(m.x * 10), z = Math.round(m.z * 10), r = Math.round(m.rot * 40), hp = Math.round(m.hp * 10) / 10, al = m.alive ? 1 : 0, st = m.st || 0;
+      o = [x + "," + z + "," + r + "," + hp + "," + al + "," + st + "," + m.lvl + "," + m.maxHp, x, z, r, hp, al, st]; memo.set(m, o); } return o; };
     for (const s of this.sess.values()) {
       const p = this.state.players.get(s.client.sessionId); if (!p) continue;
+      const px = p.x, pz = p.z, pi = p.inst || 0, cx = Math.floor(px / C), cz = Math.floor(pz / C);
       const mv = s.mv || (s.mv = new Map()), f: any[] = [], u: any[] = [], seen = new Set<number>();
-      for (const sim of this.sim.list) {
-        const m = sim.m; if ((m.inst || 0) !== (p.inst || 0) || Math.abs(m.x - p.x) > VR || Math.abs(m.z - p.z) > VR) continue;
-        seen.add(m.id);
-        const x = Math.round(m.x * 10), z = Math.round(m.z * 10), r = Math.round(m.rot * 40), hp = Math.round(m.hp * 10) / 10, al = m.alive ? 1 : 0, st = m.st || 0;
-        const sig = x + "," + z + "," + r + "," + hp + "," + al + "," + st + "," + m.lvl + "," + m.maxHp, old = mv.get(m.id);
-        if (old === sig) continue;
-        if (old === undefined || !old.endsWith("," + m.lvl + "," + m.maxHp)) f.push([m.id, m.type, m.lvl, m.maxHp, m.inst || 0, x, z, r, hp, al, st]);
-        else u.push([m.id, x, z, r, hp, al, st]);
-        mv.set(m.id, sig);
+      for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
+        const L = cells.get(key(pi, cx + ox, cz + oz)); if (!L) continue;
+        for (const sim of L) {
+          const m = sim.m; if (Math.abs(m.x - px) > VR || Math.abs(m.z - pz) > VR) continue;
+          seen.add(m.id);
+          const o = info(m), sig = o[0], old = mv.get(m.id);
+          if (old === sig) continue;
+          if (old === undefined || !old.endsWith("," + m.lvl + "," + m.maxHp)) f.push([m.id, m.type, m.lvl, m.maxHp, m.inst || 0, o[1], o[2], o[3], o[4], o[5], o[6]]);
+          else u.push([m.id, o[1], o[2], o[3], o[4], o[5], o[6]]);
+          mv.set(m.id, sig);
+        }
       }
       const rm: number[] = []; for (const id of mv.keys()) if (!seen.has(id)) { rm.push(id); mv.delete(id); }
       if (f.length || u.length || rm.length) s.client.send("mo", rm.length ? { f, u, r: rm } : { f, u });

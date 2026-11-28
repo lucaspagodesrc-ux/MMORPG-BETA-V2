@@ -437,3 +437,17 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 ## 55. XP técnica menor (v3.2.5)
 - `R.TXP_HIT = 0.2`: cada golpe de habilidade em monstro ou no fantoche soma 0,2% (antes 0,5%). Agora são 500 golpes por ponto de habilidade, em vez de 200.
 - Textos de ajuda (barra e janela de habilidades) e tradução em inglês atualizados.
+
+## 56. Servidor 3× mais leve com muitos bots (v3.2.6)
+- Relato: "travando muito na Vila da Maré". Sozinho, o cliente na Maré roda igual a Aurora e Solara.
+- Com 70 bots no servidor local, o ciclo médio era ~18–20 ms, com picos de 40–72 ms (orçamento de 50 ms). Na VPS pode ser pior, e isso aparece como travadas para todos.
+- Perfil de CPU:
+  - 12% eram leituras de campos sincronizados (getters do Schema).
+  - 33% `monsters.update`: cada monstro acordado percorria os 71 jogadores lendo `p.x`, `p.inst`, `p.dead` e calculando `safe()`.
+  - 14% `sendMonsters`: cada sessão percorria os ~1.500 monstros a cada 100 ms.
+- Correções:
+  1. `MonsterData` (objeto comum) no lugar de `Monster extends Schema` na simulação, já que os monstros não vão pelo estado.
+  2. `monsters.update` tira um retrato dos jogadores uma vez por ciclo e só considera quem está dentro do raio de aggro.
+  3. `sendMonsters` agrupa os monstros em quadrados de 64 m uma vez por envio, cada sessão olha só os 9 em volta, e a assinatura de cada monstro é calculada uma vez.
+- Resultado (70 bots + GM): ciclo médio de ~6 ms, picos de 12–18 ms. O maior intervalo entre atualizações de monstros caiu de 260–330 ms para ~180 ms.
+- Aggro conferido: GM no spot dos caranguejos levou 123 ataques em 15 s.

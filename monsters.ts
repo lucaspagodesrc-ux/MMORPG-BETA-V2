@@ -1,6 +1,6 @@
 // Simulação dos monstros no servidor: movimento, perseguição, ataques, vida e renascimento.
 // Os dados (tipos, zonas, vida, ataque…) vêm de rules.js — os mesmos que o navegador usa para desenhar.
-import { Monster, WorldState } from "./schema";
+import { MonsterData as Monster, WorldState } from "./schema";
 import { findPath } from "./nav";
 const R: any = require("./rules.js");
 const MT: Record<string, any> = R.MT, ZONES: any[] = R.ZONES;
@@ -195,7 +195,10 @@ export class MonsterSim {
     const now = Date.now(), players = this.state.players;
     /* v1.68: monstro sem nenhum jogador por perto (fora do que dá para ver na tela, mesmo com o zoom todo aberto) fica parado: não anda nem gasta tráfego */
     for (const [k, d] of this.decoys) if (now >= d.until) this.decoys.delete(k);
-    const near: { x: number; z: number; i: number }[] = []; players.forEach((p) => near.push({ x: p.x, z: p.z, i: p.inst || 0 }));
+    /* v3.2.6: retrato dos jogadores UMA vez por ciclo (objetos comuns). Antes cada monstro acordado percorria todos os jogadores lendo
+       os campos sincronizados (p.x, p.inst, p.dead…) e calculando safe() — com 70 bots eram ~70 mil leituras pesadas por ciclo. */
+    const near: { id: string; x: number; z: number; i: number; dead: boolean; sf: boolean; cx: number }[] = [], pm = new Map<string, any>();
+    players.forEach((p, id) => { const o = { id, x: p.x, z: p.z, i: p.inst || 0, dead: !!p.dead, sf: safe(p.x, p.z), cx: cxOf(p.x) }; near.push(o); pm.set(id, o); });
     const awake = (m: Monster, inst: number) => { for (const q of near) if (q.i === inst && Math.abs(q.x - m.x) < ACTIVE_R && Math.abs(q.z - m.z) < ACTIVE_R) return true; return false; };
     for (const s of this.list) {
       const { m, T } = s;
@@ -219,14 +222,15 @@ export class MonsterSim {
       if (stunned) continue;                    // atordoado/levantado: não anda nem ataca
       if (!s.aggro && !s.returning && !awake(m, s.inst)) continue;   // ninguém por perto: parado
       let tgt: { id: string; x: number; z: number } | null = null, best = Infinity;
-      players.forEach((p, id) => {
-        if (p.dead || p.inst !== s.inst || safe(p.x, p.z) || cxOf(p.x) !== cxOf(m.x)) return;
-        if ((this.hidden.get(id) || 0) > now || this.noAggro.has(id)) return;
-        const d = Math.hypot(p.x - m.x, p.z - m.z);
-        if (d < best) { best = d; tgt = { id, x: p.x, z: p.z }; }
-      });
+      { const mcx = cxOf(m.x), si = s.inst || 0, AG = T.aggro + 1;
+        for (const p of near) {
+          if (p.dead || p.i !== si || p.cx !== mcx || Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.sf) continue;   // só quem está perto o bastante para chamar a atenção
+          const id = p.id; if ((this.hidden.get(id) || 0) > now || this.noAggro.has(id)) continue;
+          const d = Math.hypot(p.x - m.x, p.z - m.z);
+          if (d < best) { best = d; tgt = { id, x: p.x, z: p.z }; }
+        } }
       let cur: { id: string; x: number; z: number } | null = null;
-      if (s.aggro) { const p = players.get(s.aggro); if (p && !p.dead && p.inst === s.inst && !safe(p.x, p.z) && cxOf(p.x) === cxOf(m.x) && !((this.hidden.get(s.aggro) || 0) > now) && !this.noAggro.has(s.aggro)) cur = { id: s.aggro, x: p.x, z: p.z }; }
+      if (s.aggro) { const p = pm.get(s.aggro); if (p && !p.dead && p.i === (s.inst || 0) && !p.sf && p.cx === cxOf(m.x) && !((this.hidden.get(s.aggro) || 0) > now) && !this.noAggro.has(s.aggro)) cur = { id: s.aggro, x: p.x, z: p.z }; }
       const dS = Math.hypot(m.x - s.sx, m.z - s.sz);
       if (!s.aggro && !s.returning && tgt && best < T.aggro) { s.aggro = (tgt as any).id; cur = tgt; }
       if (s.aggro && (!cur || dS > T.leash)) { s.aggro = null; s.returning = true; cur = null; }
