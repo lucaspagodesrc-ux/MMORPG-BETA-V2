@@ -30,6 +30,7 @@ const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots 
 const MAX_SQUADS = 6;                // 6 GMs × 10 bots = 60
 const PER = 10;                      // v3.1.1: bots por esquadrão (antes 6)
 const TICK = 200;
+const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20)
 const SPEED = 6.4;                   // m/s a pé (o servidor aceita até 14)
 const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]));
 
@@ -73,7 +74,7 @@ class Bot {
   cd: number[] = Array(9).fill(0); actUntil = 0; skUntil = 0; nextAtk = 0; potAt = 0; buffUntil: number[] = Array(9).fill(0);
   mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
-  pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = Date.now() + (process.env.BOT_TEST ? rnd(20, 40) * 1000 : rnd(8, 25) * 60_000); nextWar = 0;
+  pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -106,8 +107,8 @@ class Bot {
       else if (m.st === "end") { this.pv = ""; this.foe = ""; this.full(); }
     });
     room.onMessage("arena", (m: any) => {
-      if (m.st === "in") { this.pv = "arena"; this.pvAt = Date.now() + (m.ms || 5000); this.pos = { x: m.x, z: m.z }; this.full(); this.arenaUntil = Date.now() + rnd(3, 7) * 60_000; }
-      else if (m.st === "out") { this.pv = ""; this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); this.nextArena = Date.now() + rnd(25, 50) * 60_000; }
+      if (m.st === "in") { this.pv = "arena"; this.pvAt = Date.now() + (m.ms || 5000); this.pos = { x: m.x, z: m.z }; this.full(); this.arenaUntil = Date.now() + 90 * 60_000; }   // v3.1.3: fica enquanto houver jogador (sai 30 s depois do último)
+      else if (m.st === "out") { this.pv = ""; this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); this.nextArena = Date.now() + rnd(30, 60) * 1000; }   // caiu/saiu: volta em 30–60 s se ainda houver jogador
       else if (m.st === "dead") { this.dead = true; this.deadAt = Date.now(); }
       else if (m.st === "resp") { this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); }
     });
@@ -188,9 +189,10 @@ class Bot {
   junk(): { sell: number[]; auction: number[] } {
     const c = this.c, sell: number[] = [], auction: number[] = [], base = this.power(c);
     (c.inv || []).forEach((it: any, i: number) => {
-      if (!it || it.bd) return;
+      if (!it || (it.bd && it.k !== "eq")) return;
       if (it.k === "eq") { if (this.usable(it)) { const k = R.eqKey(c, it), p = this.power({ ...c, eq: { ...c.eq, [k]: it } }); if (p > base * 1.01) return; }
-        if ((it.rar || 0) >= 2 || (it.plus || 0) >= 3) auction.push(i); else sell.push(i); }
+        if (it.bd) sell.push(i);   // v3.1.3: pacote do Noel antigo (vinculado): não serve mais -> vende (libera a mochila)
+        else if ((it.rar || 0) >= 2 || (it.plus || 0) >= 3) auction.push(i); else sell.push(i); }
     });
     if (this.freeSlots() < 4) (c.inv || []).forEach((it: any, i: number) => { if (it && it.k === "mat" && !(R.MATS[it.id] && R.MATS[it.id].gem) && it.id !== "ferro" && it.id !== "essencia" && R.sellPrice(it) < 200) sell.push(i); });
     return { sell, auction };
@@ -269,8 +271,13 @@ class Bot {
     if (now > this.nextTown || this.freeSlots() <= 3 || (this.potCount("hp") < 3 && c.gold >= 150)) { this.planTown(now); if (this.tasks.length) return; }
     // 2) nação (Nv 50): metade do esquadrão em cada nação
     if (!c.nat && c.level >= R.NAT_LV) { const n = this.nearestNpc("nacao") || this.nearestNpc("nacao", 0); if (n) { this.task(n, () => this.act({ t: "nation", n: this.nat, npc: n.id }), "nação"); return; } }
-    // 3) Arena PK de vez em quando
-    if (c.level >= R.ARENA.minLv && now > this.nextArena && this.hp > d.maxHp * 0.9 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena */ const n = this.nearestNpc("arena", reg); if (n) { this.nextArena = now + 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
+    // 2b) v3.1.3: evento do Noel — pega o pacote do maior nível liberado (e vende o antigo quando o novo for melhor)
+    if (R.evtOn() && now > this.evtAt) { const got = (c.evt && c.evt.got) || {}, L = [...R.EVT.lvs].reverse().find((l: number) => c.level >= l);
+      if (L && !got[L]) { this.evtAt = now + 90_000; const n = R.NPCS.find((x: any) => x.id === "evento");
+        if (n && this.freeSlots() >= 10) { this.task(n, () => this.act({ t: "evclaim", lv: L, npc: n.id }), "pacote do Noel Nv " + L); return; }
+        if (n) { this.planTown(now); if (this.tasks.length) return; } } }
+    // 3) Arena PK quando um jogador de verdade estiver lá
+    if (c.level >= BOT_ARENA_LV && now > this.nextArena && this.hp > d.maxHp * 0.6 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena • v3.1.3: Nv 50, vai na hora, de qualquer mapa (Mestre da Arena mais perto ou o de Aurora) */ const n = this.nearestNpc("arena", reg) || this.nearestNpc("arena", 0); if (n) { this.nextArena = now + 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
     // 4) Cidade das Máquinas (guerra) para quem tem nação e Nv 130
     if (c.nat && c.level >= R.WAR.minLv) { if (now > this.nextWar) { this.nextWar = now + rnd(20, 40) * 60_000; this.mode = Math.random() < 0.55 ? "war" : "hunt"; }
       if (this.mode === "war") { if (!this.travel(-900, now)) { this.zone = null; return; } if (!this.zone || this.zone.reg !== -900) this.zone = this.pickZone(-900); this.prefT = ""; this.hunt(now); return; } }

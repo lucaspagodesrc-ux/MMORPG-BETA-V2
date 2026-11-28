@@ -338,3 +338,14 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - `BOTS.launch(gm, nome, together)`: com `together`, todo o plano fica com `at = agora`, então não há espera de 5 minutos. Só o "Lançar todos" usa isso; o "Lançar bots" de um GM continua 1 agora e o resto a cada 5 minutos.
 - Os bots atrasados ou juntos entram 1 por segundo em cada esquadrão (antes 2,5 s), com os 6 esquadrões em paralelo. Os 60 ficam prontos em ~10 s, sem travar o servidor.
 - Teste local: 60 bots no mundo em menos de 25 s, nenhuma falha, tick médio de 11,7 ms (máx. 37,5 ms).
+
+## 46. Bots na Arena PK e pacote do Noel (v3.1.3)
+- **Arena PK:** o bot vai quando há um jogador de verdade lá dentro.
+  - Nível mínimo dos bots é 50 (`BOT_ARENA_LV`); o jogador continua entrando no 20.
+  - Sem espera inicial (antes 8–25 min) e saindo de qualquer mapa: usa o Mestre da Arena da região ou, se não houver, o de Aurora, viajando pelos portais.
+  - Fica até 30 s depois que o último jogador sai (antes ficava só 3–7 min).
+  - Se cai ou sai, volta em 30–60 s (antes 25–50 min).
+- **Pacote do Noel** (enquanto `evtOn()`): o bot vai ao Noel e pega o pacote do **maior nível liberado** (`evclaim`), precisando de 10 espaços livres; sem espaço, vai à cidade vender antes.
+  - Os itens são equipados pela lógica normal de "item melhor".
+  - Peças vinculadas que não servem mais (pacote antigo) agora são vendidas (valem 0) para não lotar a mochila. Nunca vão para o leilão.
+- Teste local (bots no Nv 60, GM entrou na arena): 14 bots na arena após 1 min, e 36 de 60 já tinham pegado o pacote do Nv 60 em ~2 min.
