@@ -312,3 +312,15 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - Também desliga monstros de calabouço (`DGV`) que continuarem ligados fora do calabouço.
 - Cada caso fica registrado no console com o prefixo `[fantasma]`, para descobrir a causa se acontecer de novo.
 - Teste: um demônio criado à mão na origem sumiu em 2 s, e os 1.504 monstros vivos continuaram ligados.
+
+## 43. Mais NPCs e todos os guardas em imagem (v3.1.0)
+- **7 NPCs novos em imagem:** `arauto_s` (Arauto de Solara), `astrid`, `bjorn`, `mercador3` (Frida), `arena_s` (Kalila), `ferreiro_gelo` (Ragnar) e `guarda_gelo` (Vigia das Cidadelas).
+- `skadi.jpe` veio idêntico ao `bjorn.jpe` (mesmo arquivo), então a Skadi continua em 3D.
+- **15 guardas em imagem:** `gd_<região><tipo>`, região a/s/n/v/m e tipo 1 lança e escudo, 2 duas espadas, 3 arco.
+  - Os 40 guardas dos portões agora ficam **parados**: entram no mesmo mesh dos NPCs em imagem, os tipos se alternam e cada um tem colisão de 0,45 m.
+  - `nimpBuild()` passou a rodar depois do bloco dos guardas.
+  - A Vila da Maré (`p`) continua sem guardas.
+- **Tamanho:** os novos usam a mesma escala das imagens originais, 0,00375 m por pixel da imagem 1024×1024. É a média dos 33 NPCs que já estavam no jogo, então quem é desenhado maior na imagem fica maior no jogo (a lança e o chapéu contam).
+  - Resultado: guardas com 2,6–3,1 m, Ragnar 2,45 m, Astrid 2,87 m. O jogador tem ~2,95 m com o equipamento.
+- **Atlas:** um só, `npc_atlas_2.webp` (2048×2048, 855 KB, 124 px por metro) com as 55 figuras. O `npc_atlas_1` foi removido.
+  - Scripts no scratchpad `npcimg/`: `key2.py` (recorte das novas) e `atlas2.py` (atlas + escala).
