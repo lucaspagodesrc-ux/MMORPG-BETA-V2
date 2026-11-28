@@ -527,9 +527,9 @@ export class BotManager {
       if (sq.stopped) return; const ok = await this.join(sq, p); if (!ok) p.at = 0;   // não conseguiu: não tenta de novo depois
       sq.pend = Math.max(0, sq.pend - 1); sq.nextAt = list[k + 1] ? Math.max(Date.now(), list[k + 1].at) : 0; sq.save();
       if (!sq.bots.length && !sq.pend) sq.stop("sem bots");
-    }, Math.max(0, p.at - now) + k * 2500 * (p.at <= now ? 1 : 0))));
+    }, Math.max(0, p.at - now) + k * 1000 * (p.at <= now ? 1 : 0))));   // atrasados/juntos: 1 por segundo (60 de uma vez travariam o servidor)
   }
-  async launch(gmChar: string, gmName: string): Promise<string> {
+  async launch(gmChar: string, gmName: string, together = false): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
     if (this.squads.has(gmChar)) return "🤖 Seus bots já estão no jogo.";
     if (this.squads.size >= MAX_SQUADS) return `🤖 Limite de ${MAX_SQUADS * PER} bots no jogo (${MAX_SQUADS} GMs).`;
@@ -537,7 +537,7 @@ export class BotManager {
     sq.idx = [...this.squads.keys()].indexOf(gmChar);
     // ordem embaralhada e um bot a cada 5 minutos (não fazem tudo ao mesmo tempo)
     const now = Date.now(), cls = ACTIVE();
-    sq.plan = Array.from({ length: PER }, (_, i) => ({ c: cls[i % cls.length], i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: now + k * GAP_MS }));
+    sq.plan = Array.from({ length: PER }, (_, i) => ({ c: cls[i % cls.length], i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: together ? now : now + k * GAP_MS }));
     if (!(await this.join(sq, sq.plan[0]))) { sq.stop("falha"); return "🤖 Não foi possível lançar os bots agora."; }
     this.schedule(sq, sq.plan.slice(1)); sq.save();
     console.log(`[bots] ${gmName} lançou os bots (1 agora, ${sq.plan.length - 1} a cada ${GAP_MS / 60000} min)`);

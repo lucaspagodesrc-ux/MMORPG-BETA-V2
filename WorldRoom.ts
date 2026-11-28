@@ -964,8 +964,8 @@ export class WorldRoom extends Room<WorldState> {
         (async () => {
           const r = await pool.query("select id, name from characters where account_id=$1 and coalesce((data->>'gm')::int,0)=1 order by id", [s.acc.id]);
           let ok = 0, ja = 0; const err: string[] = [];
-          for (const row of r.rows) { const id = String(row.id); if (BOTS.has(id)) { ja++; continue; } const t = await BOTS.launch(id, row.name || "GM"); if (BOTS.has(id)) ok++; else err.push(t); }
-          this.sysTo(s, `🤖 Esquadrões lançados: ${ok}${ja ? ` (${ja} já estavam no jogo)` : ""}. Em cada um, 1 bot entra agora e os outros 9 um a cada 5 minutos.${err.length ? ` (${err.length} não ${err.length > 1 ? "puderam" : "pôde"}: ${err[0].replace(/^🤖 /, "")})` : ""}`);
+          for (const row of r.rows) { const id = String(row.id); if (BOTS.has(id)) { ja++; continue; } const t = await BOTS.launch(id, row.name || "GM", true); if (BOTS.has(id)) ok++; else err.push(t); }
+          this.sysTo(s, `🤖 Esquadrões lançados: ${ok}${ja ? ` (${ja} já estavam no jogo)` : ""}. Os bots estão entrando todos juntos (leva uns 10 segundos).${err.length ? ` (${err.length} não ${err.length > 1 ? "puderam" : "pôde"}: ${err[0].replace(/^🤖 /, "")})` : ""}`);
           if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
         })().catch((e) => { console.error("[bots] lançar todos", e); }); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
       if (op === "off") { BOTS.stop(s.charId, "GM"); this.sysTo(s, "🤖 Seus bots saíram do mundo."); }

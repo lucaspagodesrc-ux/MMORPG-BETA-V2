@@ -333,3 +333,8 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Em cada esquadrão, 1 bot entra na hora e os outros 9 a cada 5 minutos, então os 60 estão no jogo em ~45 min.
 - Nomes: se dois esquadrões escolhem o mesmo nome ao mesmo tempo (`characters_name_lower`), o bot tenta outro nome, até 5 vezes.
 - Teste local (bots entrando a cada 20 s): 60 clientes no mundo. O tick do servidor subiu para ~15 ms em média (máx. 60 ms) com os 60 bots, contra um orçamento de 50 ms.
+
+## 45. "Lançar todos" coloca os bots juntos (v3.1.2)
+- `BOTS.launch(gm, nome, together)`: com `together`, todo o plano fica com `at = agora`, então não há espera de 5 minutos. Só o "Lançar todos" usa isso; o "Lançar bots" de um GM continua 1 agora e o resto a cada 5 minutos.
+- Os bots atrasados ou juntos entram 1 por segundo em cada esquadrão (antes 2,5 s), com os 6 esquadrões em paralelo. Os 60 ficam prontos em ~10 s, sem travar o servidor.
+- Teste local: 60 bots no mundo em menos de 25 s, nenhuma falha, tick médio de 11,7 ms (máx. 37,5 ms).
