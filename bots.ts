@@ -30,7 +30,7 @@ const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots 
 const MAX_SQUADS = 6;                // 6 GMs × 10 bots = 60
 const PER = 10;                      // v3.1.1: bots por esquadrão (antes 6)
 const TICK = 200;
-const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20)
+const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20) • v3.1.4: e precisa ter nação
 const SPEED = 6.4;                   // m/s a pé (o servidor aceita até 14)
 const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]));
 
@@ -277,7 +277,7 @@ class Bot {
         if (n && this.freeSlots() >= 10) { this.task(n, () => this.act({ t: "evclaim", lv: L, npc: n.id }), "pacote do Noel Nv " + L); return; }
         if (n) { this.planTown(now); if (this.tasks.length) return; } } }
     // 3) Arena PK quando um jogador de verdade estiver lá
-    if (c.level >= BOT_ARENA_LV && now > this.nextArena && this.hp > d.maxHp * 0.6 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena • v3.1.3: Nv 50, vai na hora, de qualquer mapa (Mestre da Arena mais perto ou o de Aurora) */ const n = this.nearestNpc("arena", reg) || this.nearestNpc("arena", 0); if (n) { this.nextArena = now + 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
+    if (c.level >= BOT_ARENA_LV && c.nat && now > this.nextArena && this.hp > d.maxHp * 0.6 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena • v3.1.3: Nv 50, vai na hora, de qualquer mapa (Mestre da Arena mais perto ou o de Aurora) */ const n = this.nearestNpc("arena", reg) || this.nearestNpc("arena", 0); if (n) { this.nextArena = now + 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
     // 4) Cidade das Máquinas (guerra) para quem tem nação e Nv 130
     if (c.nat && c.level >= R.WAR.minLv) { if (now > this.nextWar) { this.nextWar = now + rnd(20, 40) * 60_000; this.mode = Math.random() < 0.55 ? "war" : "hunt"; }
       if (this.mode === "war") { if (!this.travel(-900, now)) { this.zone = null; return; } if (!this.zone || this.zone.reg !== -900) this.zone = this.pickZone(-900); this.prefT = ""; this.hunt(now); return; } }

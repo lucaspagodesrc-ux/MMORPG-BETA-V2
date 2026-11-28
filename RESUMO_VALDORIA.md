@@ -349,3 +349,4 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Os itens são equipados pela lógica normal de "item melhor".
   - Peças vinculadas que não servem mais (pacote antigo) agora são vendidas (valem 0) para não lotar a mochila. Nunca vão para o leilão.
 - Teste local (bots no Nv 60, GM entrou na arena): 14 bots na arena após 1 min, e 36 de 60 já tinham pegado o pacote do Nv 60 em ~2 min.
+- v3.1.4: para ir à Arena PK, o bot também precisa ter jurado lealdade a uma nação (`c.nat`). Ele escolhe a nação ao chegar no Nv 50, e esse passo vem antes da arena na decisão.
