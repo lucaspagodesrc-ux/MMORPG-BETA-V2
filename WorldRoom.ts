@@ -501,7 +501,7 @@ export class WorldRoom extends Room<WorldState> {
       let q: any = (s.pv && s.pv.mode && m?.pid) ? this.pvp.target(s, String(m.pid)) : this.sim.byId.get(Number(m?.tid));
       if (!q || !q.m.alive || (q.inst || 0) !== (p.inst || 0) || cx(q.m.x) !== cx(p.x) || Math.hypot(q.m.x - p.x, q.m.z - p.z) > lim + bodyR(q.bs || 1) * 1.2) q = null;
       if (q) { const dx = q.m.x - p.x, dz = q.m.z - p.z, d = Math.hypot(dx, dz) || 1, mv = Math.max(0, d - 1.4), ox = p.x, oz = p.z; p.x = clampX(p.x + (dx / d) * mv, p.x); p.z = clampZ(p.z + (dz / d) * mv, p.inst); this.dgClamp(p, ox, oz); s.tpAt = Date.now(); s.t = Date.now();
-        const mlt = (sk0.jmult || .9) * (R.SK_DMG[c.cls] || 1) * (1 + Math.min(1, Math.max(0, (rank - 1)) / 19));   // v3.2.7: ajuste de dano da classe this.later(260, () => this.hit(s, q, mlt, {})); }
+        const mlt = (sk0.jmult || .9) * (R.SK_DMG[c.cls] || 1) * (1 + Math.min(1, Math.max(0, (rank - 1)) / 19)); /* v3.2.7: ajuste de dano da classe */ this.later(260, () => this.hit(s, q, mlt, {})); }
       this.broadcast("fx", { by: s.client.sessionId, i, rc: 1, x: p.x, z: p.z }, { except: s.client });
       return;
     }

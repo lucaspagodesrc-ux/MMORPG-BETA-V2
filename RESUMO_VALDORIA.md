@@ -458,3 +458,5 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - O ataque básico não muda.
 - Exemplos no nível 1: Corte Rápido 2,00 → 2,80; Estrela Sombria 1,61 → 2,25; pulo do Manto 0,90 → 1,26.
 - Para outras classes, é só acrescentar a classe em `SK_DMG`.
+- **v3.2.8 (correção urgente):** a v3.2.7 derrubou o servidor. Um comentário `//` no meio de uma linha do `WorldRoom.ts` (pulo do Manto Fumaça) engoliu o resto da linha, e o tsx não compilava ("Expected ';'"), então o servidor não subia: "Failed to fetch" no login e multiplayer inativo. Trocado por `/* */`.
+  - **Regra:** antes de cada envio, rodar a checagem de sintaxe de todos os `.ts` (esbuild `transformSync`) e subir o servidor local.
