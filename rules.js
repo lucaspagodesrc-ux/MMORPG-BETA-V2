@@ -1477,7 +1477,7 @@ const GEMS = [
   { id: 'a_lhpl',  cat: 'a', g: 2, n: 'Gema do Cálice Vital',           o: 'Aumento do Limite de Absorção de HP',     k: 'lhpLim',   v: .2,  sc: 1, d: 'A cada golpe, recupera esse tanto de HP por monstro atingido. Só funciona com pelo menos 2% de Aumento de Absorção de HP.' },
   { id: 'a_lmpl',  cat: 'a', g: 1, n: 'Gema do Cálice Arcano',          o: 'Aumento do Limite de Absorção de MP',     k: 'lmpLim',   v: .15, sc: 1, d: 'A cada golpe, recupera esse tanto de MP por monstro atingido. Só funciona com pelo menos 2% de Aumento de Absorção de MP.' }];
 /** Teto da SOMA de cada bônus (todas as gemas equipadas) • GCAPL = teto por nível do personagem */
-const GCAP = { ampE: 45, ampM: 45, crit: 40, cdmg: 120, cmax: 20, pen: 30, drate: 25, eva: 12, lhp: 10, lmp: 6, rhp: 3, acc: 30, ignPen: 30, ignAcc: 30, ignRcrit: 30, ignRcdmg: 40, ignBlock: 25, rcrit: 30, rcdmg: 40, ramp: 40, lhpUp: 6, lmpUp: 3 };
+const GCAP = { ampE: 200, ampM: 200, crit: 40, cdmg: 120, cmax: 20, pen: 30, drate: 25, eva: 12, lhp: 10, lmp: 6, rhp: 3, acc: 30, ignPen: 30, ignAcc: 30, ignRcrit: 30, ignRcdmg: 40, ignBlock: 25, rcrit: 30, rcdmg: 40, ramp: 40, lhpUp: 6, lmpUp: 3 };
 const GCAPL = { hp: 20, mp: 15, def: 4, rdmg: 1.5, ignRdmg: 1.5, lhpLim: 1.2, lmpLim: .9 };
 const CRIT_CAP = 52;   // taxa crítica máxima base (%) — sobe com "Taxa Crítica Máxima", no máximo 95%
 const GEMD = {};
