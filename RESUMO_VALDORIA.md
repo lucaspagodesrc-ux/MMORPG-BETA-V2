@@ -451,3 +451,10 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   3. `sendMonsters` agrupa os monstros em quadrados de 64 m uma vez por envio, cada sessão olha só os 9 em volta, e a assinatura de cada monstro é calculada uma vez.
 - Resultado (70 bots + GM): ciclo médio de ~6 ms, picos de 12–18 ms. O maior intervalo entre atualizações de monstros caiu de 260–330 ms para ~180 ms.
 - Aggro conferido: GM no spot dos caranguejos levou 123 ataques em 15 s.
+
+## 57. Assassino +40% de dano nas habilidades (v3.2.7)
+- `SK_DMG = { assassino: 1.4 }` em `rules.js`. O `skStat()` agora envolve o antigo `skStat0()` e multiplica `mult` e `jmult` da classe. Vale para monstros e PvP, servidor e cliente, e a janela de habilidades já mostra o novo valor.
+- O pulo do Manto Fumaça (servidor, `sk0.jmult`) também recebe o ajuste.
+- O ataque básico não muda.
+- Exemplos no nível 1: Corte Rápido 2,00 → 2,80; Estrela Sombria 1,61 → 2,25; pulo do Manto 0,90 → 1,26.
+- Para outras classes, é só acrescentar a classe em `SK_DMG`.
