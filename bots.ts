@@ -67,6 +67,10 @@ const HUNT = (): any[] => HUNT0 || (HUNT0 = R.ZONES.filter((z: any) => !z.wb && 
 type Mon = { id: number; type: string; lvl: number; maxHp: number; inst: number; x: number; z: number; hp: number; alive: boolean };
 type Task = { x: number; z: number; r: number; reg: number; fn: () => void; why: string; best?: number; prog?: number };
 
+/* v3.2.x anti-vai-e-vem: registro de todos os bots ativos — a lotação do spot conta quem já ESCOLHEU o spot (mesmo viajando), não só quem está lá */
+const ALL = new Set<any>();
+const SPOT_UP = 3, SPOT_DOWN = 20;   // spot reserva (quando o da missão está cheio): monstros de até 20 níveis abaixo e até +3 acima do nível do bot
+
 class Bot {
   room: any = null; c: any = null; sid = ""; timer: any = null; alive = true;
   pos = { x: 0, z: 5 }; hp = 1; mp = 1; dead = false; deadAt = 0; lastT = Date.now(); rg = 0; lastCombat = 0;
@@ -75,7 +79,7 @@ class Bot {
   mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
-  stayUntil = 0; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };   // anti-vai-e-vem: tempo mínimo no spot • desempacar (campos que faltavam)
+  stayUntil = 0; fb = false; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };   // anti-vai-e-vem: tempo mínimo no spot • desempacar (campos que faltavam)
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -133,7 +137,7 @@ class Bot {
     if (n > 6) { this.alive = false; this.sq.lost(this); return; }
     setTimeout(() => { if (!this.alive || this.sq.stopped) return; this.start(this.sq.mgr.port).then(() => console.log(`[bots] ${this.c ? this.c.name : this.charId} voltou`)).catch(() => this.reconnect(n + 1)); }, 5000 * n);
   }
-  stop() { this.alive = false; if (this.timer) clearInterval(this.timer); this.timer = null; try { this.room && this.room.leave(); } catch {} this.room = null; }
+  stop() { ALL.delete(this); this.alive = false; if (this.timer) clearInterval(this.timer); this.timer = null; try { this.room && this.room.leave(); } catch {} this.room = null; }
   send(t: string, m?: any) { if (this.room) try { this.room.send(t, m); } catch {} }
   act(m: any) { const now = Date.now(); if (now - this.lastAct < 450) return false; this.lastAct = now; this.send("a", m); return true; }
   full() { const d = this.D(); this.hp = d.maxHp; this.mp = d.maxMp; }
@@ -221,6 +225,7 @@ class Bot {
   tick() {
     const now = Date.now(), dt = Math.min(1, (now - this.lastT) / 1000); this.lastT = now;
     if (!this.c || !this.room) return;
+    ALL.add(this);
     if (now > this.until) { this.stop(); this.sq.lost(this); return; }   // v2.6.1: cada bot sai 2 h depois de entrar
     const me = this.me();
     if (me && hyp(me, this.pos) > 5) { this.pos.x = me.x; this.pos.z = me.z; }   // teleporte (portal, retorno, renascer, avanço)
@@ -306,7 +311,7 @@ class Bot {
     if (this.questWork(now)) return;
     // 6) caçar: o alvo da missão ativa ou o spot que dá mais XP sem estar lotado (2+ jogadores → próximo spot)
     // anti-vai-e-vem: só reavalia o spot depois do tempo mínimo (stayUntil) e com intervalo sorteado, para o esquadrão não trocar de spot todo junto
-    if (!this.zone || (now > this.zoneAt && now > this.stayUntil)) { const z = this.chooseZone(); if (z !== this.zone) { this.zone = z; this.wander = null; this.tgt = null; this.stayUntil = now + rnd(8, 15) * 60_000; if (z) this.log("spot:", z.t, "reg", z.reg, this.prefT ? "(missão)" : "(XP)"); } this.zoneAt = now + rnd(15, 30) * 1000; }
+    if (!this.zone || (now > this.zoneAt && now > this.stayUntil)) { const z = this.chooseZone(); if (z !== this.zone) { this.zone = z; this.wander = null; this.tgt = null; this.stayUntil = now + (this.fb ? rnd(4, 7) : rnd(8, 15)) * 60_000; if (z) this.log("spot:", z.t, "reg", z.reg, this.prefT ? "(missão)" : this.fb ? "(reserva: spot da missão cheio)" : "(XP)"); } this.zoneAt = now + rnd(15, 30) * 1000; }
     if (!this.zone) { const t = R.WORLD.CITY[0].sp; this.go(t[0], t[1], 3); return; }
     // perto do spot não pega portal: a borda do spot pode cruzar o bioma de outra região (regAt) e mandava o bot de volta pelo portal
     const atZone = hyp(this.pos, this.zone) < this.zone.r + 30;
@@ -317,7 +322,19 @@ class Bot {
   regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat) || (r === 1200 && lv >= 170); }   // o mapa é livre; o bot só vai onde aguenta
   qZones(q: any) { return HUNT().filter((z) => z.t === q.tg && this.regOk(z.reg)); }
   doable(q: any) { const T = R.MT[q.tg], lv = this.c.level; if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv + 3 || T.lv[1] < lv - 22) return false; return this.qZones(q).length > 0; }
-  crowd(z: any) { let n = 0; const P = this.room && this.room.state && this.room.state.players; if (!P) return 0; P.forEach((p: any, sid: string) => { if (sid !== this.sid && hyp(p, z) < z.r + 6) n++; }); return n; }
+  /** quantos OUTROS estão no spot: bots pelo spot escolhido (mesmo viajando) + jogadores de verdade pela posição */
+  crowd(z: any) { let n = 0; const bs = new Set<string>(); for (const b of ALL) { if (b.sid) bs.add(b.sid); if (b !== this && b.alive && b.room && b.zone === z) n++; }
+    const P = this.room && this.room.state && this.room.state.players; if (P) P.forEach((p: any, sid: string) => { if (sid !== this.sid && !bs.has(sid) && hyp(p, z) < z.r + 6) n++; }); return n; }
+  /** tem vaga? (até 3 bots por spot; quem já está nele tolera um pouco mais) */
+  free(z: any) { const cr = this.crowd(z); return z === this.zone ? cr < 4 : cr < 2; }
+  /** spot reserva: dentro da janela de nível (−20/+3), com vaga; prefere o mapa atual (sem portal), depois mais XP; sem vaga em lugar nenhum → o menos cheio */
+  fallbackZone() {
+    const cur = regOf(this.pos.x, this.pos.z), lv = this.c.level;
+    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= lv + SPOT_UP && z.hi >= lv - SPOT_DOWN); if (!zs.length) return null;
+    const fr = zs.filter((z) => this.free(z));
+    if (fr.length) return fr.sort((a, b) => ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
+    return zs.sort((a, b) => (this.crowd(a) - this.crowd(b)) || ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
+  }
   questWork(now: number): boolean {
     if (now < this.qAt) return false; this.qAt = now + 4000;
     const c = this.c, st = c.quests || {}, cur = regOf(this.pos.x, this.pos.z);
@@ -341,17 +358,20 @@ class Bot {
   }
   zoneXp(z: any) { const T = R.MT[z.t]; try { return R.xpFor(T, Math.round((z.lo + z.hi) / 2), this.c.level) * (z.n || 1); } catch { return 0; } }
   chooseZone() {
-    const c = this.c, st = c.quests || {};
-    // missão ativa: o spot do alvo (o menos cheio; empate → o mais perto)
+    const c = this.c, st = c.quests || {}; let blocked = false; this.fb = false;
+    // missão ativa: o spot do alvo com vaga (o atual, se ainda tiver; senão o menos cheio e mais perto)
     for (const id of Object.keys(st)) { const q = R.QUESTS.find((x: any) => x.id === id); if (!q || st[id].done || st[id].n >= q.qty || !this.doable(q)) continue;
-      const zs = this.qZones(q).sort((a, b) => this.crowd(a) - this.crowd(b) || hyp(a, this.pos) - hyp(b, this.pos)); this.prefT = q.tg;
-      if (this.zone && zs.includes(this.zone) && this.crowd(this.zone) <= this.crowd(zs[0]) + 2) return this.zone;   // histerese: não troca de spot por 1-2 jogadores a mais
-      return zs[0]; }
-    // sem missão: o spot de mais XP; com 2+ jogadores nele, o próximo (menos XP), e assim por diante
+      const zs = this.qZones(q).sort((a, b) => this.crowd(a) - this.crowd(b) || hyp(a, this.pos) - hyp(b, this.pos));
+      const z = (this.zone && zs.includes(this.zone) && this.free(this.zone)) ? this.zone : zs.find((x: any) => this.free(x));
+      if (z) { this.prefT = q.tg; return z; }
+      blocked = true; }
     this.prefT = "";
+    // todos os spots das missões ativas estão cheios: fica em outro spot disponível (−20/+3 níveis) em vez de brigar por vaga; volta quando abrir (reavalia a cada 4-7 min)
+    if (blocked) { this.fb = true; return this.fallbackZone(); }
+    // sem missão: o spot de mais XP com vaga; sem vaga em nenhum, o reserva
     const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= c.level + 2).sort((a, b) => this.zoneXp(b) - this.zoneXp(a));
-    for (const z of zs) { const cr = this.crowd(z); if (z === this.zone ? cr < 4 : cr < 2) return z; }   // histerese: quem já está no spot tolera mais gente (o crowd não conta o próprio bot)
-    return (this.zone && zs.includes(this.zone)) ? this.zone : (zs[0] || null);
+    for (const z of zs) if (this.free(z)) return z;
+    this.fb = true; return this.fallbackZone() || (this.zone && zs.includes(this.zone) ? this.zone : (zs[0] || null));
   }
   /* v3.1.7: o ponto de chegada era sorteado atrás do NPC e às vezes caía dentro de uma casa — o bot ficava empurrando a parede para sempre.
      Agora ele só precisa chegar a 4,5 m do NPC (o servidor aceita até 8 m) e, se empacar, faz a ação de onde está ou contorna. */
