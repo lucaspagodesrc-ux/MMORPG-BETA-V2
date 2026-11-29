@@ -470,3 +470,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
   - Sem a "respiração" dos NPCs. O baú 3D animado (GLB que abria) só é montado se faltar a imagem.
 - Atlas `npc_atlas_4.webp`: 2048×2048, 87 figuras (72 NPCs + baú + 15 guardas... contando os 5 baús como 1), 100 px/m, 1 MB. O `npc_atlas_3` foi removido.
 - Não sobrou NPC em 3D.
+
+## 59. XP técnica 0,06% por golpe (v3.3.0)
+- `R.TXP_HIT = 0.06`: cada golpe de habilidade em monstro ou fantoche soma 0,06% (antes 0,2%). Agora são ~1.667 golpes por ponto de habilidade.
+- A barra de XP técnica mostra 2 casas decimais. Textos de ajuda (pt/en) atualizados.

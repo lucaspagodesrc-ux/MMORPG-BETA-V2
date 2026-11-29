@@ -1358,7 +1358,7 @@ ZONES.push(
 const MON_TOWN_R = 15;
 R.TOWN_R = MON_TOWN_R;
 R.TOWNS = WORLD.CITY.filter((c) => c.safe).map((c) => ({ x: c.x, z: c.z, r: c.h, h: c.h, sq: 1 }));   // v3.0.0: zonas seguras = dentro dos muros (a Cidade das Máquinas não é segura)
-R.TXP_HIT = 0.2;   // v3.2.5: 0,2% por golpe (antes 0,5%) • v2.5.2: XP técnica — % por golpe de habilidade (monstros e fantoche); 100% = +1 ponto de habilidade
+R.TXP_HIT = 0.06;   // v3.3.0: 0,06% por golpe (antes 0,2%; e 0,5% na v2.5.2) • v2.5.2: XP técnica — % por golpe de habilidade (monstros e fantoche); 100% = +1 ponto de habilidade
 R.inTown = (x, z) => { for (const t of R.TOWNS) if (Math.abs(x - t.x) < t.h && Math.abs(z - t.z) < t.h) return true; return false; };
 const eff = (it, k) => (it[k] || 0) * (1 + .12 * (it.plus || 0));
 const nm = it => it.k === 'mt' ? 'Montaria: ' + ((MTS[it.id] || {}).n || '?') : it.k === 'fz' ? 'Fantasia: ' + ((FZS[it.id] || {}).n || '?') : it.k === 'pet' ? ((PETS[it.id] || {}).n || 'Mascote') : it.k === 'tix' ? 'Ingresso: ' + ((DUNGEONS.find(d => d.id === it.id) || {}).name || 'Calabouço') : it.k === 'eq' ? it.name + (it.plus ? ' +' + it.plus : '') + (it.sl ? ' ' + Array.from({ length: it.sl }, (_, i) => it.gm && it.gm[i] ? '◆' : '◇').join('') : '') : it.k === 'mat' ? MATS[it.id].n : it.k === 'pot' ? POTS[it.id].n : (it.n + ' ouro');
