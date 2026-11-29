@@ -2714,7 +2714,7 @@ const PVP = {
   defMult: 0,                                                // v2.3.3: golpes que somam a DEFESA do atacante (Cavaleiro) — contra jogadores essa parte não entra
   defDmg: 0,                                                 // v2.3.3: idem para o Bastião (defesa vira força) contra jogadores
   kL: [[1, .09], [10, .098], [20, .12], [30, .135], [40, .17], [50, .19], [60, .22], [70, .255], [80, .32], [90, .375], [100, .39]],   // fator por nível do atacante
-  cm: { guerreiro: 1.12, arqueiro: .32, mago: .32, assassino: .47, cavaleiro: .8, tanque: 2.15, pierrot: .21 },   // v2.3.3: Cavaleiro .93→.8, Arqueiro .26→.32, Guerreiro 1→1.12 (simulação 6x6 + duelos)                       // fator por classe (equilibra o dano total)
+  cm: { guerreiro: .7, arqueiro: .52, mago: .62, assassino: .6, cavaleiro: .8, tanque: 2.15, pierrot: .21 },   // v2.3.3: Cavaleiro .93→.8, Arqueiro .26→.32, Guerreiro 1→1.12 (simulação 6x6 + duelos)                       // fator por classe (equilibra o dano total)
   potCd: 15000, potK: .5,                                    // poções em duelo/arena: recarga de 15 s e metade do efeito
   cc: { stun: 1000, root: 1500, slow: 2500, imm: 3000 },     // atordoar/prender/lentidão em jogadores (máx. em ms) e imunidade depois de um controle
   slack: 1.3                                                 // folga do verificador de vida do servidor (nunca pune um jogador honesto)
