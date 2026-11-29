@@ -4,7 +4,7 @@
    Cada bot é uma conta própria (usuário "#bot_<personagem GM>_<classe>", impossível de criar ou entrar pelo site) e entra
    no mundo como um jogador comum, por WebSocket local — o servidor valida tudo igual (movimento, golpes, loja, leilão...).
    O "cérebro" de cada bot faz o papel do cliente: anda, caça monstros do seu nível, usa habilidades, bebe poções, junta
-   o que cai, troca de equipamento quando o novo é melhor, vende o que não presta, anuncia itens bons no leilão, faz missões,
+   o que cai, troca de equipamento quando o novo é melhor, vende o que não presta, vende itens que não usa somente na loja normal, faz missões,
    distribui pontos, jura lealdade a uma nação (3 bots em cada nação por esquadrão), muda de mapa quando libera, aceita
    duelos de jogadores com nível parecido (±10%), entra na Arena PK e na Cidade das Máquinas (guerra entre nações).
    Não falam no chat. Somem depois de 2 horas ou quando o GM manda retirar. */
@@ -188,17 +188,25 @@ class Bot {
     (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it)) return; const k = R.eqKey(c, it), eq = { ...c.eq, [k]: it }, p = this.power({ ...c, eq }); if (p > bg) { bg = p; bi = i; } });
     return bi;
   }
-  /** itens que não servem: equipamentos que não melhoram nada (os raros+ vão ao leilão), e materiais de pouco valor quando a mochila aperta */
-  junk(): { sell: number[]; auction: number[] } {
-    const c = this.c, sell: number[] = [], auction: number[] = [], base = this.power(c);
+  /** itens que não servem: todo equipamento que não melhora o personagem é vendido na loja normal */
+  junk(): { sell: number[] } {
+    const c = this.c, sell: number[] = [], base = this.power(c);
     (c.inv || []).forEach((it: any, i: number) => {
       if (!it || (it.bd && it.k !== "eq")) return;
-      if (it.k === "eq") { if (this.usable(it)) { const k = R.eqKey(c, it), p = this.power({ ...c, eq: { ...c.eq, [k]: it } }); if (p > base * 1.01) return; }
-        if (it.bd) sell.push(i);   // v3.1.3: pacote do Noel antigo (vinculado): não serve mais -> vende (libera a mochila)
-        else if ((it.rar || 0) >= 2 || (it.plus || 0) >= 3) auction.push(i); else sell.push(i); }
+      if (it.k === "eq") {
+        if (this.usable(it)) {
+          const k = R.eqKey(c, it), p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
+          if (p > base * 1.01) return;
+        }
+        // Itens vinculados, raros e aprimorados também são vendidos na loja normal.
+        sell.push(i);
+      }
     });
-    if (this.freeSlots() < 4) (c.inv || []).forEach((it: any, i: number) => { if (it && it.k === "mat" && !(R.MATS[it.id] && R.MATS[it.id].gem) && it.id !== "ferro" && it.id !== "essencia" && R.sellPrice(it) < 200) sell.push(i); });
-    return { sell, auction };
+    if (this.freeSlots() < 4) (c.inv || []).forEach((it: any, i: number) => {
+      if (it && it.k === "mat" && !(R.MATS[it.id] && R.MATS[it.id].gem) &&
+          it.id !== "ferro" && it.id !== "essencia" && R.sellPrice(it) < 200) sell.push(i);
+    });
+    return { sell };
   }
 
   /* ---------- duelo ---------- */
@@ -355,12 +363,15 @@ class Bot {
     if (now - this.taskAt < 900) return;
     this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {}
   }
-  /** passeio na cidade: vender, comprar poções, missões, gemas, aprimorar, leilão */
+  /** passeio na cidade: vender na loja normal, comprar poções, missões, gemas e aprimorar */
   planTown(now: number) {
     const c = this.c, reg = regOf(this.pos.x, this.pos.z) === 1800 ? 0 : regOf(this.pos.x, this.pos.z);
     this.nextTown = now + rnd(9, 16) * 60_000; this.tasks = []; this.taskAt = now;
     const shop = this.nearestNpc("vender", reg) || this.nearestNpc("vender", 0); if (!shop) return;
-    this.task(shop, () => { const j = this.junk(); const idx = this.freeSlots() < 6 ? [...j.sell, ...j.auction.slice(2)] : j.sell; if (idx.length) this.send("a", { t: "sellmany", npc: shop.id, idx }); }, "vender");
+    this.task(shop, () => {
+      const idx = this.junk().sell;
+      if (idx.length) this.send("a", { t: "sellmany", npc: shop.id, idx });
+    }, "vender na loja");
     const L = R.SHOPS[shop.shop || "aurora"] || [];
     const buy = (kind: string, want: number) => { const pots = L.map((x: any) => { try { const it = x.mk(c); return it.k === "pot" && String(it.id).startsWith(kind) ? { x, it } : null; } catch { return null; } }).filter(Boolean) as any[];
       pots.sort((a, b) => (R.POTS[b.it.id].pct - R.POTS[a.it.id].pct) || ((b.it.n || 1) - (a.it.n || 1)));   // a melhor poção, de preferência em pacote
@@ -382,10 +393,6 @@ class Bot {
     // aprimorar a arma (até +4) quando há material
     const fe = this.nearestNpc("aprimorar", reg), w = c.eq && c.eq.weapon;
     if (fe && w && (w.plus || 0) < 4) { try { const k = R.upCost(w), have = (id: string) => (c.inv || []).reduce((a: number, s: any) => a + (s && s.k === "mat" && s.id === id ? s.n || 1 : 0), 0); if (have("ferro") >= k.ferro && have("essencia") >= (k.essencia || 0) && c.gold > k.gold * 3) this.task(fe, () => this.send("a", { t: "up", npc: fe.id, ref: "eq:weapon" }), "aprimorar"); } catch {} }
-    // leilão (só em Aurora): itens bons que ele não usa
-    const ah = reg === 0 ? this.nearestNpc("leilao", 0) : null;
-    if (ah) { const j = this.junk(); for (const i of j.auction.slice(0, 2)) { const it = c.inv[i]; if (!it) continue; const price = Math.max(60, Math.round(R.sellPrice(it) * rnd(4, 8))), tag = it.name + "|" + it.ilvl;
-      this.task(ah, () => { const k = (this.c.inv || []).findIndex((s: any) => s && s.k === "eq" && s.name + "|" + s.ilvl === tag); if (k >= 0) this.send("ah", { op: "sell", i: k, price, qty: 1 }); }, "leilão"); } }
     this.log("cidade:", this.tasks.map((t) => t.why).join(", "));
   }
   gemFits(gid: string) { const g = R.GEMD[gid]; if (!g) return false; const mag = ["mago", "pierrot"].includes(this.c.cls); if (g.k === "ampE") return !mag; if (g.k === "ampM") return mag; return true; }
