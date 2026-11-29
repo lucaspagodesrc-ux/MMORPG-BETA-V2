@@ -79,7 +79,7 @@ class Bot {
   mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
-  stayUntil = 0; fb = false; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };   // anti-vai-e-vem: tempo mínimo no spot • desempacar (campos que faltavam)
+  stayUntil = 0; fb = false;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
