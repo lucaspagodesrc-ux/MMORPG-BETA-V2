@@ -69,6 +69,10 @@ type Task = { x: number; z: number; r: number; reg: number; fn: () => void; why:
 
 /* v3.2.x anti-vai-e-vem: registro de todos os bots ativos — a lotação do spot conta quem já ESCOLHEU o spot (mesmo viajando), não só quem está lá */
 const ALL = new Set<any>();
+/* proteção do servidor: os bots rodam no mesmo processo do jogo. LAG = atraso do event loop (ms); acima de ~250 ms os bots pulam ticks até o servidor respirar */
+let LAG = 0; { let last = Date.now(); const t: any = setInterval(() => { const n = Date.now(); LAG = Math.max(0, n - last - 500); last = n; }, 500); if (t.unref) t.unref(); }
+/* verba de pathfinding: no máximo ~40 ms de A* por segundo somando todos os bots (rotas longas custam até 45 ms cada) */
+let PBT = 0, PBS = 0; const pathOk = (now: number) => { if (now - PBT >= 1000) { PBT = now; PBS = 0; } return PBS < 40; };
 const SPOT_UP = 3, SPOT_DOWN = 20;   // spot reserva (quando o da missão está cheio): monstros de até 20 níveis abaixo e até +3 acima do nível do bot
 
 class Bot {
@@ -226,6 +230,7 @@ class Bot {
     const now = Date.now(), dt = Math.min(1, (now - this.lastT) / 1000); this.lastT = now;
     if (!this.c || !this.room) return;
     ALL.add(this);
+    if (LAG > 250 && Math.random() < Math.min(0.9, LAG / 1000)) return;   // servidor sobrecarregado: este bot pula o tick
     if (now > this.until) { this.stop(); this.sq.lost(this); return; }   // v2.6.1: cada bot sai 2 h depois de entrar
     const me = this.me();
     if (me && hyp(me, this.pos) > 5) { this.pos.x = me.x; this.pos.z = me.z; }   // teleporte (portal, retorno, renascer, avanço)
@@ -260,7 +265,10 @@ class Bot {
         this.stkT = now; this.stkP = { x: this.pos.x, z: this.pos.z }; } }
     if (this.pos.x <= 450 && x <= 450) {                                // v3.0.0: no mapa, contorna rios, montanhas e muros (A*)
       const now = Date.now();
-      if (!this.path || Math.hypot(this.pathTo.x - x, this.pathTo.z - z) > 3 || now - this.pathAt > 20_000) { this.path = findPath(this.pos.x, this.pos.z, x, z) || [{ x, z }]; this.pathTo = { x, z }; this.pathAt = now; }
+      if (!this.path || Math.hypot(this.pathTo.x - x, this.pathTo.z - z) > 3 || now - this.pathAt > 20_000) {
+        if (pathOk(now)) { const t0 = performance.now(); this.path = findPath(this.pos.x, this.pos.z, x, z) || [{ x, z }]; PBS += performance.now() - t0; this.pathTo = { x, z }; this.pathAt = now; }
+        else if (!this.path) return false;   // sem verba de A* neste segundo: espera o próximo tick (se já tinha caminho, segue o antigo)
+      }
       let w = this.path[0]; while (this.path.length > 1 && Math.hypot(w.x - this.pos.x, w.z - this.pos.z) < 1.2) { this.path.shift(); w = this.path[0]; }
       if (this.path.length > 1) { const dx = w.x - this.pos.x, dz = w.z - this.pos.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, SPEED * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; }
     }
@@ -527,7 +535,7 @@ type Plan = { c: string; i: number; at: number };   // classe, posição (naçã
 class Squad {
   bots: Bot[] = []; until = Date.now() + LIFE_MS; stopped = false; pend = 0; nextAt = 0; timers: NodeJS.Timeout[] = []; plan: Plan[] = []; idx = 0;
   constructor(public mgr: BotManager, public gmChar: string, public gmName: string) {}
-  lost(b: Bot) { this.bots = this.bots.filter((x) => x !== b); if (!this.bots.length && !this.pend) this.stop("sem bots"); else this.save(); }
+  lost(b: Bot) { ALL.delete(b); this.bots = this.bots.filter((x) => x !== b); if (!this.bots.length && !this.pend) this.stop("sem bots"); else this.save(); }
   /** v2.6.4: guarda o esquadrão no banco — se o servidor cair/atualizar, os bots voltam sozinhos quando ele subir */
   save() { if (this.stopped) return; pool.query("insert into bot_squads(gm,data,at) values($1,$2,now()) on conflict(gm) do update set data=excluded.data, at=now()", [this.gmChar, JSON.stringify({ name: this.gmName, idx: this.idx, plan: this.plan })]).catch(() => {}); }
   stop(why: string) { if (this.stopped) return; this.stopped = true; pool.query("delete from bot_squads where gm=$1", [this.gmChar]).catch(() => {}); for (const t of this.timers) clearTimeout(t); this.timers = []; this.pend = 0; for (const b of this.bots) b.stop(); this.bots = []; this.mgr.squads.delete(this.gmChar); console.log(`[bots] esquadrão de ${this.gmName} retirado (${why})`); }
@@ -595,6 +603,7 @@ export class BotManager {
     }, Math.max(0, p.at - now) + k * 1000 * (p.at <= now ? 1 : 0))));   // atrasados/juntos: 1 por segundo (70 de uma vez travariam o servidor)
   }
   async launch(gmChar: string, gmName: string, together = false): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
+    if (process.env.BOTS_OFF) return "🤖 Bots desativados no servidor (BOTS_OFF).";
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
     if (this.squads.has(gmChar)) return "🤖 Seus bots já estão no jogo.";
     if (this.squads.size >= MAX_SQUADS) return `🤖 Limite de ${MAX_SQUADS * PER} bots no jogo (${MAX_SQUADS} GMs).`;
@@ -610,6 +619,7 @@ export class BotManager {
   }
   /** v2.6.4: o servidor voltou (atualização/queda) — recoloca os esquadrões que estavam no jogo, cada bot com o tempo que ainda tinha */
   async restore() {
+    if (process.env.BOTS_OFF) return;   // chave de emergência: sobe o servidor sem nenhum bot
     let rows: any[] = []; try { rows = (await pool.query("select gm,data from bot_squads")).rows; } catch { return; }
     for (const r of rows) {
       const d = r.data || {}, now = Date.now(), plan: Plan[] = (d.plan || []).filter((p: Plan) => p && p.at > 0 && p.at + LIFE_MS > now);
