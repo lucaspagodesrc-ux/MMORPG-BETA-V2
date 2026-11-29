@@ -460,3 +460,13 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - Para outras classes, é só acrescentar a classe em `SK_DMG`.
 - **v3.2.8 (correção urgente):** a v3.2.7 derrubou o servidor. Um comentário `//` no meio de uma linha do `WorldRoom.ts` (pulo do Manto Fumaça) engoliu o resto da linha, e o tsx não compilava ("Expected ';'"), então o servidor não subia: "Failed to fetch" no login e multiplayer inativo. Trocado por `/* */`.
   - **Regra:** antes de cada envio, rodar a checagem de sintaxe de todos os `.ts` (esbuild `transformSync`) e subir o servidor local.
+
+## 58. Todos os NPCs em imagem (v3.2.9)
+- Os últimos 9 em imagem:
+  - Vila da Maré: Iara, Joca, Marisa, Ferreiro Âncora e Vigia do Farol.
+  - Cidade das Máquinas: Bolt e Rivet.
+  - Guardião da Arena PK e Baú do Aventureiro.
+- Baú: a mesma imagem para os 5 baús (`bau`, `bau2`–`bau5`, via `d.chest`). Altura fixa de 1,15 m (`HFIX` no `atlas4.py`), porque na escala geral daria 2,3 m.
+  - Sem a "respiração" dos NPCs. O baú 3D animado (GLB que abria) só é montado se faltar a imagem.
+- Atlas `npc_atlas_4.webp`: 2048×2048, 87 figuras (72 NPCs + baú + 15 guardas... contando os 5 baús como 1), 100 px/m, 1 MB. O `npc_atlas_3` foi removido.
+- Não sobrou NPC em 3D.
