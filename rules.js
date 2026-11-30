@@ -15,7 +15,7 @@ const fmtN = n => Number(n).toLocaleString('pt-BR');
 const PTS_PER_LEVEL = 3;                    // pontos de atributo por nível (antes: 5)
 const GOLD_CAP_PER_LEVEL = 3000;            // (legado) não limita mais o ouro
 const GOLD_MAX = 1e12;                      // teto técnico de ouro por personagem
-const MAX_LEVEL = 200;
+const MAX_LEVEL = 250;
 const xpNeed = l => Math.floor(24 * Math.pow(l, 2.3));   // XP para sair do nível l (antes: 50·l^1.45)
 R.PTS_PER_LEVEL = PTS_PER_LEVEL; R.MAX_LEVEL = MAX_LEVEL; R.xpNeed = xpNeed; R.VERSION = 4;
 
