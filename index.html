@@ -601,6 +601,16 @@
   #tracker.drag{cursor:grabbing;opacity:.85;outline:1px dashed rgba(255,213,106,.7)}
   #tracker.moved{position:fixed!important;right:auto!important;margin:0;z-index:4}
   #tracker::after{content:'⠿';position:absolute;top:2px;right:5px;font-size:11px;opacity:.4;pointer-events:none}
+  /* v2.1.5: botão minimizar do painel de missões */
+  #tracker .tmh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#ffe28a;margin:-2px 12px 4px 0;cursor:pointer;user-select:none}
+  #tracker .tmb{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:rgba(255,213,106,.16);border:1px solid rgba(255,213,106,.45);font-size:13px;line-height:1;color:#ffe28a;flex:none}
+  #tracker .tmb::before{content:'–'}
+  #tracker .tmh:hover .tmb{background:rgba(255,213,106,.32)}
+  #tracker.mini{min-height:0;width:auto;padding:5px 24px 5px 10px;white-space:nowrap}
+  #tracker.mini .tmh{margin:0}
+  #tracker.mini .tmb::before{content:'+'}
+  #tracker.mini .tmbody{display:none}
+  body.mob #tracker.mini{width:auto;max-height:none;padding:4px 22px 4px 8px}
 </style>
 </head>
 <body>
@@ -7186,6 +7196,13 @@ const MOBUI=(()=>{
  window.addEventListener('resize',()=>{if(T.classList.contains('moved'))place(parseFloat(T.style.left)||0,parseFloat(T.style.top)||0);});
 })();
 
+/* =================== v2.1.5: MINIMIZAR O PAINEL DE MISSÕES =================== */
+(()=>{
+ const T=$('tracker'),KEY='mmo_trk_min';
+ try{if(localStorage.getItem(KEY)==='1')T.classList.add('mini');}catch(e){}
+ T.addEventListener('click',e=>{if(!e.target.closest('[data-tmin]'))return;const m=T.classList.toggle('mini');try{localStorage.setItem(KEY,m?'1':'0');}catch(_){}});
+ T.addEventListener('dblclick',e=>{if(e.target.closest('[data-tmin]'))e.stopPropagation();},true);   // duplo clique no cabeçalho não volta o painel ao lugar original
+})();
 
 /* =================== JANELAS =================== */
 const WINID={fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',help:'help'};
@@ -7489,7 +7506,8 @@ function renderTracker(){
  const dwl=[0,1].map(w=>{const b=w?S.wq:S.dq;if(!b)return '';const n=b.q.filter(q=>q.done).length,r=dwReady(w);return `<div class="dwt" data-qo="${w?'w':'d'}">${w?'🗓️ Semanais':'📅 Diárias'}: <b class="${r?'ok':''}">${n}/${b.q.length}</b>${r?' 🎁':''}</div>`;}).join('');
  act.sort((a,b)=>(b.main|0)-(a.main|0));const sh=storyHint();
  const nh=(!S.nat&&S.level>=RULES.NAT_LV)?`<div><b style="color:#ffcf6b">⚔️ O Chamado das Nações</b><br><span class="muted">Escolha sua nação com um Arauto das Nações (Aurora, Solara ou Vulcânia)</span></div>`:'';
- $('tracker').innerHTML=dgTrack()+nh+(sh?`<div>${sh}</div>`:'')+(act.length?act.map(q=>{const st=S.quests[q.id];return `<div><b style="color:${q.main?'#ffcf6b':'#ffe28a'}">${q.main?'📖 ':''}${q.t}</b><br><span class="${st.n>=q.qty?'ok':'muted'}">${st.n>=q.qty?'✔ Entregar a '+((NPCS.find(n=>n.id===q.npc)||{}).name||'NPC'):st.n+'/'+q.qty+' '+QNAME[q.tg]}</span></div>`;}).join(''):'<span class="muted">Sem missões ativas</span>')+dwl+spTrack();
+ const rdy=act.filter(q=>S.quests[q.id].n>=q.qty).length;
+ $('tracker').innerHTML=`<div class="tmh" data-tmin title="Minimizar / expandir"><span>📜 Missões${act.length?' ('+act.length+')':''}${rdy?' <b class="ok">✔'+rdy+'</b>':''}</span><b class="tmb"></b></div><div class="tmbody">`+dgTrack()+nh+(sh?`<div>${sh}</div>`:'')+(act.length?act.map(q=>{const st=S.quests[q.id];return `<div><b style="color:${q.main?'#ffcf6b':'#ffe28a'}">${q.main?'📖 ':''}${q.t}</b><br><span class="${st.n>=q.qty?'ok':'muted'}">${st.n>=q.qty?'✔ Entregar a '+((NPCS.find(n=>n.id===q.npc)||{}).name||'NPC'):st.n+'/'+q.qty+' '+QNAME[q.tg]}</span></div>`;}).join(''):'<span class="muted">Sem missões ativas</span>')+dwl+spTrack()+'</div>';
  { const qb=$('qBdg');if(qb){const n=dwReady(0)+dwReady(1);qb.textContent=n;qb.style.display=n?'block':'none';} }
 }
 
