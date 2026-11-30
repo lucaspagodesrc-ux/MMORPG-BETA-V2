@@ -83,7 +83,7 @@ class Bot {
   mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
-  stayUntil = 0; fb = false;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
+  stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -107,7 +107,7 @@ class Bot {
     room.onMessage("drop", (m: any) => this.drops.set(m.id, { id: m.id, item: m.item, x: m.x, z: m.z, free: Date.now() + (m.lock || 0) }));
     room.onMessage("drm", (m: any) => this.drops.delete(m.id));
     room.onMessage("mhit", (m: any) => this.hurtMon(Number(m.raw) || 0));
-    room.onMessage("phit", (m: any) => { if (this.dead || !Number.isFinite(m.d)) return; this.hp -= m.d; this.lastCombat = Date.now(); this.hpSent = 0; if (this.hp <= 0 && Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.room.send("pdown"); } });
+    room.onMessage("phit", (m: any) => { if (this.dead || !Number.isFinite(m.d)) return; this.hp -= m.d; this.lastCombat = Date.now(); this.hpSent = 0; if (!this.pv) this.markRevenge(m); if (this.hp <= 0 && Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.room.send("pdown"); } });
     room.onMessage("pvhp", (m: any) => { if (Number.isFinite(m.hp)) this.hp = Math.max(1, m.hp); });
     room.onMessage("correct", (m: any) => { if (Number.isFinite(m.x)) { this.pos.x = m.x; this.pos.z = m.z; } });
     room.onMessage("dinv", (m: any) => this.onDuelInvite(m));
@@ -240,6 +240,7 @@ class Bot {
     if (me && me.dead) { if (now - this.deadAt > 15_000) { this.dead = true; this.deadAt = now - 4000; } return; }
     this.potion();
     if (this.pv) { this.pvpTick(now); return; }
+    if (this.rev && this.revengeTick(now)) return;   // levou golpe de jogador em zona PK: revida
     if (now - this.lastPick > 700) this.loot(now);
     if (this.tasks.length) { this.runTasks(now); return; }
     this.decide(now);
@@ -493,6 +494,22 @@ class Bot {
     this.mp -= s.mp || 0; this.cd[i] = now + (s.cd || 1) * 1000 + 250; this.lastCombat = now;
     this.actUntil = now + R.animMs(c.cls, i); this.skUntil = now + R.castMs(c.cls, i, { dist, n: m.tids.length, hits: s.hits }) + 120;
     if (SELFBUFF.includes(s.type)) this.buffUntil[i] = now + (s.dur || 10) * 1000;
+  }
+
+  /* ---------- revide: jogador bate no bot fora de duelo/arena/guerra (zona PK, Cidade das Máquinas...) ---------- */
+  /** "phit" fora do PvP só vem de jogador: revida em quem bateu (se a mensagem disser quem) ou no jogador de verdade mais perto (até 30 m) */
+  markRevenge(m: any) {
+    const now = Date.now(), P = this.room && this.room.state && this.room.state.players; if (!P) return;
+    for (const k of ["pid", "from", "by", "src", "a"]) { const v = m && m[k]; if (typeof v === "string" && v !== this.sid && P.get(v) && !BOTS.isBotSid(v)) { this.rev = { sid: v, until: now + 15_000 }; return; } }
+    if (this.rev && now < this.rev.until && P.get(this.rev.sid)) { this.rev.until = now + 15_000; return; }
+    let best = "", bd = 30;
+    P.forEach((p: any, sid: string) => { if (sid === this.sid || p.dead || p.inst || BOTS.isBotSid(sid)) return; const d = hyp(p, this.pos); if (d < bd) { bd = d; best = sid; } });
+    if (best) this.rev = { sid: best, until: now + 15_000 };
+  }
+  revengeTick(now: number): boolean {
+    const r = this.rev!, P = this.room && this.room.state && this.room.state.players, p = P && P.get(r.sid);
+    if (!p || p.dead || p.inst || now > r.until || R.inTown(p.x, p.z) || R.inTown(this.pos.x, this.pos.z) || hyp(p, this.pos) > 40) { this.rev = null; return false; }   // sumiu, morreu, saiu do alcance, ou está na cidade (zona segura)
+    this.tgt = null; this.tasks = []; this.fight(now, { x: p.x, z: p.z, id: 0, pid: r.sid }); return true;
   }
 
   /* ---------- PvP: duelo, Arena PK e guerra ---------- */
