@@ -1236,7 +1236,18 @@ NPCS.push(
     BQ('mrp3', 'mare_pesc', 'Coaxar no Recife', 'Os sapos-recife envenenam a água. Elimine 30.', 'b_sapo', 30, 182, { sp: 1 }),
     BQ('mrp4', 'mare_pesc', 'Mais Serpentes', 'Elas voltaram em dobro. Elimine mais 45 serpentes das marés.', 'b_ser', 45, 184, E('helmet', 185, 3)),
     BQ('mrp5', 'mare_pesc', 'Altar Afogado', 'As sacerdotisas abissais rezam para o fundo do mar. Interrompa-as: elimine 30.', 'b_sac', 30, 192, E('armor', 194, 3)),
-    BQ('mrp6', 'mare_pesc', 'Silêncio no Altar', 'Ainda há cantos vindos do altar. Elimine mais 45 sacerdotisas.', 'b_sac', 45, 196, { sp: 2 })); }
+    BQ('mrp6', 'mare_pesc', 'Silêncio no Altar', 'Ainda há cantos vindos do altar. Elimine mais 45 sacerdotisas.', 'b_sac', 45, 196, { sp: 2 }),
+    /* ---- v4.1: missões de endgame da Vila da Maré (Nv 200–220) — 5 de Iara e 5 do Joca; exigem nível rec−2 (BQ) ---- */
+    BQ('mrc8', 'mare_chefe', 'A Maré Não Baixa', 'O coral voltou a crescer, mais duro que antes. Quebre 40 golens de coral.', 'b_gol', 40, 200, E('ring', 201, 3)),
+    BQ('mrc9', 'mare_chefe', 'A Vingança do Capitão', 'Barba-Coral voltou do fundo e jura vingança. Derrube-o de novo no Convés do Capitão.', 'b_boss1', 1, 205, { ...E('weapon', 206, 3), sp: 3 }),
+    BQ('mrc10', 'mare_chefe', 'Lamento da Fossa', 'A fossa a leste geme à noite. O Leviatã Jovem cresceu: enfrente-o outra vez.', 'b_boss2', 1, 210, { ...E('armor', 211, 3), sp: 3 }),
+    BQ('mrc11', 'mare_chefe', 'A Rainha Retorna', 'A Rainha das Marés reergueu o trono na Gruta. Derrote-a de uma vez por todas.', 'dg_gboss', 1, 215, { ...E('helmet', 216, 3), sp: 3 }),
+    BQ('mrc12', 'mare_chefe', 'O Fim do Naufrágio', 'O Leviatã Ancestral ainda dorme no casco afundado. Desça e encerre a maldição da Vila.', 'dg_wboss', 1, 220, { ...E('weapon', 221, 3), sp: 3 }),
+    BQ('mrp7', 'mare_pesc', 'Redes Novas, Problemas Velhos', 'Comprei redes novas e os caranguejos já rasgaram todas. Elimine 60 deles.', 'b_cara', 60, 202, { sp: 1 }),
+    BQ('mrp8', 'mare_pesc', 'Piratas na Enseada', 'A tripulação afogada está de volta à enseada. Elimine 50 piratas.', 'b_pir', 50, 207, E('boots', 208, 3)),
+    BQ('mrp9', 'mare_pesc', 'Serpentes do Recife', 'As serpentes entopem o recife e nada mais pesca por lá. Elimine 60.', 'b_ser', 60, 212, { sp: 2 }),
+    BQ('mrp10', 'mare_pesc', 'Coaxar Sem Fim', 'Os sapos-recife não calam nem de madrugada. Elimine 60 deles.', 'b_sapo', 60, 217, E('ring', 218, 3)),
+    BQ('mrp11', 'mare_pesc', 'O Último Canto', 'Se as sacerdotisas calarem, o mar sossega. Elimine 60 sacerdotisas abissais.', 'b_sac', 60, 219, { ...E('armor', 220, 3), sp: 3 })); }
 
 /* ---- v3.0.0: calabouços da praia — quebra-cabeças e mecânicas novas: maré alta (plataformas), sinos (acende-apaga),
    conchas da memória (sequência), espelhos de luz (raio refletido), placas de pressão; chefes com redemoinho e onda ---- */
