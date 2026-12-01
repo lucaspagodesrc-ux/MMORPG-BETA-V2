@@ -78,7 +78,7 @@ const CLASSES={
    {n:'Grito de Guerra',i:'📣',lv:8,cd:60,cdMin:60,mp:20,type:'buff',buffs:{dmg:.35,shield:.15},dur:12,color:'#ff9f5a',d:'+35% dano e -15% dano recebido. Recarga: 60s.'},
    {n:'Terremoto',i:'🌋',lv:12,cd:10,cdMin:10,mp:28,type:'aoeSelf',mult:3.52,radius:5,slow:3000,color:'#c9a56b',d:'Finca a espada no chão: dano em área e lentidão.'},
    {n:'Sangue de Guerra',i:'🩸',lv:15,cd:60,cdMin:60,mp:25,type:'heal',pct:.35,buffs:{dmg:.1},fixBuff:1,dur:20,fixDur:1,color:'#ff6b6b',d:'Auto buff: recupera 35% da vida máxima e dá +10% de dano base por 20s.'},
-   {n:'Fúria do Bárbaro',i:'😡',lv:20,cd:60,cdMin:60,mp:35,type:'transform',buffs:{haste:.8,aspd:2.5,crit:1.2,flat:20,dmg:4},flatMin:10,flatMax:120,fixBuff:1,dur:10,fixDur:1,color:'#d83a2a',d:'Forma bárbara por 10s: o personagem fica maior, exala fumaça vermelha e a espada pega fogo. +10 de dano base no nível 1 (até +100 no nível 20), +32% de dano, +10% de crítico, +50% de velocidade de ataque e +20% de velocidade de movimento. Só o ataque básico funciona nessa forma.'},
+   {n:'Fúria do Bárbaro',i:'😡',lv:20,cd:60,cdMin:60,mp:35,type:'transform',buffs:{haste:.2,aspd:.5,crit:.1,flat:10,dmg:25.4},bcap:{dmg:30},flatMin:10,flatMax:100,fixBuff:1,dur:10,fixDur:1,color:'#d83a2a',d:'Forma bárbara por 10s: o personagem fica maior, exala fumaça vermelha e a espada pega fogo. +10 de dano base no nível 1 (até +100 no nível 20), dano do ataque básico 20× maior (era +32%), +10% de crítico, +50% de velocidade de ataque e +20% de velocidade de movimento. Só o ataque básico funciona nessa forma.'},
    {n:'Trovão',i:'🌩️',lv:25,cd:45,cdMin:45,mp:40,type:'thunder',mult:9.6,range:8,radius:4.5,dot:240,dotDur:8,anim:'sky',color:'#bfe3ff',d:'Aponta a espada para o céu e faz cair um raio no alvo: dano em área e depois dano contínuo de 240 por segundo durante 8s nos atingidos.'}]}, arqueiro:{n:'Arqueiro',i:'🏹',wi:'🏹',main:'agi',base:{str:4,agi:11,int:3,vit:6},range:9.5,ranged:true,proj:'arrow',pcol:'#e8e0b0',
   d:'Ataque à distância. Crítico alto e mobilidade.',
   skills:[
@@ -1846,7 +1846,7 @@ function skStat(cls, i, rank) {
 }
 function skStat0(cls, i, rank) {
   const s = CLASSES[cls].skills[i], k = Math.max(1, rank || 0) - 1;
-  const bf = {}; if (s.buffs) for (const a in s.buffs) bf[a] = Math.min(BCAP[a] || 9, s.buffs[a] * (s.fixBuff ? 1 : 1 + ph(k, .15, .05)));
+  const bf = {}; if (s.buffs) for (const a in s.buffs) bf[a] = Math.min((s.bcap && s.bcap[a]) || BCAP[a] || 9, s.buffs[a] * (s.fixBuff ? 1 : 1 + ph(k, .15, .05)));   // bcap: teto próprio da habilidade (Fúria do Bárbaro)
   if (s.flatMin != null) bf.flat = s.flatMin + (s.flatMax - s.flatMin) * Math.min(1, k / (MAXRANK - 1));
   if (s.evMin != null && bf.evade != null) bf.evade = s.evMin + (s.evMax - s.evMin) * Math.min(1, k / (MAXRANK - 1));
   const cc = x => x ? Math.round(x * Math.min(1.6, 1 + .05 * k)) : 0;
