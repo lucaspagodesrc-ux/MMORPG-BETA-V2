@@ -7945,7 +7945,10 @@ function renderDialog(){
   if(qDone.length){h+=`<div class="qdoneBar" data-act="qdone">✅ Missões concluídas (${qDone.length}) <span>${QDONE_OPEN?'▾ Ocultar':'▸ Mostrar'}</span></div>`;
    if(QDONE_OPEN)h+=qDone.map(q=>`<div class="row2 dim"><div class="ri">✅</div><div class="rt"><b>${q.t}</b><small>Concluída</small></div></div>`).join('');}
  }
- $('dialog').innerHTML=h+'</div>';
+ /* v2.1.6: depois de comprar/forjar/etc. a janela do NPC é redesenhada — mantém a barra de rolagem onde estava (volta ao topo só ao trocar de aba ou abrir de novo) */
+ { const D=$('dialog'),ob=D.querySelector('.dbody'),keep=dlg.sk===dlg.tab,t1=keep&&ob?ob.scrollTop:0,t2=keep?D.scrollTop:0;
+   D.innerHTML=h+'</div>';dlg.sk=dlg.tab;
+   if(keep){const nb=D.querySelector('.dbody');if(nb)nb.scrollTop=t1;D.scrollTop=t2;} }
 }
 $('dialog').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled||!S)return;const a=b.dataset.act,id=b.dataset.id;
