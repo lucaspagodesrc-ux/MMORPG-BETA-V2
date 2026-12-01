@@ -1775,7 +1775,7 @@ function stats(c) {
   return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0), hpBonus: hp,
     maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.3 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
     maxMp: Math.round((30 + st.int * 5 + c.level * 3 + (C.main === 'int' ? 20 : 0) + (kn ? 25 : as ? 20 : tk ? 15 : pr ? 10 : 0) + G.mp) * (1 + sb('mpP') / 100)) + (gm ? 1000 : 0),
-    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0),
+    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0),
     luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Dano Crítico vem das gemas
     // Retornos decrescentes: crítico/esquiva/velocidade nunca disparam, por mais pontos que se invista.
     crit: 3 + (as ? 3 : 0) + (pr ? 5 : 0) + 10 * st.agi / (st.agi + 400) + G.crit + sb('crit'),   // v1.71: AGI dá bem pouco crítico (máx. ~10%); o forte são as gemas
