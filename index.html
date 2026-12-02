@@ -2368,7 +2368,7 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v=223',scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);
@@ -2412,6 +2412,8 @@ CR.play=function(C,role,loop,spd){const nm=C.D.clips[role]||C.D.clips.idle,g=C.G
 /* monstro: morrendo > atacando > andando > parado (longe/fora da tela: animação parada) */
 CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(m.lod&&m.lod.st!==0){if(C.curG){C.curG.pause();C.cur='_';}return;}
+ if(!m.lod&&C.top){const t=camera.target,far=!m.dying&&Math.hypot(m.pos.x-t.x,m.pos.z-t.z)>(CR.VR||40);   /* v3.6.6: monstro de calabouço fora da área da câmera: não desenha nem anima */
+  if(far!==!!C.off){C.off=far;C.top.setEnabled(!far);}if(far){if(C.curG){C.curG.pause();C.cur='_';}return;}}
  if(m.lod&&m.lod.fail<9){m.lod.fail=9;if(m.lod.px){try{m.lod.px.dispose();}catch(_){}m.lod.px=null;}}
  if(C.D.proc)return CR.proc(C,m,now);   /* v4.4: modelo sem esqueleto */
  if(m.riseAt&&now-m.riseAt<2100&&!m.dying&&C.D.clips.rise)return CR.play(C,'rise',false,1.05);   /* v3.4: saindo da terra */
@@ -2571,9 +2573,10 @@ function lodAdd(e,root,cfg){
 function lodR(){const H=engine.getRenderHeight()*(MOB?engine.getHardwareScalingLevel():1),ex=Math.abs(camera.orthoTop-camera.orthoBottom)||22;return Math.max(4.5,Math.min(14,2*H/ex*.11))*PERF.lodK;}
 function lodUpdate(now){
  if(now<LOD.t)return;LOD.t=now+(LOD.back?30:250);LOD.back=0;
- const R=lodR(),px=P.pos.x,pz=P.pos.z,T0=performance.now();
+ const R=lodR(),px=P.pos.x,pz=P.pos.z,T0=performance.now(),VW=Math.abs((camera.orthoRight||0)-(camera.orthoLeft||0))/2||22,VH=Math.abs((camera.orthoTop||0)-(camera.orthoBottom||0))/2||14,VR=Math.hypot(VW,VH*1.8)+10;CR.VR=VR;
  for(const e of LOD.list){const L=e.lod;if(!L.root.isEnabled())continue;const p=L.root.position,d=Math.hypot(p.x-px,p.z-pz);
   let want=d<R*L.rm*(L.st===0?1.25:1)?0:d<110?1:2;
+  if(L.fail>=9&&want===1){const t=camera.target;want=Math.hypot(p.x-t.x,p.z-t.z)<VR?0:2;}   /* v3.6.6: criatura animada sem versão leve: fora da área da câmera fica desligada (sem desenhar e sem animar) */
   if(want===L.st)continue;
   if(want===1&&!L.px){
    let ok=false;
@@ -2977,13 +2980,13 @@ let UMFX=null;const umFxInit=()=>UMFX||(UMFX=(()=>{const mk=(fire)=>{const em=B.
   for(const c of UMR.D.smokes)if(Math.hypot(c[0]-p.x,c[1]-p.z)<90){const s=L.filter(q=>!q.fire)[si++];if(s){s.em.position.set(c[0],-.3,c[1]);s.ps.emitRate=10*PMUL;}}};
  setInterval(()=>{try{tick();}catch(e){}},700);return {L};})());
 /* chuva: 3 min a cada 10 (igual para todos, pelo relógio) — partícula esticada caindo inclinada */
-let UMRAIN=null;const umRainInit=()=>UMRAIN||(UMRAIN=(()=>{const em=B.CreateBox('rainem',{size:.1},scene);em.isVisible=false;em.isPickable=false;const ps=new BABYLON.ParticleSystem('rainps',1600,scene);ps.particleTexture=ptex();ps.emitter=em;
+let UMRAIN=null;const umRainInit=()=>UMRAIN||(UMRAIN=(()=>{const em=B.CreateBox('rainem',{size:.1},scene);em.isVisible=false;em.isPickable=false;const ps=new BABYLON.ParticleSystem('rainps',1000,scene);ps.particleTexture=ptex();ps.emitter=em;
  ps.minEmitBox=new V3(-28,0,-28);ps.maxEmitBox=new V3(28,0,28);ps.color1=new BABYLON.Color4(.62,.7,.8,.55);ps.color2=new BABYLON.Color4(.5,.58,.68,.45);ps.colorDead=new BABYLON.Color4(.5,.6,.7,0);
  ps.minSize=.05;ps.maxSize=.08;ps.minScaleY=8;ps.maxScaleY=12;ps.billboardMode=BABYLON.ParticleSystem.BILLBOARDMODE_STRETCHED;
  ps.minLifeTime=.9;ps.maxLifeTime=1.2;ps.emitRate=0;ps.direction1=new V3(-1.2,-18,-.6);ps.direction2=new V3(-.8,-22,-.3);ps.minEmitPower=1;ps.maxEmitPower=1.1;ps.updateSpeed=.016;ps.start();
  return {em,ps,on:()=>Math.floor(Date.now()/60000)%10<3};})());
 function updUM(){const on=!NET.inst&&inUM(P.pos);UMR.on=on;if(on){umFxInit();umRainInit();}
- if(UMRAIN){const r=on&&UMRAIN.on();UMRAIN.ps.emitRate=r?950*PMUL:0;if(r)UMRAIN.em.position.set(P.pos.x,18,P.pos.z);}
+ if(UMRAIN){const r=on&&UMRAIN.on();UMRAIN.ps.emitRate=r?600*PMUL:0;   /* v3.6.6: chuva mais leve */if(r)UMRAIN.em.position.set(P.pos.x,18,P.pos.z);}
  if(on&&!UMR.ld)umLoad();
  if(UMR.tox){const t=performance.now();UMR.tox.diffuseTexture.uOffset=(t*.00003)%1;UMR.tox.diffuseTexture.vOffset=(t*.00002)%1;UMR.tox.emissiveColor.g=.2+.05*Math.sin(t*.0015);}}
 /* disparo visível de monstro (flecha, magia sombria, fogo) */
