@@ -2241,6 +2241,8 @@ var CR={defs:{
  r_stan:{f:'r_stan',sz:2.9,by:'h',noPx:1,main:['Main'],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:'Punch',atk2:'Kick',shoot:'Shoot',hit:'Hit',die:'Death',jump:'Jump',dance:'Dance'}},
  r_george:{f:'r_george',sz:3.0,by:'h',noPx:1,main:['Main'],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:'Punch',atk2:'Kick',shoot:'Shoot',hit:'Hit',die:'Death',jump:'Jump',dance:'Dance'}},
  chest:{f:'o_chest',sz:1.5,by:'w',noPx:1,clips:{open:'Open',die:'Open'}},
+ /* v4.4: Escorpião Gigante (modelo estático, SEM esqueleto: andar/ataque/morte feitos por código em CR.proc). fz = lado da frente no modelo (+1 = +Z); dh = meia-largura (tombar de lado) */
+ escorpiao_n:{f:'c_escorpiao',sz:2.2,by:'w',noPx:1,two:1,lin:1,proc:1,fz:1,dh:.41,clips:{}},
  /* animais (andam pelas vilas e pastos) */
  cow:{f:'a_cow',sz:1.6,by:'h',clips:{idle:'Idle',walk:'WalkSlow',slow:'WalkSlow',fast:'Walk',run:'Run',jump:'Jump',die:'Death'}},
  horse:{f:'a_horse',sz:2.1,by:'h',clips:{idle:'Idle',walk:'Walk',slow:'WalkSlow',fast:'Walk',run:'Run',jump:'Jump',die:'Death'}},
@@ -2252,7 +2254,7 @@ var CR={defs:{
  /* modelo do jogo -> criatura nova (vale para todas as variações recoloridas) */
  TYPE:{aranha:'spider',cobra:'snake',esqueleto:'skel',automaton:'r_mike',reaper:'r_leela',gearGolem:'r_stan',mtitan:'r_george',chest:'chest'},
  /* monstros que trocaram de bicho (nome novo no rules.js) */
- KEY:{lobo:'lobo_n',lobo_polar:'lobo_n',dg_nc:'lobo_n',   /* v2.3.5 */
+ KEY:{escorpiao:'escorpiao_n',lobo:'lobo_n',lobo_polar:'lobo_n',dg_nc:'lobo_n',   /* v2.3.5 */
   vc_colosso:'lava',dg_fboss:'lava',dg_km2:'lava',vc_gol:'lava_s',colosso:'obsid',dg_s1:'obsid',elemental:'areia',
   farao:'sacerd',dg_boss:'sacerd',dg_sboss:'sacerd',dg_sm2:'sacerd',chacal:'anubis',dg_c:'anubis',dg_sa:'anubis',mumia:'mumia_n',dg_a:'mumia_n',
   golem:'musgo',au_tita:'golem_r',au_gra:'golem_r',vc_ifrit:'demonio_v',vc_dem:'demonio_v',demonio:'demonio_v',dg_km1:'demonio_v',dg_fm2:'demonio_v',dg_kd:'demonio_v',dg_kclone:'demonio_v',
@@ -2314,9 +2316,24 @@ CR.play=function(C,role,loop,spd){const nm=C.D.clips[role]||C.D.clips.idle,g=C.G
 CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(m.lod&&m.lod.st!==0){if(C.curG){C.curG.pause();C.cur='_';}return;}
  if(m.lod&&m.lod.fail<9){m.lod.fail=9;if(m.lod.px){try{m.lod.px.dispose();}catch(_){}m.lod.px=null;}}
+ if(C.D.proc)return CR.proc(C,m,now);   /* v4.4: modelo sem esqueleto */
  if(m.dying)return CR.play(C,'die',false);
  if(now-(m.lungeAt||-1e9)<900)return CR.play(C,(m.id%2&&C.D.clips.atk2)?'atk2':'atk',false,1.2);
  CR.play(C,m.moving?'walk':'idle',true,m.moving&&C.n==='rat'?1.4:1);};
+/* v4.4: animação por código para criatura SEM esqueleto (modelo estático). Mexe só no nó do modelo (C.top), sempre a partir dos valores-base (sem acumular):
+   parado = respira; andando = corridinha de escorpião (pulinhos curtos, balanço e leve vai-e-vem); ataque = recolhe, ferroa para a frente e volta; morte = tomba de lado. */
+CR.proc=function(C,m,now){const e=CR.ld[C.n],D=C.D,t=C.top;if(!e||!t)return;
+ const k=e.k,S=D.sz/2.2,yaw=D.yaw||0,fz=D.fz||1,id=m.id||0;
+ let dy=0,dz=0,rx=0,rz=0,ry=0,sy=1;
+ if(m.dying){const u=Math.min(1,Math.max(0,(now-(m.deadAt||now))/700)),q=u*u*(3-2*u);rz=(id%2?1:-1)*1.75*q;dy=(D.dh||.4)*k*q;rx=fz*.1*q;sy=1-.1*q;}
+ else{const la=now-(m.lungeAt||-1e9);
+  if(la<700){const u=la/700;
+   if(u<.3){const p=u/.3;rx=-fz*.2*p;dz=-.1*S*p;sy=1+.04*p;}                       /* recolhe: nariz sobe, corpo recua */
+   else if(u<.55){const p=(u-.3)/.25;rx=fz*(-.2+.52*p);dz=S*(-.1+.36*p);sy=1.04-.12*p;}   /* ferroada: avança e abaixa */
+   else{const q=1-(u-.55)/.45;rx=fz*.32*q;dz=.26*S*q;sy=.92+.08*(1-q);}}                 /* volta */
+  else if(m.moving){const w=now*.019+id*1.3;dy=Math.abs(Math.sin(w))*.07*S;rz=Math.sin(w)*.06;rx=Math.sin(w*2)*.03;ry=Math.sin(w*.5)*.05;}
+  else{const w=now*.0016+id*1.7;dy=Math.sin(w)*.012*S;sy=1+Math.sin(w)*.015;rz=Math.sin(w*.5)*.012;}}
+ t.position.set(0,e.y0+dy,dz);t.rotation.set(rx,yaw+ry,rz);t.scaling.set(k,k*sy,k);};
 /* animal das vilas */
 CR.animW=function(o,mv){const C=o.root._cr;if(!C)return;if(o.lod&&o.lod.st!==0){if(C.curG){C.curG.pause();C.cur='_';}return;}CR.play(C,mv?'walk':'idle',true);};
 /* =================== v2.1.9: CENÁRIO NOVO (Quaternius, CC0) =================== */
