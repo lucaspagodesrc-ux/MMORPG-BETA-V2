@@ -2308,7 +2308,7 @@ CR.pick=(type,key)=>CR.KEY[key]||CR.TYPE[type]||null;
 try{for(const k in RULES.MT)if(RULES.MT[k].ck)CR.KEY[k]=RULES.MT[k].ck;}catch(e){}
 /* v3.4: ASAS — modelo com esqueleto (ombro → meio → ponta) e batidas com articulação; presas no osso do peito, atrás das costas.
    Parado: respira devagar • andando: bate • correndo/montado: bate forte. Escondidas (c.wgh) = não aparecem para ninguém. */
-for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:2.3,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',run:'Run'}};
+for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',run:'Run'}};
 /* v3.4: GM — modelos de personagem de teste (mp_*.glb), só na tela do GM */
 {const GA=['armadura_amarela','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
  const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
@@ -2329,7 +2329,7 @@ const WGR={L:new Set(),
   if(!id||!par||o._wg||!RULES.WINGS[id])return;const n='wg_'+id;
   const mk=()=>{if(o._wg||!o.glbChest||o.glbChest.n!==par||par.isDisposed())return;
    const g=new BABYLON.TransformNode('wingG',scene);g.parent=par;g.position.copyFrom(ch.ps);g.rotationQuaternion=ch.rq.clone();g.scaling.copyFrom(ch.sc);
-   const h=new BABYLON.TransformNode('wingH',scene);h.parent=g;h.position.set(0,.86,-.3);h.rotation.x=-.12;
+   const h=new BABYLON.TransformNode('wingH',scene);h.parent=g;h.position.set(0,.92,-.52);h.rotation.x=-.12;
    const C=CR.build(h,n,null,null,null);for(const m of C.ms){m.isPickable=false;}o._wg={id,par,g,C,lp:null,st:''};this.L.add(o);CR.play(C,'idle',true);};
   if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}},
  tick(){const now=performance.now();for(const o of this.L){const w=o._wg;if(!w||w.g.isDisposed()){this.L.delete(o);continue;}
