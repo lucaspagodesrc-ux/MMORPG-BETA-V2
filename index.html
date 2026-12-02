@@ -4979,7 +4979,7 @@ const capeLook=cls=>cls==='assassino'||cls==='arqueiro'?'a':cls==='mago'||cls===
 function CAPE(o,parent,ap,A){
  clearGear(o);const cp=ap.cape;if(!cp||!parent)return;
  const kind=capeLook(o.cls),arm=ap.armor,pl=arm?arm.plus:0,ael=arm?gcols(arm)[2]:'gold';
- const ar0=ap.armor,dkA=ar0&&OG[ar0.mo]&&OG[ar0.mo].dk,DK0=dkA&&RULES.DKC[ar0.dc|0],CS=DK0?{torn:1,c1:'#111116',c2:DK0.c,c3:DK0.g}:null,pal=CS?[CS.c1,CS.c2]:{p:['#c4302b','#f2a548'],m:['#2f6fe0','#a8d0ff'],a:['#34304a','#9a6bff']}[kind],m1=cmat(pal[0],pl),m2=cmat(pal[1],pl),s1=gmat(pal[0],pl,0,'cloth');
+ const ar0=ap.armor,dkA=ar0&&ar0.dc!=null,DK0=dkA&&RULES.DKC[ar0.dc|0],CS=DK0?{torn:1,c1:'#111116',c2:DK0.c,c3:DK0.g}:null,pal=CS?[CS.c1,CS.c2]:{p:['#c4302b','#f2a548'],m:['#2f6fe0','#a8d0ff'],a:['#34304a','#9a6bff']}[kind],m1=cmat(pal[0],pl),m2=cmat(pal[1],pl),s1=gmat(pal[0],pl,0,'cloth');
  const g=new BABYLON.TransformNode('capeG',scene);g.parent=parent;o.gear=g;
  {const ch=o.glbChest;if(o.glb&&parent===o.glbTop&&ch&&ch.n&&!ch.n.isDisposed()){g.parent=ch.n;g.position.copyFrom(ch.ps);g.rotationQuaternion=ch.rq.clone();g.scaling.copyFrom(ch.sc);}}   /* v2.1.8: capa presa no peito (segue golpes, giros, morte e dança) */o.gx=[];o.gfx=[];o.gbolts=[];
  const add=(m,x,y,z,mt)=>{m.parent=g;m.position.set(x,y,z);m.material=mt;m.isPickable=false;o.gx.push(m);try{GINK_(m,.015);}catch(e){}return m;};
@@ -5200,7 +5200,7 @@ const DARK=(()=>{const MC=new Map();
  function mat(base,dc){const D=RULES.DKC[dc]||RULES.DKC[0],k=base.uniqueId+'|'+dc;let m=MC.get(k);if(m)return m;const t=tone(base.name||'',D);if(!t)return base;
   m=base.clone((base.name||'m')+'_dk'+dc);m.albedoColor=C3.FromHexString(t[0]).toLinearSpace();if(t[1])m.emissiveColor=C3.FromHexString(t[1]).toLinearSpace();
   const t0=base.albedoTexture;m.albedoTexture=null;if(t0)hatGray(t0,g=>{if(g)m.albedoTexture=g;});MC.set(k,m);return m;}
- function paint(nodes,it){const dk=!!(it&&it.mo&&OG[it.mo]&&OG[it.mo].dk),dc=it&&it.dc|0;
+ function paint(nodes,it){const dk=!!(it&&it.dc!=null),dc=it&&it.dc|0;
   for(const n of nodes||[])for(const m of[n,...(n.getChildMeshes?n.getChildMeshes(false):[])]){if(!m.material&&!m.__m0)continue;
    if(dk){if(!m.__m0)m.__m0=m.material;m.material=mat(m.__m0,dc);}else if(m.__m0){m.material=m.__m0;}}}
  function apply(o,ap){const P_=o.glbParts||{},it={Armor:ap.armor,Shield:ap.armor,Helm:ap.helmet,Boots:ap.boots};

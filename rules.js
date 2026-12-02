@@ -1663,8 +1663,9 @@ function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   else if (slot === 'earring') { it.name = tier > 6 ? XN.earring[tier - 7] : ERN[tier]; it.hp = Math.round(ilvl * 5 * mult); it.def = Math.round((1 + ilvl * .25) * mult * j()); it.icon = '🧿'; }
   else { it.name = tier > 6 ? XN.ring[tier - 7] : RN[tier]; it.atk = Math.round((1 + ilvl * .6) * mult * j()); it.hp = Math.round(ilvl * 4 * mult); it.icon = '💍'; }
   if (mo && OG[mo] && OG[mo].vset === 2) {   // v1.92 — Astral: sempre o visual Astral e +12% nos atributos base
-    it.name = (OG[mo].dk ? (slot === 'weapon' ? SXN.weapon[it.cls] : SXN[slot]) : (slot === 'weapon' ? AXN.weapon[it.cls] : AXN[slot])) || it.name;   // v3.5: Sombrio
-    if (OG[mo].dk && slot !== 'cape') it.dc = Math.floor(Math.random() * DKC.length);
+    const sb = OG[mo].dk && slot !== 'cape' && Math.random() >= DK_AST;   // v3.5.1: nas Terras Mortas cai Sombrio OU Astral
+    it.name = (sb ? (slot === 'weapon' ? SXN.weapon[it.cls] : SXN[slot]) : (slot === 'weapon' ? AXN.weapon[it.cls] : AXN[slot])) || it.name;
+    if (sb) it.dc = Math.floor(Math.random() * DKC.length); else if (OG[mo].dk) it.ast = 1;
     it.atk = Math.round(it.atk * ASTRAL_MULT); it.def = Math.round(it.def * ASTRAL_MULT); it.hp = Math.round(it.hp * ASTRAL_MULT);
   } else if (mo && OG[mo] && OG[mo].vset) {   // v1.70 — Vulcânia: Dracônico (comum/incomum) ou Solar (raro/épico), no lugar do nome por nível
     const sol = rar >= 2, L = { weapon: [WN[it.cls] || [], (XN.weapon[it.cls] || [])], shield: [SHN, XN.shield], armor: [AN, XN.armor], helmet: [HN, XN.helmet], boots: [BN, XN.boots], bracelet: [BRN, XN.bracelet], earring: [ERN, XN.earring], ring: [RN, XN.ring] }[slot];
@@ -1722,7 +1723,7 @@ ZONES.push(
   { t: 'um_zarq', x: -182.0, z: -918.0, r: 11, n: 12, col: '#5a4a3a', name: 'Sepulturas Rasas', twin: 1 });
 /* ====================== v3.5: CONJUNTO SOMBRIO (Terras Mortas) ======================
    Os itens "Astrais" que caem nas Terras Mortas e nos 5 calabouços dela (origens um_* e u1_..u5_) viram o conjunto SOMBRIO:
-   mesmo drop, mesma chance e mesmos atributos do Astral (OG.vset = 2, +12%), só muda o nome e o visual — peças PRETAS com detalhes coloridos.
+   metade cai Sombria e metade Astral (DK_AST, it.ast = 1); mesmo drop, mesma chance e mesmos atributos do Astral (OG.vset = 2, +12%), só muda o nome e o visual — peças PRETAS com detalhes coloridos.
    it.dc = cor dos detalhes (0 vermelho • 1 dourado • 2 roxo), sorteada no drop. Muda com as Tintas do ferreiro (50 milhões cada):
    clique na tinta na mochila e depois no item Sombrio (mochila ou equipado). Com a armadura Sombria a capa fica preta e com as pontas rasgadas. */
 const DKC = [{ n: 'Vermelho', p: 'vermelhos', t: 'Tinta Vermelha', c: '#a8101e', g: '#ff1a2a' }, { n: 'Dourado', p: 'dourados', t: 'Tinta Dourada', c: '#c8962a', g: '#ffc83a' }, { n: 'Roxo', p: 'roxos', t: 'Tinta Roxa', c: '#6a2ac8', g: '#a050ff' }];
@@ -1731,9 +1732,11 @@ const SXN = { weapon: { tanque: 'Gancho Sombrio', pierrot: 'Florete Sombrio', as
   armor: 'Armadura Sombria', helmet: 'Elmo Sombrio', boots: 'Botas Sombrias', ring: 'Anel Sombrio', bracelet: 'Bracelete Sombrio', earring: 'Brinco Sombrio', shield: 'Escudo Sombrio' };
 for (const k in OG) if (/^(um|u[1-5])_/.test(k) && OG[k] && OG[k].vset === 2) OG[k] = Object.assign({}, OG[k], { dk: 1 });
 DKC.forEach((d, i) => { MATS['tinta' + i] = { n: d.t, i: '🎨', v: Math.round(DYE_PRICE * .1), dye: i }; });
-const isDk = it => !!(it && it.k === 'eq' && it.slot !== 'cape' && it.mo && OG[it.mo] && OG[it.mo].dk);
+const isDk = it => !!(it && it.k === 'eq' && it.slot !== 'cape' && !it.ast && it.mo && OG[it.mo] && OG[it.mo].dk);
+/** v3.5.1: chance de a peça das Terras Mortas vir ASTRAL (it.ast = 1: visual e nome Astral); o resto vem Sombrio */
+const DK_AST = .5;
 /** cor válida nos itens Sombrios; itens das Terras Mortas que caíram antes da v3.5 (nome Astral) ganham cor sorteada e o nome Sombrio */
-const dkFix = it => { if (!it || it.k !== 'eq') return it; if (isDk(it)) { if (!(Number.isInteger(it.dc) && it.dc >= 0 && it.dc < DKC.length)) { it.dc = Math.floor(Math.random() * DKC.length); it.name = dkName(it); } } else delete it.dc; return it; };
+const dkFix = it => { if (!it || it.k !== 'eq') return it; if (it.ast && !(it.mo && OG[it.mo] && OG[it.mo].dk && it.slot !== 'cape')) delete it.ast; else if (it.ast) it.ast = 1; if (isDk(it)) { if (!(Number.isInteger(it.dc) && it.dc >= 0 && it.dc < DKC.length)) { it.dc = Math.floor(Math.random() * DKC.length); it.name = dkName(it); } } else delete it.dc; return it; };
 /** nome Sombrio da peça (troca o nome-base Astral, mantém origem e ★) */
 const dkName = it => { const b = (it.slot === 'weapon' ? SXN.weapon[it.cls] : SXN[it.slot]), a = (it.slot === 'weapon' ? AXN.weapon[it.cls] : AXN[it.slot]);
   return b && a && typeof it.name === 'string' ? it.name.replace(a, b) : it.name; };
@@ -1921,7 +1924,8 @@ function astralBestAttr(slot, cls) {
 }
 /** v3.5: peça Sombria com os melhores atributos, cor dc e 3 engastes vazios (presente do GM) */
 function shadowBest(slot, cls, ilvl, dc) {
-  const it = genItem(slot, ilvl, 3, slot === 'weapon' ? cls : undefined, cls, MAX_SLOTS, 'um_b3'); it.ax = astralBestAttr(slot, cls); it.dc = dc;
+  const it = genItem(slot, ilvl, 3, slot === 'weapon' ? cls : undefined, cls, MAX_SLOTS, 'um_b3'); it.ax = astralBestAttr(slot, cls);
+  if (it.ast) { delete it.ast; it.name = dkName(it); } it.dc = dc;
   for (const k of ['atk', 'def', 'hp']) if (it[k] > 0) it[k] = 1e12;   // cleanItem corta no máximo possível do item
   it.bon = { [CLASSES[cls].main]: 1e6 }; return cleanItem(it) || it;   // bônus inteiro no atributo principal (o máximo que um ★ pode rolar)
 }
