@@ -4827,7 +4827,7 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',hm2:'cabelos2_m.glb',hf2:'cabelos2_f.glb',bm2:'barbas2_m.glb'},XC={},XFV='360';   /* v3.6: *2 = cabelos/barbas novos (teste do GM) */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',bm2:'barbas2_m.glb'},XC={},XFV='361';   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
@@ -4853,7 +4853,7 @@ const GLB=(()=>{
   for(const n of[...L.head,...L.face,...L.skin])n.setEnabled(showHead);
   const hex=LO.hairCols[lk.hc][1];
   const KX=RULES.LKX,h2=lk.h>=KX.h,b2=lk.bd>=KX.bd;   /* v3.6: itens novos vêm dos arquivos *2 */
-  setX(o,L,'hairM',(o.fem?'hf':'hm')+(h2?'2':''),'Hair'+(h2?lk.h-KX.h+1:lk.h),hh&&lk.h>0,hex);   /* cabelo só com o capacete/chapéu escondido */
+  setX(o,L,'hairM',o.fem?'hf':'hm','Hair'+lk.h,hh&&lk.h>0&&!h2,hex);   /* cabelo só com o capacete/chapéu escondido */
   const masked=!hh&&(o.cls==='assassino'||(o.cls==='arqueiro'&&setOf(ap&&ap.helmet)===3));
   setX(o,L,'beardM','bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),!o.fem&&showHead&&!masked&&lk.bd>0,hex);
   const sig=RULES.lkStr(lk)+(o.fem?'f':'m');if(L._sig===sig)return;L._sig=sig;
@@ -8927,9 +8927,9 @@ const SEL={mode:'pick',t:null,id:null,fem:0,edit:null,nofz:0,helm:0,lk:RULES.lkP
 const clsName=k=>CLASSES[k].n;
 const lkNeed=c=>!RULES.lkOk(c.lk);
 const lkGM=()=>!!(ACC&&(ACC.chars||[]).some(c=>c&&c.gm));   /* v3.6: conta GM (vê os visuais em teste) */
-function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,KX=RULES.LKX,GMX=lkGM();
- /* v3.6: itens novos (🧪) só para o GM avaliar */
- const gx=(k,st,n,names)=>!GMX?'':'<span style="flex-basis:100%;height:0"></span>'+Array.from({length:n},(_,i)=>`<button data-lk="${k}:${st+i}" class="${v[k]===st+i?'on':''}" title="${esc(names?names[i]:'Novo '+(i+1))}" style="border-color:#7ad">🧪${i+1}</button>`).join('');
+function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,KX=RULES.LKX,GMX=false,OF=X.off||{};
+ /* v3.6.1: itens novos liberados para todos (continuam a numeração; os tirados não aparecem) */
+ const gx=(k,st,n,names)=>!n?'':Array.from({length:n},(_,i)=>(OF[k]||[]).includes(st+i)&&v[k]!==st+i?'':`<button data-lk="${k}:${st+i}" class="${v[k]===st+i?'on':''}" title="${esc(names?names[i]:'Novo')}">${(k==='bd'?KX.bd-1:k==='m'?KX.m:KX.e)+i+1}</button>`).join('');
  const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}">${i+1}</button>`).join('');
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="${v.h===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
@@ -8938,10 +8938,9 @@ function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,
   <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}${gx('e',KX.e,fem?X.eyesF:X.eyesM)}</div>
   <div class="lkRow"><b>Sobrancelha</b>${num('b',nb)}${gx('b',KX.b,fem?X.eyesF:X.eyesM)}</div>
   <div class="lkRow"><b>Boca</b>${num('m',L.mouthsN)}${gx('m',KX.m,fem?X.mouthsF:X.mouthsM)}</div>
-  <div class="lkRow"><b>Cabelo</b>${hairs}${gx('h',KX.h,X.hairs.length,X.hairs)}<span class="muted" style="flex-basis:100%">${esc(v.h>=KX.h?'🧪 '+X.hairs[v.h-KX.h]:L.hairs[v.h])}</span></div>
+  <div class="lkRow"><b>Cabelo</b>${hairs}${gx('h',KX.h,X.hairs.length,X.hairs)}<span class="muted" style="flex-basis:100%">${esc(L.hairs[v.h]||'')}</span></div>
   <div class="lkRow"><b>Cor do cabelo</b>${sw('hc',L.hairCols)}</div>
-  ${fem?'':`<div class="lkRow"><b>Barba</b>${beards}${gx('bd',KX.bd,X.beards.length,X.beards)}<span class="muted" style="flex-basis:100%">${esc(v.bd>=KX.bd?'🧪 '+X.beards[v.bd-KX.bd]:L.beards[v.bd])}</span></div>`}
-  ${GMX?'<div class="muted" style="font-size:11px">🧪 = visual novo em teste (só a conta GM vê).</div>':''}
+  ${fem?'':`<div class="lkRow"><b>Barba</b>${beards}${gx('bd',KX.bd,X.beards.length,X.beards)}<span class="muted" style="flex-basis:100%">${esc(v.bd>=KX.bd?X.beards[v.bd-KX.bd]:L.beards[v.bd])}</span></div>`}
   <div class="lkRow"><b>Pele</b>${sw('s',L.skins)}</div>
   <div class="muted" style="font-size:11px">O cabelo aparece com o capacete/chapéu escondido (⚙️ Opções no jogo).</div></div>`;}
 function lkShow(h){const w=$('lkWrap');if(!w)return;w.innerHTML=h;w.style.display=h?'':'none';}
@@ -8975,7 +8974,7 @@ function renderSelect(){
  if(SEL.edit){const c=ACC.chars.find(x=>x.id===SEL.edit);if(!c){SEL.edit=null;SEL.mode='pick';return renderSelect();}const k=CLASSES[c.cls];
   $('clsList').innerHTML='';info.innerHTML=`<div class="sec">${k.i} ${k.n}</div><p>${k.d}</p><div class="sg">${k.skills.map(s=>`<span title="${esc(s.d)}">${s.i} ${s.n}</span>`).join('')}</div>`;
   lkShow(lkHtml(c.fem));const need=lkNeed(c);
-  cap.innerHTML=`<b>${c.name?esc(c.name):'(sem nome)'}</b><small>${need?'✨ Personalize o visual para entrar (obrigatório). Depois de salvo, ele não muda mais.':'Edição liberada nesta atualização (cabelos novos). Depois de salvar, o visual trava de novo.'}</small>`;
+  cap.innerHTML=`<b>${c.name?esc(c.name):'(sem nome)'}</b><small>${need?'✨ Personalize o visual para entrar (obrigatório). Depois de salvo, ele não muda mais.':'Edição liberada nesta atualização (olhos, bocas e barbas novos). Depois de salvar, o visual trava de novo.'}</small>`;
   act.innerHTML=`${c.name?'':'<input id="newName" maxlength="16" placeholder="Nome do personagem (obrigatório)" autocomplete="off">'}<button class="go" id="selGo">✔ Salvar visual e entrar no jogo</button><div class="selRow">${back}${helmBtn}${fzBtn(c)}</div><div id="nameMsg" class="muted" style="color:#ff8a7a;min-height:1.2em"></div>`;act.style.display='flex';return;}
  $('clsList').innerHTML=Object.keys(CLASSES).filter(k=>!(RULES.CLS_OFF||{})[k]).map(k=>{   /* v2.3.9: classes desligadas (Tanque, por enquanto) não aparecem */
  const c=CLASSES[k];return `<div class="opt card${SEL.t==='cls'&&SEL.id===k?' sel':''}" data-cls="${k}"><span class="oi">${c.i}</span><b>${c.n}</b></div>`;}).join('');

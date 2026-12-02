@@ -2256,31 +2256,31 @@ const LOOK = {
   beards: ['Sem barba', 'Cavanhaque', 'Bigode', 'Bigode com voltinha', 'Cavanhaque + bigode', 'Barba + bigode', 'Barba grande + voltinha', 'Cavanhaque cheio']
 };
 const LK_DEF = 'n00002110';
-/* v3.6: visual NOVO (por enquanto só para o GM avaliar): olhos e bocas das fichas de referência (rosto3_m/f.png) e cabelos/barbas novos
+/* v3.6: visual NOVO (v3.6.1: liberado para todos): olhos e bocas das fichas de referência (rosto3_m/f.png) e cabelos/barbas novos
    (cabelos2_m/f.glb, barbas2_m.glb). Índices novos continuam depois dos antigos: olho/sobrancelha 9+, boca 6+, cabelo 24+, barba 8+.
    Código longo: 'x' + olho(2) + sobrancelha(2) + boca(2) + cabelo(2) + cor(1) + pele(1) + barba(2). */
 LOOK.x = { eyesM: 35, eyesF: 20, mouthsM: 23, mouthsF: 8,
-  hairs: ['Espetado bagunçado', 'Bagunçado com franja', 'Máquina', 'Médio liso', 'Cacheado', 'Varrido de lado', 'Longo liso', 'Longo ondulado', 'Undercut com coque',
-    'Curto com franja', 'Repicado', 'Curtinho espetado', 'Chanel', 'Cachos volumosos', 'Ondulado médio', 'Franja com coque'],
-  beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada', 'Barba grande', 'Barba grisalha curta',
-    'Barba longa trançada', 'Barba de viking', 'Barba cheia desenhada'] };
+  hairs: [],   // v3.6.1: os cabelos novos foram tirados (avaliação do dono)
+  beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada'],   // v3.6.1: barbas 9 a 13 tiradas
+  off: { e: [9 + 22], b: [9 + 27, 9 + 29] } };   // v3.6.1: tirados da escolha — olho novo 23, sobrancelhas novas 28 e 30
 const LKX = { e: 9, b: 9, m: 6, h: 24, bd: 8 };   // onde começam os itens novos
 const lkMax = () => ({ e: LKX.e + LOOK.x.eyesM - 1, b: LKX.b + LOOK.x.eyesM - 1, m: LKX.m + LOOK.x.mouthsM - 1, h: LKX.h + LOOK.x.hairs.length - 1, bd: LKX.bd + LOOK.x.beards.length - 1 });
-/** visual usa algum item novo (só GM por enquanto) */
+/** visual usa algum item novo (código longo 'x') */
 const lkNew = o => !!o && (o.e >= LKX.e || o.b >= LKX.b || o.m >= LKX.m || o.h >= LKX.h || o.bd >= LKX.bd);
 /* v2.1.9: o visual escolhido na criação é definitivo. Para liberar UMA nova edição para todos (ex.: atualização com cabelos/rostos novos),
    aumente LOOK_VER (0 -> 1 -> 2...): quem personalizou numa versão menor pode editar mais uma vez. */
-const LOOK_VER = 1;   // v2.2: cabelos novos -> todos podem editar o visual 1 vez
+const LOOK_VER = 2;   // v2.2: cabelos novos -> todos podem editar o visual 1 vez • v3.6.1: olhos, bocas e barbas novos -> mais uma edição para todos
 const lkCanEdit = c => !!c && (!!c.gm || !lkOk(c.lk) || (c.lkv | 0) < LOOK_VER);   // v3.6: GM edita quando quiser
 const lkX = s => { if (typeof s !== 'string' || !/^x\d{8}[0-5][0-3]\d{2}$/.test(s)) return null; const M = lkMax();
   const o = { e: +s.slice(1, 3), b: +s.slice(3, 5), m: +s.slice(5, 7), h: +s.slice(7, 9), hc: +s[9], s: +s[10], bd: +s.slice(11, 13) };
-  return o.e <= M.e && o.b <= M.b && o.m <= M.m && o.h <= M.h && o.bd <= M.bd ? o : null; };
+  if (o.e > M.e) o.e = 0; if (o.b > M.b) o.b = 0; if (o.m > M.m) o.m = 0; if (o.h > M.h) o.h = 1; if (o.bd > M.bd) o.bd = 0;   // v3.6.1: item tirado -> padrão
+  return o; };
 const lkOk = s => typeof s === 'string' && (/^n[0-8][0-8][0-5](0\d|1\d|2[0-3])[0-5][0-3][0-7]$/.test(s) || !!lkX(s));
 const lkParse = s => !lkOk(s) ? null : s[0] === 'x' ? lkX(s) : { e: +s[1], b: +s[2], m: +s[3], h: +s.slice(4, 6), hc: +s[6], s: +s[7], bd: +s[8] };
 const lkStr = o => { const c = (v, mx) => Math.max(0, Math.min(mx, Math.floor(v) || 0)), M = lkMax();
   if (lkNew(o)) { const d2 = (v, mx) => String(c(v, mx)).padStart(2, '0'); return 'x' + d2(o.e, M.e) + d2(o.b, M.b) + d2(o.m, M.m) + d2(o.h, M.h) + c(o.hc, 5) + c(o.s, 3) + d2(o.bd, M.bd); }
   return 'n' + c(o.e, 8) + c(o.b, 8) + c(o.m, 5) + String(c(o.h, LOOK.hairs.length - 1)).padStart(2, '0') + c(o.hc, 5) + c(o.s, 3) + c(o.bd, LOOK.beards.length - 1); };
-const lkFix = (s, fem) => { const o = lkParse(s); if (!o) return null;
+const lkFix = (s, fem) => { const o = lkParse(s); if (!o) return null; const OF = LOOK.x.off || {}; for (const k in OF) if (OF[k].includes(o[k])) o[k] = 0;
   if (fem) { o.bd = 0; if (o.b < LKX.b) o.b = Math.min(o.b, LOOK.browsF - 1); o.e = Math.min(o.e, LKX.e + LOOK.x.eyesF - 1); o.b = Math.min(o.b, LKX.b + LOOK.x.eyesF - 1); o.m = Math.min(o.m, LKX.m + LOOK.x.mouthsF - 1); }
   return lkStr(o); };   // feminino: sem barba; 8 sobrancelhas antigas; menos olhos/bocas novos
 /** Dungeons: itens raros/épicos têm 40% de chance de vir com um atributo extra (For/Agi/Int/Vit). */
