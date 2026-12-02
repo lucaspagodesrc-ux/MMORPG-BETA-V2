@@ -1533,7 +1533,7 @@ const FZS = {
    Item k:'mt' (n = 1, não empilha, vinculado: não vende, não troca, não vai a leilão). Compradas com DIAMANTES na loja 💎 (GM: grátis).
    Só 1 equipada (c.mtq). Montado: +30% de velocidade (comum), +5% a cada raridade acima. A montaria não leva dano. */
 const MT_PRICE = [600, 1000, 1400];
-const MT_SPD = [.30, .35, .40];   // v2.3.1: +30% na comum, +5% a cada raridade
+const MT_SPD = [.30, .45, .60];   // v2.3.1: +30% na comum, +15% a cada raridade
 const MTS = {
   cavalo:  { n: 'Cavalo de Batalha', i: '🐎', rar: 0, d: 'Cavalo de guerra com armadura. Fiel e resistente.' },
   veado:   { n: 'Cervo da Floresta Real', i: '🦌', rar: 0, d: 'Cervo de galhada imponente, enfeitado com folhas.' },
