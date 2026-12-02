@@ -18,7 +18,9 @@ const RATE = 14;         // unidades/s sustentadas (jogador anda ~6-8)
 const BURST = 20;        // folga para habilidades de avanço (ex.: Investida)
 const clamp = (v: number) => Math.max(W.Z0 + 3, Math.min(W.Z1 - 3, v));
 // Dentro de uma dungeon em grade o mapa passa de z=80 (o Abismo vai até z≈210); as paredes são validadas por dg.clampMove.
-const clampZ = (v: number, inst: number) => (inst ? Math.max(-120, Math.min(660, v)) : clamp(v));   // v3.0.0: calabouços da praia ficam em z 320..630
+// v3.6.5: o limite de z nos calabouços vem das próprias salas (os das Terras Mortas ficam em z 720..1040 — com 660 fixo o jogador era puxado de volta)
+const DGZ1: number = Math.max(660, ...R.DUNGEONS.filter((d: any) => d.rooms).map((d: any) => Math.max(...d.rooms.map((r: any) => r.b[3]))) ) + 20;
+const clampZ = (v: number, inst: number) => (inst ? Math.max(-120, Math.min(DGZ1, v)) : clamp(v));   // v3.0.0: calabouços da praia ficam em z 320..630
 // O mundo tem duas regiões de 160x160: a Vila Aurora (centro x=0) e Solara (centro x=300).
 const cx = (x: number) => (x > 1650 ? 1800 : x > 450 ? 600 : 0);   // v3.0.0: "mesma área" = mundo (0), calabouços (600, separados pelo inst) ou Arena PK (1800)
 const DGCX: number[] = R.DUNGEONS.map((d: any) => d.cx);
