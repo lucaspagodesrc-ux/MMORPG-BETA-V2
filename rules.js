@@ -1476,7 +1476,7 @@ NPCS.push(
   { id: 'um_padre', name: 'Padre Osric', icon: '🕯️', x: -21, z: -961, col: '#3a3a4a', tabs: ['missoes'], greet: 'Rezo pelos mortos que não descansam. Ultimamente, eles respondem.', hat: '#1a1a22' },
   { id: 'um_merc', name: 'Velha Hilde', icon: '💰', x: -14, z: -967, col: '#5a4a3a', tabs: ['comprar', 'vender'], greet: 'Poções, velas e ataduras. Os mortos não compram nada, então você é meu único cliente.', hat: '#3a2a20', shop: 'gelo' },
   { id: 'um_ferreiro', name: 'Ferreiro Cinzas', icon: '🔨', x: -12, z: -978, col: '#3a3a3a', tabs: ['forja', 'aprimorar', 'quebrar'], greet: 'O fogo daqui é frio. Mas o aço sai bom.', hat: '#1a1a1a', smith: true },
-  { id: 'um_bau', name: 'Baú do Aventureiro', icon: '📦', x: -32, z: -978, col: '#8a6a43', tabs: ['bau'], greet: 'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.', chest: true },
+  { id: 'um_bau', name: 'Baú do Aventureiro', icon: '📦', x: -4, z: -982, col: '#8a6a43', tabs: ['bau'], greet: 'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.', chest: true },
   { id: 'um_coveiro', name: 'Coveiro Aldo', icon: '⚰️', x: -239.2, z: -851.6, col: '#5a5040', tabs: ['missoes'], greet: 'Enterrei essa gente toda com estas mãos. E agora eles cavam para fora. Não é justo.', hat: '#2a2418' },
   { id: 'um_brasa', name: 'Brasa, a Lenhadora', icon: '🪓', x: -47.2, z: -746.0, col: '#8a3a1a', tabs: ['missoes'], greet: 'A floresta queima há cem anos e nunca vira cinza. Alguma coisa alimenta esse fogo.', hat: '#3a1a0a' },
   { id: 'um_ermitao', name: 'Ermitão do Lago', icon: '🎣', x: 201.8, z: -775.8, col: '#3a4a5a', tabs: ['missoes'], greet: 'Não pesque no lago negro. O que morde a isca não é peixe.', hat: '#4a4a40' },
@@ -1515,6 +1515,99 @@ NPCS.push(
     UQ('ua3', 'um_paladino', 'A Última Guarda', 'Antes do Rei, a guarda dele. Elimine mais 45 caveiras lorde.', 'um_lord', 45, 294, { ...E('helmet', 295, 4), sp: 3 }),
     UQ('ua4', 'um_paladino', 'Coroa de Ossos', 'Agora o Rei. Que a coroa dele vire pó.', 'um_b3', 1, 298, { ...E('ring', 299, 4), sp: 4 })); }
 /* ===== fim TERRAS MORTAS ===== */
+/* ===== v3.4: CALABOUÇOS DAS TERRAS MORTAS (Nv 200, 220, 240, 260, 280) =====
+   Cada um usa a planta e as mecânicas de um calabouço antigo diferente (ondas+estátua+teleporte / cristais+runas+fenda /
+   raios+geradores+alavancas+escolta / maré+sinos+conchas / espelhos+maré+placas+conchas), com tema, monstros e chefes novos.
+   Ficam 800 m mais "para cima" (z) que as plantas originais. XP: ~18% acima dos monstros do mapa do mesmo nível (antes era +57%). */
+{ const SH = (d, dz) => { const z2 = (a) => { if (Array.isArray(a) && a.length >= 2 && typeof a[1] === 'number') a[1] += dz; };
+    const box = (b) => { if (Array.isArray(b) && b.length === 4) { b[1] += dz; b[3] += dz; } };
+    d.rooms.forEach((r) => box(r.b)); (d.objs || []).forEach((o) => z2(o.at)); z2(d.pa); z2(d.pb); d.start.z += dz;
+    for (const st of d.stages) { box(st.room); if (Array.isArray(st.at) && typeof st.at[0] === 'number') z2(st.at); else if (Array.isArray(st.at)) st.at.forEach(z2);
+      for (const k of ['fires', 'path', 'plats']) if (Array.isArray(st[k])) st[k].forEach(z2);
+      if (st.mech && st.mech.tide && st.mech.tide.plats) st.mech.tide.plats.forEach(z2); } };
+  const UMDG = (src, o) => { const S0 = DUNGEONS.find((d) => d.id === src); let j = JSON.stringify(S0);
+    const ids = [...new Set((j.match(/"dg_[a-z0-9_]+"/g) || []).map((q) => q.slice(1, -1)).filter((k) => MT[k]))], map = {};
+    for (const k of ids) map[k] = o.pre + k.slice(4);
+    for (const a in map) j = j.split('"' + a + '"').join('"' + map[a] + '"');
+    const d = Object.assign(JSON.parse(j), o.d); SH(d, o.dz); d.start.x = d.cx;
+    for (const k of ids) { const T = MT[k], L0 = (T.lv[0] + T.lv[1]) / 2, L = Math.round(o.lv + (L0 - S0.minLevel) * .8), A = dgS(L0), B = dgS(L), r = o.mob[k] || [T.n];
+      const M = Object.assign({}, T, { id: map[k], n: r[0], lv: T.lv[0] === T.lv[1] ? [L, L] : [L, L + 2], hp: Math.round(T.hp / A.hp * B.hp * 1.25), atk: Math.round(T.atk / A.atk * B.atk * 1.1), def: Math.round(T.def / A.def * B.def),
+        xp: Math.round(T.xp / xpNeed(L0) * xpNeed(L) * .75), gold: [Math.round(T.gold[0] / L0 * L), Math.round(T.gold[1] / L0 * L)] });
+      if (r[1]) { const base = MT[r[2]]; M.ck = r[1]; M.model = base.model; delete M.tint; delete M.dive; M.sc = r[3] || (T.boss ? 1.1 : 1);
+        if (r[1] === 'un_fant') M.fly = 1; else { delete M.fly; delete M.burst; }
+        if (M.rng >= 4.5) M.shot = base.shot || 'dark'; }
+      MT[map[k]] = M; OG[map[k]] = OG[r[2]] || OG[k]; if (T.boss) QNAME[map[k]] = r[0]; }
+    (o.objn || []).forEach((n, i) => { if (d.objs[i] && n) d.objs[i].name = n; });
+    (o.texts || []).forEach((t, i) => { if (t && d.stages[i]) Object.assign(d.stages[i], t); });
+    for (const st of d.stages) if (st.mech) { const bn = (MT[st.t] || {}).n || 'O chefe';
+      if (st.mech.shield && MT[st.mech.shield.t]) st.mech.shield.text = '🛡️ ' + bn + ' está protegido! Derrote: ' + MT[st.mech.shield.t].n + ' — para quebrar o escudo!';
+      if (st.mech.overload && MT[st.mech.overload.t]) st.mech.overload.text = '⚠️ ' + bn + ' vai explodir! Destrua: ' + MT[st.mech.overload.t].n + ' — antes que seja tarde!'; }
+    for (const st of d.stages) if (st.mech) for (const k in st.mech) { const v = st.mech[k]; if (v && typeof v === 'object' && v.c) v.c = o.col; if (o.mn && o.mn[k] && v && typeof v === 'object') v.name = o.mn[k]; }
+    DUNGEONS.push(d); return d; };
+  const T_ = (text, x) => Object.assign({ text }, x || {});
+  UMDG('cidadela', { pre: 'u1_', dz: 800, lv: 200, col: '#7aff9a', mn: { rain: 'Chuva de Ossos', big: 'Golpe da Lápide', nova: 'Grito Sepulcral' },
+    d: { id: 'catacumbas', name: 'Catacumbas do Coveiro', icon: '⚰️', reg: 1500, sellReg: 1500, minLevel: 200, price: 30000000, time: 3300, ilvl: [202, 218], cx: 1200, theme: 'crypt', tixMob: .0002, tixBoss: .001,
+      desc: 'Corredores de ossos sob o cemitério: um cerco de mortos, a estátua do guardião, um coveiro gigante, uma viúva que se teleporta e o Senhor das Catacumbas. 8 etapas. Itens com SLOTS caem aqui. Tempo limite: 55 min.',
+      titles: { 1: 'Visitante das Catacumbas', 10: 'Coveiro de Honra', 50: 'Terror das Covas', 100: 'Lenda das Catacumbas' } },
+    mob: { dg_na: ['Guarda das Catacumbas', 'un_cvg', 'um_cvg'], dg_nb: ['Lanceiro Sepulcral', 'un_lan', 'um_lan'], dg_nc: ['Arqueiro da Cova', 'un_zarq', 'um_zarq'], dg_nd: ['Necromante Aprendiz', 'un_mago', 'um_mago'],
+      dg_ne: ['Zumbi das Valas', 'un_gordo', 'um_gordo'], dg_nm1: ['Coveiro-Mor', 'un_pes', 'um_pes', 1.2], dg_nm2: ['Viúva Necromante', 'un_mago', 'um_mago', 1.3], dg_nboss: ['Senhor das Catacumbas', 'un_lord', 'um_lord', 1.3] },
+    texts: [T_('Elimine os Guardas das Catacumbas'), T_('Atravesse o Ossuário: elimine os Lanceiros'), T_('Resista ao Cerco dos Mortos'),
+      T_('Fale com a Estátua do Guardião', { name: 'Estátua do Guardião', ask: '"Os arqueiros da cova vigiam o caminho. Derrube-os e eu abrirei a passagem."', wait: '"Ainda escuto as cordas dos arcos..."', fin: '"O caminho está livre. O Coveiro-Mor espera."' }),
+      T_('Derrote o Coveiro-Mor'), T_('Limpe a Capela dos Necromantes'), T_('Derrote a Viúva Necromante'), T_('Derrote o Senhor das Catacumbas')] });
+  UMDG('abismo', { pre: 'u2_', dz: 800, lv: 220, col: '#ff8a3a', mn: { rain: 'Chuva de Brasas', big: 'Explosão de Cinzas', nova: 'Nova Incandescente' },
+    d: { id: 'cinzas', name: 'Bosque das Cinzas Vivas', icon: '🔥', reg: 1500, sellReg: 1500, minLevel: 220, price: 40000000, time: 3300, ilvl: [222, 238], cx: 1500, theme: 'ash', tixMob: .0002, tixBoss: .001,
+      desc: 'O coração da floresta que nunca para de queimar: âncoras de brasa para quebrar, runas de fogo, uma fenda para selar e três guardiões em chamas. 8 etapas. Itens com SLOTS caem aqui. Tempo limite: 55 min.',
+      titles: { 1: 'Andarilho das Cinzas', 10: 'Apaga-Fogo', 50: 'Senhor das Brasas', 100: 'Lenda das Cinzas' } },
+    mob: { dg_va: ['Fantasma de Fumaça', 'un_fant', 'um_fant'], dg_vb: ['Pantanoso em Brasa', 'un_esp', 'um_esp'], dg_vc: ['Cultista Piromante', 'un_fogo', 'um_fogo'], dg_vd: ['Brutamontes Carbonizado', 'un_brut', 'um_brut'],
+      dg_vclone: ['Eco de Fumaça', 'un_fant', 'um_fant'], dg_vcrys: ['Âncora de Brasa'], dg_vm1: ['Lenhador Maldito', 'un_zgue', 'um_zgue', 1.3], dg_vm2: ['Árvore-Mãe Queimada', 'un_b1', 'um_b1', 1.0], dg_vboss: ['Arauto das Cinzas', 'un_cei', 'um_cei', 1.4] },
+    objn: ['Runa da Brasa', 'Runa da Cinza', 'Runa do Carvão', 'Runa da Fagulha', 'Monólito Queimado', 'Fenda de Fogo'],
+    texts: [T_('Elimine os Fantasmas de Fumaça'), T_('Cruze a Ponte Carbonizada: elimine os Pantanosos em Brasa'), T_('Destrua as Âncoras de Brasa'), T_('Ative as runas na ordem do monólito'),
+      T_('Derrote o Lenhador Maldito'), T_('Feche a Fenda de Fogo'), T_('Derrote a Árvore-Mãe Queimada'), T_('Derrote o Arauto das Cinzas')] });
+  UMDG('fabrica', { pre: 'u3_', dz: 800, lv: 240, col: '#9aff3a', mn: { rain: 'Chuva Ácida', big: 'Estouro Podre', nova: 'Onda Pútrida', sweep: 'Raio de Alma' },
+    d: { id: 'coracao', name: 'Coração Podre da Cratera', icon: '🫀', reg: 1500, sellReg: 1500, minLevel: 240, price: 50000000, time: 3600, ilvl: [242, 258], cx: 1380, theme: 'rot', tixMob: .0002, tixBoss: .001,
+      desc: 'Sob a cratera grande pulsa um coração gigante: raios de alma, pilares para acender, alavancas de osso, um espírito para escoltar e três monstruosidades podres. 10 etapas. Itens com SLOTS caem aqui. Tempo limite: 60 min.',
+      titles: { 1: 'Explorador da Cratera', 10: 'Cirurgião das Trevas', 50: 'Matador de Carne', 100: 'Lenda do Coração Podre' } },
+    mob: { dg_xa: ['Zumbi da Cratera', 'un_zb', 'um_zb'], dg_xb: ['Zumbi Assassino', 'un_zba', 'um_zba'], dg_xc: ['Fantasma Ácido', 'un_fant', 'um_fant'], dg_xd: ['Brutamontes da Cratera', 'un_brut', 'um_brut'],
+      dg_xe: ['Cavalo da Peste', 'un_cav', 'um_cav'], dg_xcond: ['Veia Pulsante'], dg_xm1: ['Capataz Podre', 'un_brut', 'um_brut', 1.25], dg_xm2: ['Montanha de Carne', 'un_gordo', 'um_gordo', 1.5], dg_xboss: ['O Coração Podre', 'un_b1', 'um_b1', 1.15] },
+    objn: ['Altar dos Raios', 'Pilar de Alma Oeste', 'Pilar de Alma Leste', 'Pilar de Alma Central', 'Alavanca de Osso Vermelha', 'Alavanca de Osso Amarela', 'Alavanca de Osso Azul'],
+    texts: [T_('Elimine os Zumbis da Cratera'), T_('Atravesse os Raios de Alma e toque o altar'), T_('Acenda os pilares de alma (fique perto até carregar)'), T_('Elimine os Brutamontes'), T_('Derrote o Capataz Podre'),
+      T_('Puxe as 3 alavancas de osso em até 18 s'), T_('Resista à enxurrada podre'), T_('Derrote a Montanha de Carne'), T_('Escolte o espírito até o fim do túnel'), T_('Derrote O Coração Podre')] });
+  UMDG('naufragio', { pre: 'u4_', dz: 400, lv: 260, col: '#6a7aff', mn: { rain: 'Gotas Negras', big: 'Golpe das Profundezas', nova: 'Rugido Abissal', whirl: 'Redemoinho Negro' },
+    d: { id: 'lagonegro', name: 'Abismo do Lago Negro', icon: '🌑', reg: 1500, sellReg: 1500, minLevel: 260, price: 65000000, time: 3600, ilvl: [262, 278], cx: 750, theme: 'abyss', tixMob: .0002, tixBoss: .001,
+      desc: 'Debaixo do lago negro: maré de água escura que sobe, sinos afundados, pedras que cantam uma sequência e três senhores das profundezas — o último é o Corcel Abissal. 9 etapas. Itens com SLOTS caem aqui. Tempo limite: 60 min.',
+      titles: { 1: 'Mergulhador do Lago', 10: 'Sem Fôlego', 50: 'Senhor das Águas Negras', 100: 'Lenda do Lago Negro' } },
+    mob: { dg_wa: ['Afogado do Lago', 'un_pant', 'um_pant'], dg_wb: ['Zumbi Guerreiro Afogado', 'un_zgue', 'um_zgue'], dg_wc: ['Fantasma do Lago', 'un_fant', 'um_fant'], dg_wd: ['Pantanoso das Profundezas', 'un_esp', 'um_esp'],
+      dg_wm1: ['Mordomo do Fundo', 'un_mord', 'um_mord', 1.4], dg_wm2: ['Dama do Lago', 'un_mago', 'um_mago', 1.4], dg_wboss: ['Corcel Abissal', 'un_b2', 'um_b2', 1.0] },
+    objn: ['Sino Afogado I', 'Sino Afogado II', 'Sino Afogado III', 'Sino Afogado IV', 'Sino Afogado V', 'Pedra que Geme', 'Pedra que Chora', 'Pedra que Ri', 'Pedra que Grita', 'Pedra que Reza'],
+    texts: [T_('Elimine os Afogados do Lago'), T_('A água negra sobe! Suba nas plataformas quando ela vier'), T_('Toque os sinos afundados até que os 5 fiquem acesos (cada sino vira ele e os vizinhos)'), T_('Derrote o Mordomo do Fundo'),
+      T_('Pedras que Cantam: toque as pedras na ordem em que elas cantam'), T_('Resista aos mortos do lago'), T_('Derrote a Dama do Lago'), T_('Elimine os Pantanosos das Profundezas'), T_('Derrote o Corcel Abissal')] });
+  UMDG('gruta', { pre: 'u5_', dz: 400, lv: 280, col: '#ff4a6a', mn: { rain: 'Chuva de Almas', big: 'Lápide Explosiva', nova: 'Pulso da Coroa', whirl: 'Vórtice de Almas' },
+    d: { id: 'mausoleu', name: 'Mausoléu do Rei Caveira', icon: '👑', reg: 1500, sellReg: 1500, minLevel: 280, price: 80000000, time: 3600, ilvl: [282, 300], cx: 1050, theme: 'tomb', tixMob: .0002, tixBoss: .001,
+      desc: 'Dentro do mausoléu da ilha: espelhos que guiam a luz da lua até o olho da tumba, a maré de almas, placas de pressão, sinos de sepultura e a corte inteira do Rei Caveira. 9 etapas. Itens com SLOTS caem aqui. Tempo limite: 60 min.',
+      titles: { 1: 'Profanador de Tumbas', 10: 'Guarda Real Caído', 50: 'Matador de Reis', 100: 'Lenda do Mausoléu' } },
+    mob: { dg_ga: ['Guarda do Mausoléu', 'un_cvg', 'um_cvg'], dg_gb: ['Cavaleiro Pesado Real', 'un_pes', 'um_pes'], dg_gc: ['Ceifadora da Corte', 'un_cei', 'um_cei'], dg_gd: ['Bufão Real', 'un_bobo', 'um_bobo'],
+      dg_gm1: ['Lorde Ossudo', 'un_lord', 'um_lord', 1.3], dg_gm2: ['Bobo da Corte Morta', 'un_bobo', 'um_bobo', 1.6], dg_gboss: ['Rei Caveira Eterno', 'un_b3', 'um_b3', 1.1] },
+    objn: ['Espelho de Prata I', 'Espelho de Prata II', 'Espelho de Prata III', 'Espelho de Prata IV', 'Espelho de Prata V', 'Espelho de Prata VI', 'Luz da Lua', 'Olho da Tumba', 'Placa Norte', 'Placa Leste', 'Placa Oeste', 'Placa Sul'],
+    texts: [T_('Elimine os Guardas do Mausoléu'), T_('Gire os espelhos para levar a luz da lua até o Olho da Tumba'), T_('A maré de almas sobe: suba nas pedras'), T_('Derrote o Lorde Ossudo'),
+      T_('Acenda as 4 placas ao mesmo tempo (cada uma fica acesa por 9 s depois que você sai)'), T_('Sinos de Sepultura: repita o canto'), T_('Derrote o Bobo da Corte Morta'), T_('Resista à corte do Rei'), T_('Derrote o Rei Caveira Eterno')] });
+  for (const k in MT) MT[k].id = k; }
+NPCS.push(
+  { id: 'um_dg', name: 'Guardiã das Tumbas', icon: '🗝️', x: -32, z: -978, col: '#4a4a5a', tabs: ['dungeon'], greet: 'Cinco portas levam para baixo destas terras. Vendo o ingresso de cada uma. O que tem lá embaixo, eu não vendo — você descobre.', hat: '#2a2a32' },
+  { id: 'dg_catacumbas', name: '⚰️ Catacumbas do Coveiro (Nv 200+)', icon: '⚰️', x: -256.0, z: -974.4, col: '#7aff9a', tabs: [], greet: '', dungeon: 'catacumbas' },
+  { id: 'dg_cinzas', name: '🔥 Bosque das Cinzas Vivas (Nv 220+)', icon: '🔥', x: -192.0, z: -676.8, col: '#ff8a3a', tabs: [], greet: '', dungeon: 'cinzas' },
+  { id: 'dg_coracao', name: '🫀 Coração Podre da Cratera (Nv 240+)', icon: '🫀', x: 0.0, z: -794.4, col: '#9aff3a', tabs: [], greet: '', dungeon: 'coracao' },
+  { id: 'dg_lagonegro', name: '🌑 Abismo do Lago Negro (Nv 260+)', icon: '🌑', x: 198.4, z: -734.4, col: '#6a7aff', tabs: [], greet: '', dungeon: 'lagonegro' },
+  { id: 'dg_mausoleu', name: '👑 Mausoléu do Rei Caveira (Nv 280+)', icon: '👑', x: 224.0, z: -948.0, col: '#ff4a6a', tabs: [], greet: '', dungeon: 'mausoleu' });
+{ const UQ = (id, npc, t, d, tg, qty, rec, x) => { const q = Q(id, npc, t, d, tg, qty, rec, 0, Math.round(rec * rec * 25), x); q.need = rec - 2; q.rw.xp = Math.max(20, Math.round(q.rw.xp * .6)); return q; };
+  QUESTS.push(
+    UQ('ud1', 'um_morwen', 'As Catacumbas', 'Embaixo do cemitério há corredores de ossos. Desça e derrote o Senhor das Catacumbas.', 'u1_nboss', 1, 206, { ...E('armor', 207, 3), sp: 2 }),
+    UQ('ud2', 'um_brasa', 'O Fogo Debaixo da Terra', 'O fogo da floresta vem de baixo. No Bosque das Cinzas Vivas, derrote o Arauto das Cinzas.', 'u2_vboss', 1, 226, { ...E('weapon', 227, 3), sp: 2 }),
+    UQ('ud3', 'um_estudiosa', 'O Coração da Cratera', 'Sob a cratera grande algo pulsa. Desça e destrua O Coração Podre.', 'u3_xboss', 1, 246, { ...E('helmet', 247, 3), sp: 3 }),
+    UQ('ud4', 'um_ermitao', 'O Fundo do Lago', 'Eu avisei para não pescar no lago. Agora desça até o fundo e derrote o Corcel Abissal.', 'u4_wboss', 1, 266, { ...E('ring', 267, 4), sp: 3 }),
+    UQ('ud5', 'um_paladino', 'A Corte dos Mortos', 'Entre no mausoléu e derrote o Rei Caveira Eterno no próprio trono.', 'u5_gboss', 1, 286, { ...E('weapon', 288, 4), sp: 4 })); }
+/* ===== fim CALABOUÇOS TM ===== */
+NPCS.push({ id: 'asas', name: 'Seraphine, a Vendedora de Asas', icon: '🪽', x: 40, z: -34, col: '#9ab8ff', tabs: ['asas'], greet: 'Asas não se compram com ouro... só com ouro E lendas. Derrote todos os grandes chefes dos campos do mundo e eu vendo as minhas.', hat: '#e8f0ff' });
+for (const n of NPCS) if (n.tabs && n.tabs.includes('engastar') && !n.tabs.includes('gemasa')) n.tabs.push('gemasa');   // v3.4: aba de gemas de asa
 /* ====================== FUNÇÕES DE REGRA ====================== */
 const MON_TOWN_R = 15;
 R.TOWN_R = MON_TOWN_R;
@@ -1522,8 +1615,8 @@ R.TOWNS = WORLD.CITY.filter((c) => c.safe).map((c) => ({ x: c.x, z: c.z, r: c.h,
 R.TXP_HIT = 0.06;   // v3.3.0: 0,06% por golpe (antes 0,2%; e 0,5% na v2.5.2) • v2.5.2: XP técnica — % por golpe de habilidade (monstros e fantoche); 100% = +1 ponto de habilidade
 R.inTown = (x, z) => { for (const t of R.TOWNS) if (Math.abs(x - t.x) < t.h && Math.abs(z - t.z) < t.h) return true; return false; };
 const eff = (it, k) => (it[k] || 0) * (1 + .12 * (it.plus || 0));
-const nm = it => it.k === 'mt' ? 'Montaria: ' + ((MTS[it.id] || {}).n || '?') : it.k === 'fz' ? 'Fantasia: ' + ((FZS[it.id] || {}).n || '?') : it.k === 'pet' ? ((PETS[it.id] || {}).n || 'Mascote') : it.k === 'tix' ? 'Ingresso: ' + ((DUNGEONS.find(d => d.id === it.id) || {}).name || 'Calabouço') : it.k === 'eq' ? it.name + (it.plus ? ' +' + it.plus : '') + (it.sl ? ' ' + Array.from({ length: it.sl }, (_, i) => it.gm && it.gm[i] ? '◆' : '◇').join('') : '') : it.k === 'mat' ? MATS[it.id].n : it.k === 'pot' ? POTS[it.id].n : (it.n + ' ouro');
-const sellPrice = it => it.bd || it.k === 'fz' || it.k === 'mt' ? 0 : it.k === 'pet' ? Math.round(((PETS[it.id] || {}).price || 0) * .1) : it.k === 'eq' && it.slot === 'cape' ? it.ilvl * 40 : it.k === 'eq' ? Math.round((it.ilvl * 5 + 5) * (1 + it.rar * 1.1) * (1 + it.plus * .6) * (1 + (it.sl || 0) * .5) * .5 * (it.wb ? 4 : 1)) : (it.k === 'mat' ? MATS[it.id].v : it.k === 'tix' ? Math.round(((DUNGEONS.find(d => d.id === it.id) || {}).price || 0) * .1) : POTS[it.id].v);
+const nm = it => it.k === 'wg' ? ((WINGS[it.id] || {}).n || 'Asas') : it.k === 'mt' ? 'Montaria: ' + ((MTS[it.id] || {}).n || '?') : it.k === 'fz' ? 'Fantasia: ' + ((FZS[it.id] || {}).n || '?') : it.k === 'pet' ? ((PETS[it.id] || {}).n || 'Mascote') : it.k === 'tix' ? 'Ingresso: ' + ((DUNGEONS.find(d => d.id === it.id) || {}).name || 'Calabouço') : it.k === 'eq' ? it.name + (it.plus ? ' +' + it.plus : '') + (it.sl ? ' ' + Array.from({ length: it.sl }, (_, i) => it.gm && it.gm[i] ? '◆' : '◇').join('') : '') : it.k === 'mat' ? MATS[it.id].n : it.k === 'pot' ? POTS[it.id].n : (it.n + ' ouro');
+const sellPrice = it => it.bd || it.k === 'fz' || it.k === 'mt' ? 0 : it.k === 'wg' ? Math.round(((WINGS[it.id] || {}).price || 0) * .1) : it.k === 'pet' ? Math.round(((PETS[it.id] || {}).price || 0) * .1) : it.k === 'eq' && it.slot === 'cape' ? it.ilvl * 40 : it.k === 'eq' ? Math.round((it.ilvl * 5 + 5) * (1 + it.rar * 1.1) * (1 + it.plus * .6) * (1 + (it.sl || 0) * .5) * .5 * (it.wb ? 4 : 1)) : (it.k === 'mat' ? MATS[it.id].v : it.k === 'tix' ? Math.round(((DUNGEONS.find(d => d.id === it.id) || {}).price || 0) * .1) : POTS[it.id].v);
 const MAXPLUS = 10;
 /** chave de "modelo" do item para o histórico de preços do leilão: itens iguais (nome, nível, raridade, refino, engastes) compartilham o histórico */
 const hkeyOf = it => it.k === 'eq' ? ['eq', it.slot, it.name, it.rar, it.ilvl, it.plus || 0, it.sl || 0].join('|') : it.k + ':' + it.id;
@@ -1707,6 +1800,27 @@ const PGEMS = [];
 { const byK = {}; for (const g of GEMS) { const b = byK[g.k]; if (!b || g.v > b.v) byK[g.k] = g; }
   for (const k in byK) { const b = byK[k]; const pg = { id: 'p_' + k, cat: 'p', g: b.g, b: b.id, n: 'Gema de Mascote: ' + b.o, o: b.o, k, v: Math.round(b.v / 3 * 100) / 100, u: b.u, sc: b.sc, d: b.d + ' Versão para MASCOTES: 1/3 do valor da gema normal.' };
     PGEMS.push(pg); GEMD[pg.id] = pg; MATS['g_' + pg.id] = { n: pg.n, i: '🐾', v: Math.round(GRADES[pg.g].p / 3 * .1), gem: pg.id }; } }
+/* ====================== v3.4: ASAS ======================
+   Item k:'wg' (não empilha). 1 equipada (c.wg); c.wgh = escondida (só a aparência; os bônus continuam). Compradas com OURO na Vendedora de Asas
+   (Aurora) depois da missão "Caçador de Lendas": derrotar todos os chefes de spot do mundo (menos os das Terras Mortas) — c.wbk.
+   Engastes: começam em rar×2+3 e o Extensor de Slot leva até 10. Só aceitam GEMAS DE ASA (as de ARMA com metade do valor).
+   Valor "por nível" usa WG_IL. */
+const WG_MAXSL = 10, WG_IL = 300;
+const WINGS = {
+  a1c: { n: 'Asas do Serafim de Gelo', i: '🪽', rar: 0, price: 5e8, f: 'wg_a1c', d: 'Asas de penas brancas com pontas azuis de gelo.' },
+  a1i: { n: 'Asas do Corvo Abissal', i: '🪽', rar: 1, price: 1e9, f: 'wg_a1i', d: 'Asas negras de penas longas com reflexo azul.' },
+  a1r: { n: 'Asas da Tempestade Sombria', i: '🪽', rar: 2, price: 1.5e9, f: 'wg_a1r', d: 'Asas de penas escuras e lâminas de cristal azul.' } };
+const newWg = id => ({ k: 'wg', id, sl: WINGS[id].rar * 2 + 3 });
+const WGEMS = [];
+for (const b of GEMS.filter((g) => g.cat === 'w')) { const wg = { id: 'x_' + b.id.slice(2), cat: 'x', g: b.g, b: b.id, n: 'Gema de Asa: ' + b.o, o: b.o, k: b.k, v: Math.round(b.v / 2 * 1000) / 1000, u: b.u, sc: b.sc, d: b.d + ' Versão para ASAS: metade do valor da gema de arma.' };
+  WGEMS.push(wg); GEMD[wg.id] = wg; MATS['g_' + wg.id] = { n: wg.n, i: '🪽', v: Math.round(GRADES[wg.g].p / 2 * .1), gem: wg.id }; }
+/** chefes que contam para a missão das asas: chefes de spot do mundo (sem chefes de mundo, calabouço e Terras Mortas) */
+let WBQ_ = null;
+const wbq = () => WBQ_ || (WBQ_ = [...new Set(ZONES.filter((z) => { const T = MT[z.t]; return T && T.boss && !T.wb && !T.dg && !T.dummy && z.x < 450 && !z.t.startsWith('um_'); }).map((z) => z.t))]);
+const wgUnlocked = c => !!c.gm || wbq().every((k) => c.wbk && c.wbk[k]);
+function wgBossKill(c, type) { if (!wbq().includes(type)) return []; c.wbk = c.wbk || {}; if (c.wbk[type]) return []; c.wbk[type] = 1;
+  const n = wbq().filter((k) => c.wbk[k]).length, tot = wbq().length;
+  return [{ log: `<span style="color:#b8d8ff">🪽 Caçador de Lendas: <b>${MT[type].n}</b> derrotado (${n}/${tot}).${n === tot ? ' <b>Todas as asas estão liberadas na Vendedora de Asas (Aurora)!</b>' : ''}</span>` }].concat(n === tot ? [{ toast: '🪽 Asas liberadas!' }] : []); }
 const PCF0 = () => ({ e: [1, 1, 1, 1], m: 1, s: 1, p: 1, t: 1, x: 1 });
 /** configuração da coleta: e = equipamentos por raridade (comum, incomum, raro, épico) • m = materiais • s = gemas/pergaminhos • p = poções • t = ingressos • x = mascotes */
 const cleanPcf = o => { const d = PCF0(); if (!o || typeof o !== 'object') return d; const b = v => v ? 1 : 0; return { e: [0, 1, 2, 3].map(i => b(Array.isArray(o.e) ? o.e[i] : 1)), m: b(o.m), s: b(o.s), p: b(o.p), t: b(o.t), x: b(o.x) }; };
@@ -1788,6 +1902,7 @@ function gemTotals(c) {
     if (Array.isArray(it.ax)) { const cat = gemCat(it); for (const [id, v] of it.ax) { const g = GEMD[id]; if (axOk(g, v, cat)) t[g.k] += g.sc ? Math.max(1, Math.round(v * it.ilvl)) : v; } }   // v1.93: atributos Astrais
     if (!Array.isArray(it.gm)) continue; for (const id of it.gm) { const g = id && GEMD[id]; if (g && g.cat !== 'p') t[g.k] += gemVal(g, it.ilvl); } }
   for (const it of (Array.isArray(c.pets) ? c.pets : [])) { if (!it || it.k !== 'pet' || !Array.isArray(it.gm)) continue; for (const id of it.gm) { const g = id && GEMD[id]; if (g && g.cat === 'p') t[g.k] += gemVal(g, PET_IL); } }   // v1.80: gemas dos mascotes equipados
+  if (c.wg && c.wg.k === 'wg' && Array.isArray(c.wg.gm)) for (const id of c.wg.gm) { const g = id && GEMD[id]; if (g && g.cat === 'x') t[g.k] += gemVal(g, WG_IL); }   // v3.4: gemas da asa equipada
   for (const k in GCAP) t[k] = Math.min(t[k], GCAP[k]);
   for (const k in GCAPL) t[k] = Math.min(t[k], GCAPL[k] * Math.max(1, c.level || 1));
   return t;
@@ -1878,6 +1993,7 @@ SHOPS.scr = [
   ...[['w', 'Pergaminhos de ARMA'], ['a', 'Pergaminhos de ARMADURA / ACESSÓRIOS']].flatMap(([cat, title]) =>
     GRADES.flatMap((gr, gi) => GEMS.filter(g => g.cat === cat && g.g === gi).map(g => ({ id: 'g_' + g.id, i: '📜', n: g.n, sec: title + ' — ' + gr.n + ' (' + gr.en + ')', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + g.v + ' × nível do item' : '+' + g.v + (g.u || '')), c: () => gr.p, mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))),
   { id: 'g_ext', i: '🔳', n: 'Extensor de Slot', sec: 'Extensor de Slot', d: 'Cria +1 engaste ◇ em um equipamento (até ' + MAX_SLOTS + ' engastes) ou em um mascote (até ' + PET_MAXSL + '). Use na aba Engastar.', c: () => EXT_PRICE, mk: () => ({ k: 'mat', id: 'g_ext', n: 1 }) },
+  ...GRADES.flatMap((gr, gi) => WGEMS.filter(g => g.g === gi).map(g => ({ id: 'g_' + g.id, i: '🪽', n: g.n, sec: '🪽 Gemas de ASA — ' + gr.n + ' (' + gr.en + ')', scr: g.id, wg: 1, d: g.o + ' ' + (g.sc ? '+' + gemVal(g, WG_IL) + ' (asa)' : '+' + g.v + (g.u || '')) + ' • ' + g.d, c: () => Math.round(GRADES[g.g].p / 2), mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) }))),
   ...GRADES.flatMap((gr, gi) => PGEMS.filter(g => g.g === gi).map(g => ({ id: 'g_' + g.id, i: '🐾', n: g.n, sec: '🐾 Gemas de MASCOTE — ' + gr.n + ' (' + gr.en + ')', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + gemVal(g, PET_IL) + ' (mascote)' : '+' + g.v + (g.u || '')) + ' • máx. 2 iguais por mascote', c: () => Math.round(gr.p / 3), mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))];
 
 SHOPS.mc = [
@@ -2052,7 +2168,8 @@ const tierOf = ilvl => ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilv
 const TIERC = ['#cdbb93', '#9a6536', '#8d98a8', '#4f8fd6', '#22c4a6', '#3d3aa8', '#d8342a', '#f2b632', '#ff7a1a', '#eef2f8', '#e04fb8', '#74e044'];
 const TIERC2 = ['#7d6f52', '#553314', '#4d5562', '#234a7a', '#0f6a5a', '#1a1858', '#701510', '#8a6210', '#8a3a06', '#8a94a6', '#7a1f60', '#2f7a14'];
 function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0)); } if (c.fzq && FZS[c.fzq.id]) o.push('fz|' + c.fzq.id);
-  if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');   // v1.95: visual escolhido e capacete escondido (os outros jogadores também veem)
+  if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');
+  if (c.wg && WINGS[c.wg.id] && !c.wgh) o.push('wg|' + c.wg.id);   // v3.4: asas (escondidas = não aparecem para ninguém)   // v1.95: visual escolhido e capacete escondido (os outros jogadores também veem)
   return o.join(';'); }
 /* ====================== v1.95: PERSONALIZAÇÃO DO PERSONAGEM ======================
    c.lk = 6 dígitos: modelo do olho (0-2) • cor do olho (0-5) • cabelo (0-5) • cor do cabelo (0-5) • rosto (0-2) • pele (0-3).
@@ -2381,6 +2498,8 @@ function cleanItem(it) {
     if (Array.isArray(it.gm)) { const gm = it.gm.slice(0, sl).map(g => (g && GEMD[g] && GEMD[g].cat === 'p') ? g : null); while (gm.length < sl) gm.push(null); if (gm.some(Boolean)) o.gm = gm; } return o; }
   if (it.k === 'fz') return FZS[it.id] ? newFz(it.id) : null;
   if (it.k === 'mt') return MTS[it.id] ? newMt(it.id) : null;
+  if (it.k === 'wg') { const W = WINGS[it.id]; if (!W) return null; const sl = Math.max(0, Math.min(WG_MAXSL, Number.isInteger(it.sl) ? it.sl : W.rar * 2 + 3)); const o = { k: 'wg', id: it.id, sl };
+    if (Array.isArray(it.gm)) { const gm = it.gm.slice(0, sl).map(g => (g && GEMD[g] && GEMD[g].cat === 'x') ? g : null); while (gm.length < sl) gm.push(null); if (gm.some(Boolean)) o.gm = gm; } return o; }
   if (it.k === 'tix') return DUNGEONS.some(d => d.id === it.id) && Number.isFinite(it.n) ? { k: 'tix', id: it.id, n: Math.max(1, Math.min(99, Math.floor(it.n))) } : null;
   if (it.k === 'eq' && it.slot === 'shield') return null;   // v2.3.3: escudos não existem mais (o Cavaleiro usa espada e escudo num item só)
   if (it.k !== 'eq' || !SLOTS[it.slot] || !Number.isFinite(it.ilvl) || !(it.rar >= 0 && it.rar <= 3)) return null;
@@ -2465,7 +2584,8 @@ function migrate(c) {
   if (c.quests && typeof c.quests === 'object') for (const q of MAINQ) { if (c.quests[q.id]) continue; if (q.need <= c.level - 4) c.quests[q.id] = { n: q.qty, done: true, sk: 1 }; else break; }
   { const ps = Array.isArray(c.pets) ? c.pets.slice(0, PET_EQ).map(x => x ? cleanItem(x) : null).map(x => x && x.k === 'pet' ? x : null) : []; while (ps.length < PET_EQ) ps.push(null); c.pets = ps;   // v1.80: mascotes
     c.pcf = cleanPcf(c.pcf); }
-  { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }   // v2.2.9: montaria equipada
+  { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }
+  { const q = c.wg ? cleanItem(c.wg) : null; c.wg = q && q.k === 'wg' ? q : null; c.wgh = c.wgh ? 1 : 0; const b = {}; if (c.wbk && typeof c.wbk === 'object') for (const k in c.wbk) if (MT[k] && c.wbk[k]) b[k] = 1; c.wbk = b; }   // v3.4: asa equipada, escondida e chefes da missão   // v2.2.9: montaria equipada
   { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' ? z : null; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
   purgeExp(c);
   return c;
@@ -2708,6 +2828,20 @@ function act(sess, m, ctx) {
   if (t === 'mtun') {
     if (!c.mtq) return fail(); if (!addItem(c.inv, c.mtq)) return fail('Mochila cheia!'); T('🐎 Montaria guardada na mochila'); c.mtq = null; return done();
   }
+  if (t === 'buywg') {                                                    // v3.4: Vendedora de Asas (ouro; GM grátis)
+    if (!npcFor('asas')) return fail('Chegue perto da Vendedora de Asas.');
+    const W = WINGS[m.id]; if (!W) return fail(); if (!wgUnlocked(c)) return fail('🪽 Complete a missão Caçador de Lendas: derrote todos os chefes de spot do mundo.');
+    if ((c.wg && c.wg.id === m.id) || c.inv.some(x => x && x.k === 'wg' && x.id === m.id)) return fail('Você já tem essas asas.');
+    const cost = c.gm ? 0 : W.price; if (c.gold < cost) return fail('Ouro insuficiente.');
+    if (!addItem(c.inv, newWg(m.id))) return fail('Mochila cheia: libere um espaço.'); c.gold -= cost; F('rare'); T('🪽 ' + W.n + '!');
+    L(`<span style="color:${PRAR[W.rar].c}">🪽 Você comprou <b>${W.n}</b> (${PRAR[W.rar].n}). Clique nelas na mochila para equipar.</span>`); return done();
+  }
+  if (t === 'wgeq') {
+    if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'wg' || !WINGS[it.id]) return fail('Escolha umas asas.');
+    const old = c.wg || null; c.wg = it; c.inv[m.i] = old; T('🪽 Asas equipadas: ' + WINGS[it.id].n); return done();
+  }
+  if (t === 'wgun') { if (!c.wg) return fail(); if (!addItem(c.inv, c.wg)) return fail('Mochila cheia!'); T('🪽 Asas guardadas na mochila'); c.wg = null; return done(); }
+  if (t === 'wghide') { c.wgh = c.wgh ? 0 : 1; T(c.wgh ? '🪽 Asas escondidas (os bônus continuam)' : '🪽 Asas visíveis'); return done(); }
   if (t === 'buyticket') {
     const n = npcFor('dungeon'); if (!n) return fail('Chegue perto do Guardião das Criptas.');
     const dg = DUNGEONS.find(x => x.id === m.id); if (!dg) return fail();
@@ -2762,20 +2896,22 @@ function act(sess, m, ctx) {
     const ref = String(m.ref || ''); let it = null;
     if (ref.startsWith('eq:')) it = validKey(ref.slice(3)) && c.eq[ref.slice(3)]; else if (ref.startsWith('inv:')) { const i = +ref.slice(4); it = intIn(i, 0, c.inv.length) ? c.inv[i] : null; }
     else if (ref.startsWith('pet:')) { const i = +ref.slice(4); it = intIn(i, 0, PET_EQ) && Array.isArray(c.pets) ? c.pets[i] : null; }
-    const isPet = !!(it && it.k === 'pet'), MXS = isPet ? PET_MAXSL : MAX_SLOTS;
-    if (!it || (it.k !== 'eq' && !isPet)) return fail('Escolha um equipamento ou mascote.');
+    else if (ref === 'wg:0') it = c.wg || null;
+    const isWg = !!(it && it.k === 'wg'), isPet = !!(it && it.k === 'pet'), MXS = isWg ? WG_MAXSL : isPet ? PET_MAXSL : MAX_SLOTS;
+    if (!it || (it.k !== 'eq' && !isPet && !isWg)) return fail('Escolha um equipamento, mascote ou asas.');
     if (it.slot === 'cape') return fail('Capas não têm engastes.');
     if (t === 'extend') {
       if ((it.sl || 0) >= MXS) return fail('Este item já tem o máximo de ' + MXS + ' engastes.');
       const ei = c.inv.findIndex(s => s && s.k === 'mat' && s.id === 'g_ext'); if (ei < 0) return fail('Você precisa de um Extensor de Slot (60.000.000).');
       c.inv[ei].n--; if (c.inv[ei].n <= 0) c.inv[ei] = null;
       it.sl = (it.sl || 0) + 1; it.gm = Array.isArray(it.gm) ? it.gm.slice(0, it.sl - 1) : []; while (it.gm.length < it.sl) it.gm.push(null); if (!it.gm.some(Boolean)) delete it.gm;
-      F('upOk'); T('🔳 Novo engaste! ' + nm(it)); L(`<span style="color:#c9a8ff">🔳 ${isPet ? nm(it) : it.name} ganhou um engaste: agora tem <b>${it.sl}</b>.</span>`); return done();
+      F('upOk'); T('🔳 Novo engaste! ' + nm(it)); L(`<span style="color:#c9a8ff">🔳 ${isPet || isWg ? nm(it) : it.name} ganhou um engaste: agora tem <b>${it.sl}</b>.</span>`); return done();
     }
     const si = m.si; if (!intIn(si, 0, it.sl || 0)) return fail('Escolha um engaste.');
     const gi = m.gi; if (!intIn(gi, 0, c.inv.length)) return fail(); const sc = c.inv[gi];
     if (!sc || sc.k !== 'mat' || !MATS[sc.id] || !MATS[sc.id].gem) return fail('Escolha um pergaminho de opção.');
-    const g = GEMD[MATS[sc.id].gem], cat = isPet ? 'p' : gemCat(it);
+    const g = GEMD[MATS[sc.id].gem], cat = isWg ? 'x' : isPet ? 'p' : gemCat(it);
+    if (g.cat !== cat && (isWg || g.cat === 'x')) return fail(isWg ? 'Asas só aceitam GEMAS DE ASA (aba 🪽 Gemas de Asa dos Gemólogos).' : 'Gemas de asa só servem em asas.');
     if (g.cat !== cat) return fail(cat === 'p' ? 'Mascotes só aceitam GEMAS DE MASCOTE (vendidas pelos Gemólogos).' : g.cat === 'p' ? 'Gemas de mascote só servem em mascotes.' : cat === 'w' ? 'Esta gema é de ARMADURA: não serve em armas nem em anéis.' : 'Esta gema é de ARMA: só serve em armas e anéis.');
     const gm = Array.isArray(it.gm) ? it.gm.slice(0, it.sl) : []; while (gm.length < it.sl) gm.push(null);
     if (gm[si] === g.id) return fail('Este engaste já tem essa mesma gema.');
@@ -2783,7 +2919,7 @@ function act(sess, m, ctx) {
     if (it.bd && gm[si]) return fail('🎄 As gemas dos itens do evento não podem ser trocadas.');
     if (gm[si] && !m.rep) return fail('O engaste já está ocupado: confirme para substituir (a gema antiga é destruída).');
     sc.n--; if (sc.n <= 0) c.inv[gi] = null; gm[si] = g.id; it.gm = gm;
-    F('upOk'); T('💎 Gema engastada: ' + g.o); L(`<span style="color:${GRADES[g.g].c}">💎 ${g.n} engastada em ${isPet ? nm(it) : it.name}: <b>${g.o} ${gemTxt(g, isPet ? PET_IL : it.ilvl)}</b></span>`); DW('sock'); return done();
+    F('upOk'); T('💎 Gema engastada: ' + g.o); L(`<span style="color:${GRADES[g.g].c}">💎 ${g.n} engastada em ${isPet || isWg ? nm(it) : it.name}: <b>${g.o} ${gemTxt(g, isWg ? WG_IL : isPet ? PET_IL : it.ilvl)}</b></span>`); DW('sock'); return done();
   }
   if (t === 'unsocket') {                                                  // SÓ GM: retira gemas engastadas quando quiser (volta o pergaminho)
     if (!c.gm) return fail('Só contas GM podem retirar gemas.');
@@ -2791,14 +2927,15 @@ function act(sess, m, ctx) {
     const ref = String(m.ref || ''); let it = null;
     if (ref.startsWith('eq:')) it = validKey(ref.slice(3)) && c.eq[ref.slice(3)]; else if (ref.startsWith('inv:')) { const i = +ref.slice(4); it = intIn(i, 0, c.inv.length) ? c.inv[i] : null; }
     else if (ref.startsWith('pet:')) { const i = +ref.slice(4); it = intIn(i, 0, PET_EQ) && Array.isArray(c.pets) ? c.pets[i] : null; }
-    if (!it || (it.k !== 'eq' && it.k !== 'pet') || !Array.isArray(it.gm)) return fail('Esse item não tem gemas.');
+    else if (ref === 'wg:0') it = c.wg || null;
+    if (!it || (it.k !== 'eq' && it.k !== 'pet' && it.k !== 'wg') || !Array.isArray(it.gm)) return fail('Esse item não tem gemas.');
     const idx = m.all ? it.gm.map((_, i) => i) : (intIn(m.si, 0, it.gm.length) ? [m.si] : []);
     const ids = idx.filter(i => it.gm[i]).map(i => it.gm[i]); if (!ids.length) return fail('Nenhuma gema nesse engaste.');
     const inv2 = c.inv.map(x => x && { ...x });
     for (const id of ids) if (!addItem(inv2, { k: 'mat', id: 'g_' + id, n: 1 })) return fail('Mochila cheia!');
     for (const id of ids) addItem(c.inv, { k: 'mat', id: 'g_' + id, n: 1 });
     for (const i of idx) it.gm[i] = null; if (!it.gm.some(Boolean)) delete it.gm;
-    F('upOk'); T('💎 Gema(s) retirada(s): ' + ids.length); L(`<span style="color:#7fe0ff">💎 GM: ${ids.length} gema(s) retirada(s) de ${it.k === 'pet' ? nm(it) : it.name} (voltaram como pergaminho).</span>`); return done();
+    F('upOk'); T('💎 Gema(s) retirada(s): ' + ids.length); L(`<span style="color:#7fe0ff">💎 GM: ${ids.length} gema(s) retirada(s) de ${it.k === 'pet' || it.k === 'wg' ? nm(it) : it.name} (voltaram como pergaminho).</span>`); return done();
   }
   if (t === 'sp_start' || t === 'sp_pick' || t === 'sp_reset') {            // Mestre dos Caminhos (nível 100)
     if (!npcFor('caminhos')) return fail('Chegue perto do Mestre dos Caminhos.');
@@ -2977,7 +3114,7 @@ const animMs = (cls, i) => { const s = CLASSES[cls] && CLASSES[cls].skills[i]; r
    (que passam de 1.500): o servidor e o cliente confundiam os dois (dano sumia, monstro do mundo deixava de apanhar). */
 const DG_ID0 = 1000000;
 Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
-Object.assign(R, { SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).

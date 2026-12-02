@@ -716,6 +716,7 @@
   <div class="aslide"><input type="range" id="aSv" min="0" max="100" step="1" aria-label="Volume dos efeitos"><b id="aSvT"></b></div>
   <div class="arow osep"><span>🏷️ Esconder meu nome</span><button id="oHideName" class="amute" title="Esconde o nome, título, guilda e nível em cima do seu personagem (só para você)">👁️</button></div>
   <div class="muted ohint">Some só da sua tela — os outros jogadores continuam vendo.</div>
+  <div class="arow osep"><span>🪽 Esconder asas</span><button id="oHideWing" class="amute" title="Esconde as asas (os bônus das gemas continuam)">🪽</button></div>
   <div class="arow osep"><span>🪖 Esconder capacete</span><button id="oHideHelm" class="amute" title="Esconde o capacete/chapéu para mostrar o rosto (o item continua equipado)">🪖</button></div>
   <div class="muted ohint">O item continua equipado. Todos os jogadores veem seu rosto e cabelo.</div>
   <div class="arow osep"><span>📱 Controles de toque</span><button id="oMob" class="amute" title="Joystick e botões grandes para celular/tablet (recarrega o jogo)">✔</button></div>
@@ -1234,6 +1235,7 @@ const AUDUI=(function(){
  const curS=()=>window.getS?window.getS():null,hh=$('oHideHelm'),hhSync=()=>{const c=curS(),on=!!(c&&c.hh);hh.textContent=on?'🙈':'🪖';hh.classList.toggle('off',on);hh.disabled=!c;hh.title=hh.disabled?'Entre no jogo para usar':on?'Capacete escondido (clique para mostrar)':'Esconde o capacete/chapéu para mostrar o rosto (o item continua equipado)';};
  hh.addEventListener('click',()=>{if(!curS())return;try{window.doAct&&doAct({t:'hh'});}catch(e){console.warn(e);}setTimeout(hhSync,60);setTimeout(hhSync,600);});
  window.hhSync=hhSync;
+ {const hw=$('oHideWing'),hwSync=()=>{const c=curS(),on=!!(c&&c.wgh);hw.textContent=on?'🙈':'🪽';hw.classList.toggle('off',on);hw.disabled=!c||!c.wg;};hw.addEventListener('click',()=>{if(!curS())return;try{window.doAct&&doAct({t:'wghide'});}catch(e){}setTimeout(hwSync,60);setTimeout(hwSync,600);});setInterval(hwSync,2000);}
  hnSync();hn.addEventListener('click',()=>{window.OPT_HIDENAME=!window.OPT_HIDENAME;try{localStorage.setItem('mmo_hidename',window.OPT_HIDENAME?'1':'0');}catch(e){}hnSync();});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false);});
  // navegadores só liberam áudio depois de um clique/tecla do jogador
@@ -1301,7 +1303,7 @@ const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máqu
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
 const SLOT_ICON={shield:'🛡️',weapon:'⚔️',helmet:'🪖',armor:'🥋',boots:'👢',ring:'💍',ring2:'💍',bracelet:'📿',bracelet2:'📿',earring:'🧿',earring2:'🧿',cape:'🧥'};
 const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Evasão',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
-const TABN={forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'🏟️ Arena PK',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações'};
+const TABN={asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'🏟️ Arena PK',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações'};
 /* =================== ESTADO =================== */
 let S=null;            // dados do personagem (salvos)
 let dcache=null;
@@ -1379,7 +1381,7 @@ for(const g of RULES.PGEMS){GLY[g.id]=GLY[g.b];GCOL[g.id]=GCOL[g.b];}   /* gemas
 const gemSvg=(id,px)=>{const f=GLY[id];if(!f)return '';const c=GCOL[id]||'#fff';return `<svg class="gsv" viewBox="0 0 16 16"${px?` width="${px}" height="${px}"`:''}>${f(c,mixc(c,'#ffffff',.6),mixc(c,'#000000',.55))}</svg>`;};
 /** caixinha de engaste: vazia (◇ tracejado) ou com o desenho da gema */
 const sockH=(it,i,o)=>{o=o||{};const id=it.gm&&it.gm[i],g=id&&GEMD[id];const lg=o.lg?' lg':'',on=o.on?' on':'',da=o.act?` data-act="${o.act}" data-id="${i}"`:'';
- return g?`<span class="sock${lg}${on}" style="--sc:${GRADES[g.g].c}"${da} title="${g.n}: ${g.o} ${RULES.gemTxt(g,it.k==='pet'?RULES.PET_IL:it.ilvl)}">${gemSvg(id)}</span>`:`<span class="sock em${lg}${on}"${da} title="Engaste vazio"></span>`;};
+ return g?`<span class="sock${lg}${on}" style="--sc:${GRADES[g.g].c}"${da} title="${g.n}: ${g.o} ${RULES.gemTxt(g,it.k==='wg'?RULES.WG_IL:it.k==='pet'?RULES.PET_IL:it.ilvl)}">${gemSvg(id)}</span>`:`<span class="sock em${lg}${on}"${da} title="Engaste vazio"></span>`;};
 const socksH=it=>it.sl?Array.from({length:it.sl},(_,i)=>sockH(it,i)).join(''):'';
 const gemOfMat=m=>m&&m.k==='mat'&&MATS[m.id]&&MATS[m.id].gem?GEMD[MATS[m.id].gem]:null;
 /* v2.2: ícones desenhados (Ultimate RPG Items, Quaternius, CC0) num atlas só (WebP ~50 KB). Onde não há ícone que combine, fica o emoji. */
@@ -1392,8 +1394,8 @@ const QM={osso:'Bone',ossogelo:'Bone',cristal:'Crystal5',cristalpuro:'Crystal5',
 const eqIco=it=>{const r=Math.max(0,Math.min(3,it.rar|0));if(it.slot==='weapon'&&it.cls==='cavaleiro')return `<span class="ksi">${qi(QIW.cavaleiro[r])}<b>🛡️</b></span>`;   /* v2.3.3: espada e escudo */
  if(it.slot==='weapon'&&QIW[it.cls])return qi(QIW[it.cls][r]);if(it.slot==='armor')return qi(it.wb||(it.ilvl>=100&&r>=3)?'Armor_Black':QA[r]);if(it.slot==='ring'||it.slot==='ring2')return qi((it.ilvl>=100&&r>=3)?'Ring7':QR[r]);return '';};
 const ico=it=>{if(it.k==='eq'){const ic=eqIco(it)||it.icon;return it.plus||it.wb?`<span class="ig${it.plus>=7||it.wb?' hi'+(it.plus>=10?' s10':it.plus>=9?' s9':it.plus>=8?' s8':''):''}" style="--gp:${it.plus||8};--gc:${it.wb?'#ffcf4a':(it.mo&&OG[it.mo])?OG[it.mo].col:RAR[it.rar].c}">${ic}</span>`:ic;}
- return it.k==='mt'?((RULES.MTS[it.id]||{}).i||'🐎'):it.k==='fz'?((FZS[it.id]||{}).i||'🎭'):it.k==='pet'?((PETS[it.id]||{}).i||'🐾'):it.k==='tix'?qi('Scroll'):it.k==='mat'?(MATS[it.id].gem?gemSvg(MATS[it.id].gem):(QM[it.id]?qi(QM[it.id]):MATS[it.id].i)):it.k==='pot'?(QP[it.id]?qi(QP[it.id]):POTS[it.id].i):qi('Coin');};
-const col=it=>it.k==='mt'?PRAR[(RULES.MTS[it.id]||{rar:0}).rar].c:it.k==='fz'?PRAR[(FZS[it.id]||{rar:0}).rar].c:it.k==='pet'?PRAR[(PETS[it.id]||{rar:0}).rar].c:it.k==='mat'&&MATS[it.id].gem?GRADES[GEMD[MATS[it.id].gem].g].c:it.k==='mat'&&MATS[it.id].ext?'#c9a8ff':it.k==='eq'?(it.slot==='cape'?(it.cs==='m'?'#4d8dff':it.cs==='a'?'#9a6bff':'#e0483f'):it.wb?'#ffcf4a':RAR[it.rar].c):'#455568';
+ return it.k==='wg'?'🪽':it.k==='mt'?((RULES.MTS[it.id]||{}).i||'🐎'):it.k==='fz'?((FZS[it.id]||{}).i||'🎭'):it.k==='pet'?((PETS[it.id]||{}).i||'🐾'):it.k==='tix'?qi('Scroll'):it.k==='mat'?(MATS[it.id].gem?gemSvg(MATS[it.id].gem):(QM[it.id]?qi(QM[it.id]):MATS[it.id].i)):it.k==='pot'?(QP[it.id]?qi(QP[it.id]):POTS[it.id].i):qi('Coin');};
+const col=it=>it.k==='wg'?PRAR[(RULES.WINGS[it.id]||{rar:0}).rar].c:it.k==='mt'?PRAR[(RULES.MTS[it.id]||{rar:0}).rar].c:it.k==='fz'?PRAR[(FZS[it.id]||{rar:0}).rar].c:it.k==='pet'?PRAR[(PETS[it.id]||{rar:0}).rar].c:it.k==='mat'&&MATS[it.id].gem?GRADES[GEMD[MATS[it.id].gem].g].c:it.k==='mat'&&MATS[it.id].ext?'#c9a8ff':it.k==='eq'?(it.slot==='cape'?(it.cs==='m'?'#4d8dff':it.cs==='a'?'#9a6bff':'#e0483f'):it.wb?'#ffcf4a':RAR[it.rar].c):'#455568';
 /* =================== EVENTO: BOAS-VINDAS, INAUGURAÇÃO E NATAL =================== */
 const evtEndTxt=()=>'25/12/2026 às 23:59';
 function evtLeft(){let ms=RULES.EVT.end-Date.now();if(ms<=0)return 'encerrado';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?`restam ${d}d ${h}h`:h>0?`restam ${h}h ${m}min`:`restam ${m}min`;}
@@ -1427,6 +1429,7 @@ function evtTabHtml(){
  return h;
 }
 function tipOf(it){
+ if(it.k==='wg'){const W=RULES.WINGS[it.id]||{},r=PRAR[W.rar||0];return `<b style="color:${r.c}">🪽 ${W.n}</b><br><span style="color:${r.c}">Asas ${r.n}</span><br>${W.d||''}<br>Engastes: ${socksH(it)||'nenhum'} (${it.sl||0}/${RULES.WG_MAXSL}) — só Gemas de Asa<br><span class="muted">Clique para equipar • esconder: botão 🪽 nas opções</span>`;}
  if(it.k==='mt'){const Z=RULES.MTS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🐎'} ${Z.n}</b><br><span style="color:${r.c}">Montaria ${r.n}</span> • +${Math.round(RULES.mtSpd(it.id)*100)}% de velocidade<br>${Z.d||''}<br><span class="muted">Vinculada (não vende nem troca)<br>Clique para equipar • chame com o botão 🐎 (tecla V)</span>`;}
  if(it.k==='fz'){const Z=FZS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🎭'} ${Z.n}</b><br><span style="color:${r.c}">Fantasia ${r.n}</span><br>♂ ${Z.m} • ♀ ${Z.f}<br><span class="muted">Muda só a aparência (a arma da classe continua na mão) e esconde a capa.<br>Veste a versão do sexo do personagem • ocupa 1 espaço • negociável na troca e no leilão • pode ir para o baú</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
  if(it.k==='pet'){const P=PETS[it.id]||{},r=PRAR[P.rar||0];let h=`<b style="color:${r.c}">${P.i||'🐾'} ${P.n}</b><br><span style="color:${r.c}">Mascote ${r.n}</span><br>${P.d||''}<br>`;
@@ -2302,6 +2305,37 @@ var CR={defs:{
  ld:{},wait:[],mats:{}};
 function GLBMODE_(){try{return GLBMODE;}catch(e){return !/[?&]glb=0/.test(location.search);}}
 CR.pick=(type,key)=>CR.KEY[key]||CR.TYPE[type]||null;
+try{for(const k in RULES.MT)if(RULES.MT[k].ck)CR.KEY[k]=RULES.MT[k].ck;}catch(e){}
+/* v3.4: ASAS — modelo com esqueleto (ombro → meio → ponta) e batidas com articulação; presas no osso do peito, atrás das costas.
+   Parado: respira devagar • andando: bate • correndo/montado: bate forte. Escondidas (c.wgh) = não aparecem para ninguém. */
+for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:2.3,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',run:'Run'}};
+/* v3.4: GM — modelos de personagem de teste (mp_*.glb), só na tela do GM */
+{const GA=['armadura_amarela','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
+ const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
+ for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',atk:a?AT[a]:'Attack',hit:'Hit',die:'Death'}};}
+ window.GMMOD={cur:null,C:null,h:null,GA,
+  list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button>`;},
+  set(k){if(!S||!S.gm)return;if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;
+   if(!k){if(P.glbTop)P.glbTop.setEnabled(true);this.list();return;}const n='gp_'+k;
+   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);};
+   if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}this.list();},
+  tick(){if(!this.cur)return;if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;const now=performance.now();
+   const st=P.dead?'die':now-(P.swingAt||-1e9)<650||now-(P.lastSkillAt||-1e9)<650?'atk':P.moving?'walk':'idle';CR.play(this.C,st,st!=='atk'&&st!=='die');}};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-gmmod]');if(b)GMMOD.set(b.dataset.gmmod);});
+ setInterval(()=>{try{GMMOD.tick();}catch(e){}},120);}
+const WGR={L:new Set(),
+ apply(o,ap){const id=ap&&ap.wg&&ap.wg.mo,ch=o.glbChest,par=ch&&ch.n&&!ch.n.isDisposed()?ch.n:null;
+  if(o._wg&&(o._wg.id!==id||o._wg.par!==par)){try{o._wg.g.dispose();}catch(e){}o._wg=null;this.L.delete(o);}
+  if(!id||!par||o._wg||!RULES.WINGS[id])return;const n='wg_'+id;
+  const mk=()=>{if(o._wg||!o.glbChest||o.glbChest.n!==par||par.isDisposed())return;
+   const g=new BABYLON.TransformNode('wingG',scene);g.parent=par;g.position.copyFrom(ch.ps);g.rotationQuaternion=ch.rq.clone();g.scaling.copyFrom(ch.sc);
+   const h=new BABYLON.TransformNode('wingH',scene);h.parent=g;h.position.set(0,.86,-.3);h.rotation.x=-.12;
+   const C=CR.build(h,n,null,null,null);for(const m of C.ms){m.isPickable=false;}o._wg={id,par,g,C,lp:null,st:''};this.L.add(o);CR.play(C,'idle',true);};
+  if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}},
+ tick(){const now=performance.now();for(const o of this.L){const w=o._wg;if(!w||w.g.isDisposed()){this.L.delete(o);continue;}
+  const p=o.root?o.root.position:(o.pos||null);if(!p)continue;let sp=0;if(w.lp){sp=Math.hypot(p.x-w.lp.x,p.z-w.lp.z)/Math.max(.05,(now-w.lt)/1000);}w.lp={x:p.x,z:p.z};w.lt=now;
+  const st=(o.mnt||sp>5.5)?'run':sp>.6?'walk':'idle';if(st!==w.st){w.st=st;CR.play(w.C,st,true);}}}};
+setInterval(()=>{try{WGR.tick();}catch(e){}},220);   /* v3.4: monstros de calabouço com modelo das Terras Mortas */
 /* v3.4: monstros das Terras Mortas — modelos com esqueleto e animações próprios (mn_*.glb). Um mesmo arquivo serve várias variações:
    wpn = armas que ficam ligadas na mão (as outras do arquivo somem); clips.atk = estilo do golpe (espada, estocada, arco, golpe pesado, magia). */
 {const CL=(atk,atk2)=>({idle:'Idle',walk:'Walk',atk:atk||'Attack',atk2:atk2||null,hit:'Hit',die:'Death',rise:'Rise'}),H=(f,sz,wpn,atk,atk2,o)=>Object.assign({f,sz,by:'h',noPx:1,two:1,lin:1,wpn:wpn||[],clips:CL(atk,atk2)},o||{});
@@ -4862,6 +4896,7 @@ const GLB=(()=>{
   const pl=o.cls==='cavaleiro'||o.cls==='guerreiro',tk=o.cls==='tanque';
   CAPE(o,o.glbTop,ap,tk?{sx:.5,sy:1.56,hy:1.95,hr:.4,bz:-.52,R:y=>y>.95&&y<1.7?.46:0,len:1.3}:pl?{sx:.4,sy:1.56,hy:1.95,hr:.4,bz:-.44,R:y=>y>.95&&y<1.7?.38:0,len:1.3}:{sx:.36,sy:1.54,hy:1.88,hr:.32,bz:-.34,R:y=>y>.95&&y<1.65?.3:0,len:1.25});
   if(o.cls==='arqueiro')try{quiverOut(o,!!(ap.cape&&!ap.fz));}catch(e){console.warn('aljava',e);}   /* v2.1: com capa, a aljava fica por cima dela */
+  try{WGR.apply(o,ap);}catch(e){console.warn('asas',e);}   /* v3.4 */
  }
  function quiverOut(o,on){const T=o.glbTop;if(!T)return;const V3=BABYLON.Vector3,par=T.parent;
   for(const n of[...(o.glbOW||[]),...(o.glbAW||[])]){if(!/^A?Quiver$/.test(n.name)||!n.parent)continue;
@@ -5587,6 +5622,12 @@ const DGTH={
  mech2:{clear:[.035,.04,.06],floor:'#4a4e58',floorB:'#3c4049',wall:'#2c2e36',trim:'#a8301e',dark:'#16171c',flame:'#ff2a2a',flameIn:'#ff9a7a',pool:'255,40,40',metal:'#7a808c',rune:'#ff3a3a',seal:'#ff2a3a',mech:1},
  /* v3.0.0: calabouços da praia — casco do navio afundado e gruta de coral */
  ship:{clear:[.02,.06,.09],floor:'#7a5a3a',floorB:'#5e442c',wall:'#5a3e28',trim:'#9a7a4a',dark:'#2a1c12',flame:'#4ad0ff',flameIn:'#dff8ff',pool:'60,170,230',metal:'#b08a4a',rune:'#5ad8ff',seal:'#3ab8ff',sea:1},
+ /* v3.4: calabouços das Terras Mortas */
+ crypt:{clear:[.03,.045,.04],floor:'#4a5048',floorB:'#3a4038',wall:'#3c4238',trim:'#7a8a6a',dark:'#151a14',flame:'#6aff8a',flameIn:'#e0ffe8',pool:'90,255,140',metal:'#7a8070',rune:'#7aff9a',seal:'#6aff8a'},
+ ash:{clear:[.05,.03,.025],floor:'#3a3230',floorB:'#2c2624',wall:'#2a2220',trim:'#8a4a2a',dark:'#120c0a',flame:'#ff8a2a',flameIn:'#ffe0a0',pool:'255,120,40',metal:'#6a4a3a',rune:'#ffa04a',seal:'#ff8a3a'},
+ rot:{clear:[.035,.05,.025],floor:'#4a4232',floorB:'#3a3426',wall:'#4a2a2a',trim:'#7a9a3a',dark:'#1a140c',flame:'#9aff3a',flameIn:'#eaffc0',pool:'150,255,60',metal:'#6a6a4a',rune:'#b0ff4a',seal:'#9aff3a'},
+ abyss:{clear:[.015,.02,.04],floor:'#2a3038',floorB:'#20252c',wall:'#1a1e26',trim:'#4a5a8a',dark:'#080a10',flame:'#6a7aff',flameIn:'#dfe4ff',pool:'60,80,200',metal:'#4a5068',rune:'#8a9aff',seal:'#6a7aff',sea:1},
+ tomb:{clear:[.04,.02,.035],floor:'#4a4448',floorB:'#3a3438',wall:'#38303a',trim:'#a88a4a',dark:'#140c12',flame:'#ff4a6a',flameIn:'#ffe0e8',pool:'200,60,90',metal:'#8a7a5a',rune:'#ff7a8a',seal:'#ff4a6a',sea:1},
  reef:{clear:[.02,.08,.1],floor:'#3e8a8a',floorB:'#2e6e70',wall:'#c86a6a',trim:'#f0a07a',dark:'#1c3a44',flame:'#5affd0',flameIn:'#eafff8',pool:'70,230,200',metal:'#e8c8a0',rune:'#5affd0',seal:'#5affd0',sea:1}
 };
 const dgSt=()=>DG.st?DG.st.stage:0;
@@ -6014,7 +6055,7 @@ document.getElementById('ui').insertAdjacentHTML('beforeend',`<div id="dgHud" cl
 <div id="win-friends" class="panel win"><h3><span>🤝 Amigos</span><button class="x" data-close="friends">✕</button></h3><div id="friendsBody"></div></div>
 <div id="pmenu"></div>
 <div id="gmTimer"></div>
-<div id="win-gm" class="panel win"><h3><span>✨ Painel do GM</span><button class="x" data-close="gm">✕</button></h3><div class="gmTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px"><button data-gmtab="1" class="on">🤖 Bots e Buff</button><button data-gmtab="2">👥 Online</button></div><div id="gmT1"><h4 style="margin:2px 0 4px">🤖 Bots</h4><p class="muted" style="margin:0 0 6px">Cada personagem GM lança 10 bots (as classes em rodízio, metade em cada nação; 1 entra na hora e os outros a cada 5 minutos). Eles jogam sozinhos: caçam, fazem missões, trocam equipamento, vendem no leilão, aceitam duelos e entram na Arena e na guerra. Saem sozinhos depois de 2 horas.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-bot="on">▶️ Lançar bots</button><button data-bot="off">⏹️ Retirar meus bots</button><button data-bot="allon" style="grid-column:1/3;color:#8fe39a">🚀 Lançar todos (10 bots de cada GM da conta = 70)</button><button data-bot="all" style="grid-column:1/3;color:#ffb07a">🧹 Retirar TODOS os bots do servidor</button></div><div id="botSt" class="muted" style="margin-top:6px;font-size:12px"></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="muted">O <b>Buff do GM</b> dura 5 minutos em cada jogador: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Para buffar um jogador específico, clique nele no mapa.</p><div style="display:grid;gap:6px"><button data-gmb="self">✨ Buffar a mim</button><button data-gmb="near">🌟 Buffar todos por perto (raio 30)</button><button data-gmb="all">🎆 Buffar todos os jogadores online</button></div></div><div id="gmT2" style="display:none"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span id="gmWhoSum" class="muted" style="flex:1;font-size:12px">Carregando...</span><button id="gmWhoRf">🔄</button></div><div style="display:flex;gap:6px;margin-bottom:6px"><button data-gmwf="all" class="on">Todos</button><button data-gmwf="p">Jogadores</button><button data-gmwf="b">Bots</button></div><div id="gmWho" style="font-size:12px"></div></div></div>
+<div id="win-gm" class="panel win"><h3><span>✨ Painel do GM</span><button class="x" data-close="gm">✕</button></h3><div class="gmTabs" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px"><button data-gmtab="1" class="on">🤖 Bots e Buff</button><button data-gmtab="2">👥 Online</button><button data-gmtab="3">🧪 Modelos</button></div><div id="gmT3" style="display:none"><p class="muted" style="margin:0 0 6px">Modelos novos de personagem (Assets Personagens) — <b>só para teste do GM</b>: troca a aparência do SEU personagem só na sua tela (os outros continuam vendo o normal). Andar, parado e golpe animados.</p><div id="gmModL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div></div><div id="gmT1"><h4 style="margin:2px 0 4px">🤖 Bots</h4><p class="muted" style="margin:0 0 6px">Cada personagem GM lança 10 bots (as classes em rodízio, metade em cada nação; 1 entra na hora e os outros a cada 5 minutos). Eles jogam sozinhos: caçam, fazem missões, trocam equipamento, vendem no leilão, aceitam duelos e entram na Arena e na guerra. Saem sozinhos depois de 2 horas.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-bot="on">▶️ Lançar bots</button><button data-bot="off">⏹️ Retirar meus bots</button><button data-bot="allon" style="grid-column:1/3;color:#8fe39a">🚀 Lançar todos (10 bots de cada GM da conta = 70)</button><button data-bot="all" style="grid-column:1/3;color:#ffb07a">🧹 Retirar TODOS os bots do servidor</button></div><div id="botSt" class="muted" style="margin-top:6px;font-size:12px"></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="muted">O <b>Buff do GM</b> dura 5 minutos em cada jogador: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Para buffar um jogador específico, clique nele no mapa.</p><div style="display:grid;gap:6px"><button data-gmb="self">✨ Buffar a mim</button><button data-gmb="near">🌟 Buffar todos por perto (raio 30)</button><button data-gmb="all">🎆 Buffar todos os jogadores online</button></div></div><div id="gmT2" style="display:none"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span id="gmWhoSum" class="muted" style="flex:1;font-size:12px">Carregando...</span><button id="gmWhoRf">🔄</button></div><div style="display:flex;gap:6px;margin-bottom:6px"><button data-gmwf="all" class="on">Todos</button><button data-gmwf="p">Jogadores</button><button data-gmwf="b">Bots</button></div><div id="gmWho" style="font-size:12px"></div></div></div>
 <div id="win-titles" class="panel win"><h3><span>🏅 Títulos</span><button class="x" data-close="titles">✕</button></h3><div id="titlesBody"></div></div>
 <div id="win-pets" class="panel win"><h3><span>🐾 Mascotes</span><button class="x" data-close="pets">✕</button></h3><div id="petsBody"></div></div>
 <div id="win-fz" class="panel win"><h3><span>💎 Loja de Diamantes</span><span><span class="muted" id="fzDia"></span> <button class="x" data-close="fz">✕</button></span></h3><div id="fzTabs" class="ptabs"></div><div id="fzBody"></div></div>`);
@@ -6526,7 +6567,7 @@ function gmWhoAsk(){if(NET.room&&S&&S.gm)NET.room.send('bot',{op:'who'});}
 function gmWhoRender(){const el=$('gmWho');if(!el)return;const L=GMW.L,nb=L.filter(x=>x.b).length;const EN=window.I18N&&I18N.lang==='en';$('gmWhoSum').textContent=EN?`${L.length} online — ${L.length-nb} players, ${nb} bots`:`${L.length} online — ${L.length-nb} jogadores, ${nb} bots`;
  const V=L.filter(x=>GMW.f==='all'||(GMW.f==='b'?x.b:!x.b));
  el.innerHTML=V.length?V.map(x=>`<div class="gwr"><span>${CLSI[x.c]||''} <b>${esc(x.n)}</b>${x.b?'<span class="bt">BOT</span>':''}${x.gm?'<span class="bt gmb">GM</span>':''}${x.d?' 💀':''}</span><span>Nv ${x.l}</span><span class="muted">${esc(x.r)}${x.nt&&RULES.NATIONS&&RULES.NATIONS[x.nt]?' · '+esc(RULES.NATIONS[x.nt].n):''}</span><span class="muted">${x.b&&x.o?(EN?'by ':'de ')+esc(x.o):''}</span></div>`).join(''):`<p class="muted">${EN?'Nobody in this list.':'Ninguém nesta lista.'}</p>`;}
-function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
+function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';$('gmT3').style.display=n==3?'':'none';if(n==3)GMMOD.list();GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
 document.addEventListener('click',e=>{const t=e.target.closest('#win-gm [data-gmtab]');if(t){gmTab(+t.dataset.gmtab);return;}const f=e.target.closest('#win-gm [data-gmwf]');if(f){GMW.f=f.dataset.gmwf;document.querySelectorAll('#win-gm [data-gmwf]').forEach(b=>b.classList.toggle('on',b===f));gmWhoRender();return;}if(e.target.closest('#gmWhoRf'))gmWhoAsk();});
 function botStRender(){const d=BOTS_ST.d,el=$('botSt');if(!el||!d)return;const left=Math.max(0,d.left-(Date.now()-BOTS_ST.t)),m=Math.floor(left/60000);el.innerHTML=d.busy?'Chamando os bots...':d.on?`<b style="color:#7fe07f">${d.n} bots no jogo</b>${d.pend?` · ${d.pend} a caminho (próximo em ${Math.max(0,Math.ceil((d.next-(Date.now()-BOTS_ST.t))/60000))} min)`:''} — o último sai em ${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}<br>${(d.names||[]).map(esc).join('<br>')}`:`Nenhum bot seu no jogo. (${d.total}/${d.max} bots no servidor)`;}
 setInterval(()=>{if(BOTS_ST.d&&BOTS_ST.d.on){botStRender();if(BOTS_ST.d.pend&&NET.room&&S&&S.gm&&Date.now()-BOTS_ST.t>60000)NET.room.send('bot',{op:'st'});}},30000);
@@ -7504,6 +7545,7 @@ function useItem(i){
  if(it.k==='pet'){ACT({t:'peteq',i});return;}
  if(it.k==='fz'){ACT({t:'fzeq',i});return;}
  if(it.k==='mt'){ACT({t:'mteq',i});return;}
+ if(it.k==='wg'){ACT({t:'wgeq',i});return;}
  if(it.k==='mat'){toast('Material de criação — use com o Ferreiro');return;}
  if(it.k==='tix'){toast('🎟️ Ingresso de calabouço — fale com o portal do calabouço para entrar');return;}
  if(S.level<it.req){toast('Nível '+it.req+' necessário');return;}
@@ -8080,25 +8122,37 @@ function renderDialog(){
    const c=upCost(it),ok=have('ferro')>=c.ferro&&have('essencia')>=c.essencia&&S.gold>=c.gold;
    return `<div class="row2"><div class="ri" ${o.tip} style="border-color:${col(it)}">${ico(it)}</div><div class="rt"><b style="color:${col(it)}">${nm(it)}${o.eq?' <small style="display:inline">(equipado)</small>':''}</b><small>Chance: <b>${Math.round(upRate(p)*100)}%</b> • +${p+1}</small><div class="ing"><span class="${have('ferro')>=c.ferro?'ok':'no'}">⛏️ ${have('ferro')}/${c.ferro}</span>${c.essencia?` · <span class="${have('essencia')>=c.essencia?'ok':'no'}">✨ ${have('essencia')}/${c.essencia}</span>`:''}</div></div><div class="rb"><div class="${S.gold>=c.gold?'ok':'no'}">💰 ${c.gold}</div><button data-act="up" data-id="${o.ref}" ${ok?'':'disabled'}>Aprimorar</button></div></div>`;}).join(''):'<p class="muted">Você não tem equipamentos.</p>';
  }else if(dlg.tab==='comprar'){
-   {let last='';h+=(SHOPS[n.shop||'aurora']||[]).filter(o=>!o.f||o.f(S)).map(o=>{const c=o.c(S);let sec='';if(o.sec&&o.sec!==last){last=o.sec;sec=`<div class="secH">${o.sec}</div>`;}
+   {let last='';h+=(SHOPS[n.shop||'aurora']||[]).filter(o=>(!o.f||o.f(S))&&!o.wg).map(o=>{const c=o.c(S);let sec='';if(o.sec&&o.sec!==last){last=o.sec;sec=`<div class="secH">${o.sec}</div>`;}
     const g=o.scr?GEMD[o.scr]:null,gc=g?GRADES[g.g].c:'',sc=RULES.schoolOf(S.cls),bad=g&&(((g.k==='ampE'||g.k==='atkE')&&sc==='M')||((g.k==='ampM'||g.k==='atkM')&&sc==='E'));
     return sec+`<div class="row2"><div class="ri"${g?` style="border-color:${gc}"`:''}>${g?gemSvg(o.scr):o.i}</div><div class="rt"><b${g?` style="color:${gc}"`:''}>${o.n}</b><small>${o.d}</small>${bad?'<small class="no">⚠ Não funciona para a sua classe</small>':''}</div><div class="rb"><div class="${S.gm||S.gold>=c?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(c)}</div><button data-act="buy" data-id="${o.id}" ${S.gm||S.gold>=c?'':'disabled'}>Comprar</button></div></div>`;}).join('');}
+ }else if(dlg.tab==='gemasa'){   /* v3.4: gemas de asa (metade do valor das gemas de arma) */
+   h+='<p class="muted">Gemas que só entram nas <b>ASAS</b> (até 10 engastes com o Extensor de Slot). Mesmas opções das gemas de ARMA, com <b>metade do valor</b>. Engaste na aba 💎 Engastar.</p>';
+   {let last='';h+=(SHOPS[n.shop||'aurora']||[]).filter(o=>o.wg).map(o=>{const c=o.c(S);let sec='';if(o.sec&&o.sec!==last){last=o.sec;sec=`<div class="secH">${o.sec}</div>`;}const g=GEMD[o.scr],gc=GRADES[g.g].c;
+    return sec+`<div class="row2"><div class="ri" style="border-color:${gc}">${gemSvg(o.scr)}</div><div class="rt"><b style="color:${gc}">${o.n}</b><small>${o.d}</small></div><div class="rb"><div class="${S.gm||S.gold>=c?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(c)}</div><button data-act="buy" data-id="${o.id}" ${S.gm||S.gold>=c?'':'disabled'}>Comprar</button></div></div>`;}).join('');}
+ }else if(dlg.tab==='asas'){   /* v3.4: Vendedora de Asas */
+   const Q=RULES.wbq(),bk=S.wbk||{},got=Q.filter(k=>bk[k]).length,ok=S.gm||got>=Q.length;
+   h+=`<div class="dsec">📜 Caçador de Lendas (${got}/${Q.length})</div><p class="muted">Derrote todos os chefes de spot do mundo (os das Terras Mortas não contam) para liberar a compra das asas.${S.gm?' <b>GM: liberado.</b>':''}</p><div class="ing" style="flex-wrap:wrap">`+Q.map(k=>`<span class="${bk[k]?'ok':'no'}">${bk[k]?'✅':'⬜'} ${esc(MT[k].n)} (Nv ${MT[k].lv[0]})</span>`).join(' ')+'</div>';
+   h+='<div class="dsec">🪽 Asas</div>'+Object.entries(RULES.WINGS).map(([id,W])=>{const r=PRAR[W.rar],own=(S.wg&&S.wg.id===id)||S.inv.some(x=>x&&x.k==='wg'&&x.id===id),can=ok&&!own&&(S.gm||S.gold>=W.price);
+    return `<div class="row2"><div class="ri" style="border-color:${r.c}">🪽</div><div class="rt"><b style="color:${r.c}">${W.n}</b><small>${r.n} • ${W.d} • ${W.rar*2+3} engastes (até ${RULES.WG_MAXSL})</small></div><div class="rb"><div class="${S.gm||S.gold>=W.price?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(W.price)}</div><button data-act="buywg" data-id="${id}" ${can?'':'disabled'}>${own?'Você já tem':'Comprar'}</button></div></div>`;}).join('');
+   if(S.wg){const W=RULES.WINGS[S.wg.id]||{};h+=`<div class="dsec">Equipadas</div><div class="row2"><div class="ri" style="border-color:${col(S.wg)}">🪽</div><div class="rt"><b style="color:${col(S.wg)}">${esc(W.n||'')}</b><small>${socksH(S.wg)||'sem engastes'}${S.wgh?' • escondidas':''}</small></div><div class="rb"><button data-act="wghide">${S.wgh?'Mostrar':'Esconder'}</button><button data-act="wgun">Guardar</button></div></div>`;}
  }else if(dlg.tab==='engastar'){
    const list=[];for(const sk in S.eq){const it=S.eq[sk];if(it&&it.slot!=='cape')list.push({ref:'eq:'+sk,it,tip:`data-eq="${sk}"`,eq:true});}
    S.inv.forEach((it,i)=>{if(it&&it.k==='eq'&&it.slot!=='cape')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});
    (S.pets||[]).forEach((it,i)=>{if(it)list.push({ref:'pet:'+i,it,tip:`data-pet="${i}"`,eq:true});});   /* v1.80: mascotes (equipados e na mochila) */
    S.inv.forEach((it,i)=>{if(it&&it.k==='pet')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});
+   if(S.wg)list.push({ref:'wg:0',it:S.wg,tip:'',eq:true});S.inv.forEach((it,i)=>{if(it&&it.k==='wg')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});   /* v3.4: asas */
    const cur=list.find(o=>o.ref===dlg.gsel)||null,exts=have('g_ext');
    h+='<p class="muted">① equipamento • ② engaste ◇ • ③ gema. Gemas de <b>ARMA</b> entram em armas e anéis; as de <b>ARMADURA</b> entram em armadura, elmo, botas, escudo, braceletes e brincos. A mesma opção pode ser engastada em vários engastes do item (até 3). Trocar uma gema destrói a antiga.</p>';
-   h+=`<div class="dsec">① Equipamento (${list.length})</div><div class="gmbox">`+(list.length?list.map(o=>{const it=o.it;return `<div class="row2 gsrow${o.ref===dlg.gsel?' sel':''}" data-act="gsel" data-id="${o.ref}"><div class="ri" ${o.tip} style="border-color:${col(it)}">${ico(it)}</div><div class="rt"><b style="color:${col(it)}">${esc(it.k==='pet'?'🐾 '+nm(it):it.name)}${it.plus?' +'+it.plus:''}${o.eq?' <small style="display:inline">(equipado)</small>':''}</b><small>${it.sl?socksH(it):'sem engastes'}</small></div></div>`;}).join(''):'<p class="muted">Você não tem equipamentos.</p>')+'</div>';
-   if(cur){const it=cur.it,isPet=it.k==='pet',MXS=isPet?RULES.PET_MAXSL:RULES.MAX_SLOTS,IL=isPet?RULES.PET_IL:it.ilvl,n3=it.sl||0,gi=Math.min(dlg.gsi||0,Math.max(0,n3-1));dlg.gsi=gi;
-    h+=`<div class="dsec">② Engastes de <b style="color:${col(it)}">${esc(isPet?nm(it):it.name)}</b> (${n3}/${MXS})</div>`;
+   h+=`<div class="dsec">① Equipamento (${list.length})</div><div class="gmbox">`+(list.length?list.map(o=>{const it=o.it;return `<div class="row2 gsrow${o.ref===dlg.gsel?' sel':''}" data-act="gsel" data-id="${o.ref}"><div class="ri" ${o.tip} style="border-color:${col(it)}">${ico(it)}</div><div class="rt"><b style="color:${col(it)}">${esc(it.k==='pet'?'🐾 '+nm(it):it.k==='wg'?'🪽 '+nm(it):it.name)}${it.plus?' +'+it.plus:''}${o.eq?' <small style="display:inline">(equipado)</small>':''}</b><small>${it.sl?socksH(it):'sem engastes'}</small></div></div>`;}).join(''):'<p class="muted">Você não tem equipamentos.</p>')+'</div>';
+   if(cur){const it=cur.it,isWg=it.k==='wg',isPet=it.k==='pet',MXS=isWg?RULES.WG_MAXSL:isPet?RULES.PET_MAXSL:RULES.MAX_SLOTS,IL=isWg?RULES.WG_IL:isPet?RULES.PET_IL:it.ilvl,n3=it.sl||0,gi=Math.min(dlg.gsi||0,Math.max(0,n3-1));dlg.gsi=gi;
+    h+=`<div class="dsec">② Engastes de <b style="color:${col(it)}">${esc(isPet||isWg?nm(it):it.name)}</b> (${n3}/${MXS})</div>`;
+    if(isWg)h+='<p class="muted">Asas só aceitam <b>Gemas de Asa</b> (aba 🪽 Gemas de Asa).</p>';
     if(isPet)h+='<p class="muted">Mascotes só aceitam <b>Gemas de Mascote</b> (aba Comprar) — no máximo <b>2 do mesmo atributo</b> por mascote.</p>';
     if(S.gm&&n3&&(it.gm||[]).some(Boolean))h+=`<div class="row2"><div class="ri" style="border-color:#7fe0ff">🧲</div><div class="rt"><b>Retirar gemas (GM)</b><small>Devolve o pergaminho para a mochila. Só para contas GM.</small></div><div class="rb"><button data-act="gunone" ${(it.gm||[])[gi]?'':'disabled'}>Retirar do engaste ${gi+1}</button><button data-act="gunall">Retirar todas</button></div></div>`;
     if(n3)h+='<div class="gslots">'+Array.from({length:n3},(_,i)=>{const g=it.gm&&it.gm[i]?GEMD[it.gm[i]]:null;return `<div class="gs">${sockH(it,i,{lg:1,act:'gslot',on:i===gi})}<span>${g?`<b style="color:${GRADES[g.g].c}">${g.o}</b><br>${RULES.gemTxt(g,IL)}`:'vazio'}</span></div>`;}).join('')+'</div>';
     else h+='<p class="muted">Este item não tem engastes. Use um Extensor de Slot para criar o primeiro.</p>';
     h+=`<div class="row2"><div class="ri" style="border-color:#c9a8ff">🔳</div><div class="rt"><b>Extensor de Slot</b><small>Cria +1 engaste neste item (máx. ${MXS}). Você tem: <b>${exts}</b> • preço ${fmt(RULES.EXT_PRICE)} 💰 (aba Comprar)</small></div><div class="rb"><button data-act="gext" ${exts>0&&n3<MXS?'':'disabled'}>Usar extensor</button></div></div>`;
-    const cat=isPet?'p':RULES.gemCat(it),gm=it.gm||[],gems=[];S.inv.forEach((m,i)=>{const g=gemOfMat(m);if(g)gems.push({m,i,g});});
+    const cat=isWg?'x':isPet?'p':RULES.gemCat(it),gm=it.gm||[],gems=[];S.inv.forEach((m,i)=>{const g=gemOfMat(m);if(g)gems.push({m,i,g});});
     const okg=gems.filter(o=>o.g.cat===cat),sc=RULES.schoolOf(S.cls);
     h+=`<div class="dsec">③ Gemas na mochila${n3?' → engaste '+(gi+1):''}</div>`;
     h+=okg.length?okg.map(o=>{const g=o.g,gr=GRADES[g.g],same=gm[gi]===g.id,occ=!!gm[gi],asked=dlg.rep===o.i,bad=((g.k==='ampE'||g.k==='atkE')&&sc==='M')||((g.k==='ampM'||g.k==='atkM')&&sc==='E');
@@ -8171,6 +8225,7 @@ $('dialog').addEventListener('click',e=>{
  if(a==='evclaim'){ACT({t:'evclaim',npc,lv:+id});return;}
  if(a==='up'){ACT({t:'up',npc,ref:id});return;}
  if(a==='buy'){ACT({t:'buy',npc,id});return;}
+ if(a==='buywg'){ACT({t:'buywg',npc,id});return;}if(a==='wghide'){ACT({t:'wghide'});return;}if(a==='wgun'){ACT({t:'wgun'});return;}   /* v3.4: asas */
   if(a==='gsel'){dlg.gsel=id;dlg.gsi=0;dlg.rep=null;return renderDialog();}
   if(a==='gslot'){dlg.gsi=+id;dlg.rep=null;return renderDialog();}
   if(a==='gext'){ACT({t:'extend',npc,ref:dlg.gsel});return;}

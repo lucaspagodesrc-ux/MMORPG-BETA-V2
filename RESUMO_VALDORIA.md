@@ -510,3 +510,18 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **Sair da terra** (`rise` no MT): cemitério e ilha nascem enterrados (st 32, invisíveis, sem dano); quando alguém vivo chega a 7–8 m, saem da terra (st 64 por 2 s, animação `Rise`, terra no chão) e atacam. Arqueiros/magos disparam flecha/magia visível (`mat` com `k:"s"`).
 - **NPCs/missões**: Capitã Morwen, Padre Osric, Velha Hilde (loja), Ferreiro Cinzas, baú (Porto Cinzento); Coveiro Aldo (Vila Sepulcral), Brasa (Aldeia Cinzenta), Ermitão do Lago (Posto do Lago), Estudiosa Lívia (crateras), Sir Aldric (ilha). 30 missões (`um*`, `up*`, `uc*`, `ue*`, `ub*`, `ul*`, `ua*`).
 - Ainda faltam (próximas versões): 5 calabouços (200/220/240/260/280), asas + aba de gemas de asa, modelos de personagem só para GM.
+
+## 62. Calabouços das Terras Mortas, asas e modelos de teste do GM (v3.4.1)
+- **5 calabouços** (bloco "CALABOUÇOS DAS TERRAS MORTAS" no rules.js, gerado por `scratchpad/um/rules_dg.py`; `UMDG(src, …)` copia a planta e as mecânicas de um calabouço antigo, troca monstros/nomes/textos e sobe tudo 800 m em z):
+  - Nv 200 **Catacumbas do Coveiro** (planta da Cidadela: ondas, estátua, teleporte, escudo) — cx 1200, tema `crypt`;
+  - Nv 220 **Bosque das Cinzas Vivas** (Abismo: âncoras/cristais, runas, fenda) — cx 1500, `ash`;
+  - Nv 240 **Coração Podre da Cratera** (Fábrica: raios, pilares, alavancas, escolta, sobrecarga) — cx 1380, `rot`;
+  - Nv 260 **Abismo do Lago Negro** (Naufrágio: maré, sinos, sequência) — cx 750, `abyss`;
+  - Nv 280 **Mausoléu do Rei Caveira** (Gruta: espelhos de luz, maré, placas, sequência) — cx 1050, `tomb`.
+  - Monstros `u1_*`…`u5_*` com modelo das Terras Mortas (`ck` no MT → `CR.KEY`). XP ≈ +18% dos monstros do mapa do mesmo nível. Ingressos na Guardiã das Tumbas (Porto Cinzento); entradas espalhadas pelo mapa (`dg_catacumbas` … `dg_mausoleu`). 5 missões `ud1–ud5`.
+- **Asas** (item `k:'wg'`, `WINGS` a1c/a1i/a1r = 500 mi / 1 bi / 1,5 bi de ouro): Seraphine, a Vendedora de Asas (Aurora, 40,−34), aba 🪽 Asas.
+  - Liberação: missão "Caçador de Lendas" = derrotar os 16 chefes de spot do mundo (`wbq()`; sem chefes de mundo, calabouço e Terras Mortas). Progresso em `c.wbk` (`wgBossKill` no `onKill`). GM: liberado.
+  - 1 equipada (`c.wg`), clique na mochila equipa. Engastes: 3/5/7 iniciais, Extensor de Slot até 10 (`WG_MAXSL`). **Gemas de Asa** (`WGEMS`, cat `x`) = as de arma com metade do valor (`WG_IL` 300 para as "× nível"); nova aba **🪽 Gemas de Asa** em todos os Gemólogos.
+  - Esconder: botão 🪽 nas opções (`c.wgh`; os bônus continuam; ninguém vê). Aparência vai no `apOf` (`wg|id`).
+  - Modelo: `novo/asa/wrig.py` (pé, envergadura em X, reduz a 9 mil triângulos, esqueleto ombro→meio→ponta por lado, pesos suaves). Animações Idle/Walk/Run/Fold: o eixo principal varre a asa para trás/frente e a ponta atrasa em relação ao ombro (articulação). Cliente: `WGR` prende no osso do peito (como a capa) e troca a batida conforme a velocidade/montaria.
+- **Modelos de teste (GM)**: painel do GM → aba 🧪 Modelos. 21 modelos da pasta Assets Personagens (`mp_*.glb`, montados com `mrig.py`, com arma conforme o tipo). Só muda a aparência do próprio GM na tela dele (`GMMOD`).
