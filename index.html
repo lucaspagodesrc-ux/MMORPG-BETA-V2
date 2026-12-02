@@ -4827,7 +4827,7 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb'},XC={},XFV='225';   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',hm2:'cabelos2_m.glb',hf2:'cabelos2_f.glb',bm2:'barbas2_m.glb'},XC={},XFV='360';   /* v3.6: *2 = cabelos/barbas novos (teste do GM) */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
@@ -4852,9 +4852,10 @@ const GLB=(()=>{
   const closed=['guerreiro','tanque','cavaleiro'].includes(o.cls)&&!o.fem,showHead=!closed||hh;
   for(const n of[...L.head,...L.face,...L.skin])n.setEnabled(showHead);
   const hex=LO.hairCols[lk.hc][1];
-  setX(o,L,'hairM',o.fem?'hf':'hm','Hair'+lk.h,hh&&lk.h>0,hex);   /* cabelo só com o capacete/chapéu escondido */
+  const KX=RULES.LKX,h2=lk.h>=KX.h,b2=lk.bd>=KX.bd;   /* v3.6: itens novos vêm dos arquivos *2 */
+  setX(o,L,'hairM',(o.fem?'hf':'hm')+(h2?'2':''),'Hair'+(h2?lk.h-KX.h+1:lk.h),hh&&lk.h>0,hex);   /* cabelo só com o capacete/chapéu escondido */
   const masked=!hh&&(o.cls==='assassino'||(o.cls==='arqueiro'&&setOf(ap&&ap.helmet)===3));
-  setX(o,L,'beardM','bm','Beard'+lk.bd,!o.fem&&showHead&&!masked&&lk.bd>0,hex);
+  setX(o,L,'beardM','bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),!o.fem&&showHead&&!masked&&lk.bd>0,hex);
   const sig=RULES.lkStr(lk)+(o.fem?'f':'m');if(L._sig===sig)return;L._sig=sig;
   const sc=C3.FromHexString(LO.skins[lk.s][1]).toLinearSpace();
   const meshes=ns=>{const r=[];for(const n of ns){if(n.material)r.push(n);if(n.getChildMeshes)r.push(...n.getChildMeshes(false));}return r;};
@@ -4865,15 +4866,15 @@ const GLB=(()=>{
  const FACE_SH={},FACE_TX=new Map(),FCELL={m:[442,292],f:[374,282]};
  function faceSheet(g){let e=FACE_SH[g];if(e)return e;const im=new Image();e=FACE_SH[g]={im,ok:false,cb:[]};im.crossOrigin='anonymous';
   im.onload=()=>{e.ok=true;e.cb.splice(0).forEach(f=>{try{f();}catch(er){}});};im.onerror=()=>console.warn('rostos',g);
-  im.src=(window.GLB_BASE||'modelos/')+'rosto2_'+g+'.png?v='+GLBV;return e;}
+  im.src=(window.GLB_BASE||'modelos/')+(g.length>1?'rosto3_'+g[0]:'rosto2_'+g)+'.png?v='+(g.length>1?'360':GLBV);return e;}   /* v3.6: g='m3'/'f3' = olhos e bocas novos */
  function faceTex(fem,lk){const g=fem?'f':'m',key=g+RULES.lkStr(lk);let dt=FACE_TX.get(key);if(dt)return dt;
   const [CW,CH]=FCELL[g];dt=new BABYLON.DynamicTexture('face_'+key,{width:CW,height:CH},scene,true);dt.hasAlpha=true;FACE_TX.set(key,dt);
-  const hc=C3.FromHexString(RULES.LOOK.hairCols[lk.hc][1]),bc=new C3(hc.r*.55,hc.g*.55,hc.b*.55).toHexString(),sh=faceSheet(g);
-  const draw=()=>{const ctx=dt.getContext(),im=sh.im,blit=(c2,col,row)=>c2.drawImage(im,col*CW,row*CH,CW,CH,0,0,CW,CH);ctx.clearRect(0,0,CW,CH);
+  const hc=C3.FromHexString(RULES.LOOK.hairCols[lk.hc][1]),bc=new C3(hc.r*.55,hc.g*.55,hc.b*.55).toHexString(),sh=faceSheet(g),KX=RULES.LKX,sh3=(lk.e>=KX.e||lk.b>=KX.b||lk.m>=KX.m)?faceSheet(g+'3'):null;
+  const draw=()=>{if(sh3&&!sh3.ok)return;const ctx=dt.getContext(),blit=(c2,col,row)=>{const n=row===2?KX.m:KX.e,x=col>=n,im=x?sh3.im:sh.im;c2.drawImage(im,(x?col-n:col)*CW,row*CH,CW,CH,0,0,CW,CH);};ctx.clearRect(0,0,CW,CH);
    blit(ctx,lk.m,2);blit(ctx,lk.e,0);
    const t=document.createElement('canvas');t.width=CW;t.height=CH;const tc=t.getContext('2d');blit(tc,lk.b,1);tc.globalCompositeOperation='source-in';tc.fillStyle=bc;tc.fillRect(0,0,CW,CH);ctx.drawImage(t,0,0);
    dt.update(false);};
-  if(sh.ok)draw();else sh.cb.push(draw);return dt;}
+  if(sh3&&!sh3.ok)sh3.cb.push(()=>{if(sh.ok)draw();});if(sh.ok)draw();else sh.cb.push(draw);return dt;}
  /* equipamento: cada peça mostra o conjunto do seu nível; capa só com o item de capa */
  /* v1.82: fantasia — arquivo pelo sexo (cai para o ♂ se o ♀ falhar) e para a classe se a fantasia não carregar */
  const ok=k=>FILES[k]&&!(C[k]&&C[k].st===-1);
@@ -8925,18 +8926,22 @@ function pvHide(){PV.on=false;PV.face=false;if(PV.o){try{PV.o.root.dispose();}ca
 const SEL={mode:'pick',t:null,id:null,fem:0,edit:null,nofz:0,helm:0,lk:RULES.lkParse(RULES.LK_DEF)};
 const clsName=k=>CLASSES[k].n;
 const lkNeed=c=>!RULES.lkOk(c.lk);
-function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM;
+const lkGM=()=>!!(ACC&&(ACC.chars||[]).some(c=>c&&c.gm));   /* v3.6: conta GM (vê os visuais em teste) */
+function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,KX=RULES.LKX,GMX=lkGM();
+ /* v3.6: itens novos (🧪) só para o GM avaliar */
+ const gx=(k,st,n,names)=>!GMX?'':'<span style="flex-basis:100%;height:0"></span>'+Array.from({length:n},(_,i)=>`<button data-lk="${k}:${st+i}" class="${v[k]===st+i?'on':''}" title="${esc(names?names[i]:'Novo '+(i+1))}" style="border-color:#7ad">🧪${i+1}</button>`).join('');
  const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}">${i+1}</button>`).join('');
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="${v.h===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
  const beards=L.beards.map((x,i)=>`<button data-lk="bd:${i}" class="${v.bd===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
  return `<div id="lkBox"><div class="lkTop"><b style="color:#ffe28a">🎨 Visual do personagem</b><span><button data-lkrand="1" title="Sortear tudo">🎲 Sortear</button> <button data-pvz="1" title="Aproximar/afastar a câmera">${PV.face?'🧍 Corpo':'🔍 Rosto'}</button></span></div>
-  <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}</div>
-  <div class="lkRow"><b>Sobrancelha</b>${num('b',nb)}</div>
-  <div class="lkRow"><b>Boca</b>${num('m',L.mouthsN)}</div>
-  <div class="lkRow"><b>Cabelo</b>${hairs}<span class="muted" style="flex-basis:100%">${esc(L.hairs[v.h])}</span></div>
+  <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}${gx('e',KX.e,fem?X.eyesF:X.eyesM)}</div>
+  <div class="lkRow"><b>Sobrancelha</b>${num('b',nb)}${gx('b',KX.b,fem?X.eyesF:X.eyesM)}</div>
+  <div class="lkRow"><b>Boca</b>${num('m',L.mouthsN)}${gx('m',KX.m,fem?X.mouthsF:X.mouthsM)}</div>
+  <div class="lkRow"><b>Cabelo</b>${hairs}${gx('h',KX.h,X.hairs.length,X.hairs)}<span class="muted" style="flex-basis:100%">${esc(v.h>=KX.h?'🧪 '+X.hairs[v.h-KX.h]:L.hairs[v.h])}</span></div>
   <div class="lkRow"><b>Cor do cabelo</b>${sw('hc',L.hairCols)}</div>
-  ${fem?'':`<div class="lkRow"><b>Barba</b>${beards}<span class="muted" style="flex-basis:100%">${esc(L.beards[v.bd])}</span></div>`}
+  ${fem?'':`<div class="lkRow"><b>Barba</b>${beards}${gx('bd',KX.bd,X.beards.length,X.beards)}<span class="muted" style="flex-basis:100%">${esc(v.bd>=KX.bd?'🧪 '+X.beards[v.bd-KX.bd]:L.beards[v.bd])}</span></div>`}
+  ${GMX?'<div class="muted" style="font-size:11px">🧪 = visual novo em teste (só a conta GM vê).</div>':''}
   <div class="lkRow"><b>Pele</b>${sw('s',L.skins)}</div>
   <div class="muted" style="font-size:11px">O cabelo aparece com o capacete/chapéu escondido (⚙️ Opções no jogo).</div></div>`;}
 function lkShow(h){const w=$('lkWrap');if(!w)return;w.innerHTML=h;w.style.display=h?'':'none';}
