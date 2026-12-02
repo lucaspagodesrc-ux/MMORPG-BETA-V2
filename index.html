@@ -2312,15 +2312,22 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
 /* v3.4: GM — modelos de personagem de teste (mp_*.glb), só na tela do GM */
 {const GA=['armadura_amarela','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
  const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
- for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',atk:a?AT[a]:'Attack',hit:'Hit',die:'Death'}};}
+ for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
  window.GMMOD={cur:null,C:null,h:null,GA,
   list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button>`;},
-  set(k){if(!S||!S.gm)return;if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;
-   if(!k){if(P.glbTop)P.glbTop.setEnabled(true);this.list();return;}const n='gp_'+k;
-   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);};
+  hp(){/* altura do personagem normal (para o modelo de teste ficar do mesmo tamanho) */try{const t=P.glbTop;if(!t)return 2.1;const was=t.isEnabled();t.setEnabled(true);const b=t.getHierarchyBoundingVectors(true),hh=b.max.y-b.min.y;t.setEnabled(was);return hh>.8&&hh<6?hh:2.1;}catch(e){return 2.1;}},
+  set(k){if(!S||!S.gm)return;if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;try{localStorage.setItem('gmmod',k||'');}catch(e){}this.btn();
+   if(!k){if(P.glbTop)P.glbTop.setEnabled(true);this.list();return;}const n='gp_'+k;if(!this.H)this.H=this.hp();
+   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;h.scaling.setAll(this.H/CR.defs[n].sz);this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);};
    if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}this.list();},
-  tick(){if(!this.cur)return;if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;const now=performance.now();
-   const st=P.dead?'die':now-(P.swingAt||-1e9)<650||now-(P.lastSkillAt||-1e9)<650?'atk':P.moving?'walk':'idle';CR.play(this.C,st,st!=='atk'&&st!=='die');}};
+  btn(){let b=document.getElementById('gmModBack');if(!this.cur){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='gmModBack';b.textContent='↩️ Voltar ao modelo original';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;padding:6px 12px;border-radius:8px;background:#2a3a5a;color:#fff;border:1px solid #8ab4ff;font-size:13px';b.onclick=()=>this.set('');document.body.appendChild(b);}},
+  tick(){if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
+   if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;const now=performance.now(),p=P.pos;
+   const sp=this.lp?Math.hypot(p.x-this.lp.x,p.z-this.lp.z)/Math.max(.05,(now-this.lt)/1000):0;this.lp={x:p.x,z:p.z};this.lt=now;
+   const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.moving||sp>.5)?'walk':'idle';
+   const sw=Math.max(P.swingAt||0,P.lastSkillAt||0);if(atk&&sw!==this.lsw){this.lsw=sw;this.n2=(this.n2||0)+1;this.C.cur='_';}   /* cada golpe recomeça; alterna os dois golpes */
+   if(st==='walk'&&this.C.curG&&this.C.cur==='walk')this.C.curG.speedRatio=Math.max(.7,Math.min(1.7,sp/4.2));   /* passo acompanha a velocidade */
+   CR.play(this.C,st==='atk'&&this.n2%2&&this.C.D.clips.atk2?'atk2':st,st!=='atk'&&st!=='die');}};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-gmmod]');if(b)GMMOD.set(b.dataset.gmmod);});
  setInterval(()=>{try{GMMOD.tick();}catch(e){}},120);}
 const WGR={L:new Set(),
@@ -2384,7 +2391,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   else m.material=CR.mat(n,key,m.material,tint);
   m.isPickable=!!meta;if(meta)m.metadata=meta;ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
- const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;}
+ const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
  return {n,D,top,G,cur:null,ms};};
 /* troca o boneco antigo de r (já montado) pela criatura */
