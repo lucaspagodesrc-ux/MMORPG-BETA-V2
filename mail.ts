@@ -101,6 +101,23 @@ export async function mailSweep() {
   try { await pool.query("delete from mail where read and gold=0 and items='[]'::jsonb and created_at < now() - interval '14 days'"); } catch (e) { console.error("mailSweep", e); }
 }
 
+/** v3.4: presente ÚNICO da conta GM — os 3 tipos de asa para CADA personagem (uma carta por personagem). Marca em once_flags. */
+export async function gmWingGift() {
+  const key = "gm_wings_v341";
+  try {
+    const f = await pool.query("insert into once_flags(id) values($1) on conflict do nothing returning id", [key]);
+    if (!f.rowCount) return;
+    const gm = (process.env.GM_USER || "GM123").toLowerCase();
+    const acc = (await pool.query("select id from accounts where lower(username)=$1", [gm])).rows[0];
+    if (!acc) { await pool.query("delete from once_flags where id=$1", [key]); return; }
+    const chars = (await pool.query("select name from characters where account_id=$1 order by name", [acc.id])).rows;
+    for (const c of chars) {
+      const items = Object.keys(R.WINGS).map((id) => ({ item: R.newWg(id), qty: 1 }));
+      await sendMail(acc.id, { kind: "gift", title: `🪽 Asas — ${c.name}`, body: `Presente para ${c.name}: as 3 asas (comum, incomum e rara). GM não precisa da missão Caçador de Lendas. Clique nelas na mochila para equipar; esconder no botão 🪽 das opções.`, items });
+    }
+    console.log(`[gm] asas enviadas para ${chars.length} personagem(ns) da conta GM`);
+  } catch (e) { console.error("gmWingGift", e); }
+}
 /** v1.93b: presente ÚNICO da conta GM — conjunto Astral completo para CADA personagem:
  *  peças ★ Épicas no nível do personagem, +10, com os 3 melhores atributos Astrais e os 3 engastes JÁ com gemas (como no pacote do Noel:
  *  arma/anel = Fúria Rubra (Dano Crítico) • bracelete = Cálice Vital • brinco = Sede Rubra • armadura/elmo/botas/escudo = Amp. da escola).

@@ -18,6 +18,7 @@ async function main() {
   if (!process.env.DATABASE_URL) throw new Error("Defina DATABASE_URL (veja .env.example).");
   await migrate();
   import("./mail").then((m) => m.gmAstralGift());   // v1.93: presente único da conta GM
+  import("./mail").then((m) => m.gmWingGift());   // v3.4: as 3 asas para cada personagem GM
 
   const app = express();
   app.set("trust proxy", 1);
