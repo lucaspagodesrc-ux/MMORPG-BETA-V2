@@ -2831,7 +2831,8 @@ root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).
    sc = escala do modelo; h = altura da barra de nome (só o cliente usa). Aplicado DEPOIS de todas as variações (que copiam o MT base), para não aumentar os derivados. */
 const MON_SZ = { esqueleto: 1.5, orc: 1.5, demonio: 1.5, au_gra: 1.5, vc_gol: 1.5, mumia: 1.5, chacal: 1.5, b_gol: 1.5,   // Esqueleto Amaldiçoado, Orc Guerreiro, Demônio Flamejante, Golem de Granito, Golem de Lava, Múmia Ancestral, Guardião Chacal, Golem de Coral
-  barbaro: 2.25, esq_gelo: 2.25, b_sac: 2.25, b_pir: 2.25 };   // Bárbaro das Neves, Esqueleto Congelado, Sacerdotisa Abissal, Pirata Afogado
+  esq_gelo: 1.5, b_pir: 1.5,   // Esqueleto Congelado, Pirata Afogado
+  barbaro: 2.25, b_sac: 2.25 };   // Bárbaro das Neves, Sacerdotisa Abissal
 for (const k in MON_SZ) { const m = MT[k]; m.h = Math.round(m.h * MON_SZ[k] * 10) / 10; m.sc = Math.round((m.sc || 1) * MON_SZ[k] * 100) / 100; }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
