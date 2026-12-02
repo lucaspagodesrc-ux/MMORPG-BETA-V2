@@ -1972,7 +1972,7 @@ function gemTotals(c) {
     if (Array.isArray(it.ax)) { const cat = gemCat(it); for (const [id, v] of it.ax) { const g = GEMD[id]; if (axOk(g, v, cat)) t[g.k] += g.sc ? Math.max(1, Math.round(v * it.ilvl)) : v; } }   // v1.93: atributos Astrais
     if (!Array.isArray(it.gm)) continue; for (const id of it.gm) { const g = id && GEMD[id]; if (g && g.cat !== 'p') t[g.k] += gemVal(g, it.ilvl); } }
   for (const it of (Array.isArray(c.pets) ? c.pets : [])) { if (!it || it.k !== 'pet' || !Array.isArray(it.gm)) continue; for (const id of it.gm) { const g = id && GEMD[id]; if (g && g.cat === 'p') t[g.k] += gemVal(g, PET_IL); } }   // v1.80: gemas dos mascotes equipados
-  if (c.wg && c.wg.k === 'wg' && Array.isArray(c.wg.gm)) for (const id of c.wg.gm) { const g = id && GEMD[id]; if (g && g.cat === 'x') t[g.k] += gemVal(g, WG_IL); }   // v3.4: gemas da asa equipada
+  if (c.wg && c.wg.k === 'wg' && Array.isArray(c.wg.gm)) { const nk = {}; for (const id of c.wg.gm) { const g = id && GEMD[id]; if (g && g.cat === 'x' && (nk[g.k] = (nk[g.k] || 0) + 1) <= 2) t[g.k] += gemVal(g, WG_IL); } }   // v3.4: gemas da asa equipada (v3.6.2: no máximo 2 do mesmo atributo contam)   // v3.4: gemas da asa equipada
   for (const k in GCAP) t[k] = Math.min(t[k], GCAP[k]);
   for (const k in GCAPL) t[k] = Math.min(t[k], GCAPL[k] * Math.max(1, c.level || 1));
   return t;
@@ -3022,7 +3022,7 @@ function act(sess, m, ctx) {
     if (g.cat !== cat) return fail(cat === 'p' ? 'Mascotes só aceitam GEMAS DE MASCOTE (vendidas pelos Gemólogos).' : g.cat === 'p' ? 'Gemas de mascote só servem em mascotes.' : cat === 'w' ? 'Esta gema é de ARMADURA: não serve em armas nem em anéis.' : 'Esta gema é de ARMA: só serve em armas e anéis.');
     const gm = Array.isArray(it.gm) ? it.gm.slice(0, it.sl) : []; while (gm.length < it.sl) gm.push(null);
     if (gm[si] === g.id) return fail('Este engaste já tem essa mesma gema.');
-    if (isPet && gm.filter((x, j) => j !== si && x && GEMD[x] && GEMD[x].k === g.k).length >= 2) return fail('Um mascote aceita no máximo 2 gemas do mesmo atributo.');
+    if ((isPet || isWg) && gm.filter((x, j) => j !== si && x && GEMD[x] && GEMD[x].k === g.k).length >= 2) return fail((isWg ? 'As asas aceitam' : 'Um mascote aceita') + ' no máximo 2 gemas do mesmo atributo.');   // v3.6.2: asas também
     if (it.bd && gm[si]) return fail('🎄 As gemas dos itens do evento não podem ser trocadas.');
     if (gm[si] && !m.rep) return fail('O engaste já está ocupado: confirme para substituir (a gema antiga é destruída).');
     sc.n--; if (sc.n <= 0) c.inv[gi] = null; gm[si] = g.id; it.gm = gm;
