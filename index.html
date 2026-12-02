@@ -2281,7 +2281,7 @@ var CR={defs:{
  r_george:{f:'r_george',sz:3.0,by:'h',noPx:1,main:['Main'],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:'Punch',atk2:'Kick',shoot:'Shoot',hit:'Hit',die:'Death',jump:'Jump',dance:'Dance'}},
  chest:{f:'o_chest',sz:1.5,by:'w',noPx:1,clips:{open:'Open',die:'Open'}},
  /* v4.4: Escorpião Gigante (modelo estático, SEM esqueleto: andar/ataque/morte feitos por código em CR.proc). fz = lado da frente no modelo (+1 = +Z); dh = meia-largura (tombar de lado) */
- escorpiao_n:{f:'c_escorpiao',sz:2.2,by:'w',noPx:1,two:1,lin:1,proc:1,fz:1,dh:.41,clips:{}},
+ escorpiao_n:{f:'c_escorpiao',sz:2.2,by:'w',noPx:1,two:1,lin:1,proc:1,fz:1,dh:.41,tintAll:1,gray:1,clips:{}},   /* v3.5.2: todos os escorpiões usam este modelo (pasta Assets); cada variação com a sua cor (MT.tint) */
  /* animais (andam pelas vilas e pastos) */
  cow:{f:'a_cow',sz:1.6,by:'h',clips:{idle:'Idle',walk:'WalkSlow',slow:'WalkSlow',fast:'Walk',run:'Run',jump:'Jump',die:'Death'}},
  horse:{f:'a_horse',sz:2.1,by:'h',clips:{idle:'Idle',walk:'Walk',slow:'WalkSlow',fast:'Walk',run:'Run',jump:'Jump',die:'Death'}},
@@ -2291,7 +2291,7 @@ var CR={defs:{
  sheep:{f:'a_sheep',sz:1.1,by:'h',clips:{idle:'Idle',walk:'WalkSlow',slow:'WalkSlow',fast:'Walk',run:'Run',jump:'Jump',die:'Death'}},
  zebra:{f:'a_zebra',sz:2.0,by:'h',clips:{idle:'Idle',walk:'Walk',slow:'WalkSlow',fast:'Walk',run:'Run',jump:'Jump',die:'Death'}}},
  /* modelo do jogo -> criatura nova (vale para todas as variações recoloridas) */
- TYPE:{aranha:'spider',cobra:'snake',esqueleto:'skel',automaton:'r_mike',reaper:'r_leela',gearGolem:'r_stan',mtitan:'r_george',chest:'chest'},
+ TYPE:{escorpiao:'escorpiao_n',aranha:'spider',cobra:'snake',esqueleto:'skel',automaton:'r_mike',reaper:'r_leela',gearGolem:'r_stan',mtitan:'r_george',chest:'chest'},
  /* monstros que trocaram de bicho (nome novo no rules.js) */
  KEY:{escorpiao:'escorpiao_n',lobo:'lobo_n',lobo_polar:'lobo_n',dg_nc:'lobo_n',   /* v2.3.5 */
   vc_colosso:'lava',dg_fboss:'lava',dg_km2:'lava',vc_gol:'lava_s',colosso:'obsid',dg_s1:'obsid',elemental:'areia',
@@ -2382,6 +2382,7 @@ CR.mat=function(n,key,src,tint){const D=CR.defs[n],nm=(src&&src.name||'m').repla
  let c=src&&src.albedoColor?src.albedoColor.toGammaSpace():new C3(.7,.7,.7);
  if(src&&src.albedoTexture){m.diffuseTexture=src.albedoTexture;c=new C3(1,1,1);}
  if(pal&&pal[nm])c=C3.FromHexString(pal[nm]);
+ else if(tint&&D.gray&&src&&src.albedoTexture){c=C3.FromHexString(tint);hatGray(src.albedoTexture,g=>{if(g)m.diffuseTexture=g;});}   /* v3.5.2: textura em cinza × cor (escorpiões bem diferentes entre si) */
  else if(tint&&(D.tintAll||D.main&&D.main.includes(nm)))c=C3.Lerp(c,C3.FromHexString(tint),D.mk||.62);
  if(tint&&D.tintAll&&!pal){const t=C3.FromHexString(tint);if(t.r+t.g+t.b>2.4)m.emissiveColor=t.scale(.28);}   /* v2.3.5: cor clara (lobo polar) clareia a textura */
  m.diffuseColor=c;if(/Eye/i.test(nm)&&!pal)m.emissiveColor=c.scale(.5);if(/Glow/.test(nm))m.emissiveColor=c.scale(.9);

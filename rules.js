@@ -180,7 +180,7 @@ const MT={
 const dgMob=(base,o)=>Object.assign({}, MT[base], {model:base,dg:true,resp:0,eq:.02,pot:.02,mats:{}}, o);
 Object.assign(MT, {
   dg_a: dgMob('mumia',    {n:'Guardião da Cripta',   lv:[52,54], hp:6100, atk:460, def:94,  xp:6200, gold:[430,740],  aggro:9, leash:30}),
-  dg_b: dgMob('escorpiao',{n:'Escorpião Sombrio',    lv:[53,55], hp:5200, atk:420, def:78,  xp:5900, gold:[400,700],  aggro:9, leash:30}),
+  dg_b: dgMob('escorpiao',{n:'Escorpião Sombrio', tint:'#7a4ad0', lv:[53,55], hp:5200, atk:420, def:78,  xp:5900, gold:[400,700],  aggro:9, leash:30}),
   dg_c: dgMob('chacal',   {n:'Sentinela Chacal',     lv:[55,57], hp:9000, atk:560, def:128, xp:7800, gold:[600,1000], aggro:9, leash:30}),
   dg_d: dgMob('cobra',    {n:'Naja Amaldiçoada',     lv:[56,58], hp:6600, atk:520, def:90,  xp:7000, gold:[560,940],  aggro:10, leash:30}),
   dg_s1:dgMob('colosso',  {n:'Sentinela de Obsidiana',lv:[56,56],hp:70000,atk:720, def:150, xp:34000,gold:[6000,9000],aggro:11,leash:40,boss:true,rng:3.6,atkInt:1800}),
@@ -509,7 +509,7 @@ Object.assign(OG,{
 /* ---- calabouços de Vulcânia: mesma planta e mecânicas do Santuário do Sol e do Abismo (já testadas), com monstros, nomes e nível próprios ---- */
 Object.assign(MT,{
  /* Fornalha dos Titãs (Nv 104+) */
- dg_fa:dg2m('vc_esc',[104,106],{h:1,a:1,d:1.1},{n:'Escorpião da Fornalha',tint:'#7a2a2a'}),
+ dg_fa:dg2m('vc_esc',[104,106],{h:1,a:1,d:1.1},{n:'Escorpião da Fornalha',tint:'#d0201a'}),
  dg_fb:dg2m('vc_ele',[105,107],{h:.85,a:1.15,d:.8},{n:'Brasa Viva',tint:'#ff6a1a',rng:5.5,atkInt:1700}),
  dg_fc:dg2m('vc_sal',[106,108],{h:.7,a:.9,d:.9},{n:'Serpente Rubra',tint:'#ff3a2a',spd:3.9}),
  dg_fd:dg2m('vc_gol',[107,109],{h:1.1,a:1.1,d:1.1},{n:'Sentinela de Basalto',tint:'#8a5a4a'}),
