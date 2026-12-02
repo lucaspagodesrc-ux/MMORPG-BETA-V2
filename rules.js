@@ -102,7 +102,7 @@ const CLASSES={
    {n:'Tempestade de Gelo',i:'🌨️',lv:20,cd:16,mp:50,type:'aoeTarget',mult:2.4,radius:5.5,range:11,slow:3500,stun:1500,fixStun:1,ice:1,color:'#8fe3ff',d:'Nevasca em grande área: pedras de gelo prendem os monstros atingidos, petrificando-os por 1,5s.'},
    {n:'Apocalipse',i:'🌠',lv:25,cd:40,mp:90,type:'aoeTarget',meteor:true,balls:3,gap:420,mult:7,radius:6.5,range:12,color:'#ff3a2a',d:'Três bolas de fogo caem em sequência, pela diagonal, na área (dano total mantido).'}]},
  assassino:{n:'Assassino',i:'🥷',wi:'🔪',main:'agi',base:{str:4,agi:12,int:4,vit:5},range:2.4,ranged:false,combo:true,
-  d:'Lâminas e sombras. +30% vel. de ataque, +12% crítico, -10% vida. Encadeie habilidades em COMBOS: bônus de dano, mana de volta e recargas reiniciadas.',
+  d:'Lâminas e sombras. +20% vel. de ataque, +3% crítico, -10% vida e -20% de dano base (habilidades com +40% de dano). Encadeie habilidades em COMBOS: bônus de dano, mana de volta e recargas reiniciadas.',
   skills:[
    {n:'Corte Rápido',i:'🔪',lv:1,cd:2.5,mp:6,type:'xslash',mult:2.0,range:3.4,color:'#c79bff',anim:'both',after:[1,3],cbonus:.4,d:'Cruza os braços e solta um corte em "X" com as duas lâminas: o corte avança 1 m à frente e fere todos os monstros no caminho. COMBO após Passo Sombrio ou Dança das Lâminas.'},
    {n:'Passo Sombrio',i:'💨',lv:3,cd:7,mp:12,type:'dash',mult:1.2,range:6,knee:1,aoeR:1.6,maxT:3,anim:'stomp',color:'#8f7aff',d:'Avança até o alvo (alcance curto) com uma joelhada: ao acertar solta fumaça e fere até 3 monstros bem próximos uns dos outros. Abertura de combo.'},
@@ -1774,7 +1774,7 @@ const FZS = {
 /* ====================== MONTARIAS (v2.2.9) ======================
    v2.3.0: off: 1 = fora da loja por enquanto (modelos sendo refeitos com textura); quem já tem continua com o item, mas não chama.
    Item k:'mt' (n = 1, não empilha, vinculado: não vende, não troca, não vai a leilão). Compradas com DIAMANTES na loja 💎 (GM: grátis).
-   Só 1 equipada (c.mtq). Montado: +30% de velocidade (comum), +5% a cada raridade acima. A montaria não leva dano. */
+   Só 1 equipada (c.mtq). Montado: +30/45/60% de velocidade (pela raridade, MT_SPD). A montaria não leva dano. */
 const MT_PRICE = [600, 1000, 1400];
 const MT_SPD = [.30, .45, .60];   // v2.3.1: +30% na comum, +15% a cada raridade
 const MTS = {

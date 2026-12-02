@@ -12,7 +12,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=188';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=344';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -9671,7 +9671,7 @@ function updateRecall(dt,now){
 /* =================== MONTARIAS (v2.2.9) ===================
    Modelos mt_<id>.glb (Meshy, reduzidos para 4 mil triângulos, pintados por vértice e com esqueleto simples):
    animações Idle, Walk, Run, IdleHead, IdlePaw (só 4 patas). Botão 🐎 (tecla V): 4 s de chamada e você já aparece montado.
-   Montado: +30/35/40% de velocidade (pela raridade). Sai no mesmo botão (desce normal) ou apertando uma habilidade (pulo; a habilidade não sai
+   Montado: +30/45/60% de velocidade (pela raridade, RULES.MT_SPD). Sai no mesmo botão (desce normal) ou apertando uma habilidade (pulo; a habilidade não sai
    e não entra em recarga). A montaria fica parada 4 s e some. Ela não leva dano — quem leva é o personagem, como sempre. */
 const MTV='231';
 const MTDEF={   /* sc: escala • seat: [frente, altura] da sela no modelo • by: quanto os pés ficam abaixo da origem • voz: [som, tom] • passo: tom do passo • run/walk: velocidade em que a animação casa */
