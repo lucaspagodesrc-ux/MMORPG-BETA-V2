@@ -96,12 +96,14 @@ export class MonsterSim {
     }
     s.sx = m.x; s.sz = m.z; s.aggro = null; s.returning = false; s.atkAt = 0; s.slowUntil = 0; s.stunUntil = s.rootUntil = s.liftUntil = s.tauntUntil = 0; m.st = 0; s.markUntil = 0; s.slamAt = now + 6000; s.wanderAt = 0;
     s.contrib.clear(); s.xpp?.clear();
+    if (T.rise && !s.inst) { (s as any).buried = true; m.st = 32; }   // v3.4: monstro de cemitério nasce enterrado e sai da terra quando alguém chega perto
     m.alive = true;
   }
 
   /** Dano vindo de um jogador. Devolve true se o monstro morreu com este golpe. */
   damage(sessionId: string, s: Sim, dmg: number, slowMs: number): boolean {
     if (!s.m.alive || s.immune) return false;                      // escudo do chefe: não toma dano
+    if ((s as any).buried || Date.now() < ((s as any).riseUntil || 0)) return false;   // v3.4: enterrado ou saindo da terra
     s.lastDmgAt = Date.now();
     const m = s.m, real = Math.min(dmg, m.hp);
     m.hp = Math.max(0, m.hp - dmg);
@@ -216,6 +218,12 @@ export class MonsterSim {
         } else s.dMovedAt = 0;
         continue;
       }
+      if ((s as any).buried) {                  // v3.4: enterrado — acorda quando um jogador vivo chega a T.rise metros
+        if (m.st !== 32) m.st = 32; const si = s.inst || 0, R2 = T.rise * T.rise; let who: string | null = null;
+        for (const p of near) { if (p.dead || p.i !== si || p.sf) continue; const dx = p.x - m.x, dz = p.z - m.z; if (dx * dx + dz * dz < R2) { who = p.id; break; } }
+        if (who) { (s as any).buried = false; (s as any).riseUntil = now + 2000; m.st = 64; s.aggro = who; s.atkAt = now; }
+        continue; }
+      if (now < ((s as any).riseUntil || 0)) { if (m.st !== 64) m.st = 64; continue; }
       const lifted = now < s.liftUntil, stunned = lifted || now < s.stunUntil, rooted = now < s.rootUntil;
       if (s.dive && (stunned || now > s.dive.until)) s.dive = null;
       const fl = (stunned ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (s.immune ? 8 : 0) | (s.dive ? 16 : 0); if (m.st !== fl) m.st = fl;
@@ -267,7 +275,7 @@ export class MonsterSim {
           if (T.burst > 1) {                                             // voador: rajada de N disparos (o dano total é ~1,35× um golpe normal)
             const n = T.burst, per = 1.35 / n; this.hooks.attack(m.id, { k: "b", t: aid, n });
             for (let i = 0; i < n; i++) setTimeout(() => { const p = players.get(aid); if (!m.alive || !p || p.dead || p.inst !== s.inst || safe(p.x, p.z) || Math.hypot(p.x - m.x, p.z - m.z) > RNG + 3) return; this.hooks.hit(aid, s.atk * per * rnd(0.85, 1.15), m.id); }, 140 + i * 170);
-          } else { this.hooks.attack(m.id); this.hooks.hit(aid, s.atk * rnd(0.85, 1.15), m.id); }
+          } else { this.hooks.attack(m.id, T.shot ? { k: "s", t: aid, s: T.shot } : undefined); this.hooks.hit(aid, s.atk * rnd(0.85, 1.15), m.id); }   // v3.4: T.shot = disparo visível (flecha, magia)
         }
         if (s.boss && dP < 12 && now > s.slamAt) {
           s.slamAt = now + 9000; const cx = m.x, cz = m.z;

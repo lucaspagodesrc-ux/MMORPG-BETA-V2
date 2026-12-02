@@ -191,7 +191,7 @@ export class WorldRoom extends Room<WorldState> {
       if (!L.length) { if (n0) this.clonesSend(s, p, now); continue; }
       const duel = !!(s.pv && s.pv.mode === "duel"), inst = p.inst || 0, F: any[] = [];
       if (!duel) for (const sim of this.sim.list) {
-        if (!sim.m.alive || sim.inst !== inst || sim.immune || sim.T.node || Math.abs(sim.m.x - p.x) > 24 || Math.abs(sim.m.z - p.z) > 24) continue;
+        if (!sim.m.alive || sim.inst !== inst || sim.immune || (sim as any).buried || sim.T.node || Math.abs(sim.m.x - p.x) > 24 || Math.abs(sim.m.z - p.z) > 24) continue;
         if (sim.inst && this.dg.dormant(sim)) continue;
         F.push(sim);
       }
@@ -327,6 +327,7 @@ export class WorldRoom extends Room<WorldState> {
     const sid = s.client.sessionId, p = this.state.players.get(sid);
     if (!p || p.dead) return;
     if (sim.inst && this.dg.dormant(sim)) return;               // sala ainda trancada
+    if ((sim as any).buried || Date.now() < ((sim as any).riseUntil || 0)) return;   // v3.4: enterrado / saindo da terra
     if (sim.immune) {                                           // escudo do chefe: avisa (no máximo 1x a cada 2 s) e ignora o golpe
       const t = Date.now(); if (t - ((s as any).immAt || 0) > 2000) { (s as any).immAt = t; this.res(s, [{ toast: "🛡️ O chefe está protegido! Destrua os guardiões do escudo." }], false); }
       return;

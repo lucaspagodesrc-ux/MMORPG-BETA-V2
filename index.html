@@ -1316,12 +1316,12 @@ const fmt=n=>Number(n).toLocaleString('pt-BR');
 const eff=(it,k)=>(it[k]||0)*(1+.12*(it.plus||0));
 function D(){if(dcache&&S&&!!dcache.gm!==((S.gmu||0)>Date.now()))dcache=null;return dcache||(dcache=RULES.stats(S));}
 const TK=15/11,TK2=17.5/13;   // fator de espaçamento do cenário das cidades (NPCs e decoração acompanham o novo raio da zona segura)
-const TOWNIC={a:'🏰',s:'🏜️',n:'❄️',v:'🌋',p:'🏖️'};
+const TOWNIC={a:'🏰',s:'🏜️',n:'❄️',v:'🌋',p:'🏖️',u:'💀'};
 const TOWNZ=RULES.WORLD.CITY.filter(c=>c.safe).map(c=>({x:c.x,z:c.z,r:c.h,id:c.id,name:TOWNIC[c.id]+' '+c.name+' (Zona Segura)'}));   // v3.0.0: zonas seguras = quadrado dentro dos muros
-const REGX=[0,SC.x,600,SN.x,1800,VC.x,MC.x,WCITY('p').x];   // cidade de cada região (índice = regionOf)
+const REGX=[0,SC.x,600,SN.x,1800,VC.x,MC.x,WCITY('p').x,WCITY('u').x];   // cidade de cada região (índice = regionOf)
 const townAt=(p,pad)=>TOWNZ.find(t=>Math.abs(p.x-t.x)<t.r+(pad||0)&&Math.abs(p.z-t.z)<t.r+(pad||0));
-const REGI={0:0,300:1,600:2,'-300':3,1800:4,'-600':5,'-900':6,1200:7};
-const inTown=p=>!!townAt(p);const regionOf=p=>REGI[RULES.WORLD.regAt(p.x,p.z||0)]??0;   // 0 Aurora 1 Solara 2 calabouço 3 Nevasca 4 arena 5 Vulcânia 6 Máquinas 7 Praia
+const REGI={0:0,300:1,600:2,'-300':3,1800:4,'-600':5,'-900':6,1200:7,1500:8};
+const inTown=p=>!!townAt(p);const regionOf=p=>REGI[RULES.WORLD.regAt(p.x,p.z||0)]??0;   // 0 Aurora 1 Solara 2 calabouço 3 Nevasca 4 arena 5 Vulcânia 6 Máquinas 7 Praia 8 Terras Mortas
 const getBuff=n=>{const b=P.buffs[n];return b&&b.until>performance.now()?b.val:0;};
 const BUFF_SHEET={crit:1,dmg:1,evade:1,aspd:1,luck:1,flat:1};   // buffs que aparecem na janela do personagem (C)
 const addBuff=(n,val,dur,sk)=>{P.buffs[n]={val,until:performance.now()+dur*1000,dur,i:sk&&sk.i,nm:sk&&sk.n,col:sk&&sk.color,d:sk&&sk.d};
@@ -1823,6 +1823,38 @@ PAINT.W=(()=>{
   for(let i=0;i<70;i++){const x=r()*S,y=r()*S,k=4+r()*7;T.dab(x,y,k*1.4,k,r()*3,RGB(52,42,44),RGB(22,16,18,.85),2);T.dab(x-1,y-2,k*.7,k*.4,0,RGB(126,108,100,.8));}
   for(let i=0;i<60;i++)T.dot(r()*S,r()*S,1.4+r()*1.8,RGB(255,150,50,.85));
   T.grain(9);};
+ /* v3.4 Terras Mortas: grama morta, cinzas (planície das crateras), carvão (floresta queimada), ocre seco, lama e caminho escuro */
+ SZ.g_deadgrass=SZ.g_ash=SZ.g_burnt=SZ.g_ochre=SZ.g_mud=SZ.g_path2=512;
+ P.g_deadgrass=T=>{const {S,r}=T;T.fill(RGB(70,72,56));
+  macro(T,[[60,62,48],[82,82,62],[66,70,52],[90,86,64],[54,56,44],[76,74,58]],34,260,.3,.24);
+  for(let i=0;i<420;i++){const x=r()*S,y=r()*S;T.stk(x,y,8+r()*12,1.6+r()*1.4,-Math.PI/2+(r()-.5)*.9,pick(r,[RGB(110,104,72,.7),RGB(60,58,40,.7),RGB(130,118,80,.55)]),(r()-.5)*4);}
+  for(let i=0;i<26;i++){const x=r()*S,y=r()*S,k=3+r()*4;T.dab(x,y,k*1.4,k,r()*3,RGB(90,88,84),RGB(40,38,34,.8),1.6);}
+  T.grain(10);};
+ P.g_ash=T=>{const {S,r}=T;T.fill(RGB(104,100,98));
+  macro(T,[[92,88,88],[118,114,110],[98,96,94],[126,120,116],[84,82,82],[110,106,104]],40,320,.3,.22);
+  for(let i=0;i<14;i++){const x=r()*S,y=r()*S,k=10+r()*22;T.dab(x,y,k,k*.8,r()*3,RGB(76,72,72,.5),RGB(140,136,132,.5),2.4);T.dab(x+k*.2,y+k*.2,k*.55,k*.45,0,RGB(70,66,66,.45));}
+  for(let i=0;i<40;i++){let x=r()*S,y=r()*S,a=r()*TAU;for(let k=0;k<3;k++){const l=14+r()*24,nx=x+Math.cos(a)*l,ny=y+Math.sin(a)*l;T.ln(x,y,nx,ny,RGB(58,54,54,.6),1.6,3);x=nx;y=ny;a+=(r()-.5)*1.4;}}
+  for(let i=0;i<60;i++){const x=r()*S,y=r()*S,k=2+r()*4;T.dab(x,y,k*1.3,k,r()*3,RGB(128,124,120),RGB(60,56,56,.8),1.4);}
+  T.grain(12);};
+ P.g_burnt=T=>{const {S,r}=T;T.fill(RGB(36,30,28));
+  macro(T,[[28,24,22],[46,38,34],[32,28,26],[54,44,38],[24,20,20],[40,34,30]],40,300,.3,.25);
+  for(let i=0;i<70;i++){const x=r()*S,y=r()*S;T.stk(x,y,16+r()*26,3+r()*3,r()*TAU,RGB(14,10,10,.7),(r()-.5)*6);}
+  for(let i=0;i<7;i++){let x=r()*S,y=r()*S,a=r()*TAU;for(let k=0;k<4;k++){const l=12+r()*22,nx=x+Math.cos(a)*l,ny=y+Math.sin(a)*l;T.ln(x,y,nx,ny,RGB(150,40,10,.45),5,0);T.ln(x,y,nx,ny,RGB(255,110,30,.8),2,0);x=nx;y=ny;a+=(r()-.5)*1.3;}}
+  for(let i=0;i<40;i++)T.dot(r()*S,r()*S,.9+r()*1.2,RGB(255,140,40,.8));
+  T.grain(9);};
+ P.g_ochre=T=>{const {S,r}=T;T.fill(RGB(124,106,72));
+  macro(T,[[110,94,64],[140,120,82],[118,100,68],[150,128,88],[100,86,58],[132,112,76]],40,300,.3,.24);
+  for(let i=0;i<200;i++){const x=r()*S,y=r()*S;T.stk(x,y,6+r()*10,1.4+r(),-Math.PI/2+(r()-.5)*.8,RGB(160,140,96,.6),(r()-.5)*3);}
+  for(let i=0;i<30;i++){let x=r()*S,y=r()*S,a=r()*TAU;for(let k=0;k<3;k++){const l=12+r()*20,nx=x+Math.cos(a)*l,ny=y+Math.sin(a)*l;T.ln(x,y,nx,ny,RGB(84,70,46,.55),1.4,2);x=nx;y=ny;a+=(r()-.5)*1.6;}}
+  T.grain(10);};
+ P.g_mud=T=>{const {S,r}=T;T.fill(RGB(52,46,38));
+  macro(T,[[44,40,32],[62,54,44],[48,44,36],[70,60,48],[40,36,30],[58,50,40]],40,300,.3,.28);
+  for(let i=0;i<30;i++){const x=r()*S,y=r()*S,k=6+r()*16;T.dab(x,y,k*1.5,k,r()*3,RGB(34,34,30,.55),RGB(90,82,66,.4),1.6);}
+  T.grain(8);};
+ P.g_path2=T=>{const {S,r}=T;T.fill(RGB(88,74,58));
+  for(let i=0;i<80;i++){const c=pick(r,[[76,64,50],[100,86,66],[84,70,54],[94,80,62]]);T.dab(r()*S,r()*S,28+r()*50,18+r()*40,r()*3,RGB(c[0],c[1],c[2],.35),null,0,.25,8);}
+  for(let i=0;i<46;i++){const x=r()*S,y=r()*S,k=3+r()*5;T.dab(x,y,k*1.4,k,r()*3,RGB(100,96,90),RGB(40,34,28,.85),2);}
+  T.grain(10);};
  P.g_cobbleV=T=>cobble(T,[50,38,38],[[112,96,92],[128,108,100],[98,84,82],[138,118,108]],RGB(26,16,16,.95));
  /* v1.91 Cidade das Máquinas: chapas de aço rebitadas, concreto rachado, óleo e ferrugem, brilhos vermelhos */
  SZ.g_mech=1024;SZ.g_plazaM=512;
@@ -2270,12 +2302,30 @@ var CR={defs:{
  ld:{},wait:[],mats:{}};
 function GLBMODE_(){try{return GLBMODE;}catch(e){return !/[?&]glb=0/.test(location.search);}}
 CR.pick=(type,key)=>CR.KEY[key]||CR.TYPE[type]||null;
+/* v3.4: monstros das Terras Mortas — modelos com esqueleto e animações próprios (mn_*.glb). Um mesmo arquivo serve várias variações:
+   wpn = armas que ficam ligadas na mão (as outras do arquivo somem); clips.atk = estilo do golpe (espada, estocada, arco, golpe pesado, magia). */
+{const CL=(atk,atk2)=>({idle:'Idle',walk:'Walk',atk:atk||'Attack',atk2:atk2||null,hit:'Hit',die:'Death',rise:'Rise'}),H=(f,sz,wpn,atk,atk2,o)=>Object.assign({f,sz,by:'h',noPx:1,two:1,lin:1,wpn:wpn||[],clips:CL(atk,atk2)},o||{});
+ Object.assign(CR.defs,{
+  un_zb:H('mn_zb',2.4,[],'Attack','Attack2'),un_zba:H('mn_zb',2.4,['dagger','dagger2'],'AtkStab'),un_pant:H('mn_pant',2.5,[],'Attack','Attack2'),
+  un_pir:H('mn_cv_pir',2.4,['sword','dagger2'],'Attack','AtkStab'),un_cvg:H('mn_cv_guer',2.5,['sword','shield'],'Attack'),un_lan:H('mn_cv_cap',2.5,['spear','shield'],'AtkStab'),
+  un_zarq:H('mn_zb_arq',2.4,['bow'],'AtkBow'),un_bobo:H('mn_cv_bobo',2.3,['dagger','dagger2'],'AtkStab'),
+  un_gordo:H('mn_zb_gordo',2.7,['cleaver'],'Attack'),un_brut:H('mn_zb_gordo',2.9,['hammer'],'AtkHeavy'),
+  un_mago:H('mn_zb_mago',2.5,['staff'],'AtkCast'),un_fogo:H('mn_cv_fogo',2.6,['staff'],'AtkCast'),un_esp:H('mn_pant_esp',3.0,[],'Attack','Attack2'),
+  un_zgue:H('mn_zb_guer',2.6,['axe','shield'],'Attack'),un_pes:H('mn_cv_guer',3.0,['greatsword'],'AtkHeavy'),un_mord:H('mn_mordomo',2.5,[],'Attack','Attack2'),
+  un_cei:H('mn_cv_fogo',2.8,['scythe'],'AtkHeavy'),un_lord:H('mn_cv_rei',2.9,['greatsword'],'AtkHeavy'),
+  un_b1:H('mn_pant_chefe',3.2,[],'Attack','Attack2'),un_b3:H('mn_cv_rei',3.4,['greatsword'],'AtkHeavy','Attack2'),
+  un_cav:{f:'mn_cv_cav',sz:3.0,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',atk:'Attack',atk2:'Attack2',hit:'Hit',die:'Death'}},
+  un_b2:{f:'mn_cv_cav',sz:3.8,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',atk:'Attack',atk2:'Attack2',hit:'Hit',die:'Death'}},
+  un_fant:{f:'mn_fantasma',sz:2.4,by:'h',y:.5,noPx:1,two:1,lin:1,proc:'float',fz:1,clips:{}}});
+ for(const k of ['zb','zba','pant','pir','cvg','lan','zarq','bobo','fant','gordo','cav','brut','mago','fogo','esp','zgue','pes','mord','cei','lord','b1','b2','b3'])CR.KEY['um_'+k]='un_'+k;}
+
 CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
+CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
- new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v=223',scene,null,'.glb');}).then(ct=>{
+ (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v=223',scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
-  const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true);
+  const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);
   e.ok=true;
   setTimeout(()=>{for(const w of CR.wait.slice())if(w.n===n){CR.wait.splice(CR.wait.indexOf(w),1);try{w.fn();}catch(err){console.warn('criatura',n,err);}}},0);
@@ -2289,7 +2339,7 @@ CR.mat=function(n,key,src,tint){const D=CR.defs[n],nm=(src&&src.name||'m').repla
  if(pal&&pal[nm])c=C3.FromHexString(pal[nm]);
  else if(tint&&(D.tintAll||D.main&&D.main.includes(nm)))c=C3.Lerp(c,C3.FromHexString(tint),D.mk||.62);
  if(tint&&D.tintAll&&!pal){const t=C3.FromHexString(tint);if(t.r+t.g+t.b>2.4)m.emissiveColor=t.scale(.28);}   /* v2.3.5: cor clara (lobo polar) clareia a textura */
- m.diffuseColor=c;if(/Eye/i.test(nm)&&!pal)m.emissiveColor=c.scale(.5);
+ m.diffuseColor=c;if(/Eye/i.test(nm)&&!pal)m.emissiveColor=c.scale(.5);if(/Glow/.test(nm))m.emissiveColor=c.scale(.9);
  return CR.mats[id]=m;};
 /* monta a criatura dentro de host */
 CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
@@ -2299,6 +2349,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   if(m.material instanceof BABYLON.MultiMaterial){const mm=new BABYLON.MultiMaterial('crmm',scene);mm.subMaterials=m.material.subMaterials.map(x=>CR.mat(n,key,x,tint));m.material=mm;}
   else m.material=CR.mat(n,key,m.material,tint);
   m.isPickable=!!meta;if(meta)m.metadata=meta;ms.push(m);}
+ if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
  const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;}
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
  return {n,D,top,G,cur:null,ms};};
@@ -2317,12 +2368,17 @@ CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(m.lod&&m.lod.st!==0){if(C.curG){C.curG.pause();C.cur='_';}return;}
  if(m.lod&&m.lod.fail<9){m.lod.fail=9;if(m.lod.px){try{m.lod.px.dispose();}catch(_){}m.lod.px=null;}}
  if(C.D.proc)return CR.proc(C,m,now);   /* v4.4: modelo sem esqueleto */
+ if(m.riseAt&&now-m.riseAt<2100&&!m.dying&&C.D.clips.rise)return CR.play(C,'rise',false,1.05);   /* v3.4: saindo da terra */
  if(m.dying)return CR.play(C,'die',false);
  if(now-(m.lungeAt||-1e9)<900)return CR.play(C,(m.id%2&&C.D.clips.atk2)?'atk2':'atk',false,1.2);
  CR.play(C,m.moving?'walk':'idle',true,m.moving&&C.n==='rat'?1.4:1);};
 /* v4.4: animação por código para criatura SEM esqueleto (modelo estático). Mexe só no nó do modelo (C.top), sempre a partir dos valores-base (sem acumular):
    parado = respira; andando = corridinha de escorpião (pulinhos curtos, balanço e leve vai-e-vem); ataque = recolhe, ferroa para a frente e volta; morte = tomba de lado. */
 CR.proc=function(C,m,now){const e=CR.ld[C.n],D=C.D,t=C.top;if(!e||!t)return;
+ if(D.proc==='float'){const k=e.k,id=m.id||0;let dy=Math.sin(now*.0022+id)*.18,rx=0,rz=Math.sin(now*.0013+id)*.06,dz=0,s=1;   /* v3.4: fantasma — flutua, balança, avança no ataque e some ao morrer */
+  if(m.dying){const u=Math.min(1,(now-(m.deadAt||now))/1400);dy+=u*1.5;s=1-u*.9;}
+  else{const la=now-(m.lungeAt||-1e9);if(la<700){const u=la/700,q=Math.sin(u*Math.PI);dz=q*.9;rx=q*.35;}else if(m.moving){rx=.18;rz+=Math.sin(now*.006)*.05;}}
+  t.position.set(0,e.y0+dy,dz);t.rotation.set(rx,D.yaw||0,rz);t.scaling.set(k*s,k*s,k*s);return;}
  const k=e.k,S=D.sz/2.2,yaw=D.yaw||0,fz=D.fz||1,id=m.id||0;
  let dy=0,dz=0,rx=0,rz=0,ry=0,sy=1;
  if(m.dying){const u=Math.min(1,Math.max(0,(now-(m.deadAt||now))/700)),q=u*u*(3-2*u);rz=(id%2?1:-1)*1.75*q;dy=(D.dh||.4)*k*q;rx=fz*.1*q;sy=1-.1*q;}
@@ -2563,6 +2619,7 @@ const nearNpc=(x,z,r)=>NPCS.some(n=>Math.hypot(x-n.x,z-n.z)<r)||RES.some(q=>Math
    cidades muradas (kit de castelo .glb), e os objetos parados (árvores, casas, pedras) em IMAGEM (props_1.webp) com sombra.
    A colisão de tudo é a grade de 2 m do rules.js (a mesma do servidor e dos bots). */
 const WLDD={"walls":[[-49,57,49,57],[57,49,57,-49],[49,-57,-49,-57],[-57,-49,-57,49],[-305,245,-243,245],[-235,237,-235,175],[-243,167,-305,167],[-313,175,-313,237],[269,209,331,209],[339,201,339,139],[331,131,269,131],[261,139,261,201],[-391,-111,-329,-111],[-321,-119,-321,-181],[-329,-189,-391,-189],[-399,-181,-399,-119],[283,-53,353,-53],[361,-61,361,-131],[353,-139,283,-139],[275,-131,275,-61]],"fence":[[-133,-229,-103,-229],[-97,-235,-97,-265],[-103,-271,-133,-271],[-139,-265,-139,-235]],"towers":[[-49.0,57.0],[-16.33,57.0],[16.33,57.0],[49.0,57.0],[57.0,49.0],[57.0,16.33],[57.0,-16.33],[57.0,-49.0],[49.0,-57.0],[16.33,-57.0],[-16.33,-57.0],[-49.0,-57.0],[-57.0,-49.0],[-57.0,-16.33],[-57.0,16.33],[-57.0,49.0],[-305.0,245.0],[-274.0,245.0],[-243.0,245.0],[-235.0,237.0],[-235.0,206.0],[-235.0,175.0],[-243.0,167.0],[-274.0,167.0],[-305.0,167.0],[-313.0,175.0],[-313.0,206.0],[-313.0,237.0],[269.0,209.0],[300.0,209.0],[331.0,209.0],[339.0,201.0],[339.0,170.0],[339.0,139.0],[331.0,131.0],[300.0,131.0],[269.0,131.0],[261.0,139.0],[261.0,170.0],[261.0,201.0],[-391.0,-111.0],[-360.0,-111.0],[-329.0,-111.0],[-321.0,-119.0],[-321.0,-150.0],[-321.0,-181.0],[-329.0,-189.0],[-360.0,-189.0],[-391.0,-189.0],[-399.0,-181.0],[-399.0,-150.0],[-399.0,-119.0],[283.0,-53.0],[318.0,-53.0],[353.0,-53.0],[361.0,-61.0],[361.0,-96.0],[361.0,-131.0],[353.0,-139.0],[318.0,-139.0],[283.0,-139.0],[275.0,-131.0],[275.0,-96.0],[275.0,-61.0]],"gates":[[-53.0,-53.0,"a"],[-53.0,53.0,"a"],[53.0,-53.0,"a"],[53.0,53.0,"a"],[-309.0,171.0,"v"],[-309.0,241.0,"v"],[-239.0,171.0,"v"],[-239.0,241.0,"v"],[265.0,135.0,"n"],[265.0,205.0,"n"],[335.0,135.0,"n"],[335.0,205.0,"n"],[-395.0,-185.0,"s"],[-395.0,-115.0,"s"],[-325.0,-185.0,"s"],[-325.0,-115.0,"s"],[279.0,-135.0,"m"],[279.0,-57.0,"m"],[357.0,-135.0,"m"],[357.0,-57.0,"m"],[-136.0,-268.0,"p"],[-136.0,-232.0,"p"],[-100.0,-268.0,"p"],[-100.0,-232.0,"p"]],"guards":[[-58.67,-52.33,-2.356,"a"],[-52.33,-58.67,-2.356,"a"],[-52.33,58.67,-0.785,"a"],[-58.67,52.33,-0.785,"a"],[52.33,-58.67,2.356,"a"],[58.67,-52.33,2.356,"a"],[58.67,52.33,0.785,"a"],[52.33,58.67,0.785,"a"],[-314.67,171.67,-2.356,"v"],[-308.33,165.33,-2.356,"v"],[-308.33,246.67,-0.785,"v"],[-314.67,240.33,-0.785,"v"],[-239.67,165.33,2.356,"v"],[-233.33,171.67,2.356,"v"],[-233.33,240.33,0.785,"v"],[-239.67,246.67,0.785,"v"],[259.33,135.67,-2.356,"n"],[265.67,129.33,-2.356,"n"],[265.67,210.67,-0.785,"n"],[259.33,204.33,-0.785,"n"],[334.33,129.33,2.356,"n"],[340.67,135.67,2.356,"n"],[340.67,204.33,0.785,"n"],[334.33,210.67,0.785,"n"],[-400.67,-184.33,-2.356,"s"],[-394.33,-190.67,-2.356,"s"],[-394.33,-109.33,-0.785,"s"],[-400.67,-115.67,-0.785,"s"],[-325.67,-190.67,2.356,"s"],[-319.33,-184.33,2.356,"s"],[-319.33,-115.67,0.785,"s"],[-325.67,-109.33,0.785,"s"],[273.33,-134.33,-2.356,"m"],[279.67,-140.67,-2.356,"m"],[279.67,-51.33,-0.785,"m"],[273.33,-57.67,-0.785,"m"],[356.33,-140.67,2.356,"m"],[362.67,-134.33,2.356,"m"],[362.67,-57.67,0.785,"m"],[356.33,-51.33,0.785,"m"]],"herds":[["sheep",-71.5,18.1,6],["cow",87.4,15.3,3],["horse",-39.1,64.8,3],["pig",-14.6,71.6,3],["deer",-16.2,95.7,4],["rabbit",-75.2,1.0,6],["reindeer",238.8,180.7,4],["sheep",362.3,152.6,5],["camel",-296.3,-127.2,4],["llama",-414.6,-106.0,3],["zebra",-427.9,-115.6,3],["rabbit",-102.3,-217.5,3]],"boats":[[-217.0,-299.0,2.699],[-253.0,-333.0,1.993],[-169.0,-273.0,-3.142],[17.0,-263.0,-1.881],[-79.0,-287.0,-2.356],[103.0,-273.0,3.024],[-15.0,-241.0,2.699],[147.0,-275.0,-3.056],[67.0,-255.0,-2.618],[-63.0,-253.0,2.356],[45.0,-229.0,1.571],[67.0,-303.0,-2.356]],"castle":null,"fountain":[6,-6]};
+const PROPIMG2={"w":2048,"h":1024,"n":{"mausoleum":[0,0,558,463,15.756,13.073,0.5,0.349],"dbirch1":[560,0,122,234,2.598,4.983,0.52,0.135],"burnt3":[684,0,92,228,1.955,4.845,0.506,0.079],"ddead1":[778,0,162,224,3.44,4.757,0.525,0.025],"ddead4":[942,0,91,223,1.94,4.753,0.577,0.114],"crypt":[1035,0,210,222,4.471,4.726,0.494,0.271],"gallows":[1247,0,166,222,3.537,4.73,0.549,0.185],"burnt2":[1415,0,140,215,2.978,4.573,0.497,0.084],"ddead2":[1557,0,116,202,2.463,4.288,0.522,-0.005],"ddead5":[1675,0,119,202,2.536,4.305,0.542,0.017],"dwillow1":[1796,0,111,196,2.356,4.16,0.532,0.167],"dbirch3":[1909,0,56,194,1.193,4.134,0.518,0.037],"rhouse2":[0,465,143,191,3.047,4.07,0.432,0.103],"ddead3":[145,465,50,188,1.063,3.995,0.54,0.043],"cemgate":[197,465,145,180,3.076,3.819,0.5,0.213],"dbirch2":[344,465,72,175,1.533,3.725,0.556,-0.014],"burnt1":[418,465,68,174,1.449,3.708,0.418,0.1],"burnt0":[488,465,100,172,2.14,3.681,0.563,0.09],"rhouse3":[590,465,220,165,4.701,3.526,0.562,0.106],"rarch":[812,465,109,164,2.318,3.487,0.5,0.19],"rarch2":[923,465,109,164,2.319,3.489,0.5,0.19],"crypt2":[1034,465,181,152,3.851,3.234,0.5,0.267],"rstag":[1217,465,68,147,1.448,3.131,0.426,0.141],"rhouse1":[1287,465,118,145,2.502,3.075,0.538,-0.003],"rcol":[1407,465,32,128,0.801,3.204,0.5,0.076],"brokencol":[1441,465,148,115,3.714,2.886,0.53,0.317],"rfox":[1591,465,60,115,1.508,2.891,0.533,0.131],"wellruin":[1653,465,101,110,2.545,2.772,0.523,0.247],"rhorse":[1756,465,64,110,1.61,2.767,0.491,0.11],"lamppost":[1822,465,34,97,0.866,2.471,0.529,-0.05],"tomb5":[1858,465,34,84,0.862,2.13,0.5,0.123],"grock3":[1894,465,88,84,2.209,2.109,0.455,0.235],"rwall":[1984,465,61,82,1.551,2.085,0.5,0.215],"grock4":[0,658,85,79,2.151,1.999,0.535,0.214],"rcol2":[87,658,49,75,1.242,1.902,0.5,0.19],"grock2":[138,658,65,70,1.65,1.777,0.438,0.193],"grock1":[205,658,39,69,0.977,1.729,0.487,0.147],"rwall2":[246,658,75,64,1.893,1.615,0.5,0.329],"gstump":[323,658,59,56,1.5,1.424,0.407,0.398],"rcart":[384,658,49,53,1.233,1.333,0.51,-0.221],"fencebit":[435,658,73,52,1.829,1.303,0.5,0.278],"glog":[510,658,69,52,1.755,1.322,0.507,0.356],"tomb3":[581,658,61,51,1.538,1.286,0.503,0.338],"tomb6":[644,658,23,50,0.583,1.267,0.581,0.124],"deadbush":[669,658,67,49,1.595,1.166,0.464,0.11],"tomb4":[738,658,38,48,0.826,1.043,0.504,0.197],"tomb2":[778,658,26,47,0.569,1.028,0.5,0.03],"tomb7":[806,658,45,45,1.128,1.128,0.487,0.199],"bones":[853,658,62,45,1.052,0.764,0.488,0.21],"tomb1":[917,658,36,44,0.816,0.997,0.5,0.193],"rtorch":[955,658,15,36,0.346,0.83,0.533,0.07],"candles":[972,658,37,35,0.831,0.786,0.378,0.379],"rpot":[1011,658,34,35,0.652,0.671,0.5,0.191]}};   /* v3.4: atlas das Terras Mortas (props_2.webp) */
 const PROPIMG={"w":2048,"h":2048,"n":{"bell_tower":[0,0,234,428,6.549,11.979,0.504,0.131],"inn":[236,0,417,420,12.101,12.188,0.504,0.26],"house4":[655,0,444,403,16.315,14.808,0.501,0.288],"mill":[1101,0,309,377,8.639,10.54,0.534,0.19],"house3":[1412,0,289,370,8.091,10.358,0.502,0.214],"stable":[0,430,389,345,10.895,9.663,0.415,0.347],"house2":[391,430,297,327,8.32,9.161,0.497,0.198],"blacksmith":[690,430,345,317,9.653,8.869,0.439,0.291],"sawmill":[1037,430,313,305,8.765,8.541,0.601,0.211],"house1":[1352,430,246,297,6.879,8.305,0.502,0.166],"spine1":[1600,430,180,242,3.823,5.14,0.481,0.05],"spine3":[1782,430,155,236,3.289,5.007,0.513,0.064],"spine4":[1939,430,105,236,2.232,5.016,0.467,0.094],"spine2":[0,777,137,229,2.915,4.873,0.518,0.076],"ctree4":[139,777,134,227,2.844,4.818,0.444,0.11],"birch1":[275,777,137,227,2.905,4.814,0.518,0.116],"willow1":[414,777,163,227,3.462,4.822,0.571,0.097],"palm4":[579,777,189,226,4.013,4.799,0.519,-0.0],"sbirch":[770,777,136,226,2.889,4.8,0.518,0.115],"ctree1":[908,777,258,224,5.474,4.753,0.5,-0.003],"stree1":[1168,777,254,223,5.404,4.744,0.498,-0.004],"palm3":[1424,777,177,218,3.76,4.631,0.579,-0.011],"vdead1":[1603,777,157,217,3.335,4.61,0.525,0.025],"ctree5":[1762,777,174,216,3.689,4.579,0.434,0.013],"vdead4":[1938,777,89,216,1.889,4.584,0.584,0.112],"spine5":[0,1008,135,215,2.872,4.574,0.53,0.046],"mkpine1":[137,1008,149,205,3.168,4.358,0.477,0.042],"ctree2":[288,1008,165,204,3.497,4.323,0.473,-0.014],"mkpine2":[455,1008,171,204,3.637,4.338,0.471,0.035],"stree2":[628,1008,163,203,3.458,4.307,0.469,-0.013],"birch3":[793,1008,95,201,2.023,4.279,0.547,0.046],"gazebo":[890,1008,174,201,4.369,5.047,0.497,0.234],"palm1":[1066,1008,150,200,3.189,4.252,0.533,-0.024],"vdead2":[1218,1008,111,196,2.358,4.163,0.527,-0.004],"vwillow1":[1331,1008,111,196,2.356,4.16,0.532,0.167],"birch2":[1444,1008,90,194,1.914,4.125,0.506,-0.022],"ctree3":[1536,1008,114,184,2.419,3.904,0.513,0.034],"vdead3":[1652,1008,49,183,1.041,3.887,0.551,0.045],"marketstand_1":[1703,1008,166,177,4.182,4.459,0.503,0.274],"mkdead1":[1871,1008,118,167,2.513,3.556,0.462,0.023],"marketstand_2":[0,1225,134,157,3.356,3.932,0.493,0.247],"mkdead2":[136,1225,114,154,2.428,3.281,0.535,-0.03],"palm2":[252,1225,217,150,4.605,3.183,0.535,-0.294],"mcol":[471,1225,32,128,0.801,3.204,0.5,0.076],"mwall":[505,1225,90,119,2.272,3.005,0.5,0.208],"well":[597,1225,80,114,2.008,2.861,0.437,0.12],"mstag":[679,1225,49,105,1.235,2.647,0.418,0.146],"cact5":[730,1225,57,103,1.442,2.606,0.518,0.117],"cact1":[789,1225,53,96,1.33,2.408,0.491,0.038],"cact2":[844,1225,61,89,1.528,2.23,0.598,0.001],"cact3":[907,1225,56,88,1.421,2.232,0.518,0.036],"cact4":[965,1225,50,87,1.261,2.194,0.5,-0.024],"cactf3":[1017,1225,43,81,1.084,2.042,0.5,0.029],"cactf2":[1062,1225,51,80,1.283,2.013,0.608,0.016],"vrock3":[1115,1225,83,80,2.081,2.005,0.458,0.238],"snrock3":[1200,1225,85,79,2.151,1.999,0.453,0.31],"cart":[1287,1225,78,79,1.956,1.981,0.481,0.081],"mrock3":[1367,1225,82,75,2.086,1.908,0.457,0.313],"srock3":[1451,1225,78,75,1.972,1.896,0.462,0.242],"vrock4":[1531,1225,81,75,2.04,1.889,0.537,0.202],"mrockg3":[1614,1225,78,75,1.972,1.896,0.462,0.242],"srock4":[1694,1225,76,71,1.905,1.779,0.533,0.203],"vrock2":[1772,1225,61,67,1.543,1.694,0.434,0.198],"snrock4":[1835,1225,69,65,1.753,1.652,0.536,0.209],"vrock1":[1906,1225,36,63,0.921,1.612,0.486,0.143],"mrock4":[1944,1225,67,62,1.695,1.569,0.537,0.216],"srock2":[0,1384,58,62,1.461,1.561,0.44,0.194],"slog":[60,1384,81,62,2.068,1.583,0.494,0.323],"mrockg2":[143,1384,58,62,1.461,1.561,0.44,0.194],"srock1":[203,1384,34,60,0.865,1.527,0.485,0.138],"mrockg1":[239,1384,34,60,0.865,1.527,0.485,0.138],"snrock2":[275,1384,50,58,1.256,1.457,0.51,0.187],"bench_1":[327,1384,68,57,1.739,1.457,0.5,0.333],"bush1":[397,1384,57,56,1.431,1.406,0.526,0.225],"stump":[456,1384,59,56,1.5,1.424,0.407,0.398],"sstump":[517,1384,59,56,1.5,1.424,0.407,0.398],"berry1":[578,1384,58,55,1.459,1.383,0.483,0.23],"sbush":[638,1384,57,55,1.443,1.392,0.5,0.232],"bush2":[697,1384,53,54,1.34,1.365,0.5,0.208],"mrock2":[752,1384,48,54,1.223,1.376,0.51,0.185],"snrock1":[802,1384,29,54,0.739,1.377,0.5,0.133],"mrock1":[833,1384,28,52,0.708,1.315,0.5,0.132],"log":[863,1384,69,52,1.755,1.322,0.507,0.356],"hay":[934,1384,30,51,0.767,1.305,0.5,0.165],"bonfire_lit":[966,1384,45,45,1.15,1.15,0.511,0.295],"barrel":[1013,1384,30,44,0.754,1.106,0.5,0.156]}};   /* id -> [x,y,w,h (px), largura, altura (m), pé x, pé y (0-1)] */
 /** v3.0.3: textura da lava pintada (crosta escura com veios laranja e amarelo) — antes a nuvem branca somava e deixava tudo branco */
 function wIceTex(){const S=512,t=new BABYLON.DynamicTexture('iceT',{width:S,height:S},scene,true),c=t.getContext();let r=97;const R=()=>(r=(r*16807)%2147483647)/2147483647;
@@ -2586,7 +2643,7 @@ const WD=RULES.WORLD;
 const WLD={root:new BABYLON.TransformNode('mundo',scene),IW:590,IH:480,X0:-620,Z1:470,H:null,on:true,pm:null,sm:null,tm:null,lava:null,ice:null,sea:null,ready:0};
 WLD.base=()=>window.GLB_BASE||'modelos/';
 /** altura do terreno (interpolada) */
-WLD.hAt=(x,z)=>{const H=WLD.H;if(!H)return 0;const IW=WLD.IW,fx=(x-WLD.X0)/2-.5,fz=(WLD.Z1-z)/2-.5,j=Math.max(0,Math.min(IW-2,Math.floor(fx))),i=Math.max(0,Math.min(WLD.IH-2,Math.floor(fz))),u=Math.min(1,Math.max(0,fx-j)),v=Math.min(1,Math.max(0,fz-i)),k=i*IW+j;
+WLD.hAt=(x,z)=>{if(z<-480&&x<450)return UMR.hAt(x,z);const H=WLD.H;if(!H)return 0;const IW=WLD.IW,fx=(x-WLD.X0)/2-.5,fz=(WLD.Z1-z)/2-.5,j=Math.max(0,Math.min(IW-2,Math.floor(fx))),i=Math.max(0,Math.min(WLD.IH-2,Math.floor(fz))),u=Math.min(1,Math.max(0,fx-j)),v=Math.min(1,Math.max(0,fz-i)),k=i*IW+j;
  return (H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+IW]*(1-u)+H[k+IW+1]*u)*v;};
 /* ---- material do chão: até 8 texturas pintadas misturadas por vértice (pesos em w0/w1) ---- */
 class WSplat extends BABYLON.MaterialPluginBase{
@@ -2655,7 +2712,7 @@ for(const b of WD.BR){const dx=b[2]-b[0],dz=b[3]-b[1],L=Math.hypot(dx,dz)+1,g=ne
 /* ---- piso das cidades, praça, chafariz e postes ---- */
 {const FLT={a:'g_cobble',s:'g_cobbleS',n:'g_cobbleN',v:'g_cobbleV',m:'g_plazaM',p:'g_sandpath'},PLZ={a:'g_plaza',s:'g_plazaS',n:'g_plazaN',v:'g_plazaV',m:'g_plazaM',p:'g_sandpath'};
  const mt=k=>{const m=new BABYLON.StandardMaterial('wc_'+k,scene);m.diffuseColor=new C3(1,1,1);m.specularColor=C3.Black();m.diffuseTexture=PAINT.tex(k);return m;};
- for(const C of WD.CITY){const S_=2*(C.h-1)+1.5,g=B.CreateGround('wcity',{width:S_,height:S_,noFit:1},scene);PAINT.uvk(g,S_/6);g.position.set(C.x,.025,C.z);g.material=mt(FLT[C.id]);g.parent=WLD.root;g.isPickable=false;g.freezeWorldMatrix();
+ for(const C of WD.CITY){if(C.id==='u')continue;   /* v3.4: Porto Cinzento usa o chão do próprio mapa */const S_=2*(C.h-1)+1.5,g=B.CreateGround('wcity',{width:S_,height:S_,noFit:1},scene);PAINT.uvk(g,S_/6);g.position.set(C.x,.025,C.z);g.material=mt(FLT[C.id]);g.parent=WLD.root;g.isPickable=false;g.freezeWorldMatrix();
   const px=C.id==='a'?WLDD.fountain[0]:C.x,pz=C.id==='a'?WLDD.fountain[1]:C.z,R_=C.id==='a'?9:C.id==='p'?4:6.5;
   if(C.id!=='p'){const d=staticMesh(B.CreateDisc('wplz',{radius:R_,tessellation:40,noFit:1},scene));PAINT.uvk(d,R_*2/4.8);d.rotation.x=Math.PI/2;d.position.set(px,.035,pz);d.material=mt(PLZ[C.id]);d.parent=WLD.root;
    const pr=staticMesh(B.CreateTorus('wplr',{diameter:R_*2,thickness:.16,tessellation:48},scene));pr.position.set(px,.06,pz);pr.scaling.y=.5;pr.material=AM.gold;pr.parent=WLD.root;}
@@ -2678,7 +2735,7 @@ WLD.kit=()=>{if(WLD.kp)return WLD.kp;return WLD.kp=GLB.loader().then(()=>BABYLON
   m.setParent(null);m.bakeCurrentTransformIntoVertices();m.refreshBoundingInfo();let b=m.getBoundingInfo().boundingBox;
   if(b.maximum.x-b.minimum.x>(b.maximum.z-b.minimum.z)*1.05){m.bakeTransformIntoVertices(BABYLON.Matrix.RotationY(Math.PI/2));m.refreshBoundingInfo();b=m.getBoundingInfo().boundingBox;}
   m.bakeTransformIntoVertices(BABYLON.Matrix.Translation(-b.center.x,-b.minimum.y,-b.center.z));m.refreshBoundingInfo();m.material=km;m.isPickable=false;m.setParent(null);m.parent=WLD.root;m.setEnabled(false);return m;};
- const P_={wall:piece('Wall_Single'),tower:piece('Tower_1'),castle:piece('PreviewOnly')};
+ const P_={wall:piece('Wall_Single'),tower:piece('Tower_1'),castle:piece('PreviewOnly')};WLD.KP=P_;
  for(const m of ct.meshes.slice())if(m!==P_.wall&&m!==P_.tower&&m!==P_.castle)try{m.dispose();}catch(e){}
  for(const t of ct.transformNodes.slice())try{t.dispose();}catch(e){}
  for(const m of ct.materials.slice())if(m!==km)try{m.dispose(false,false);}catch(e){}
@@ -2727,7 +2784,7 @@ setInterval(()=>{try{if(!S||P.dead||NET.inst||P.pos.x>450){LAVA.until=0;return;}
   if(P.hp<=0){P.hp=0;die();}}
 }catch(e){}},250);
 /* luz do dia/noite nas imagens (sem luz própria) e brilho da lava */
-scene.onBeforeRenderObservable.add(()=>{const on=!(P.pos.x>450||NET.inst);if(on!==WLD.on){WLD.on=on;WLD.root.setEnabled(on);}if(!on)return;
+scene.onBeforeRenderObservable.add(()=>{const on0=!(P.pos.x>450||NET.inst),um=on0&&inUM(P.pos),on=on0&&!um;if(on!==WLD.on){WLD.on=on;WLD.root.setEnabled(on);}if(um!==UMR.vis){UMR.vis=um;UMR.root.setEnabled(um);}if(!on0)return;if(um&&UMR.pm)UMR.pm.emissiveColor.copyFrom(WLD.pm?WLD.pm.emissiveColor:C3.White());
  const t=performance.now();if(WLD.pm){const k_=Math.min(1.15,(hemi.intensity*(hemi.diffuse.r+hemi.diffuse.g+hemi.diffuse.b)/3+sun.intensity*(sun.diffuse.r+sun.diffuse.g+sun.diffuse.b)/3)/1.75);WLD.pm.emissiveColor.set(k_*(.5+.5*hemi.diffuse.r),k_*(.5+.5*hemi.diffuse.g),k_*(.5+.5*hemi.diffuse.b));}
  if(WLD.lava){WLD.lava.emissiveTexture.level=.85+.2*Math.sin(t*.002);WLD.lava.emissiveTexture.uOffset=(t*.00003)%1;WLD.lava.emissiveTexture.vOffset=(t*.00001)%1;}
  if(WLD.sea&&WLD.sea.diffuseTexture){WLD.sea.diffuseTexture.uOffset=(t*.000012)%1;WLD.sea.diffuseTexture.vOffset=(t*.000008)%1;}});
@@ -2762,6 +2819,136 @@ function wSteer(t){if(NET.inst||P.pos.x>450||t.x>450)return t;const S_=P.wpath;
  if(!S_||Math.hypot(S_.tx-t.x,S_.tz-t.z)>3){if(WNAV.clear(P.pos.x,P.pos.z,t.x,t.z)){P.wpath=null;return t;}const pts=WNAV.find(P.pos.x,P.pos.z,t.x,t.z);P.wpath=pts?{tx:t.x,tz:t.z,pts,i:0}:{tx:t.x,tz:t.z,pts:[{x:t.x,z:t.z}],i:0};}
  const W_=P.wpath;while(W_.i<W_.pts.length-1&&Math.hypot(W_.pts[W_.i].x-P.pos.x,W_.pts[W_.i].z-P.pos.z)<1.2)W_.i++;
  return W_.i>=W_.pts.length-1?t:W_.pts[W_.i];}
+
+/* =================== v3.4: TERRAS MORTAS (região 1500, Nv 200–300) ===================
+   Mapa separado (x -320..320, z -600..-1080). Terreno, objetos e texturas só são baixados/montados quando você entra lá (world_2.png,
+   world_2.json, props_2.webp). Noite com neblina; chuva de vez em quando; rio tóxico verde, lago e córregos negros, fosso e lava na ilha;
+   pontes de pedra cinza; cerca de ferro no cemitério, cercas de madeira quebradas nas vilas; fogo na floresta queimada. */
+const UMR={X0:-380,Z1:-540,IW:380,IH:300,H:null,F:null,root:new BABYLON.TransformNode('mundo2',scene),st:0,on:false,D:null,fires:[],fps:[],kitDone:false};
+UMR.root.setEnabled(false);
+const inUM=p=>p.x<450&&p.z<-480;
+UMR.hAt=(x,z)=>{const H=UMR.H;if(!H)return 0;const IW=UMR.IW,fx=(x-UMR.X0)/2-.5,fz=(UMR.Z1-z)/2-.5,j=Math.max(0,Math.min(IW-2,Math.floor(fx))),i=Math.max(0,Math.min(UMR.IH-2,Math.floor(fz))),u=Math.min(1,Math.max(0,fx-j)),v=Math.min(1,Math.max(0,fz-i)),k=i*IW+j;
+ return (H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+IW]*(1-u)+H[k+IW+1]*u)*v;};
+function umTerrain(px){
+ const IW=UMR.IW,IH=UMR.IH,N=IW*IH,H=new Float32Array(N),A=new Float32Array(N*4),Bw=new Float32Array(N*4),F=new Uint8Array(N);
+ for(let k=0;k<N;k++){const h=(px[k*4]-80)/4,ch=px[k*4+1]>>4,f=px[k*4+2];H[k]=h;F[k]=f;const w=[0,0,0,0,0,0,0,0];w[ch&7]=1;
+  if(f&(4|32|64))w[5]+=1.2;if(f&8)w[3]+=2;const rk=Math.max(0,Math.min(1,(h-.9)/2.6));if(rk>0)w[6]+=rk*2.4;if(f&1)w[7]+=2.6;
+  A[k*4]=w[0];A[k*4+1]=w[1];A[k*4+2]=w[2];A[k*4+3]=w[3];Bw[k*4]=w[4];Bw[k*4+1]=w[5];Bw[k*4+2]=w[6];Bw[k*4+3]=w[7];}
+ wBlur4(A,IW,IH,2);wBlur4(Bw,IW,IH,2);UMR.H=H;UMR.F=F;
+ const T=k=>PAINT.tex(k),tm=new BABYLON.StandardMaterial('umTerr',scene);tm.diffuseTexture=wTexCopy('g_deadgrass');tm.specularColor=C3.Black();tm.backFaceCulling=false;
+ new WSplat(tm,[T('g_ash'),T('g_burnt'),T('g_volc'),T('g_ochre'),T('g_mud'),T('rock'),T('g_path2')]);UMR.tm=tm;
+ const CS=40;
+ for(let i0=0;i0<IH-1;i0+=CS)for(let j0=0;j0<IW-1;j0+=CS){const i1=Math.min(IH-1,i0+CS),j1=Math.min(IW-1,j0+CS),nw=j1-j0+1,nh=i1-i0+1,nv=nw*nh;
+  let dry=false;for(let i=i0;i<=i1&&!dry;i+=2)for(let j=j0;j<=j1;j+=2)if(H[i*IW+j]>-2.6){dry=true;break;}
+  if(!dry)continue;   /* bloco todo no fundo do mar: o plano do mar já cobre (menos malhas) */
+  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),a0=new Float32Array(nv*4),a1=new Float32Array(nv*4),ind=new Uint32Array((nw-1)*(nh-1)*6);let q=0,ii=0;
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*IW+j,x=UMR.X0+2*j+1,z=UMR.Z1-2*i-1;
+   pos[q*3]=x;pos[q*3+1]=H[k];pos[q*3+2]=z;
+   const hx=(H[i*IW+Math.min(IW-1,j+1)]-H[i*IW+Math.max(0,j-1)])/4,hz=-(H[Math.min(IH-1,i+1)*IW+j]-H[Math.max(0,i-1)*IW+j])/4,l=Math.hypot(hx,1,hz);
+   nor[q*3]=-hx/l;nor[q*3+1]=1/l;nor[q*3+2]=-hz/l;uv[q*2]=x/16;uv[q*2+1]=z/16;
+   for(let c=0;c<4;c++){a0[q*4+c]=A[k*4+c];a1[q*4+c]=Bw[k*4+c];}q++;}
+  for(let i=0;i<nh-1;i++)for(let j=0;j<nw-1;j++){const a=i*nw+j,b=a+1,c=a+nw,d=c+1;ind[ii++]=a;ind[ii++]=b;ind[ii++]=c;ind[ii++]=b;ind[ii++]=d;ind[ii++]=c;}
+  const m=new BABYLON.Mesh('umT',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.normals=nor;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m,false);
+  m.setVerticesData('w0',a0,false,4);m.setVerticesData('w1',a1,false,4);m.material=tm;m.parent=UMR.root;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;}
+ /* água tóxica (verde, brilha um pouco), água negra (lago, córregos e poço da cratera) e lava: faixas por linha */
+ const strips=(bit,y,name,mt,pad)=>{const pos=[],ind=[];for(let i=0;i<IH;i++){let j=0;while(j<IW){const k=i*IW+j;if(!(F[k]&bit)){j++;continue;}let e=j;while(e+1<IW&&(F[i*IW+e+1]&bit))e++;
+   const x0=UMR.X0+2*j-pad,x1=UMR.X0+2*e+2+pad,z0=UMR.Z1-2*i+pad,z1=UMR.Z1-2*i-2-pad,b=pos.length/3;pos.push(x0,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);ind.push(b,b+1,b+2,b+1,b+3,b+2);j=e+1;}}
+  if(!pos.length)return null;const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;const nr=[],uv=[];for(let k=0;k<pos.length;k+=3){nr.push(0,1,0);uv.push(pos[k]/7,pos[k+2]/7);}
+  vd.normals=nr;vd.uvs=uv;vd.applyToMesh(m);m.material=mt;m.parent=UMR.root;m.isPickable=false;m.freezeWorldMatrix();return m;};
+ const tx=new BABYLON.StandardMaterial('umTox',scene);tx.diffuseColor=C3.FromHexString('#24461a');tx.emissiveColor=C3.FromHexString('#173a0c');tx.specularColor=new C3(.3,.45,.25);tx.specularPower=48;
+ tx.diffuseTexture=wTexCopy('cloud');tx.alpha=.9;tx.backFaceCulling=false;UMR.tox=tx;
+ const bk=new BABYLON.StandardMaterial('umBlk',scene);bk.diffuseColor=C3.FromHexString('#06080a');bk.emissiveColor=C3.FromHexString('#020304');bk.specularColor=new C3(.5,.55,.6);bk.specularPower=96;
+ bk.diffuseTexture=wTexCopy('cloud');bk.diffuseTexture.level=.25;bk.backFaceCulling=false;UMR.blk=bk;
+ strips(4,-.22,'umTox',tx,.45);strips(64,-.24,'umBlk',bk,.45);if(WLD.lava)strips(8,-.12,'umLava',WLD.lava,.35);
+ UMR.st|=1;}
+/* objetos em imagem: mesmo esquema do wProps (blocos de 64 m), aceitando os dois atlas (props_2 e o do mundo) */
+function umProps(D){
+ const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
+ const tex=new BABYLON.Texture(WLD.base()+'props_2.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+ const mk1=(t,n)=>{const pm=new BABYLON.StandardMaterial(n,scene);pm.diffuseTexture=t;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;return pm;};
+ const pm2=mk1(tex,'umPropM'),pm1=WLD.pm;UMR.pm=pm2;
+ const sm2=new BABYLON.StandardMaterial('umPropS',scene);sm2.diffuseColor=C3.Black();sm2.emissiveColor=C3.Black();sm2.specularColor=C3.Black();sm2.disableLighting=true;sm2.opacityTexture=tex;sm2.alpha=.3;sm2.backFaceCulling=false;sm2.zOffset=-2;
+ const CK={};
+ for(const p of D.props){const id=D.types[p[0]];let I=PROPIMG2.n[id],atl=2;if(!I){I=PROPIMG.n[id];atl=1;}if(!I||(atl===1&&!pm1))continue;const AW=atl===2?PROPIMG2.w:PROPIMG.w,AH=atl===2?PROPIMG2.h:PROPIMG.h;
+  const x=p[1],z=p[2],y=p[3],s=p[4];if(thin&&I[5]<2.5&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
+  const key=atl+':'+Math.floor(x/64)+','+Math.floor(z/64),c=CK[key]||(CK[key]={a:atl,p:[],u:[],i:[],sp:[],su:[],si:[]});
+  const [ax,ay,aw,ah,ww0,hh0,fx,fy]=I,ww=ww0*s,hh=hh0*s,b=c.p.length/3;
+  for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
+  c.i.push(b,b+2,b+1,b+1,b+2,b+3);
+  if(hh>1.2&&atl===2){const sb=c.sp.length/3,w2=ww*.85,ln=hh*.6,ys=y+.06;
+   for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*w2;c.sp.push(x+Rh.x*dx+L.x*ln*v,ys,z+Rh.z*dx+L.z*ln*v);c.su.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
+   c.si.push(sb,sb+2,sb+1,sb+1,sb+2,sb+3);}}
+ const mk=(name,p,u,i,mt)=>{if(!p.length)return;const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=i;vd.applyToMesh(m,false);m.material=mt;m.parent=UMR.root;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;return m;};
+ for(const k in CK){const c=CK[k];mk('umSh',c.sp,c.su,c.si,sm2);mk('umPr',c.p,c.u,c.i,c.a===2?pm2:pm1);}
+ /* pontes de pedra (cinza), cais de madeira, cercas */
+ const stone=mat('umStone','#7c7c82',null,null,'stone'),stoneD=mat('umStoneD','#5a5a60',null,null,'stone'),iron=mat('umIron','#1c1c20',null,null,'metal'),wood=mat('umWood','#4a3a2a',null,null,'wood');
+ const parts=[];const bx=(w,h,d,x,y,z,ry,mt)=>{const b_=B.CreateBox('umb',{width:w,height:h,depth:d},scene);b_.position.set(x,y,z);b_.rotation.y=ry||0;b_.material=mt;parts.push(b_);return b_;};
+ for(const b of D.bridges){const dx=b[2]-b[0],dz=b[3]-b[1],L_=Math.hypot(dx,dz)+1,a=Math.atan2(dx,dz),cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,ux=Math.sin(a),uz=Math.cos(a),px_=Math.cos(a),pz_=-Math.sin(a);
+  bx(3.8,.35,L_,cx,.12,cz,a,stone);
+  for(const s of[-1,1]){bx(.35,.55,L_,cx+px_*s*1.9,.55,cz+pz_*s*1.9,a,stoneD);for(let t=-L_/2+.4;t<=L_/2-.3;t+=Math.max(1.6,L_/Math.max(2,Math.round(L_/2.2))))bx(.5,.85,.5,cx+px_*s*1.9+ux*t,.6,cz+pz_*s*1.9+uz*t,a,stone);}
+  for(let t=-L_/2+2;t<L_/2-1;t+=3.2)bx(3.4,1.4,.7,cx+ux*t,-.6,cz+uz*t,a,stoneD);}
+ for(const d of D.docks){const [x,z,a,L_]=d,ux=Math.sin(a),uz=Math.cos(a),px_=Math.cos(a),pz_=-Math.sin(a);
+  for(let t=-L_/2;t<L_/2;t+=.62)bx(3.2,.12,.52,x+ux*t,.3,z+uz*t,a,wood);
+  for(let t=-L_/2;t<=L_/2;t+=3)for(const s of[-1,1])bx(.25,2.2,.25,x+ux*t+px_*s*1.5,-.4,z+uz*t+pz_*s*1.5,a,wood);}
+ const iline=(x1,z1,x2,z2)=>{const L_=Math.hypot(x2-x1,z2-z1),a=Math.atan2(x2-x1,z2-z1),n=Math.max(1,Math.round(L_/.55));
+  for(let i=0;i<=n;i++){const t=i/n,h=1.8+((i%3)===0?.25:0);bx(.07,h,.07,x1+(x2-x1)*t,h/2,z1+(z2-z1)*t,a,iron);}
+  for(const y of[.35,1.55])bx(.06,.07,L_,(x1+x2)/2,y,(z1+z2)/2,a,iron);
+  bx(.45,2.3,.45,x1,1.15,z1,a,stoneD);};
+ for(const f of D.iron)iline(f[0],f[1],f[2],f[3]);
+ const wline=(x1,z1,x2,z2)=>{const L_=Math.hypot(x2-x1,z2-z1),a=Math.atan2(x2-x1,z2-z1),n=Math.max(1,Math.ceil(L_/1.6));
+  for(let i=0;i<=n;i++){const t=i/n,h=.9+((i*7)%3)*.15;const p_=bx(.16,h,.16,x1+(x2-x1)*t,h/2,z1+(z2-z1)*t,a,wood);p_.rotation.z=((i*13)%5-2)*.06;}
+  const r1=bx(.07,.09,L_,(x1+x2)/2,.42,(z1+z2)/2,a,wood);r1.rotation.x=((L_*7)%3-1)*.05;bx(.07,.09,L_*.7,(x1+x2)/2,.78,(z1+z2)/2,a,wood);};
+ for(const f of D.wood)wline(f[0],f[1],f[2],f[3]);
+ /* sem colisão nas peças: junta tudo em poucas malhas (por material) */
+ const by={};for(const p of parts){const k=p.material.name;(by[k]=by[k]||[]).push(p);}
+ for(const k in by){const L_=by[k];for(let i=0;i<L_.length;i+=300){const g=BABYLON.Mesh.MergeMeshes(L_.slice(i,i+300),true,true);if(g){g.parent=UMR.root;g.isPickable=false;g.freezeWorldMatrix();}}}
+ UMR.D=D;UMR.st|=2;umKit();}
+/* muro e torres em volta do mausoléu: mesmas peças do kit de castelo (mais escuras) */
+function umKit(){if(UMR.kitDone||!UMR.D||!WLD.kp)return;WLD.kp.then(()=>{if(UMR.kitDone||!WLD.KP)return;UMR.kitDone=true;const P_=WLD.KP,D=UMR.D;
+ const inst=(src,x,z,ry,sx,sy,sz)=>{const i=src.createInstance('uk');i.rotationQuaternion=null;i.parent=UMR.root;i.position.set(x,0,z);i.rotation.y=ry;i.scaling.set(sx,sy,sz);i.isPickable=false;i.freezeWorldMatrix();return i;};
+ if(P_.wall){const b=P_.wall.getBoundingInfo().boundingBox,L0=b.maximum.z-b.minimum.z,s=.4;
+  for(const w of D.mwalls){const dx=w[2]-w[0],dz=w[3]-w[1],L_=Math.hypot(dx,dz),n=Math.max(1,Math.round(L_/(L0*s))),pl=L_/n,a=Math.atan2(dx,dz);
+   for(let i=0;i<n;i++){const t=(i+.5)/n;inst(P_.wall,w[0]+dx*t,w[1]+dz*t,a,s*.8,s*.85,pl/L0*1.02);}}}
+ if(P_.tower)for(const t of D.towers)inst(P_.tower,t[0],t[1],0,.45,.5,.45);}).catch(()=>{});}
+function umLoad(){if(UMR.ld)return;UMR.ld=1;
+ const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0);UMR.IW=im.width;UMR.IH=im.height;umTerrain(c.getImageData(0,0,im.width,im.height).data);}catch(e){console.warn('terreno 2',e);}};
+ im.onerror=()=>console.warn('terreno: world_2.png não carregou');im.src=WLD.base()+'world_2.png?v='+WBV;
+ fetch(WLD.base()+'world_2.json?v='+WBV).then(r=>r.json()).then(D=>{try{umProps(D);}catch(e){console.warn('objetos 2',e);}}).catch(e=>console.warn('objetos 2',e));
+ WLD.kit();}
+/* fogo na floresta queimada e fumaça na cratera grande (só os mais perto ficam acesos) */
+let UMFX=null;const umFxInit=()=>UMFX||(UMFX=(()=>{const mk=(fire)=>{const em=B.CreateBox('umfe',{size:.1},scene);em.isVisible=false;em.isPickable=false;const ps=new BABYLON.ParticleSystem('umfp',fire?90:60,scene);ps.particleTexture=ptex();ps.emitter=em;
+  if(fire){ps.minEmitBox=new V3(-.8,0,-.8);ps.maxEmitBox=new V3(.8,.4,.8);ps.color1=new BABYLON.Color4(1,.5,.12,1);ps.color2=new BABYLON.Color4(1,.25,.05,.9);ps.colorDead=new BABYLON.Color4(.2,.05,0,0);ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_ADD;
+   ps.minSize=.35;ps.maxSize=.9;ps.minLifeTime=.5;ps.maxLifeTime=1.1;ps.direction1=new V3(-.2,2.2,-.2);ps.direction2=new V3(.2,3.2,.2);ps.minEmitPower=.6;ps.maxEmitPower=1;ps.gravity=new V3(0,1,0);}
+  else{ps.minEmitBox=new V3(-3,0,-3);ps.maxEmitBox=new V3(3,.5,3);ps.color1=new BABYLON.Color4(.22,.22,.24,.4);ps.color2=new BABYLON.Color4(.16,.16,.18,.3);ps.colorDead=new BABYLON.Color4(.1,.1,.1,0);
+   ps.minSize=2.5;ps.maxSize=5;ps.minLifeTime=3;ps.maxLifeTime=5;ps.direction1=new V3(-.3,1.2,-.3);ps.direction2=new V3(.3,2,.3);ps.minEmitPower=.5;ps.maxEmitPower=.9;ps.gravity=new V3(.15,.2,0);}
+  ps.emitRate=0;ps.updateSpeed=.02;ps.start();return {em,ps,fire,at:null};};
+ const L=[mk(1),mk(1),mk(1),mk(1),mk(0),mk(0)];
+ const off=()=>{for(const f of L)f.ps.emitRate=0;};
+ const tick=()=>{if(!UMR.on||!UMR.D){off();return;}const p=P.pos,F=UMR.D.fires.map(f=>[f,Math.hypot(f[0]-p.x,f[1]-p.z)]).filter(q=>q[1]<70).sort((a,b)=>a[1]-b[1]);
+  let fi=0,si=0;for(const f of L){f.ps.emitRate=0;}
+  for(const [f] of F){const s=L.filter(q=>q.fire)[fi++];if(!s)break;s.em.position.set(f[0],WLD.hAt(f[0],f[1])+.1,f[1]);s.ps.emitRate=45*PMUL;}
+  for(const f of F.slice(0,2)){const s=L.filter(q=>!q.fire)[si++];if(!s)break;s.em.position.set(f[0][0]+1,WLD.hAt(f[0][0],f[0][1])+1.5,f[0][1]);s.ps.emitRate=6*PMUL;}
+  for(const c of UMR.D.smokes)if(Math.hypot(c[0]-p.x,c[1]-p.z)<90){const s=L.filter(q=>!q.fire)[si++];if(s){s.em.position.set(c[0],-.3,c[1]);s.ps.emitRate=10*PMUL;}}};
+ setInterval(()=>{try{tick();}catch(e){}},700);return {L};})());
+/* chuva: 3 min a cada 10 (igual para todos, pelo relógio) — partícula esticada caindo inclinada */
+let UMRAIN=null;const umRainInit=()=>UMRAIN||(UMRAIN=(()=>{const em=B.CreateBox('rainem',{size:.1},scene);em.isVisible=false;em.isPickable=false;const ps=new BABYLON.ParticleSystem('rainps',1600,scene);ps.particleTexture=ptex();ps.emitter=em;
+ ps.minEmitBox=new V3(-28,0,-28);ps.maxEmitBox=new V3(28,0,28);ps.color1=new BABYLON.Color4(.62,.7,.8,.55);ps.color2=new BABYLON.Color4(.5,.58,.68,.45);ps.colorDead=new BABYLON.Color4(.5,.6,.7,0);
+ ps.minSize=.05;ps.maxSize=.08;ps.minScaleY=8;ps.maxScaleY=12;ps.billboardMode=BABYLON.ParticleSystem.BILLBOARDMODE_STRETCHED;
+ ps.minLifeTime=.9;ps.maxLifeTime=1.2;ps.emitRate=0;ps.direction1=new V3(-1.2,-18,-.6);ps.direction2=new V3(-.8,-22,-.3);ps.minEmitPower=1;ps.maxEmitPower=1.1;ps.updateSpeed=.016;ps.start();
+ return {em,ps,on:()=>Math.floor(Date.now()/60000)%10<3};})());
+function updUM(){const on=!NET.inst&&inUM(P.pos);UMR.on=on;if(on){umFxInit();umRainInit();}
+ if(UMRAIN){const r=on&&UMRAIN.on();UMRAIN.ps.emitRate=r?950*PMUL:0;if(r)UMRAIN.em.position.set(P.pos.x,18,P.pos.z);}
+ if(on&&!UMR.ld)umLoad();
+ if(UMR.tox){const t=performance.now();UMR.tox.diffuseTexture.uOffset=(t*.00003)%1;UMR.tox.diffuseTexture.vOffset=(t*.00002)%1;UMR.tox.emissiveColor.g=.2+.05*Math.sin(t*.0015);}}
+/* disparo visível de monstro (flecha, magia sombria, fogo) */
+function umShot(mo,sid,kind){
+ if(hyp(P.pos,mo.pos)>45)return;const me=NET.room&&sid===NET.room.sessionId,o=me?null:NET.others.get(sid),tp=me?P.pos:o&&!o.gone?o.root.position:null;if(!tp)return;
+ const col=kind==='fire'?'#ff7a2a':kind==='dark'?'#9a5aff':'#e8dcc0',arrow=kind==='arrow';
+ later(arrow?430:380,()=>{if(!mo.alive)return;const a=new V3(mo.pos.x,mo.pos.y+1.5,mo.pos.z),q=arrow?B.CreateBox('ush',{width:.05,height:.05,depth:.9},scene):B.CreateSphere('ush',{diameter:.42,segments:5},scene);q.material=fxMat(col);q.isPickable=false;q.position.copyFrom(a);
+  const d=hyp(a,tp),dur=Math.max(160,d*(arrow?28:45));
+  fx.push({t0:performance.now(),dur,upd:t=>{const b=new V3(tp.x,1.1,tp.z);q.position.copyFrom(V3.Lerp(a,b,t));if(arrow)q.position.y+=Math.sin(t*Math.PI)*.6;q.lookAt(b);},done:()=>{q.dispose();ring(tp.x,tp.z,.7,col,240);}});});}
+/* terra levantando quando um morto sai da cova */
+function umRiseFx(m){try{const p=m.pos;ring(p.x,p.z,1.6,'#5a4a3a',900);SFX2.gen&&SFX2.gen('mdown',{root:{position:new V3(p.x,0,p.z)}});AUD.mon(m.type,'aggro',spat(p,28));}catch(e){}}
 
 Math.random=__rand0; // volta ao aleatório normal depois de gerar o cenário
 /* jogador não atravessa monstros/chefes: empurra para fora do corpo (raio cresce com o tamanho; nunca maior que o alcance do ataque corpo a corpo) */
@@ -6911,6 +7098,8 @@ function dgShell(m){
 }
 function syncMon(m,sm,dt,now){
  const p=m.pos,T=m.T;
+ if(sm.alive&&(sm.st&32)){if(!m.buried){m.buried=true;m.alive=false;m.dying=false;m.root.setEnabled(false);m.plate.style.display='none';if(P.sel===m)selectMonster(null);if(P.atkTarget===m)P.atkTarget=null;}p.set(sm.x,0,sm.z);return;}   /* v3.4: enterrado */
+ if(m.buried&&sm.alive){m.buried=false;m.riseAt=now;try{umRiseFx(m);}catch(e){}}
  if(sm.alive&&!m.alive){m.alive=true;m.dying=false;m.root.setEnabled(true);m.root.scaling.setAll(m.bs);p.set(sm.x,0,sm.z);m.lvl=sm.lvl;m.pn.innerHTML=plateTxt(m);m.hp=sm.hp;m.maxHp=sm.maxHp;}
  if(!sm.alive){
   if(m.alive){m.alive=false;m.dying=true;m.deadAt=now;m.stv=0;m.ly=0;if(m.shell)m.shell.setEnabled(false);AUD.mon(m.type,'death',spat(p,T.boss?45:28));if(P.sel===m)selectMonster(null);if(P.atkTarget===m)P.atkTarget=null;m.plate.style.display='none';}
@@ -7380,7 +7569,7 @@ const npcQuests=id=>QUESTS.filter(q=>q.npc===id&&q.main).concat(QUESTS.filter(q=
 function questUnlocked(q){return RULES.qOpen(S,q);}
 /* v1.86: história (missões principais 📖) */
 const npcName=id=>(NPCS.find(n=>n.id===id)||{}).name||'NPC';
-const regName=(x,z)=>['Vila Aurora','Oásis de Solara','Calabouço','Vila da Nevasca','Arena PK','Vulcânia','Cidade das Máquinas','Litoral da Maré'][regionOf({x,z:z||0})]||'Vila Aurora';
+const regName=(x,z)=>['Vila Aurora','Oásis de Solara','Calabouço','Vila da Nevasca','Arena PK','Vulcânia','Cidade das Máquinas','Litoral da Maré','Terras Mortas'][regionOf({x,z:z||0})]||'Vila Aurora';
 /** v1.91: aba do Arauto das Nações — missão "O Chamado das Nações" (Nv 50) com as duas nações lado a lado */
 /** v1.91: a missão do calabouço aparece no painel lateral como uma missão normal (some ao concluir ou ao sair) */
 function dgTrack(){
@@ -8078,7 +8267,7 @@ function tutFrame(){
  e.style.display='block';e.style.left=(W/2+Math.cos(ang)*Math.min(R*1.25,W/2-30)-17)+'px';e.style.top=(H/2+Math.sin(ang)*R-17)+'px';e.style.transform=`rotate(${ang}rad)`;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tut="skip"]');if(!b)return;tutSend(99);tutEnd(false);toast('Tutorial pulado. Fale com o Capitão Aldric para começar as missões.');});
 setInterval(()=>{try{tutTick();}catch(err){console.warn('tut',err);}},250);
-const wildName=p=>{const r=regionOf(p);return r===6?'⚙️ Cidade das Máquinas • zona PK':r===5?'🌋 Terras Ardentes de Vulcânia':r===3?'❄️ Terras Geladas da Nevasca':r===7?'🏖️ Litoral da Maré':r?'🏜️ Deserto de Solara':'🌳 Campos de Aurora';};
+const wildName=p=>{const r=regionOf(p);return r===8?'💀 Terras Mortas':r===6?'⚙️ Cidade das Máquinas • zona PK':r===5?'🌋 Terras Ardentes de Vulcânia':r===3?'❄️ Terras Geladas da Nevasca':r===7?'🏖️ Litoral da Maré':r?'🏜️ Deserto de Solara':'🌳 Campos de Aurora';};
 function zoneName(){if(P.pos.x>1650)return '🏟️ Arena PK';if(P.pos.x>450)return DG.cur?DG.cur.icon+' '+DG.cur.name:'🏺 Cripta das Areias';{const t=townAt(P.pos);if(t)return t.name;}for(const z of ZONES)if(Math.hypot(P.pos.x-z.x,P.pos.z-z.z)<z.r+5)return z.name;return wildName(P.pos);}
 function updateHud(){
  if(!S)return;const d=D(),need=xpNeed(S.level);
@@ -8260,12 +8449,14 @@ const mmP=(x,z)=>[mmC.width/2+(x-P.pos.x)*mmS,mmC.width/2-(z-P.pos.z)*mmS];   //
 /* v3.0.0: imagem do mapa (mapa_1.webp, 1,5 px por metro, x -500..440, z 350..-370) */
 const MAPI=new Image();MAPI.crossOrigin='anonymous';MAPI.src=(window.GLB_BASE||'modelos/')+'mapa_1.webp?v='+(typeof WBV!=='undefined'&&WBV||Date.now());
 const MAPK=1.5,mapOk=()=>MAPI.complete&&MAPI.naturalWidth>0;
-function mapBlit(c,x0,z1,wm,hm,W,H){c.fillStyle='#2a6aa0';c.fillRect(0,0,W,H);if(!mapOk())return;let sx=(x0+500)*MAPK,sy=(350-z1)*MAPK,sw=wm*MAPK,sh=hm*MAPK,dx=0,dy=0,dw=W,dh=H;
+/* v3.4: mapa pintado das Terras Mortas (mapa_2.webp, 1,5 px por metro, x -320..320, z -600..-1080) — baixado só quando precisa */
+let MAPI2=null;const map2=()=>{if(!MAPI2){MAPI2=new Image();MAPI2.crossOrigin='anonymous';MAPI2.src=(window.GLB_BASE||'modelos/')+'mapa_2.webp?v='+(typeof WBV!=='undefined'&&WBV||Date.now());}return MAPI2;};
+function mapBlit(c,x0,z1,wm,hm,W,H){const u2=z1-hm/2<-480,IM=u2?map2():MAPI;c.fillStyle=u2?'#0c1618':'#2a6aa0';c.fillRect(0,0,W,H);if(!(IM.complete&&IM.naturalWidth>0))return;let sx=(x0+(u2?320:500))*MAPK,sy=((u2?-600:350)-z1)*MAPK,sw=wm*MAPK,sh=hm*MAPK,dx=0,dy=0,dw=W,dh=H;
  if(sx<0){const k=-sx/sw;dx+=k*W;dw-=k*W;sw+=sx;sx=0;}if(sy<0){const k=-sy/sh;dy+=k*H;dh-=k*H;sh+=sy;sy=0;}
- const iw=MAPI.naturalWidth,ih=MAPI.naturalHeight;if(sx+sw>iw){const k=(sx+sw-iw)/sw;dw-=k*dw;sw=iw-sx;}if(sy+sh>ih){const k=(sy+sh-ih)/sh;dh-=k*dh;sh=ih-sy;}
- if(sw>0&&sh>0)c.drawImage(MAPI,sx,sy,sw,sh,dx,dy,dw,dh);}
+ const iw=IM.naturalWidth,ih=IM.naturalHeight;if(sx+sw>iw){const k=(sx+sw-iw)/sw;dw-=k*dw;sw=iw-sx;}if(sy+sh>ih){const k=(sy+sh-ih)/sh;dh-=k*dh;sh=ih-sy;}
+ if(sw>0&&sh>0)c.drawImage(IM,sx,sy,sw,sh,dx,dy,dw,dh);}
 /* caixa de cada região (para o mapa da região, tecla Tab) */
-const REGBOX={};function regBox(code){if(REGBOX[code])return REGBOX[code];const W_=RULES.WORLD;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let r=0;r<W_.NZ;r+=2)for(let c=0;c<W_.NX;c+=2){const g_=W_.G[r*W_.NX+c];if(!(g_&8)||W_.B2R[g_&7]!==code)continue;const x=W_.X0+c*2,z=W_.Z1-r*2;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}if(x0>x1){x0=-500;x1=440;z0=-370;z1=350;}return REGBOX[code]={x0:x0-10,x1:x1+10,z0:z0-10,z1:z1+10};}
+const REGBOX={};function regBox(code){if(REGBOX[code])return REGBOX[code];const W_=RULES.WORLD;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let r=0;r<W_.NZ;r+=2)for(let c=0;c<W_.NX;c+=2){const g_=W_.G[r*W_.NX+c];if(!(g_&8)||W_.regOfCode(g_)!==code)continue;const x=W_.X0+c*2,z=W_.Z1-r*2;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}if(x0>x1){x0=-500;x1=440;z0=-370;z1=350;}return REGBOX[code]={x0:x0-10,x1:x1+10,z0:z0-10,z1:z1+10};}
 mmC.addEventListener('click',e=>{if(!S||!S.gm||!NET.room||P.dead||NET.inst)return;const r=mmC.getBoundingClientRect(),px=(e.clientX-r.left)*(mmC.width/r.width),py=(e.clientY-r.top)*(mmC.height/r.height);
  const x=P.pos.x+(px-mmC.width/2)/mmS,z=P.pos.z-(py-mmC.width/2)/mmS;NET.room.send('gmtp',{x,z});P.pos.x=x;P.pos.z=z;P.moveTo=null;P.atkTarget=null;P.interact=null;ring(x,z,3,'#ffe28a',700);toast('✨ Teleportado (GM)');e.stopPropagation();});
 mmC.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -8322,11 +8513,11 @@ function mbQuestInfo(n){
  return o;}
 function mbDraw(){
  if(!MB.open||!S)return;const cv=$('mbC'),c=cv.getContext('2d'),W=cv.width,H=cv.height,rc=RULES.WORLD.regAt(P.pos.x,P.pos.z),world=MB.mode!=='r';
- let V=world?{x0:-500,x1:440,z0:-370,z1:350}:{...regBox(rc)};
+ let V=world?(rc===1500?{x0:-320,x1:320,z0:-1080,z1:-600}:{x0:-500,x1:440,z0:-370,z1:350}):{...regBox(rc)};
  {const w=V.x1-V.x0,h=V.z1-V.z0,ar=W/H;if(w/h<ar){const nw=h*ar,cx=(V.x0+V.x1)/2;V.x0=cx-nw/2;V.x1=cx+nw/2;}else{const nh=w/ar,cz=(V.z0+V.z1)/2;V.z0=cz-nh/2;V.z1=cz+nh/2;}}
  V.k=W/(V.x1-V.x0);MB.V=V;const k=V.k,pr=(x,z)=>[(x-V.x0)*k,(V.z1-z)*k],rg=0;
  mapBlit(c,V.x0,V.z1,V.x1-V.x0,V.z1-V.z0,W,H);
- $('mbTitle').textContent=world?'🗺️ Mapa de Valdoria':'🗺️ '+wildName(P.pos).replace(/ • zona PK/,'');
+ $('mbTitle').textContent=world?(rc===1500?'🗺️ Terras Mortas':'🗺️ Mapa de Valdoria'):'🗺️ '+wildName(P.pos).replace(/ • zona PK/,'');
  const pois=[],zs=[],F=MB.f,out=(a,b,m)=>a<-m||b<-m||a>W+m||b>H+m;
  c.textAlign='center';c.textBaseline='middle';
  // zonas de monstros
@@ -8800,7 +8991,7 @@ async function netJoin(){
    if(mine||hyp(P.pos,mo.pos)<30){dmgFloat(mine?mo:mo.id+'o',m.d,'',mo.pos,mine?(m.c?'#ffd84a':'#ffffff'):(m.c?'#e8c870':'#b8c4d0'),!!m.c,!mine);VFX.hit(mo,!!m.c,undefined,mine);}});
   room.onMessage('mhit',m=>{const mo=monsters.find(x=>x.id===m.id);damagePlayer(m.raw,mo);});
   room.onMessage('mat',m=>{const mo=monsters.find(x=>x.id===m.id);if(!mo||!mo.alive)return;mo.lungeAt=performance.now();AUD.mon(mo.type,'attack',spat(mo.pos,mo.T.boss?45:28));
-   if(m.k==='b')mcShots(mo,m.t,m.n||3);else if(m.k==='d'&&hyp(P.pos,mo.pos)<40)ring(m.x,m.z,2.1,'#ff3a3a',650);});
+   if(m.k==='b')mcShots(mo,m.t,m.n||3);else if(m.k==='s')umShot(mo,m.t,m.s);else if(m.k==='d'&&hyp(P.pos,mo.pos)<40)ring(m.x,m.z,2.1,'#ff3a3a',650);});
   room.onMessage('slam',m=>{if((m.inst||0)!==(NET.inst||0))return;ring(m.x,m.z,m.r,m.c||'#ff3b3b',m.t||1000);const mo=monsters.find(x=>x.T.boss&&hyp(x.pos,m)<3);if(mo)AUD.mon(mo.type,'slam',spat(mo.pos,45));});
   room.onMessage('fx',m=>remoteSkill(m));
   room.onMessage('cl',netCl);room.onMessage('clspin',netClSpin);room.onMessage('clones',()=>{});
@@ -9546,13 +9737,16 @@ const SNOWF=(()=>{const em=B.CreateBox('snowem',{size:.1},scene);em.isVisible=fa
 const EMBF=(()=>{const em=B.CreateBox('embem',{size:.1},scene);em.isVisible=false;em.isPickable=false;const ps=new BABYLON.ParticleSystem('embps',500,scene);ps.particleTexture=ptex();ps.emitter=em;
  ps.minEmitBox=new V3(-24,0,-24);ps.maxEmitBox=new V3(24,0,24);ps.color1=new BABYLON.Color4(1,.55,.12,.95);ps.color2=new BABYLON.Color4(1,.82,.3,.85);ps.colorDead=new BABYLON.Color4(.6,.1,0,0);ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_ADD;
  ps.minSize=.07;ps.maxSize=.18;ps.minLifeTime=2.5;ps.maxLifeTime=4.5;ps.emitRate=0;ps.direction1=new V3(-.5,1.6,-.3);ps.direction2=new V3(.5,2.6,.3);ps.gravity=new V3(0,.25,0);ps.minEmitPower=.8;ps.maxEmitPower=1.3;ps.updateSpeed=.02;ps.start();return {em,ps};})();
-function updSnow(){const rg=NET.inst?-1:regionOf(P.pos),on=rg===3,ev=rg===5||rg===6;SNOWF.ps.emitRate=on?260*PMUL:0;if(on)SNOWF.em.position.set(P.pos.x,17,P.pos.z);EMBF.ps.emitRate=ev?70*PMUL:0;if(ev)EMBF.em.position.set(P.pos.x,.2,P.pos.z);}
+function updSnow(){try{updUM();}catch(e){}const rg=NET.inst?-1:regionOf(P.pos),on=rg===3,ev=rg===5||rg===6;SNOWF.ps.emitRate=on?260*PMUL:0;if(on)SNOWF.em.position.set(P.pos.x,17,P.pos.z);EMBF.ps.emitRate=ev?70*PMUL:0;if(ev)EMBF.em.position.set(P.pos.x,.2,P.pos.z);}
 /** v1.91: clima sombrio na Cidade das Máquinas (céu cor de fuligem, luz fria e avermelhada); fora dela volta ao normal */
 /* v2.2.7: música de cada lugar (menu/hangar: tema; cada região, calabouço e arena têm a sua) */
-const MUSREG=['valdoria','solara','calabouco','nevasca','arena','vulcania','maquinas','solara'];
+const MUSREG=['valdoria','solara','calabouco','nevasca','arena','vulcania','maquinas','solara','calabouco'];
 setInterval(()=>{try{let id='valdoria';const ig=!!(typeof S!=='undefined'&&S&&P&&P.root);if(ig!==!!window.INGAME){window.INGAME=ig;try{mpShow();}catch(e){}}if(ig){
   id=NET.inst&&DG.cur?'calabouco':PKS.mode==='arena'?'arena':MUSREG[regionOf(P.pos)]||'valdoria';}AUD.scene(id);}catch(e){}},1500);
-let MOODK='';function updRegionMood(){const k=NET.inst?'dg':PKS.mode==='arena'?'ar':regionOf(P.pos)===6?'mc':'n';if(k===MOODK)return;const was=MOODK;MOODK=k;
+let MOODK='';function updRegionMood(){const k=NET.inst?'dg':PKS.mode==='arena'?'ar':regionOf(P.pos)===6?'mc':(!NET.inst&&inUM(P.pos))?'um':'n';if(k===MOODK)return;const was=MOODK;MOODK=k;
+ if(k==='um'){hemi.intensity=.42;hemi.diffuse=new C3(.62,.7,.86);hemi.groundColor=new C3(.07,.07,.09);sun.intensity=.5;sun.diffuse=new C3(.62,.7,.9);scene.clearColor=new BABYLON.Color4(.06,.07,.08,1);
+  scene.fogMode=BABYLON.Scene.FOGMODE_LINEAR;scene.fogColor=new C3(.075,.085,.095);scene.fogStart=64;scene.fogEnd=112;if(WLD.sea){WLD.sea.diffuseColor=C3.FromHexString('#0c1618');WLD.sea.emissiveColor=C3.FromHexString('#020607');}return;}   /* v3.4: Terras Mortas — noite, neblina ao fundo, mar escuro */
+ if(was==='um'){scene.fogMode=BABYLON.Scene.FOGMODE_NONE;if(WLD.sea){WLD.sea.diffuseColor=C3.FromHexString('#1d5488');WLD.sea.emissiveColor=C3.FromHexString('#031524');}if(k==='n'){setMood(false);scene.clearColor=new BABYLON.Color4(NORMAL_CLEAR[0],NORMAL_CLEAR[1],NORMAL_CLEAR[2],1);}}
  if(k==='mc'){hemi.intensity=.62;hemi.diffuse=new C3(.85,.86,1);hemi.groundColor=new C3(.16,.12,.14);sun.intensity=.72;sun.diffuse=new C3(1,.78,.7);scene.clearColor=new BABYLON.Color4(.07,.06,.07,1);}
  else if(was==='mc'&&k==='n'){setMood(false);scene.clearColor=new BABYLON.Color4(NORMAL_CLEAR[0],NORMAL_CLEAR[1],NORMAL_CLEAR[2],1);}}
 
