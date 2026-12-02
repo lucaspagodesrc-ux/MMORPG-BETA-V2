@@ -1663,7 +1663,8 @@ function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   else if (slot === 'earring') { it.name = tier > 6 ? XN.earring[tier - 7] : ERN[tier]; it.hp = Math.round(ilvl * 5 * mult); it.def = Math.round((1 + ilvl * .25) * mult * j()); it.icon = '🧿'; }
   else { it.name = tier > 6 ? XN.ring[tier - 7] : RN[tier]; it.atk = Math.round((1 + ilvl * .6) * mult * j()); it.hp = Math.round(ilvl * 4 * mult); it.icon = '💍'; }
   if (mo && OG[mo] && OG[mo].vset === 2) {   // v1.92 — Astral: sempre o visual Astral e +12% nos atributos base
-    it.name = (slot === 'weapon' ? AXN.weapon[it.cls] : AXN[slot]) || it.name;
+    it.name = (OG[mo].dk ? (slot === 'weapon' ? SXN.weapon[it.cls] : SXN[slot]) : (slot === 'weapon' ? AXN.weapon[it.cls] : AXN[slot])) || it.name;   // v3.5: Sombrio
+    if (OG[mo].dk && slot !== 'cape') it.dc = Math.floor(Math.random() * DKC.length);
     it.atk = Math.round(it.atk * ASTRAL_MULT); it.def = Math.round(it.def * ASTRAL_MULT); it.hp = Math.round(it.hp * ASTRAL_MULT);
   } else if (mo && OG[mo] && OG[mo].vset) {   // v1.70 — Vulcânia: Dracônico (comum/incomum) ou Solar (raro/épico), no lugar do nome por nível
     const sol = rar >= 2, L = { weapon: [WN[it.cls] || [], (XN.weapon[it.cls] || [])], shield: [SHN, XN.shield], armor: [AN, XN.armor], helmet: [HN, XN.helmet], boots: [BN, XN.boots], bracelet: [BRN, XN.bracelet], earring: [ERN, XN.earring], ring: [RN, XN.ring] }[slot];
@@ -1677,6 +1678,65 @@ function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   return it;
 }
 
+/* v3.5: mais monstros nas Terras Mortas — 40 zonas novas nas áreas vazias (o tipo é o da zona mais perto, então o nível da região não muda) */
+ZONES.push(
+  { t: 'um_zgue', x: -6.0, z: -646.0, r: 11, n: 12, col: '#5a6a5a', name: 'Margem do Lago Negro', twin: 1 },
+  { t: 'um_cav', x: 126.0, z: -922.0, r: 11, n: 12, col: '#9a9a8a', name: 'Planície dos Cascos', twin: 1 },
+  { t: 'um_pes', x: 278.0, z: -690.0, r: 11, n: 12, col: '#6a6a7a', name: 'Trincheira dos Cavaleiros', twin: 1 },
+  { t: 'um_pes', x: 134.0, z: -642.0, r: 11, n: 12, col: '#6a6a7a', name: 'Trincheira dos Cavaleiros', twin: 1 },
+  { t: 'um_zgue', x: -38.0, z: -726.0, r: 11, n: 12, col: '#5a6a5a', name: 'Margem do Lago Negro', twin: 1 },
+  { t: 'um_cei', x: 306.0, z: -1034.0, r: 11, n: 12, col: '#3a2a4a', name: 'Jardim dos Ceifadores', twin: 1 },
+  { t: 'um_bobo', x: -246.0, z: -774.0, r: 11, n: 12, col: '#8a5a7a', name: 'Jazigo do Bufão', twin: 1 },
+  { t: 'um_mago', x: -174.0, z: -634.0, r: 11, n: 12, col: '#3a4a7a', name: 'Clareira dos Necromantes', twin: 1 },
+  { t: 'um_mord', x: 142.0, z: -810.0, r: 11, n: 12, col: '#2a2a3a', name: 'Solar Abandonado', twin: 1 },
+  { t: 'um_mord', x: 250.0, z: -754.0, r: 11, n: 12, col: '#2a2a3a', name: 'Solar Abandonado', twin: 1 },
+  { t: 'um_pant', x: 106.0, z: -990.0, r: 11, n: 12, col: '#3a6a3a', name: 'Foz Tóxica', twin: 1 },
+  { t: 'um_zgue', x: 62.0, z: -638.0, r: 11, n: 12, col: '#5a6a5a', name: 'Margem do Lago Negro', twin: 1 },
+  { t: 'um_bobo', x: -306.0, z: -806.0, r: 11, n: 12, col: '#8a5a7a', name: 'Jazigo do Bufão', twin: 1 },
+  { t: 'um_cvg', x: -142.0, z: -858.0, r: 11, n: 12, col: '#8a8a7a', name: 'Covas da Guarda', twin: 1 },
+  { t: 'um_cvg', x: -194.0, z: -814.0, r: 11, n: 12, col: '#8a8a7a', name: 'Covas da Guarda', twin: 1 },
+  { t: 'um_mord', x: 170.0, z: -874.0, r: 11, n: 12, col: '#2a2a3a', name: 'Solar Abandonado', twin: 1 },
+  { t: 'um_gordo', x: -14.0, z: -782.0, r: 11, n: 12, col: '#7a5a3a', name: 'Cratera Podre', twin: 1 },
+  { t: 'um_pes', x: 214.0, z: -650.0, r: 11, n: 12, col: '#6a6a7a', name: 'Trincheira dos Cavaleiros', twin: 1 },
+  { t: 'um_fogo', x: -306.0, z: -634.0, r: 11, n: 12, col: '#c86a2a', name: 'Bosque em Chamas', twin: 1 },
+  { t: 'um_cei', x: 162.0, z: -1034.0, r: 11, n: 12, col: '#3a2a4a', name: 'Jardim dos Ceifadores', twin: 1 },
+  { t: 'um_lan', x: -306.0, z: -1066.0, r: 11, n: 12, col: '#7a7a6a', name: 'Túmulos da Lança', twin: 1 },
+  { t: 'um_mago', x: -190.0, z: -758.0, r: 11, n: 12, col: '#3a4a7a', name: 'Clareira dos Necromantes', twin: 1 },
+  { t: 'um_zb', x: -134.0, z: -918.0, r: 11, n: 12, col: '#5a6a48', name: 'Cais dos Afogados', twin: 1 },
+  { t: 'um_lord', x: 270.0, z: -986.0, r: 11, n: 12, col: '#8a7a3a', name: 'Muralha dos Lordes', twin: 1 },
+  { t: 'um_zgue', x: 14.0, z: -698.0, r: 11, n: 12, col: '#5a6a5a', name: 'Margem do Lago Negro', twin: 1 },
+  { t: 'um_esp', x: -54.0, z: -674.0, r: 11, n: 12, col: '#2a5a2a', name: 'Raízes Negras', twin: 1 },
+  { t: 'um_zb', x: -10.0, z: -934.0, r: 11, n: 12, col: '#5a6a48', name: 'Cais dos Afogados', twin: 1 },
+  { t: 'um_pes', x: 122.0, z: -754.0, r: 11, n: 12, col: '#6a6a7a', name: 'Trincheira dos Cavaleiros', twin: 1 },
+  { t: 'um_esp', x: -94.0, z: -746.0, r: 11, n: 12, col: '#2a5a2a', name: 'Raízes Negras', twin: 1 },
+  { t: 'um_bobo', x: -306.0, z: -938.0, r: 11, n: 12, col: '#8a5a7a', name: 'Jazigo do Bufão', twin: 1 },
+  { t: 'um_lord', x: 302.0, z: -858.0, r: 11, n: 12, col: '#8a7a3a', name: 'Muralha dos Lordes', twin: 1 },
+  { t: 'um_fogo', x: -302.0, z: -730.0, r: 11, n: 12, col: '#c86a2a', name: 'Bosque em Chamas', twin: 1 },
+  { t: 'um_pir', x: -110.0, z: -962.0, r: 11, n: 12, col: '#4a5a5a', name: 'Praia dos Ossos', twin: 1 },
+  { t: 'um_cei', x: 174.0, z: -934.0, r: 11, n: 12, col: '#3a2a4a', name: 'Jardim dos Ceifadores', twin: 1 },
+  { t: 'um_fant', x: -254.0, z: -1070.0, r: 11, n: 12, col: '#4a8aaa', name: 'Campo dos Lamentos', twin: 1 },
+  { t: 'um_cav', x: 118.0, z: -874.0, r: 11, n: 12, col: '#9a9a8a', name: 'Planície dos Cascos', twin: 1 },
+  { t: 'um_mord', x: 218.0, z: -870.0, r: 11, n: 12, col: '#2a2a3a', name: 'Solar Abandonado', twin: 1 },
+  { t: 'um_pant', x: 82.0, z: -942.0, r: 11, n: 12, col: '#3a6a3a', name: 'Foz Tóxica', twin: 1 },
+  { t: 'um_fant', x: -174.0, z: -1018.0, r: 11, n: 12, col: '#4a8aaa', name: 'Campo dos Lamentos', twin: 1 },
+  { t: 'um_zarq', x: -182.0, z: -918.0, r: 11, n: 12, col: '#5a4a3a', name: 'Sepulturas Rasas', twin: 1 });
+/* ====================== v3.5: CONJUNTO SOMBRIO (Terras Mortas) ======================
+   Os itens "Astrais" que caem nas Terras Mortas e nos 5 calabouços dela (origens um_* e u1_..u5_) viram o conjunto SOMBRIO:
+   mesmo drop, mesma chance e mesmos atributos do Astral (OG.vset = 2, +12%), só muda o nome e o visual — peças PRETAS com detalhes coloridos.
+   it.dc = cor dos detalhes (0 vermelho • 1 dourado • 2 roxo), sorteada no drop. Muda com as Tintas do ferreiro (50 milhões cada):
+   clique na tinta na mochila e depois no item Sombrio (mochila ou equipado). Com a armadura Sombria a capa fica preta e com as pontas rasgadas. */
+const DKC = [{ n: 'Vermelho', p: 'vermelhos', t: 'Tinta Vermelha', c: '#a8101e', g: '#ff1a2a' }, { n: 'Dourado', p: 'dourados', t: 'Tinta Dourada', c: '#c8962a', g: '#ffc83a' }, { n: 'Roxo', p: 'roxos', t: 'Tinta Roxa', c: '#6a2ac8', g: '#a050ff' }];
+const DYE_PRICE = 5e7;
+const SXN = { weapon: { tanque: 'Gancho Sombrio', pierrot: 'Florete Sombrio', assassino: 'Adaga Sombria', cavaleiro: 'Espada Sombria', guerreiro: 'Montante Sombrio', arqueiro: 'Arco Sombrio', mago: 'Cajado Sombrio' },
+  armor: 'Armadura Sombria', helmet: 'Elmo Sombrio', boots: 'Botas Sombrias', ring: 'Anel Sombrio', bracelet: 'Bracelete Sombrio', earring: 'Brinco Sombrio', shield: 'Escudo Sombrio' };
+for (const k in OG) if (/^(um|u[1-5])_/.test(k) && OG[k] && OG[k].vset === 2) OG[k] = Object.assign({}, OG[k], { dk: 1 });
+DKC.forEach((d, i) => { MATS['tinta' + i] = { n: d.t, i: '🎨', v: Math.round(DYE_PRICE * .1), dye: i }; });
+const isDk = it => !!(it && it.k === 'eq' && it.slot !== 'cape' && it.mo && OG[it.mo] && OG[it.mo].dk);
+/** cor válida nos itens Sombrios; itens das Terras Mortas que caíram antes da v3.5 (nome Astral) ganham cor sorteada e o nome Sombrio */
+const dkFix = it => { if (!it || it.k !== 'eq') return it; if (isDk(it)) { if (!(Number.isInteger(it.dc) && it.dc >= 0 && it.dc < DKC.length)) { it.dc = Math.floor(Math.random() * DKC.length); it.name = dkName(it); } } else delete it.dc; return it; };
+/** nome Sombrio da peça (troca o nome-base Astral, mantém origem e ★) */
+const dkName = it => { const b = (it.slot === 'weapon' ? SXN.weapon[it.cls] : SXN[it.slot]), a = (it.slot === 'weapon' ? AXN.weapon[it.cls] : AXN[it.slot]);
+  return b && a && typeof it.name === 'string' ? it.name.replace(a, b) : it.name; };
 /* ====================== GEMAS / PERGAMINHOS DE OPÇÃO (engastes ◇) ======================
    Cada pergaminho é uma gema que ocupa UM engaste (◇) de um equipamento e dá um bônus fixo (como as "opções" do Cabal).
    Categoria: 'w' = só em ARMAS • 'a' = armaduras, elmo, botas, escudo e acessórios. O grau define o preço do pergaminho.
@@ -1858,6 +1918,12 @@ function astralBestAttr(slot, cls) {
   const cat = gemCat({ slot }), m = schoolOf(cls) === 'M';
   const ids = cat === 'w' ? [m ? 'w_ampm' : 'w_ampe', 'w_crit', 'w_cdmg'] : [m ? 'a_ampm' : 'a_ampe', 'a_crit', 'a_cmax'];
   return ids.map(id => [id, GEMD[id].v]);
+}
+/** v3.5: peça Sombria com os melhores atributos, cor dc e 3 engastes vazios (presente do GM) */
+function shadowBest(slot, cls, ilvl, dc) {
+  const it = genItem(slot, ilvl, 3, slot === 'weapon' ? cls : undefined, cls, MAX_SLOTS, 'um_b3'); it.ax = astralBestAttr(slot, cls); it.dc = dc;
+  for (const k of ['atk', 'def', 'hp']) if (it[k] > 0) it[k] = 1e12;   // cleanItem corta no máximo possível do item
+  it.bon = { [CLASSES[cls].main]: 1e6 }; return cleanItem(it) || it;   // bônus inteiro no atributo principal (o máximo que um ★ pode rolar)
 }
 /** peça Astral com os melhores atributos e 3 engastes vazios (presente do GM) */
 function astralBest(slot, cls, ilvl) {
@@ -2167,7 +2233,7 @@ function eqKey(c, it, want) {
 const tierOf = ilvl => ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilvl >= 56 ? 8 : ilvl >= 44 ? 7 : Math.min(6, Math.floor(ilvl / 4));
 const TIERC = ['#cdbb93', '#9a6536', '#8d98a8', '#4f8fd6', '#22c4a6', '#3d3aa8', '#d8342a', '#f2b632', '#ff7a1a', '#eef2f8', '#e04fb8', '#74e044'];
 const TIERC2 = ['#7d6f52', '#553314', '#4d5562', '#234a7a', '#0f6a5a', '#1a1858', '#701510', '#8a6210', '#8a3a06', '#8a94a6', '#7a1f60', '#2f7a14'];
-function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0)); } if (c.fzq && FZS[c.fzq.id]) o.push('fz|' + c.fzq.id);
+function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id]) o.push('fz|' + c.fzq.id);
   if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');
   if (c.wg && WINGS[c.wg.id] && !c.wgh) o.push('wg|' + c.wg.id);   // v3.4: asas (escondidas = não aparecem para ninguém)   // v1.95: visual escolhido e capacete escondido (os outros jogadores também veem)
   return o.join(';'); }
@@ -2522,6 +2588,7 @@ function cleanItem(it) {
     for (let i = 0; i < (it.sl || 0); i++) { const id = Array.isArray(it.gm) ? it.gm[i] : null, g = typeof id === 'string' && GEMD[id]; if (g && g.cat === cat) gm.push(id); else gm.push(null); }
     if (gm.some(Boolean)) it.gm = gm; else delete it.gm; }
   if (!(typeof it.mo === 'string' && OG[it.mo])) delete it.mo;
+  dkFix(it);   // v3.5: Sombrio
   if (it.bd) { it.bd = 1; it.exp = EVT.end; } else { delete it.bd; delete it.exp; }   // item de evento: vinculado + validade
   if (typeof it.name !== 'string') it.name = SLOTS[it.slot];
   it.name = it.name.slice(0, 60);
@@ -2577,6 +2644,7 @@ function migrate(c) {
   }
   // v2.3.3: sem escudos — o equipado e os da mochila somem; espadas do Cavaleiro passam a ser "espada e escudo"
   if (c.eq && 'shield' in c.eq) delete c.eq.shield;
+  if (Array.isArray(c.inv)) c.inv.forEach(dkFix); if (c.eq) for (const k in c.eq) dkFix(c.eq[k]);   // v3.5: conjunto Sombrio
   if (Array.isArray(c.inv)) c.inv = c.inv.map(x => (x && x.k === 'eq' && x.slot === 'shield') ? null : (x && x.k === 'eq' && x.slot === 'weapon' && x.cls === 'cavaleiro' && !(x.def > 0)) ? cleanItem(x) : x);
   if (c.eq && c.eq.weapon && c.eq.weapon.cls === 'cavaleiro' && !(c.eq.weapon.def > 0)) c.eq.weapon = cleanItem(c.eq.weapon);
   if (!c.evt || typeof c.evt !== 'object' || typeof c.evt.got !== 'object') c.evt = { got: {} };
@@ -2827,6 +2895,22 @@ function act(sess, m, ctx) {
   }
   if (t === 'mtun') {
     if (!c.mtq) return fail(); if (!addItem(c.inv, c.mtq)) return fail('Mochila cheia!'); T('🐎 Montaria guardada na mochila'); c.mtq = null; return done();
+  }
+  if (t === 'buydye') {                                                   // v3.5: Tintas do conjunto Sombrio (ferreiro)
+    if (!npcFor('tintas')) return fail('Chegue perto do Ferreiro.');
+    const id = Number(m.id); if (!intIn(id, 0, DKC.length)) return fail(); const it = { k: 'mat', id: 'tinta' + id, n: 1 };
+    const cost = c.gm ? 0 : DYE_PRICE; if (c.gold < cost) return fail('Ouro insuficiente.');
+    if (!addItem(c.inv, it)) return fail('Mochila cheia: libere um espaço.'); c.gold -= cost; F('coin'); T('🎨 ' + DKC[id].t + ' comprada');
+    L(`<span style="color:${DKC[id].g}">🎨 Você comprou <b>${DKC[id].t}</b>. Clique nela na mochila e depois no item Sombrio que quer pintar.</span>`); return done();
+  }
+  if (t === 'dye') {
+    if (!intIn(m.i, 0, c.inv.length)) return fail(); const d = c.inv[m.i]; const D = d && d.k === 'mat' && MATS[d.id]; if (!D || D.dye == null) return fail('Escolha uma tinta.');
+    const ref = String(m.ref || ''); let it = null;
+    if (ref.startsWith('eq:')) it = validKey(ref.slice(3)) && c.eq[ref.slice(3)]; else if (ref.startsWith('inv:')) { const i = +ref.slice(4); it = intIn(i, 0, c.inv.length) ? c.inv[i] : null; }
+    if (!isDk(it)) return fail('A tinta só funciona nos itens do conjunto Sombrio.');
+    if ((it.dc | 0) === D.dye) return fail('Esse item já tem os detalhes ' + DKC[D.dye].p + '.');
+    it.dc = D.dye; d.n--; if (d.n <= 0) c.inv[m.i] = null; F('forge'); T('🎨 Detalhes ' + DKC[D.dye].p + ': ' + it.name);
+    L(`<span style="color:${DKC[D.dye].g}">🎨 <b>${it.name}</b> agora tem os detalhes ${DKC[D.dye].p}.</span>`); return done();
   }
   if (t === 'buywg') {                                                    // v3.4: Vendedora de Asas (ouro; GM grátis)
     if (!npcFor('asas')) return fail('Chegue perto da Vendedora de Asas.');
@@ -3113,6 +3197,8 @@ const animMs = (cls, i) => { const s = CLASSES[cls] && CLASSES[cls].skills[i]; r
 /* v3.2.4: id dos monstros de calabouço = DG_ID0 + inst*200 + slot. Antes era só inst*200+slot e batia com o id dos monstros do mundo
    (que passam de 1.500): o servidor e o cliente confundiam os dois (dano sumia, monstro do mundo deixava de apanhar). */
 const DG_ID0 = 1000000;
+for (const n of NPCS) if (n.tabs.includes('aprimorar') && !n.tabs.includes('tintas')) n.tabs.push('tintas');   // v3.5: Tintas do conjunto Sombrio
+Object.assign(R, { DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
 Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
 Object.assign(R, { WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });

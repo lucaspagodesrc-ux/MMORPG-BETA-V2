@@ -190,7 +190,10 @@ export async function saveStash(accountId: number, stash: any[]) {
 }
 export async function loadCharacter(accountId: number, charId: string) {
   const r = await pool.query("select data from characters where id=$1 and account_id=$2", [charId, accountId]);
-  return r.rows[0] ? R.migrate(r.rows[0].data) : undefined;
+  if (!r.rows[0]) return undefined;
+  const c = R.migrate(r.rows[0].data);
+  if (c.gm && c.level < R.MAX_LEVEL) { const inv = c.inv, eq = c.eq; const g = R.gmChar(c.cls, c); g.inv = inv; g.eq = eq; return g; }   // v3.5: GM sempre no nível máximo (mesmo entrando sem refazer o login), sem mexer na mochila nem no equipamento
+  return c;
 }
 export async function loadStash(accountId: number) {
   const r = await pool.query("select stash from accounts where id=$1", [accountId]);

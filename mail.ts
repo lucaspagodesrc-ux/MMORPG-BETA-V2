@@ -150,3 +150,31 @@ export async function gmAstralGift() {
     console.log(`[gm] conjunto Astral +10 enviado para ${chars.length} personagem(ns) da conta GM (${del.rowCount} carta(s) antiga(s) substituída(s))`);
   } catch (e) { console.error("gmAstralGift", e); }
 }
+/** v3.5: presente ÚNICO da conta GM — conjunto SOMBRIO completo nas 3 cores (uma carta por cor e por personagem).
+ *  Peças ★ Épicas no nível máximo, +10, com os 3 melhores atributos fora do engaste e 3 gemas em cada peça, escolhidas para dar o máximo
+ *  sem passar dos limites das gemas: Amp. da escola até 200, Dano Crítico até 120, Taxa Crítica até ~40, Taxa Crítica Máxima até 20 e o resto em Vida. */
+export async function gmShadowGift() {
+  const key = "gm_sombrio_v350";
+  try {
+    const f = await pool.query("insert into once_flags(id) values($1) on conflict do nothing returning id", [key]);
+    if (!f.rowCount) return;
+    const gm = (process.env.GM_USER || "GM123").toLowerCase();
+    const acc = (await pool.query("select id from accounts where lower(username)=$1", [gm])).rows[0];
+    if (!acc) { await pool.query("delete from once_flags where id=$1", [key]); return; }
+    const chars = (await pool.query("select name,class from characters where account_id=$1 order by name", [acc.id])).rows;
+    const ilvl = R.MAX_LEVEL || 300;
+    for (const c of chars) {
+      const cls = String(c.class), M = R.schoolOf(cls) === "M", wa = M ? "w_ampm" : "w_ampe", aa = M ? "a_ampm" : "a_ampe";
+      const kit: [string, string[]][] = [
+        ["weapon", ["w_cdmg", "w_cdmg", "w_cdmg"]], ["armor", [aa, aa, aa]], ["helmet", [aa, aa, aa]], ["boots", [aa, aa, aa]],
+        ["ring", ["w_cdmg", "w_cdmg", "w_crit"]], ["ring", ["w_crit", "w_crit", wa]],
+        ["bracelet", [aa, aa, aa]], ["bracelet", [aa, aa, "a_cmax"]], ["earring", ["a_cmax", "a_cmax", "a_hp"]], ["earring", ["a_hp", "a_hp", "a_hp"]]];
+      for (let dc = 0; dc < R.DKC.length; dc++) {
+        const items = kit.map(([sl, gm]) => { const it = R.shadowBest(sl, cls, ilvl, dc); it.plus = R.MAXPLUS || 10; it.sl = 3; it.gm = gm.slice(); return { item: R.cleanItem(it) || it, qty: 1 }; });
+        await sendMail(acc.id, { kind: "gift", title: `🖤 Conjunto Sombrio (${R.DKC[dc].n}) — ${c.name}`,
+          body: `Presente para ${c.name}: conjunto Sombrio +10 completo com detalhes ${R.DKC[dc].p} (nível ${ilvl}, par de anel, bracelete e brinco), 3 melhores atributos e 3 gemas em cada peça. Com a armadura Sombria a capa fica rasgada.`, items });
+      }
+    }
+    console.log(`[gm] conjunto Sombrio (3 cores) enviado para ${chars.length} personagem(ns) da conta GM`);
+  } catch (e) { console.error("gmShadowGift", e); }
+}

@@ -12,7 +12,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=344';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=350';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -456,6 +456,8 @@
   @media (prefers-reduced-motion:reduce){.vemb2,.vfog{display:none}#login .vbg::before{animation:none}}
   #chatIn{flex:1;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid var(--gold);background:rgba(13,20,31,.95);color:#fff;font-size:12.5px}
   .slot.sel{outline:2px solid #6fdc7f;outline-offset:-2px;box-shadow:0 0 8px #6fdc7f88}
+  .slot.dyeok{outline:2px solid #ffd24a;outline-offset:-2px;box-shadow:0 0 10px #ffd24a99;animation:dyeP 1s ease-in-out infinite alternate}@keyframes dyeP{from{box-shadow:0 0 4px #ffd24a55}to{box-shadow:0 0 14px #ffd24acc}}
+  #dyeBar{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:#14161ce8;border:1px solid #ffd24a;border-radius:10px;padding:8px 14px;font-size:13px;color:#eee;cursor:pointer;max-width:92vw;text-align:center}
   .slot.sel::after{content:'✔';position:absolute;right:3px;top:0;font-size:11px;color:#6fdc7f;font-weight:800}
   #invTools{margin-top:8px}#invTools button,#invSell button,.sellbar button{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:#1d2b3a;color:#e6eef7;cursor:pointer;font-size:12px}
   #invTools button:hover,#invSell button:hover,.sellbar button:hover{border-color:var(--gold)}.sellbar button:disabled{opacity:.4;cursor:default}
@@ -1303,7 +1305,7 @@ const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máqu
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
 const SLOT_ICON={shield:'🛡️',weapon:'⚔️',helmet:'🪖',armor:'🥋',boots:'👢',ring:'💍',ring2:'💍',bracelet:'📿',bracelet2:'📿',earring:'🧿',earring2:'🧿',cape:'🧥'};
 const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Evasão',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
-const TABN={asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'🏟️ Arena PK',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações'};
+const TABN={tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'🏟️ Arena PK',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações'};
 /* =================== ESTADO =================== */
 let S=null;            // dados do personagem (salvos)
 let dcache=null;
@@ -1445,6 +1447,7 @@ function tipOf(it){
   if(it.sl){h+=`<span style="color:#7fe0ff">Engastes (${(it.gm||[]).filter(Boolean).length}/${it.sl}):</span><br>`;for(let i=0;i<it.sl;i++){const g=it.gm&&it.gm[i]?GEMD[it.gm[i]]:null;h+=g?`${sockH(it,i)}<span style="color:${GRADES[g.g].c}">${g.o} <b>${RULES.gemTxt(g,it.ilvl)}</b></span><br>`:`${sockH(it,i)}<span class="muted">vazio</span><br>`;}}
   if(it.atk)h+=`Ataque: <b>${Math.round(eff(it,'atk'))}</b><br>`;if(it.def)h+=`Defesa: <b>${Math.round(eff(it,'def'))}</b><br>`;if(it.hp)h+=`Vida: +${it.hp}<br>`;
   for(const s in it.bon)h+=`<span class="ok">+${it.bon[s]} ${STN[s]}</span><br>`;
+  if(RULES.isDk(it)){const D=RULES.DKC[it.dc|0];h+=`<span style="color:${D.g}">🎨 Conjunto Sombrio • detalhes <b>${D.p}</b></span><br><span class="muted" style="font-size:11px">Troque a cor com as Tintas do ferreiro.</span><br>`;}   /* v3.5 */
   if(it.cls&&it.cls!==S.cls)h+='<span class="no">Classe incompatível</span><br>';
   if(it.slot==='cape'){h+='<span style="color:#ffd27a">✨ Brilha junto com a sua armadura</span><br>';if(it.cs!==RULES.capeKind(S.cls))h+=`<span class="no">Só para: ${RULES.CAPEWHO[it.cs]}</span><br>`;}
   if(it.bd)h+=`<span style="color:#ff9a6a">🎄 Item de evento • vinculado a <b>${esc(S.name)}</b></span><br><span style="color:#ffb35a">⏳ Vence em <b>${evtEndTxt()}</b> (${evtLeft()})</span><br><span class="muted" style="font-size:11px">Não pode ser quebrado, derrubado, guardado no baú, leiloado ou negociado.</span><br>`;
@@ -1453,6 +1456,7 @@ function tipOf(it){
   const cap=RULES.GCAP[g.k]?`Limite total de todas as gemas: ${RULES.GCAP[g.k]}${g.u==='%/s'?'%/s':'%'}`:RULES.GCAPL[g.k]?`Limite total: ${RULES.GCAPL[g.k]} × seu nível`:'';
   return `<div style="display:flex;gap:8px;align-items:center"><span class="sock lg" style="--sc:${gr.c}">${gemSvg(MATS[it.id].gem)}</span><div><b style="color:${gr.c}">${g.n}</b><br><span class="muted">Pergaminho de opção • ${g.cat==='w'?'ARMA / ANÉIS':'ARMADURA / ACESSÓRIOS (exceto anéis)'}</span></div></div><span style="color:${gr.c}">Grau: ${gr.n} (${gr.en})</span><br><b>${g.o}: ${g.sc?`+${g.v} × nível do item (ex.: +${RULES.gemVal(g,S.level)} em item nível ${S.level})`:`+${g.v}${g.u||''}`}</b><br><span class="muted">${g.d}</span><br>${cap?`<span class="muted">${cap}</span><br>`:''}${bad?'<span class="no">⚠ Não funciona para a sua classe</span><br>':''}<span class="muted">Use: fale com um Gemólogo → aba Engastar.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰 (o leilão paga mais)</span>`;}
  if(it.k==='mat'&&MATS[it.id].ext)return `<b style="color:#c9a8ff">${nm(it)}</b><br>Cria +1 engaste ◇ em um equipamento (máx. ${RULES.MAX_SLOTS}).<br><span class="muted">Use: Gemólogo → aba Engastar.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰</span>`;
+ if(it.k==='mat'&&MATS[it.id].dye!=null){const D=RULES.DKC[MATS[it.id].dye];return `<b style="color:${D.g}">🎨 ${nm(it)}</b><br>Pinta os detalhes de um item do <b>conjunto Sombrio</b> de ${D.n.toLowerCase()}.<br><span class="muted">Clique na tinta e depois no item (mochila ou equipado). Gasta 1.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰</span>`;}   /* v3.5 */
  if(it.k==='mat')return `<b>${nm(it)}</b><br><span class="muted">Material de criação • ${fmt(MATS[it.id].v)} 💰</span>`;
  if(it.k==='tix'){const d=DUNGEONS.find(x=>x.id===it.id)||{};return `<b style="color:#ffd24a">${nm(it)}</b><br>Entrada para o calabouço (Nv ${d.minLevel||1}+). É gasto ao entrar.<br><span class="muted">Use: fale com o portal do calabouço • empilha até 99</span>`;}
  return `<b>${nm(it)}</b><br>${POTS[it.id].d}<br><span class="muted">Use: ${it.id.startsWith('hp')?'9':'0'}</span>`;
@@ -4818,6 +4822,7 @@ const GLB=(()=>{
   if(o.glbAW&&o.glbAW.length){const w=ap.weapon,og=w&&w.mo&&RULES.OG[w.mo],aw=!!(og&&og.vset===2);o._astW=aw;o.glbAW.forEach(n=>n.setEnabled(aw));o.glbOW.forEach(n=>{if('isVisible' in n)n.isVisible=!aw;});}
   try{WPN.apply(o,ap);}catch(e){console.warn('arma',e);}   /* v2.2: arma pela raridade */
   for(const k in P_)for(const i in P_[k]){const on=+i===pick[k],ns=P_[k][i];if(k==='Shield'){const top=ns.find(n=>n.name==='Shield'+i)||ns[0];if(on)o.shieldN=top;ns.forEach(n=>{if(n===top)n.setEnabled(on);});}else ns.forEach(n=>n.setEnabled(on));}
+  try{DARK.apply(o,ap);}catch(e){console.warn('sombrio',e);}   /* v3.5 */
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
@@ -4974,12 +4979,19 @@ const capeLook=cls=>cls==='assassino'||cls==='arqueiro'?'a':cls==='mago'||cls===
 function CAPE(o,parent,ap,A){
  clearGear(o);const cp=ap.cape;if(!cp||!parent)return;
  const kind=capeLook(o.cls),arm=ap.armor,pl=arm?arm.plus:0,ael=arm?gcols(arm)[2]:'gold';
- const pal={p:['#c4302b','#f2a548'],m:['#2f6fe0','#a8d0ff'],a:['#34304a','#9a6bff']}[kind],m1=cmat(pal[0],pl),m2=cmat(pal[1],pl),s1=gmat(pal[0],pl,0,'cloth');
+ const ar0=ap.armor,dkA=ar0&&OG[ar0.mo]&&OG[ar0.mo].dk,DK0=dkA&&RULES.DKC[ar0.dc|0],CS=DK0?{torn:1,c1:'#111116',c2:DK0.c,c3:DK0.g}:null,pal=CS?[CS.c1,CS.c2]:{p:['#c4302b','#f2a548'],m:['#2f6fe0','#a8d0ff'],a:['#34304a','#9a6bff']}[kind],m1=cmat(pal[0],pl),m2=cmat(pal[1],pl),s1=gmat(pal[0],pl,0,'cloth');
  const g=new BABYLON.TransformNode('capeG',scene);g.parent=parent;o.gear=g;
  {const ch=o.glbChest;if(o.glb&&parent===o.glbTop&&ch&&ch.n&&!ch.n.isDisposed()){g.parent=ch.n;g.position.copyFrom(ch.ps);g.rotationQuaternion=ch.rq.clone();g.scaling.copyFrom(ch.sc);}}   /* v2.1.8: capa presa no peito (segue golpes, giros, morte e dança) */o.gx=[];o.gfx=[];o.gbolts=[];
  const add=(m,x,y,z,mt)=>{m.parent=g;m.position.set(x,y,z);m.material=mt;m.isPickable=false;o.gx.push(m);try{GINK_(m,.015);}catch(e){}return m;};
  CLOTH_R=A.R||null;
- if(kind==='m'){   // cachecol: volta grossa no pescoço e pontas caindo na frente e atrás
+ if(CS&&CS.torn){   /* capa rasgada: muitas colunas, cada uma com um comprimento, e fendas subindo da barra */
+  const NX=16,R=k=>{const x=Math.sin(k*91.7+3.1)*43758.5;return x-Math.floor(x);},tear=[],slit=[];
+  for(let i=0;i<=NX;i++)tear.push(i===0||i===NX?.8:.62+R(i)*.38*(i%2?1:.75));
+  for(let i=0;i<NX;i++)slit.push(i%3===1?.5+R(i+40)*.3:0);
+  const Hh=A.len*1.08,w=A.sx*2+.18;
+  mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,NX,12,m1,0,1,{fl:.26,amp:.34,tear,slit});mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,NX,1,m2,.93,1,{fl:.26,amp:.34,tear,slit});
+  for(const sx of[-1,1])add(BABYLON.MeshBuilder.CreateSphere('clasp',{diameter:.15,segments:8},scene),sx*A.sx*.62,A.sy+.02,A.bz+.1,gmat(CS.c3||pal[1],pl,0,'metal'));
+ }else if(kind==='m'){   // cachecol: volta grossa no pescoço e pontas caindo na frente e atrás
   const sc=add(BABYLON.MeshBuilder.CreateTorus('scarf',{diameter:A.sx*1.25,thickness:.16,tessellation:20},scene),0,A.sy+.06,0,s1);sc.scaling.set(1,1.5,.85);
   const strip=(x,z,len,w,amp,ph,side)=>{mkCloth(o,g,x,A.sy+.04,z,w,len,1,8,m1,0,1,{fl:.06,amp,ph,cv:0,side,noR:1});mkCloth(o,g,x,A.sy+.04,z,w,len,1,1,m2,.9,1,{fl:.06,amp,ph,cv:0,side,noR:1});};
   strip(-.12,A.bz+.04,.95,.16,.3,0);strip(.12,A.bz+.02,.75,.15,.3,1.7);strip(.16,-A.bz*.8,.6,.14,.14,3.1,1);
@@ -5181,7 +5193,21 @@ let _pt=null;function ptex(){if(_pt)return _pt;const t=new BABYLON.DynamicTextur
 const GMATS=new Map();
 function gmat(hex,plus,alpha,style){const al=alpha&&alpha<1,k=hex+'|'+plus+'|'+(alpha||1)+'|'+(style||'');let g=GMATS.get(k);if(!g){const m=new BABYLON.StandardMaterial('gm'+k,scene),c=C3.FromHexString(hex);m.diffuseColor=style&&!al?c.scale(.58):c;m.specularColor=new C3(.25,.25,.25);const base=c.scale(GLOW(plus));m.emissiveColor=base;if(al){m.alpha=alpha;m.disableLighting=true;m.emissiveColor=c;}if(style&&!al){m.diffuseTexture=PAINT.tex(style);m.__st=style;}g={m,base,plus,pulse:plus>=7&&!al};GMATS.set(k,g);}return g.m;}
 const GEARS=new Set();
-function parseAp(s){const o={};if(!s)return o;for(const t of String(s).split(';')){const a=t.split('|');if(a[0])o[a[0]]={mo:a[1]||'',plus:+a[2]||0,rar:+a[3]||0,il:+a[4]||0};}return o;}
+/* v3.5: conjunto SOMBRIO — usa as peças do conjunto Astral (6) do modelo, pintadas de preto (textura em tons de cinza × cor escura)
+   com os detalhes (frisos, cristais, visor, joias) na cor escolhida (it.dc). Arma Astral também. Materiais em cache por (material, cor). */
+const DARK=(()=>{const MC=new Map();
+ const tone=(nm,D)=>/Glow|Visor|Emblem|Gem|Crys/.test(nm)?['#000000',D.g]:/Trim|Accent|Gold/.test(nm)?[D.c,null]:/Mail|Leath|Grip|Under|AGrp|Cloth/.test(nm)?['#2a2a30',null]:/Skin|Face|Head|Hair/.test(nm)?null:['#18181d',null];
+ function mat(base,dc){const D=RULES.DKC[dc]||RULES.DKC[0],k=base.uniqueId+'|'+dc;let m=MC.get(k);if(m)return m;const t=tone(base.name||'',D);if(!t)return base;
+  m=base.clone((base.name||'m')+'_dk'+dc);m.albedoColor=C3.FromHexString(t[0]).toLinearSpace();if(t[1])m.emissiveColor=C3.FromHexString(t[1]).toLinearSpace();
+  const t0=base.albedoTexture;m.albedoTexture=null;if(t0)hatGray(t0,g=>{if(g)m.albedoTexture=g;});MC.set(k,m);return m;}
+ function paint(nodes,it){const dk=!!(it&&it.mo&&OG[it.mo]&&OG[it.mo].dk),dc=it&&it.dc|0;
+  for(const n of nodes||[])for(const m of[n,...(n.getChildMeshes?n.getChildMeshes(false):[])]){if(!m.material&&!m.__m0)continue;
+   if(dk){if(!m.__m0)m.__m0=m.material;m.material=mat(m.__m0,dc);}else if(m.__m0){m.material=m.__m0;}}}
+ function apply(o,ap){const P_=o.glbParts||{},it={Armor:ap.armor,Shield:ap.armor,Helm:ap.helmet,Boots:ap.boots};
+  for(const k in it)paint((P_[k]||{})['6'],it[k]);
+  if(o.glbAW&&o.glbAW.length)paint(o.glbAW,ap.weapon);}
+ return {apply};})();
+function parseAp(s){const o={};if(!s)return o;for(const t of String(s).split(';')){const a=t.split('|');if(a[0]){o[a[0]]={mo:a[1]||'',plus:+a[2]||0,rar:+a[3]||0,il:+a[4]||0};if(a[5]!==undefined&&a[5]!=='')o[a[0]].dc=+a[5]||0;}}return o;}
 function apLocal(){return S?parseAp(RULES.apOf(S)):{};}
 const gcols=w=>{const g=w.mo&&OG[w.mo];if(g)return [g.col,g.col2,g.el,g.ft];if(w.il&&RULES.TIERC){const t=RULES.tierOf(w.il);return [RULES.TIERC[t],RULES.TIERC2[t],'gold',''];}const c=w.rar>0?RAR[w.rar].c:'#b9c2cc';return [c,c,'gold',''];};
 function cmat(hex,plus){const k='cc|'+hex+'|'+plus;let g=GMATS.get(k);if(!g){const m=new BABYLON.StandardMaterial('cm'+k,scene),c=C3.FromHexString(hex);m.diffuseColor=c.scale(.7);m.specularColor=new C3(.12,.12,.12);m.backFaceCulling=false;m.twoSidedLighting=true;m.diffuseTexture=PAINT.tex('cloth');m.__st='cloth';const base=c.scale(Math.max(.1,GLOW(plus)));m.emissiveColor=base;g={m,base,plus,pulse:plus>=7};GMATS.set(k,g);}return g.m;}
@@ -5197,16 +5223,16 @@ let CLOTH_R=null;
 function mkCloth(o,parent,x,y,z,w,Hh,nx,ny,mt,y0,y1,opt){
  opt=opt||{};const pos=new Float32Array((nx+1)*(ny+1)*3),idx=[],uv=[];
  const ku=Math.max(.5,w/2.4*1.3),kv=Math.max(.5,Hh/2.4*1.3);for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)uv.push(i/nx*ku,(1-j/ny)*kv);
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d);}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(opt.slit&&opt.slit[i]&&(y0||0)+((y1===undefined?1:y1)-(y0||0))*(j+1)/ny>opt.slit[i])continue;const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d);}
  const m=new BABYLON.Mesh('cloth',scene),vd=new BABYLON.VertexData(),nrm=new Float32Array(pos.length);vd.positions=pos;vd.indices=idx;vd.uvs=uv;vd.normals=nrm;vd.applyToMesh(m,true);
  m.parent=parent;m.position.set(x,y,z);m.material=mt;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;
- const cl={m,pos,idx,nrm,x,y,z,R:opt.noR?null:CLOTH_R,side:opt.side||-1,w,H:Hh,nx,ny,y0:y0||0,y1:y1===undefined?1:y1,fl:opt.fl===undefined?.2:opt.fl,amp:opt.amp||.28,ph:opt.ph===undefined?Math.PI*.7:opt.ph,sp:opt.sp||1,cv:opt.cv===undefined?.08:opt.cv};
+ const cl={m,pos,idx,nrm,x,y,z,R:opt.noR?null:CLOTH_R,side:opt.side||-1,w,H:Hh,nx,ny,y0:y0||0,y1:y1===undefined?1:y1,fl:opt.fl===undefined?.2:opt.fl,amp:opt.amp||.28,ph:opt.ph===undefined?Math.PI*.7:opt.ph,sp:opt.sp||1,cv:opt.cv===undefined?.08:opt.cv,tear:opt.tear||null};
  (o.cloth=o.cloth||[]).push(cl);clothShape(cl,0,0);return cl;}
 function clothShape(cl,t,v){
  const {pos,nx,ny}=cl;let k=0;
  for(let j=0;j<=ny;j++){const f=cl.y0+(cl.y1-cl.y0)*j/ny;
   for(let i=0;i<=nx;i++){const u=nx?i/nx*2-1:0,w1=Math.sin(t*2.3*cl.sp-f*3.2+u*1.3+cl.ph),w2=Math.sin(t*3.9*cl.sp-f*5.2+u*2.1+cl.ph*1.7);
-   const px=u*cl.w/2*(1+cl.fl*f)+f*f*.05*w2*(.4+v),py=-f*cl.H;let pz=-f*(.05+Math.min(.5,v*.22))+f*f*cl.amp*(.55*w1+.25*w2)*(.3+v)+u*u*cl.cv*(1-f);
+   const px=u*cl.w/2*(1+cl.fl*f)+f*f*.05*w2*(.4+v),py=-f*cl.H*(cl.tear?1-(1-cl.tear[i])*f*f*f:1);let pz=-f*(.05+Math.min(.5,v*.22))+f*f*cl.amp*(.55*w1+.25*w2)*(.3+v)+u*u*cl.cv*(1-f);
    if(cl.R){const r=cl.R(cl.y+py)+.045;if(r>.06){const xw=cl.x+px,lim=Math.sqrt(Math.max(0,r*r-xw*xw));let zw=cl.z+pz;if(cl.side<0){if(zw>-lim)zw=-lim;}else if(zw<lim)zw=lim;pz=zw-cl.z;}}
    pos[k++]=px;pos[k++]=py;pos[k++]=pz;}}
  BABYLON.VertexData.ComputeNormals(pos,cl.idx,cl.nrm);cl.m.updateVerticesData(BABYLON.VertexBuffer.PositionKind,pos,false,false);cl.m.updateVerticesData(BABYLON.VertexBuffer.NormalKind,cl.nrm,false,false);}
@@ -7526,7 +7552,7 @@ $('invSell').addEventListener('click',e=>{const b=e.target.closest('[data-sellac
 function renderInv(){
  for(const i of [...SELL])if(!S.inv[i])SELL.delete(i);
  if(INVTAB*IPG>=S.inv.length)INVTAB=0;$('invTabs').innerHTML=tabsHtml(S.inv,IPG,INVTAB,'data-itab','Aba');
- $('invGrid').innerHTML=S.inv.map((it,i)=>(i<INVTAB*IPG||i>=(INVTAB+1)*IPG)?'':`<div class="slot${SELL.has(i)||BRK.has('i'+i)?' sel':''}" data-inv="${i}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.n>1?`<span class="cnt">${it.n}</span>`:'')+(it.plus?`<span class="pl">+${it.plus}</span>`:'')+(it.sl?`<span class="sl">${Array.from({length:it.sl},(_,i)=>it.gm&&it.gm[i]?'◆':'◇').join('')}</span>`:''):''}</div>`).join('')+Object.entries(S.tix||{}).filter(([k,v])=>v>0).map(([k,v])=>{const dg=DUNGEONS.find(x=>x.id===k);return `<div class="slot" data-tix="${k}" title="Ingresso: ${dg?dg.name:k} — é consumido ao entrar" style="border-color:#d4a62a">🎟️<span class="cnt">${v}</span></div>`;}).join('');
+ $('invGrid').innerHTML=S.inv.map((it,i)=>(i<INVTAB*IPG||i>=(INVTAB+1)*IPG)?'':`<div class="slot${SELL.has(i)||BRK.has('i'+i)?' sel':''}${DYE&&(DYE.i===i||RULES.isDk(it))?' dyeok':''}" data-inv="${i}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.n>1?`<span class="cnt">${it.n}</span>`:'')+(it.plus?`<span class="pl">+${it.plus}</span>`:'')+(it.sl?`<span class="sl">${Array.from({length:it.sl},(_,i)=>it.gm&&it.gm[i]?'◆':'◇').join('')}</span>`:''):''}</div>`).join('')+Object.entries(S.tix||{}).filter(([k,v])=>v>0).map(([k,v])=>{const dg=DUNGEONS.find(x=>x.id===k);return `<div class="slot" data-tix="${k}" title="Ingresso: ${dg?dg.name:k} — é consumido ao entrar" style="border-color:#d4a62a">🎟️<span class="cnt">${v}</span></div>`;}).join('');
  $('invGold').textContent='💰 '+(S.gm?'∞':fmt(S.gold))+'  💎 '+fmt(S.dia||0);updInvSell();updInvBrk();
 }
 $('invGrid').addEventListener('click',e=>{const s=e.target.closest('[data-inv]');if(!s)return;if((e.ctrlKey||e.metaKey)&&splitAsk(+s.dataset.inv,e))return;if(sellMode()){toggleSel(+s.dataset.inv);return;}if(brkMode()){brkToggle('i'+s.dataset.inv);return;}if(e.shiftKey){dropItem(+s.dataset.inv);return;}useItem(+s.dataset.inv);});
@@ -7546,8 +7572,17 @@ function dropItem(i){
  if(it.k==='eq'&&(it.rar>=2||it.plus>0)&&!confirm('Derrubar "'+nm(it)+'" no chão? Ele some em 30 segundos.'))return;
  $('tip').style.display='none';ACT({t:'dropi',i});
 }
+/* v3.5: Tinta do conjunto Sombrio — clique na tinta e depois no item (mochila ou equipado) */
+let DYE=null;
+function dyeSet(v){DYE=v;document.body.classList.toggle('dyeing',!!v);let b=$('dyeBar');if(v&&!b){b=document.createElement('div');b.id='dyeBar';document.body.appendChild(b);b.addEventListener('click',()=>dyeSet(null));}
+ if(b){b.hidden=!v;if(v){const D=RULES.DKC[MATS[v.id].dye];b.innerHTML=`🎨 <b style="color:${D.g}">${MATS[v.id].n}</b>: clique no item Sombrio (mochila ou equipado) • <u>cancelar</u>`;}}
+ try{renderInv();if($('win-char')&&!$('win-char').hidden)renderChar();}catch(e){}}
+function dyeTarget(ref,it){if(!DYE)return false;const d=DYE;dyeSet(null);if(!it)return true;if(!RULES.isDk(it)){toast('A tinta só funciona nos itens do conjunto Sombrio');return true;}ACT({t:'dye',i:d.i,ref});return true;}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&DYE)dyeSet(null);});
 function useItem(i){
  const it=S.inv[i];if(!it||P.dead)return;
+ if(DYE){if(i===DYE.i){dyeSet(null);return;}dyeTarget('inv:'+i,it);return;}
+ if(it.k==='mat'&&MATS[it.id]&&MATS[it.id].dye!=null){dyeSet({i,id:it.id});toast('🎨 Agora clique no item Sombrio que quer pintar');return;}
  if(it.k==='pot'){usePot(it.id.startsWith('hp')?'hp':'mp');return;}
  if(it.k==='pet'){ACT({t:'peteq',i});return;}
  if(it.k==='fz'){ACT({t:'fzeq',i});return;}
@@ -7561,7 +7596,7 @@ function useItem(i){
 }
 function renderChar(){
  const d=D(),C=CLASSES[S.cls];
- let h='<div id="eqGrid">'+(()=>{const r1=['helmet','weapon','armor','boots'];r1.push('cape');while(r1.length<6)r1.push(null);return r1.concat(['ring','ring2','bracelet','bracelet2','earring','earring2']);})().map(s=>{if(!s)return '<div></div>';const it=S.eq[s];return `<div class="eqs"><div class="slot" data-eq="${s}" data-unequip="${s}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''):`<span style="opacity:.3">${SLOT_ICON[s]}</span>`}</div><small>${SLOTS[RULES.keyBase(s)]}${s.endsWith('2')?' 2':''}</small></div>`;}).join('')+'</div>';
+ let h='<div id="eqGrid">'+(()=>{const r1=['helmet','weapon','armor','boots'];r1.push('cape');while(r1.length<6)r1.push(null);return r1.concat(['ring','ring2','bracelet','bracelet2','earring','earring2']);})().map(s=>{if(!s)return '<div></div>';const it=S.eq[s];return `<div class="eqs"><div class="slot${DYE&&RULES.isDk(it)?' dyeok':''}" data-eq="${s}" data-unequip="${s}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''):`<span style="opacity:.3">${SLOT_ICON[s]}</span>`}</div><small>${SLOTS[RULES.keyBase(s)]}${s.endsWith('2')?' 2':''}</small></div>`;}).join('')+'</div>';
  h+=`<div class="stat"><span>${C.i} ${C.n}</span><b>Nível ${S.level}</b></div>`;
  if(S.pts>0)h+=`<div class="stat"><span class="ok">Pontos disponíveis</span><b class="ok">${S.pts}</b></div>`;
  for(const k of['str','agi','int','vit'])h+=`<div class="stat"><span>${STN[k]}${C.main===k?' ⭐':''}</span><span><b>${d[k]}</b>${S.pts>0?`<button data-stat="${k}">+</button>`:''}</span></div>`;
@@ -7611,7 +7646,7 @@ function renderChar(){
 }
 $('win-char').addEventListener('click',e=>{
  const st=e.target.closest('[data-stat]');if(st&&S.pts>0){ACT({t:'stat',k:st.dataset.stat});return;}
- const u=e.target.closest('[data-unequip]');if(u){if(!S.eq[u.dataset.unequip])return;ACT({t:'unequip',slot:u.dataset.unequip});}
+ const u=e.target.closest('[data-unequip]');if(u){if(DYE){dyeTarget('eq:'+u.dataset.unequip,S.eq[u.dataset.unequip]);return;}if(!S.eq[u.dataset.unequip])return;ACT({t:'unequip',slot:u.dataset.unequip});}
 });
 function rwText(rw){return `${rw.xp} XP • ${rw.gold} 💰`+(rw.pot?' • 🧪×'+rw.pot.hp:'')+(rw.sp?' • ⭐'+rw.sp+' pt hab.':'')+(rw.eq?` • ${RAR[rw.eq.rar].n} ${SLOTS[rw.eq.slot]} Nv${rw.eq.ilvl}`:'');}
 const npcQuests=id=>QUESTS.filter(q=>q.npc===id&&q.main).concat(QUESTS.filter(q=>q.npc===id&&!q.main));
@@ -8136,6 +8171,10 @@ function renderDialog(){
    h+='<p class="muted">Gemas que só entram nas <b>ASAS</b> (até 10 engastes com o Extensor de Slot). Mesmas opções das gemas de ARMA, com <b>metade do valor</b>. Engaste na aba 💎 Engastar.</p>';
    {let last='';h+=(SHOPS[n.shop||'aurora']||[]).filter(o=>o.wg).map(o=>{const c=o.c(S);let sec='';if(o.sec&&o.sec!==last){last=o.sec;sec=`<div class="secH">${o.sec}</div>`;}const g=GEMD[o.scr],gc=GRADES[g.g].c;
     return sec+`<div class="row2"><div class="ri" style="border-color:${gc}">${gemSvg(o.scr)}</div><div class="rt"><b style="color:${gc}">${o.n}</b><small>${o.d}</small></div><div class="rb"><div class="${S.gm||S.gold>=c?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(c)}</div><button data-act="buy" data-id="${o.id}" ${S.gm||S.gold>=c?'':'disabled'}>Comprar</button></div></div>`;}).join('');}
+ }else if(dlg.tab==='tintas'){   /* v3.5: Tintas do conjunto Sombrio */
+   h+=`<p class="muted">Os itens do <b>conjunto Sombrio</b> (caem nas Terras Mortas e nos calabouços de lá) são pretos com detalhes coloridos. A cor vem sorteada no drop; para trocar, compre a tinta, clique nela na mochila e depois no item (mochila ou equipado). Só funciona no conjunto Sombrio.</p><div class="dsec">🎨 Tintas</div>`;
+   h+=RULES.DKC.map((D,i)=>{const id='tinta'+i,have=S.inv.reduce((a,x)=>a+(x&&x.k==='mat'&&x.id===id?x.n:0),0),ok=S.gm||S.gold>=RULES.DYE_PRICE;
+    return `<div class="row2"><div class="ri" style="border-color:${D.g}">🎨</div><div class="rt"><b style="color:${D.g}">${D.t}</b><small>Detalhes ${D.p} • você tem: ${have}</small></div><div class="rb"><div class="${ok?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(RULES.DYE_PRICE)}</div><button data-act="buydye" data-id="${i}" ${ok?'':'disabled'}>Comprar</button></div></div>`;}).join('');
  }else if(dlg.tab==='asas'){   /* v3.4: Vendedora de Asas */
    const Q=RULES.wbq(),bk=S.wbk||{},got=Q.filter(k=>bk[k]).length,ok=S.gm||got>=Q.length;
    h+=`<div class="dsec">📜 Caçador de Lendas (${got}/${Q.length})</div><p class="muted">Derrote todos os chefes de spot do mundo (os das Terras Mortas não contam) para liberar a compra das asas.${S.gm?' <b>GM: liberado.</b>':''}</p><div class="ing" style="flex-wrap:wrap">`+Q.map(k=>`<span class="${bk[k]?'ok':'no'}">${bk[k]?'✅':'⬜'} ${esc(MT[k].n)} (Nv ${MT[k].lv[0]})</span>`).join(' ')+'</div>';
@@ -8232,6 +8271,7 @@ $('dialog').addEventListener('click',e=>{
  if(a==='evclaim'){ACT({t:'evclaim',npc,lv:+id});return;}
  if(a==='up'){ACT({t:'up',npc,ref:id});return;}
  if(a==='buy'){ACT({t:'buy',npc,id});return;}
+ if(a==='buydye'){ACT({t:'buydye',npc,id:+id});return;}   /* v3.5 */
  if(a==='buywg'){ACT({t:'buywg',npc,id});return;}if(a==='wghide'){ACT({t:'wghide'});return;}if(a==='wgun'){ACT({t:'wgun'});return;}   /* v3.4: asas */
   if(a==='gsel'){dlg.gsel=id;dlg.gsi=0;dlg.rep=null;return renderDialog();}
   if(a==='gslot'){dlg.gsi=+id;dlg.rep=null;return renderDialog();}
