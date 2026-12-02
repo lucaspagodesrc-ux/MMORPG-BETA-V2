@@ -6328,7 +6328,8 @@ $('win-friends').addEventListener('click',e=>{
 $('win-friends').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='fInp'){const v=e.target.value.trim();if(v)addFriend(v);e.target.value='';}});
 $('win-gm').addEventListener('click',e=>{const b=e.target.closest('[data-gmb]');if(b&&NET.room&&S&&S.gm)NET.room.send('gmbuff',{mode:b.dataset.gmb,r:30});const bt=e.target.closest('[data-bot]');if(bt&&bt.dataset.bot==='all'&&!confirm('Retirar TODOS os bots do servidor (de todos os GMs)?'))return;if(bt&&bt.dataset.bot==='allon'&&!confirm('Lançar os bots de TODOS os GMs desta conta (10 de cada, até 70)? Todos entram juntos.'))return;if(bt&&NET.room&&S&&S.gm){NET.room.send('bot',{op:bt.dataset.bot});$('botSt').textContent=bt.dataset.bot==='on'||bt.dataset.bot==='allon'?'Chamando os bots...':'Retirando...';}});
 /* v2.5.2: barra da XP técnica (abaixo da XP) */
-function txHud(){const f=$('txFill'),t=$('txText');if(!f||!S)return;const v=Math.max(0,Math.min(100,S.txp||0));f.style.width=v+'%';t.textContent=((window.I18N&&I18N.lang==='en')?'Technique XP ':'XP técnica ')+v.toLocaleString((window.I18N&&I18N.lang==='en')?'en-US':'pt-BR',{maximumFractionDigits:2})+'%';}   /* v3.3.0: 2 casas (cada golpe soma 0,06%) */
+function txHud(){const f=$('txFill'),t=$('txText');if(!f||!S)return;
+ if(RULES.skNeed(S)<=0){f.style.width='100%';t.textContent=(window.I18N&&I18N.lang==='en')?'Technique XP: all skills maxed':'XP técnica: habilidades no máximo';return;}   /* v3.3.1 */const v=Math.max(0,Math.min(100,S.txp||0));f.style.width=v+'%';t.textContent=((window.I18N&&I18N.lang==='en')?'Technique XP ':'XP técnica ')+v.toLocaleString((window.I18N&&I18N.lang==='en')?'en-US':'pt-BR',{maximumFractionDigits:2})+'%';}   /* v3.3.0: 2 casas (cada golpe soma 0,06%) */
 /* v2.5.0: situação dos bots deste GM */
 const BOTS_ST={t:0,d:null};
 /* v2.6.3: GM — quem está online (bots marcados) */

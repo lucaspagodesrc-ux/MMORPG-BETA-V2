@@ -1826,6 +1826,8 @@ const luckOf = (c, boost) => c.cls === 'pierrot' ? Math.round(stats(c).luck * (1
 /** Pierrot: sorte extra no drop de CHEFE ou BAÚ quando o golpe final foi dele, com uma habilidade (ou com um clone). Soma com o Truque da Sorte. */
 const FINISH_LUCK = .5;
 /** Há alguma habilidade que o jogador pode melhorar agora? (usado para mostrar o aviso de pontos) */
+/** v3.3.1: pontos que ainda faltam para deixar TODAS as habilidades da classe no máximo (descontando os pontos guardados). <= 0: a XP técnica não serve mais */
+const skNeed = c => { const L = (CLASSES[c.cls] || { skills: [] }).skills; let n = 0; for (let i = 0; i < L.length; i++) for (let r = (c.sk && c.sk[i]) || 0; r < MAXRANK; r++) n += skCost(r); return n - (c.sp || 0); };
 const canSkillUp = c => CLASSES[c.cls].skills.some((s, i) => c.level >= s.lv && (c.sk[i] || 0) < MAXRANK && c.sp >= skCost(c.sk[i] || 0));
 
 /** Valores de uma habilidade conforme o rank. */
@@ -2824,7 +2826,7 @@ const animMs = (cls, i) => { const s = CLASSES[cls] && CLASSES[cls].skills[i]; r
 /* v3.2.4: id dos monstros de calabouço = DG_ID0 + inst*200 + slot. Antes era só inst*200+slot e batia com o id dos monstros do mundo
    (que passam de 1.500): o servidor e o cliente confundiam os dois (dano sumia, monstro do mundo deixava de apanhar). */
 const DG_ID0 = 1000000;
-Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG });
+Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
 Object.assign(R, { SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;

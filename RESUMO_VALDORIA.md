@@ -474,3 +474,27 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 ## 59. XP técnica 0,06% por golpe (v3.3.0)
 - `R.TXP_HIT = 0.06`: cada golpe de habilidade em monstro ou fantoche soma 0,06% (antes 0,2%). Agora são ~1.667 golpes por ponto de habilidade.
 - A barra de XP técnica mostra 2 casas decimais. Textos de ajuda (pt/en) atualizados.
+
+## 60. Alterações feitas pelo dono direto no GitHub (29/11 a 02/12) e barra de XP técnica (v3.3.1)
+- Feito por ele (33 commits, conferidos: sintaxe ok, servidor sobe, 70 bots com ciclo de ~6–8 ms, sem erros, escorpião novo aparece):
+  - `MAX_LEVEL` 250.
+  - 10 missões de endgame da Vila da Maré (Nv 200–220, Iara e Joca).
+  - Fúria do Bárbaro: 15 s, recarga de 120 s, +800% de dano (`dmg:8`, `bcap:{dmg:30}` — teto próprio por habilidade em `skStat0`).
+  - `GCAP` ampE/ampM de 45 para 200.
+  - Loja da Nevasca com preços ×10.
+  - Montarias +30/+45/+60%.
+  - Assassino com dano base ×0,8 em `stats`.
+  - PvP `cm`: guerreiro 0,7, arqueiro 0,52, mago 0,62, assassino 0,6.
+  - `MON_SZ`: 12 monstros maiores (×1,5; bárbaro e sacerdotisa ×2,25).
+  - Escorpião Gigante novo (`c_escorpiao.glb`, sem esqueleto, animado por código em `CR.proc`).
+  - Painel de missões minimizável. A janela do NPC mantém a rolagem.
+  - Baú com 2,3 m.
+  - Bots:
+    - anti-vai-e-vem nos spots (`ALL`, `free`, `fallbackZone`, `stayUntil`);
+    - verba de A* (40 ms/s) e pulo de tick com lag acima de 250 ms;
+    - vendem tudo na loja (sem leilão);
+    - revidam quem bate neles fora do PvP;
+    - chave `BOTS_OFF`.
+- v3.3.1 (meu): `R.skNeed(c)` = pontos que faltam para todas as habilidades no máximo, menos os guardados.
+  - Com ≤ 0, o servidor não soma mais XP técnica.
+  - A barra mostra "XP técnica: habilidades no máximo" cheia.

@@ -418,7 +418,8 @@ export class WorldRoom extends Room<WorldState> {
   }
   /** v2.5.2: XP técnica — cada golpe de habilidade em monstro ou fantoche soma R.TXP_HIT %; a cada 100% ganha 1 ponto de habilidade */
   private techXp(s: Sess) {
-    const c = s.c; c.txp = Math.round(((c.txp || 0) + R.TXP_HIT) * 100) / 100; s.dirty = true;
+    const c = s.c; if (R.skNeed(c) <= 0) return;   /* v3.3.1: todas as habilidades no máximo (ou pontos guardados suficientes): a barra não enche mais */
+    c.txp = Math.round(((c.txp || 0) + R.TXP_HIT) * 100) / 100; s.dirty = true;
     if (c.txp >= 100) {
       const n = Math.floor(c.txp / 100); c.txp = Math.round((c.txp - n * 100) * 100) / 100; c.sp = (c.sp || 0) + n;
       this.sync(s); this.res(s, [{ toast: "🎓 XP técnica completa: +" + n + " ponto de habilidade!" }, { log: '<span style="color:#c9a8ff">🎓 <b>XP técnica</b> completa — você ganhou <b>+' + n + ' ponto de habilidade</b> (tecla K).</span>' }, { sfx: "levelUp" }]);
