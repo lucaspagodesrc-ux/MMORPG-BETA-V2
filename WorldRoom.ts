@@ -1,4 +1,5 @@
 import { bagExp, bagApply } from "./bag";
+import { Hunt } from "./hunt";
 import { Room, Client, ServerError } from "colyseus";
 import { WorldState, Player } from "./schema";
 import { auctionMsg, auctionSweep } from "./auction";
@@ -363,7 +364,7 @@ export class WorldRoom extends Room<WorldState> {
     }
     const buffs = { dmg: this.buff(s, "dmg"), defdmg: this.buff(s, "defdmg"), crit: this.buff(s, "crit"), combo: this.buff(s, "combo"), flat: this.buff(s, "flat") };
     const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)) * (Date.now() < ((sim as any).ddUntil || 0) ? 1 - ((sim as any).ddV || 0) : 1), hp: sim.m.hp, maxHp: sim.m.maxHp });
-    const hp0 = sim.m.hp;
+    const hp0 = sim.m.hp; (sim as any).lastSid = sid;
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
     const died = this.sim.damage(sid, sim, r.dmg, o.slow || 0);
     this.broadcast("dmg", { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });
@@ -406,7 +407,7 @@ export class WorldRoom extends Room<WorldState> {
     if ((sim as any).pv) return this.pvp.dot(s, sim as any, dmg, slow);
     if (s.pv && s.pv.mode === "duel") return;
     if (!sim.m.alive || sim.immune || (sim.inst && this.dg.dormant(sim))) return; const sid = s.client.sessionId;
-    const hp0 = sim.m.hp;
+    const hp0 = sim.m.hp; (sim as any).lastSid = sid;
     const died = this.sim.damage(sid, sim, dmg, slow);
     this.broadcast("dmg", { id: sim.m.id, d: dmg, c: 0, by: sid });
     this.hitXp(s, sim, Math.min(dmg, hp0), { dot: true });
@@ -470,6 +471,7 @@ export class WorldRoom extends Room<WorldState> {
     if (sim.T.dummy) return;                                    // espantalho de treino: sem XP, drop ou missão
     if (sim.T.wb) { this.wb.killed(sim); return; }              // chefe de mundo: ranking, prêmios por correio, relíquias
     const T = sim.T, mlvl = sim.m.lvl, mx = sim.m.x, mz = sim.m.z;
+    if ((T as any).hunt) { this.hunt.open(this.sess.get((sim as any).lastSid), sim); return; }   // v3.8.0: Caça aos Baús
     if (T.chest) { this.dg.onKill(sim); return; }          // baú de dungeon: o prêmio é entregue pela instância
     let total = 0; sim.contrib.forEach((v) => (total += v));
     sim.contrib.forEach((dmg, sid) => {
@@ -800,11 +802,13 @@ export class WorldRoom extends Room<WorldState> {
 
   /* ---------- mensagens ---------- */
   private maintT?: NodeJS.Timeout;
+  hunt!: Hunt;
   onCreate() {
     this.autoDispose = false;   // v1.74: o mundo não é recriado quando o último jogador sai (senão chefes como o Dragão Rubro renasciam na hora)
     this.setState(new WorldState());
     // a cada minuto: anúncios vencidos do leilão voltam por correio; limpa cartas velhas
-    this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); }, 60_000); auctionSweep(this);
+    this.hunt = new Hunt(this); setTimeout(() => this.hunt.tick(), 3000);   // primeira leva logo depois de criar os monstros
+    this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); this.hunt.tick(); }, 60_000); auctionSweep(this);
     this.setPatchRate(50);
     this.sim = new MonsterSim(this.state, {
       hit: (sid, dmg, mid) => this.sess.get(sid)?.client.send("mhit", { raw: dmg, id: mid }),
@@ -933,6 +937,7 @@ export class WorldRoom extends Room<WorldState> {
       if (s.pv && s.pv.mode === "war") { if (Date.now() - (s.pv.at || 0) < 10_000) { this.sysTo(s, "Você está em combate com outro jogador: espere alguns segundos para retornar."); return; } }
       else if (s.pv && s.pv.mode) { this.sysTo(s, "O retorno não funciona durante um duelo ou na Arena PK."); return; }
       if (p.inst) { this.sysTo(s, "O retorno não funciona dentro da dungeon. Use o portal de saída."); return; }
+      if (Date.now() < ((s as any).noRecallUntil || 0)) { this.sysTo(s, "🧰 Maldição do baú: você não pode voltar para a cidade agora."); return; }
       const now = Date.now();
       if (now - s.lastRecall < 10_000) return;
       s.lastRecall = now;

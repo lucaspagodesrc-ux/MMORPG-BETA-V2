@@ -2428,7 +2428,7 @@ const dayKey = t => Math.floor((t - RESET_UTC_MS) / 86400e3);
 const weekKey = t => Math.floor((dayKey(t) + 3) / 7);                  // a semana começa na segunda-feira, 04:00
 const dayEnd = t => (dayKey(t) + 1) * 86400e3 + RESET_UTC_MS;
 const weekEnd = t => ((weekKey(t) + 1) * 7 - 3) * 86400e3 + RESET_UTC_MS;
-const REGN = { 0: 'as Planícies de Aurora', 300: 'Solara', '-300': 'Nevasca', '-600': 'Vulcânia', '-900': 'a Cidade das Máquinas', 1200: 'o Litoral da Maré' };
+const REGN = { 1500: 'as Terras Mortas', 0: 'as Planícies de Aurora', 300: 'Solara', '-300': 'Nevasca', '-600': 'Vulcânia', '-900': 'a Cidade das Máquinas', 1200: 'o Litoral da Maré' };
 const regOf = (x, z) => WORLD.regAt(x, z || 0);   // v3.0.0: região pelo lugar no mapa (x e z)
 const bandReg = L => (L < 50 ? 0 : L < 75 ? 300 : L < 100 ? -300 : L < 170 ? -600 : 1200);   // v3.0.4: 170+ patrulha a praia
 const dwGold = L => Math.round((4000 + L * L * 45) / 100) * 100;      // ouro-base por nível (nível 100 ≈ 454 mil)
@@ -2710,7 +2710,7 @@ function cleanItem(it) {
     if (gm.some(Boolean)) it.gm = gm; else delete it.gm; }
   if (!(typeof it.mo === 'string' && OG[it.mo])) delete it.mo;
   dkFix(it);   // v3.5: Sombrio
-  if (it.bd) { it.bd = 1; it.exp = EVT.end; } else { delete it.bd; delete it.exp; }   // item de evento: vinculado + validade
+  if (it.bd) { it.bd = 1; if (!(Number.isFinite(it.bx) && it.bx > 0)) delete it.bx; it.exp = it.bx || EVT.end; } else { delete it.bd; delete it.exp; delete it.bx; }   // item de evento: vinculado + validade (v3.8.0: bx = validade própria, ex.: 7 dias da Caça aos Baús)
   if (typeof it.name !== 'string') it.name = SLOTS[it.slot];
   it.name = it.name.slice(0, 60);
   if (it.slot === 'weapon' && !CLASSES[it.cls]) return null;
@@ -2805,11 +2805,31 @@ function evtPack(cls, L) {
 }
 /** Fim do evento: os itens vinculados vencem (somem da mochila e do equipamento). Devolve quantos sumiram. */
 function purgeExp(c) {
-  if (Date.now() <= EVT.end) return 0; let n = 0;
-  for (const k in c.eq) if (c.eq[k] && c.eq[k].bd) { c.eq[k] = null; n++; }
-  if (Array.isArray(c.inv)) for (let i = 0; i < c.inv.length; i++) if (c.inv[i] && c.inv[i].bd) { c.inv[i] = null; n++; }
+  const now = Date.now(), gone = it => it && it.bd && now > (it.bx || EVT.end); let n = 0;   // v3.8.0: cada item vence na própria data
+  for (const k in c.eq) if (gone(c.eq[k])) { c.eq[k] = null; n++; }
+  if (Array.isArray(c.inv)) for (let i = 0; i < c.inv.length; i++) if (gone(c.inv[i])) { c.inv[i] = null; n++; }
   return n;
 }
+/* ====================== v3.8.0: CAÇA AOS BAÚS ======================
+   A cada 2 horas (horas pares de Brasília) aparecem 6 baús no mapa antigo e 6 nas Terras Mortas, em lugares aleatórios.
+   Baú do Tesouro (dourado): 5, 10 ou 20 milhões de ouro, ou 1 peça Sombria da classe com os melhores atributos e 3 gemas (vinculada, 7 dias).
+   Baú Amaldiçoado (roxo, quase igual): uma punição. Os dois têm o mesmo nome — só a cor entrega. */
+const HUNT = { every: 2 * 36e5, n: 6, pBad: .4, id0: 2000000, days: 7,
+  gold: [[5e6, 45], [1e7, 30], [2e7, 15]], itemW: 10,
+  pun: [{ k: 1, n: 'Golpe Amaldiçoado', d: 'Perde 80% da vida atual e fica 1 minuto sem poder usar poções de vida.', nohp: 60 },
+        { k: 2, n: 'Veneno do Baú', d: 'Leva 250 de dano por segundo durante 20 segundos e não pode usar poções de vida nesse tempo.', dot: 250, sec: 20, nohp: 20 },
+        { k: 3, n: 'Correntes do Baú', d: 'Por 30 segundos: sem montaria, sem voltar para a cidade (B) e andando devagar.', lock: 30 }] };
+MT.hunt_ok = Object.assign({}, MT.dg_chest, { n: 'Baú Misterioso', dg: false, hunt: 1, tint: '#ffd24a' });
+MT.hunt_bad = Object.assign({}, MT.dg_chest, { n: 'Baú Misterioso', dg: false, hunt: 2, tint: '#8a3aff' });
+const HUNT_GEMS = { weapon: ['w_cdmg', 'w_cdmg', 'w_cdmg'], ring: ['w_cdmg', 'w_cdmg', 'w_crit'], earring: ['a_cmax', 'a_cmax', 'a_hp'] };
+/** peça Sombria da classe no nível do personagem, melhores atributos e 3 gemas — vinculada, vence em 7 dias */
+function huntItem(cls, lvl) {
+  const sl = pick(['weapon', 'armor', 'helmet', 'boots', 'ring', 'bracelet', 'earring']), amp = schoolOf(cls) === 'M' ? 'a_ampm' : 'a_ampe';
+  const it = shadowBest(sl, cls, Math.max(1, Math.min(MAX_LEVEL, lvl)), Math.floor(Math.random() * DKC.length));
+  it.sl = 3; it.gm = (HUNT_GEMS[sl] || [amp, amp, amp]).slice(); it.bd = 1; it.bx = Date.now() + HUNT.days * 864e5; it.name = '⏳ ' + it.name;
+  return cleanItem(it) || it;
+}
+function huntRoll() { const W = HUNT.gold.reduce((a, g) => a + g[1], 0) + HUNT.itemW; let r = Math.random() * W; for (const g of HUNT.gold) { if (r < g[1]) return { gold: g[0] }; r -= g[1]; } return { item: 1 }; }
 /* ====================== AÇÕES DE ECONOMIA ======================
    sess = { c: personagem, stash: baú da conta }; m = ação {t, ...}; ctx = { near(npc)->bool, now }.
    Devolve { ok, out:[{toast|log|sfx|lvl|heal}], spawn:[{item,life}] } e altera sess diretamente.
@@ -2925,6 +2945,7 @@ function act(sess, m, ctx) {
   if (t === 'pot') {
     const kind = m.kind; if (!POTS[kind]) return fail(); const now = (ctx && ctx.now) || 0;
     if (now && sess.potAt && now < sess.potAt + ((ctx && ctx.potCd) || 2500)) return fail();
+    if (kind[0] === 'h' && sess.noHpUntil && Date.now() < sess.noHpUntil) return fail('🧰 Maldição do baú: você não pode usar poções de vida agora.');   // v3.8.0
     const idx = c.inv.findIndex(s => s && s.k === 'pot' && s.id === kind); if (idx < 0) return fail('Sem ' + POTS[kind].n);
     const s = c.inv[idx]; s.n--; if (s.n <= 0) c.inv[idx] = null; if (now) sess.potAt = now; out.push({ heal: kind }); DW('pot'); return done();
   }
@@ -3331,7 +3352,7 @@ for (const n of NPCS) if (n.tabs.includes('aprimorar') && !n.tabs.includes('tint
 Object.assign(R, { DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
 Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
 Object.assign(R, { LKX, lkNew, lkMax });
-Object.assign(R, { WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).

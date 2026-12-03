@@ -70,6 +70,13 @@ export class MonsterSim {
     this.list.push(s); this.byId.set(m.id, s); this.mons.set(String(m.id), m);
     return s;
   }
+  /** v3.8.0: baú da Caça aos Baús no mapa (id próprio, nunca renasce) */
+  addHunt(type: string, x: number, z: number, id: number): Sim {
+    const s = this.addDynamic(type, x, z, 0, 0); this.removeOne(s);
+    s.m.id = id; s.m.inst = 0; (s as any).noResp = true; s.m.alive = true;
+    this.list.push(s); this.byId.set(id, s); this.mons.set(String(id), s.m);
+    return s;
+  }
   /** Chamado quando o baú aparece (chefe morreu). */
   reveal(s: Sim) { s.m.hp = s.m.maxHp; s.m.alive = true; s.contrib.clear(); s.xpp?.clear(); }
   /** v2.5.4: tira um monstro (morto) da lista para a dungeon reaproveitar o slot */
