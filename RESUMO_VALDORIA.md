@@ -567,3 +567,22 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v3.6.7 — Bosque em Chamas / Terras Mortas andável:** cada árvore, pedra e lápide bloqueava uma célula inteira de 2 m do grid (`WORLD.G`), criando paredes invisíveis por toda a floresta. Obstáculos pequenos (≤4 células isoladas, fora de lava/mar) foram liberados: 2.248 células em todo o mapa novo (`scratchpad/um/unblock.py`). Muros, cercas, rios, lago e lava continuam bloqueando. A zona de Caveiras Piromantes em (−302, −730) ficava numa ilha sem acesso (cercada pelo lago) e foi movida para (−246, −712).
 - **v3.6.8 — Abas temporárias (mochila e baú):** toda conta ganha +2 abas de 24 espaços na mochila (48 → 96) e no baú (80 → 128, abas ⏳ de 24) por 7 dias. `accounts.xbag` (bigint) = fim do prazo; fica nulo até a primeira entrada (`bagExp` em `bag.ts`, chamado no `/account` e no `onAuth`), então contas novas e quem já jogava ganham a partir da primeira entrada depois da atualização, uma vez só. Ao vencer (`bagApply`/`R.bagFit`, também no `bagSweep` a cada 60 s com o jogador online), os itens das abas extras vão para os espaços livres normais e o que não couber vai para o correio (cartas de até 10 itens). Cliente: `pgs`/`inPg`/`tabsHtml` com abas ⏳ e o tempo restante. `chunks`/`proto` (itemutil) agora mantêm mascotes inteiros e campos extras das pilhas.
 - **v3.6.9 — Esconder fantasia:** `c.fzh` (igual a asas `c.wgh` e capacete `c.hh`): a fantasia continua vestida, mas `apOf` não manda `fz|` e todos veem o equipamento (e a capa). Ação `fzhide`; botão "🎭 Esconder fantasia" nas Opções (⚙️) e botão Esconder/Mostrar na janela de fantasias, ao lado de Tirar. Textos em EN no lang_en.js.
+
+## 65. v3.7.0 — Habilidades novas, buffs de grupo e debuffs
+
+- **+2 habilidades de dano por classe** (no estilo das duas últimas de cada classe do Cabal), níveis 30 e 35:
+  - Guerreiro: Lâmina do Dragão (onda em linha 11 m) • Cataclismo (3 impactos em área + atordoar 0,8s).
+  - Arqueiro: Chuva Celestial (5 rajadas no alvo) • Disparo do Cometa (flecha perfurante 16 m).
+  - Mago: Julgamento Trovejante (4 raios + atordoar curto) • Supernova (explosão enorme após 1,2s + lentidão).
+  - Assassino: Tempestade de Lâminas (5 giros, COMBO) • Corte Fantasma (corte em linha 9 m, COMBO).
+  - Cavaleiro: Queda da Fortaleza (área no alvo, DEFESA) • Onda do Bastião (onda em linha, DEFESA).
+  - Tanque: Martelo do Titã (2 impactos + atordoar 1,5s) • Avalanche de Correntes (linha + atordoar 1,2s).
+  - Pierrot: Grande Final (4 explosões em volta) • Chuva de Facas (5 chuvas no alvo).
+- **Buffs de grupo** (tipo `pbuff`: você + grupo até ~20 m, nunca em duelo; aliados recebem `abuff` com `heal`):
+  - Arqueiro: Bênção da Natureza (+1000 vida, Nv 18) e Olho do Falcão (+20% evasão, +5% crítico, +20% ataque por 20s, Nv 22).
+  - Mago: Poder Arcano (+20% ataque e +1000 vida máxima por 60s, Nv 20; chave `hpf`, somada em `D()` no cliente).
+  - Cavaleiro: Muralha Sagrada (-25% dano recebido por 30s, Nv 18). A Égide do Guardião (Nv 30) já dava escudo de 3000 ao grupo.
+  - Chaves próprias (`pdmg`, `pcrit`, `pev`, `pshd`) somam com os buffs da classe (`BUFF_ALIAS` no servidor e no cliente).
+- **Debuffs do Assassino** (tipo `debuff`, alvo até ~10 m): Correntes Sombrias (prende 10s; jogador via `pcc` com `rootCap`; chefes 35%) e Maldição Sombria (-1000 MP no jogador via `pdeb`, -30% defesa por 5s: `ddown` no jogador, `ddUntil/ddV` no monstro).
+- Tipos novos no servidor e no cliente: `wave`, `nuke`, `pbuff`, `debuff` (+ `castMs`, bots, AOE_T). Efeitos: faixas novas no `SXPACK` (só spritesheets já existentes da biblioteca `sx_*`).
+- Até 16 habilidades por classe (`SK_MAX`): recargas, barra (`cleanBar`), `skup`, `sk`. GM: `migrate` põe todas no rank 20 e coloca as novas nos espaços livres da barra.

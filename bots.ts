@@ -56,9 +56,9 @@ const regOf = (x: number, z = 0) => R.regAt(x, z);   // v3.0.0: região pelo lug
 const hyp = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z);
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const TARGETED = ["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay"];
-const DIRECTED = ["shieldThrow", "shieldBeam", "daggerFan", "roll", "stab3", "foilThrow", "xslash"];
-const SELFBUFF = ["buff", "transform", "clone"];
+const TARGETED = ["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay", "nuke", "debuff"];
+const DIRECTED = ["shieldThrow", "shieldBeam", "daggerFan", "roll", "stab3", "foilThrow", "xslash", "wave"];
+const SELFBUFF = ["buff", "pbuff", "transform", "clone"];
 /* zonas de caça (sem chefes, sem chefes de mundo, sem bonecos de treino) */
 let HUNT0: any[] | null = null;
 const HUNT = (): any[] => HUNT0 || (HUNT0 = R.ZONES.filter((z: any) => !z.wb && z.t !== "espantalho" && z.n > 1 && R.MT[z.t])
@@ -79,7 +79,7 @@ class Bot {
   room: any = null; c: any = null; sid = ""; timer: any = null; alive = true;
   pos = { x: 0, z: 5 }; hp = 1; mp = 1; dead = false; deadAt = 0; lastT = Date.now(); rg = 0; lastCombat = 0;
   mons = new Map<number, Mon>(); drops = new Map<number, any>();
-  cd: number[] = Array(9).fill(0); actUntil = 0; skUntil = 0; nextAtk = 0; potAt = 0; buffUntil: number[] = Array(9).fill(0);
+  cd: number[] = Array(16).fill(0); actUntil = 0; skUntil = 0; nextAtk = 0; potAt = 0; buffUntil: number[] = Array(16).fill(0);
   mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;

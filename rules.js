@@ -151,6 +151,42 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
  mago:['fire','ice','arcane','fire','lightning','nature','ice','fire'],assassino:['shadow','shadow','steel','wind','blood','shadow','lightning','shadow'],
  cavaleiro:['steel','earth','holy','holy','earth','nature','holy','holy'],tanque:['steel','earth','fire','steel','earth','steel','shadow','earth'],
  pierrot:['circus','wind','circus','nature','circus','arcane','wind','fire']};
+/* v3.7.0: +2 habilidades de dano por classe (no estilo das últimas do Cabal), buffs de grupo (Cavaleiro, Arqueiro, Mago) e debuffs do Assassino.
+   Tipos novos: wave (corte/onda em linha à frente), nuke (área no alvo, em pulsos), pbuff (buff/cura em você e no grupo por perto), debuff (no alvo: prende, tira mana, tira defesa).
+   Buffs de grupo usam chaves próprias (pdmg, pcrit, pev, pshd, hpf) para SOMAR com os buffs da classe em vez de substituir. */
+{
+  const ADD = {
+    guerreiro: [
+      {n:'Lâmina do Dragão',i:'🐉',lv:30,cd:18,mp:60,type:'wave',mult:7.5,range:11,w:2.6,delay:300,anim:'stab',color:'#ff9a4a',d:'Concentra força na espada e solta uma onda de corte em forma de dragão: atravessa tudo em linha reta por 11 m.'},
+      {n:'Cataclismo',i:'☄️',lv:35,cd:40,mp:90,type:'aoeMulti',hits:3,fixHits:1,gap:450,mult:4.2,radius:6,stun:800,fixStun:1,anim:'sky',color:'#ffcf6b',d:'Ergue a espada e golpeia o chão 3 vezes: cada impacto racha o chão em volta, causa dano em grande área e atordoa por 0,8s.'}],
+    arqueiro: [
+      {n:'Chuva Celestial',i:'🌠',lv:30,cd:24,mp:55,type:'nuke',mult:2.2,hits:5,gap:220,delay:500,radius:5,range:12,color:'#bfe3ff',d:'Atira para o céu e faz cair 5 rajadas de flechas de luz na área do alvo.'},
+      {n:'Disparo do Cometa',i:'💫',lv:35,cd:30,mp:70,type:'wave',mult:9,range:16,w:2.2,delay:350,anim:'charge',color:'#9fd8ff',d:'Carrega o arco e solta uma flecha-cometa que atravessa tudo em linha reta por 16 m.'},
+      {n:'Bênção da Natureza',i:'🌿',lv:18,cd:30,cdMin:30,mp:40,type:'pbuff',heal:1000,radius:20,color:'#6fdc7f',d:'Recupera 1000 de vida em você e nos membros do grupo por perto (até 20 m).'},
+      {n:'Olho do Falcão',i:'🦅',lv:22,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pev:.2,pcrit:.05,pdmg:.2},fixBuff:1,dur:20,fixDur:1,radius:20,color:'#ffd27a',d:'Por 20s, em você e no grupo por perto: +20% de evasão, +5% de taxa crítica e +20% de ataque (mágico ou de espada, conforme a classe de quem recebe).'}],
+    mago: [
+      {n:'Julgamento Trovejante',i:'⚡',lv:30,cd:26,mp:70,type:'nuke',mult:2.6,hits:4,gap:300,delay:450,radius:5,range:12,stun:600,fixStun:1,color:'#bfe3ff',d:'Um círculo arcano se abre sobre o alvo e 4 raios caem em sequência: dano em área e atordoamento curto.'},
+      {n:'Supernova',i:'🌟',lv:35,cd:45,mp:120,type:'nuke',mult:10,hits:1,delay:1200,radius:7,range:12,slow:3000,color:'#ff7a3d',d:'Concentra uma estrela no alvo que explode depois de 1,2s em área enorme, deixando os sobreviventes lentos.'},
+      {n:'Poder Arcano',i:'🔮',lv:20,cd:90,cdMin:90,mp:60,type:'pbuff',buffs:{pdmg:.2,hpf:1000},fixBuff:1,dur:60,fixDur:1,radius:20,color:'#c79bff',d:'Por 60s, em você e no grupo por perto: +20% de ataque (mágico ou de espada, conforme a classe de quem recebe) e +1000 de vida.'}],
+    assassino: [
+      {n:'Tempestade de Lâminas',i:'🌪️',lv:30,cd:18,mp:55,type:'aoeMulti',hits:5,fixHits:1,gap:220,mult:1.3,radius:4.5,anim:'spin',after:[0,2,3],cbonus:.4,color:'#c79bff',d:'Gira 5 vezes envolto em lâminas de sombra, ferindo todos ao redor. COMBO após Corte Rápido, Chuva de Adagas ou Dança das Lâminas.'},
+      {n:'Corte Fantasma',i:'👻',lv:35,cd:22,mp:60,type:'wave',mult:4.5,range:9,w:2.4,delay:200,after:[8,6],cbonus:.5,color:'#9a7bff',d:'Um corte de sombra avança 9 m à frente e fere tudo no caminho. COMBO após Tempestade de Lâminas ou Manto Fumaça.'},
+      {n:'Correntes Sombrias',i:'⛓️',lv:18,cd:30,cdMin:30,mp:30,type:'debuff',mult:.4,range:10,root:10000,fixRoot:1,rootCap:10000,color:'#7a6aff',d:'Debuff: correntes de sombra prendem o alvo (monstro ou jogador) no chão por 10s — ele não anda, mas ainda ataca. Chefes resistem (ficam presos menos tempo).'},
+      {n:'Maldição Sombria',i:'💀',lv:22,cd:25,cdMin:25,mp:30,type:'debuff',mult:.4,range:10,mpDrain:1000,ddown:.3,ddur:5,color:'#ff4a6a',d:'Debuff: amaldiçoa o alvo — tira 1000 de mana (jogador) e 30% da defesa por 5s (jogador ou monstro).'}],
+    cavaleiro: [
+      {n:'Queda da Fortaleza',i:'🏰',lv:30,cd:26,mp:60,type:'nuke',mult:1,defMult:2.5,hits:1,delay:700,radius:5,range:10,slow:3000,anim:'jump',color:'#ffd27a',d:'Salta e cai com o escudo sobre o alvo: dano em área baseado na DEFESA e lentidão.'},
+      {n:'Onda do Bastião',i:'🌊',lv:35,cd:20,mp:55,type:'wave',mult:.8,defMult:2.2,range:12,w:3,delay:300,anim:'shield',color:'#9fd0ff',d:'Bate o escudo no chão e solta uma onda de choque em linha por 12 m, baseada na DEFESA.'},
+      {n:'Muralha Sagrada',i:'🛡️',lv:18,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pshd:.25},fixBuff:1,dur:30,fixDur:1,radius:20,color:'#7fd8ff',d:'Escudo sagrado por 30s em você e no grupo por perto: -25% de dano recebido.'}],
+    tanque: [
+      {n:'Martelo do Titã',i:'🔨',lv:30,cd:24,mp:60,type:'aoeMulti',hits:2,fixHits:1,gap:600,mult:1.2,radius:5.5,stun:1500,fixStun:1,anim:'stomp',color:'#c9a56b',d:'Bate o martelo no chão 2 vezes: dano em área e atordoa por 1,5s.'},
+      {n:'Avalanche de Correntes',i:'⛓️',lv:35,cd:26,mp:60,type:'wave',mult:1.4,range:11,w:3,delay:300,stun:1200,fixStun:1,color:'#8fb0d0',d:'Lança uma avalanche de correntes em linha por 11 m: fere e atordoa por 1,2s tudo no caminho.'}],
+    pierrot: [
+      {n:'Grande Final',i:'🎆',lv:30,cd:22,mp:60,type:'aoeMulti',hits:4,fixHits:1,gap:350,mult:1.6,radius:5,anim:'spin3',color:'#ff7ad9',d:'O espetáculo termina com 4 explosões de fogos em volta do Pierrot, ferindo todos ao redor.'},
+      {n:'Chuva de Facas',i:'🔪',lv:35,cd:20,mp:55,type:'nuke',mult:1.3,hits:5,gap:200,delay:400,radius:4.5,range:10,color:'#ffd27a',d:'Joga facas de circo para o alto: 5 chuvas de facas caem na área do alvo.'}]
+  };
+  const FX = { guerreiro: ['fire', 'earth'], arqueiro: ['lightning', 'lightning', 'nature', 'wind'], mago: ['lightning', 'fire', 'arcane'], assassino: ['shadow', 'shadow', 'shadow', 'blood'], cavaleiro: ['holy', 'holy', 'holy'], tanque: ['earth', 'steel'], pierrot: ['circus', 'circus'] };
+  for (const k in ADD) { const n = CLASSES[k].skills.length; SKFX[k].length = Math.min(SKFX[k].length, n); while (SKFX[k].length < n) SKFX[k].push('holy'); CLASSES[k].skills.push(...ADD[k]); SKFX[k].push(...FX[k]); }
+}
 for(const k in SKFX)CLASSES[k].skills.forEach((s,i)=>{s.fx=SKFX[k][i];});
 const MT={
  slime:{n:'Gosma da Floresta',lv:[1,3],hp:45,atk:6,def:0,spd:1.5,xp:10,gold:[1,4],aggro:6,rng:1.7,atkInt:1700,resp:10,leash:15,h:1.7,mats:{gosma:0.510,erva:0.212,essencia:0.025},eq:0.042,pot:0.048},
@@ -2169,9 +2205,9 @@ const canSkillUp = c => CLASSES[c.cls].skills.some((s, i) => c.level >= s.lv && 
 
 /** Valores de uma habilidade conforme o rank. */
 const ph = (k, a, b) => a * Math.min(k, 4) + b * Math.max(0, k - 4);        // ranks 1–5 rendem mais; do 6 ao 20 o ganho é menor
-const BCAP = { flat: 1000, aspd: .6, defloss: .6, shield: .75, evade: .6, haste: 1, crit: .8, dmg: 1.2, defdmg: 2.5, luck: 1.2 };
+const BCAP = { hpf: 100000, pdmg: 1.2, pcrit: .8, pev: .6, pshd: .75, flat: 1000, aspd: .6, defloss: .6, shield: .75, evade: .6, haste: 1, crit: .8, dmg: 1.2, defdmg: 2.5, luck: 1.2 };
 /* dano em área: habilidades que acertam vários alvos causam 30% menos dano (AOE_K) e a área (raio, e a marcação no chão junto) fica 20% menor (AOE_R) */
-const AOE_K = .7, AOE_R = .8, AOE_T = { aoeSelf: 1, aoeTarget: 1, aoeMulti: 1, thunder: 1, arcRay: 1, shieldThrow: 1, shieldBeam: 1, chainPull: 1, roll: 1, daggerFan: 1, starJump: 1, stab3: 1, hexStar: 1, bomb: 1 };
+const AOE_K = .7, AOE_R = .8, AOE_T = { nuke: 1, wave: 1, aoeSelf: 1, aoeTarget: 1, aoeMulti: 1, thunder: 1, arcRay: 1, shieldThrow: 1, shieldBeam: 1, chainPull: 1, roll: 1, daggerFan: 1, starJump: 1, stab3: 1, hexStar: 1, bomb: 1 };
 /* v1.78: Arqueiro e Mago — alcance (ataque e habilidades) e áreas 15% menores */
 for (const k of ['arqueiro', 'mago']) {
   const C = CLASSES[k]; C.range = +(C.range * .85).toFixed(2);
@@ -2189,7 +2225,7 @@ function skStat0(cls, i, rank) {
   if (s.flatMin != null) bf.flat = s.flatMin + (s.flatMax - s.flatMin) * Math.min(1, k / (MAXRANK - 1));
   if (s.evMin != null && bf.evade != null) bf.evade = s.evMin + (s.evMax - s.evMin) * Math.min(1, k / (MAXRANK - 1));
   const cc = x => x ? Math.round(x * Math.min(1.6, 1 + .05 * k)) : 0;
-  return { ...s, mult: s.mult ? s.mult * (1 + ph(k, .2, .08)) * (AOE_T[s.type] ? AOE_K : 1) : 0, mp: Math.round(s.mp * (1 + ph(k, .06, .03))), cd: s.cdMin != null ? s.cd - (s.cd - s.cdMin) * Math.min(1, k / (MAXRANK - 1)) : s.cd * (1 - Math.min(.5, ph(k, .04, .015))), radius: s.radius ? (s.radius + ph(k, .25, .1)) * (s.mult ? AOE_R : 1) : 0, pct: s.pct ? (s.fixPct ? s.pct : Math.min(.9, s.pct * (1 + ph(k, .15, .05)))) : 0, dur: s.dur ? (s.fixDur ? s.dur : s.dur * (1 + ph(k, .1, .03))) : 0, buffs: s.buffs ? bf : null, dag: s.dagMax ? s.dagMin + Math.round((s.dagMax - s.dagMin) * Math.min(1, k / (MAXRANK - 1))) : 0, slow: s.slow ? s.slow * (1 + ph(k, .1, .03)) : 0, defMult: s.defMult ? s.defMult * (1 + ph(k, .2, .08)) : 0, hits: s.hits ? (s.fixHits ? s.hits : s.hits + (k >= 4 ? 1 : 0) + (k >= 10 ? 1 : 0) + (k >= 16 ? 1 : 0)) : 0, stun: s.fixStun ? s.stun : cc(s.stun), root: cc(s.root), lift: cc(s.lift), clones: s.cloneN || (s.cloneMult ? 1 + Math.floor(k / 4) : 0), cloneMult: s.cloneMult ? s.cloneMult * (1 + ph(k, .05, .02)) : 0 };
+  return { ...s, mult: s.mult ? s.mult * (1 + ph(k, .2, .08)) * (AOE_T[s.type] ? AOE_K : 1) : 0, mp: Math.round(s.mp * (1 + ph(k, .06, .03))), cd: s.cdMin != null ? s.cd - (s.cd - s.cdMin) * Math.min(1, k / (MAXRANK - 1)) : s.cd * (1 - Math.min(.5, ph(k, .04, .015))), radius: s.radius ? (s.radius + ph(k, .25, .1)) * (s.mult ? AOE_R : 1) : 0, pct: s.pct ? (s.fixPct ? s.pct : Math.min(.9, s.pct * (1 + ph(k, .15, .05)))) : 0, dur: s.dur ? (s.fixDur ? s.dur : s.dur * (1 + ph(k, .1, .03))) : 0, buffs: s.buffs ? bf : null, dag: s.dagMax ? s.dagMin + Math.round((s.dagMax - s.dagMin) * Math.min(1, k / (MAXRANK - 1))) : 0, slow: s.slow ? s.slow * (1 + ph(k, .1, .03)) : 0, defMult: s.defMult ? s.defMult * (1 + ph(k, .2, .08)) : 0, hits: s.hits ? (s.fixHits ? s.hits : s.hits + (k >= 4 ? 1 : 0) + (k >= 10 ? 1 : 0) + (k >= 16 ? 1 : 0)) : 0, stun: s.fixStun ? s.stun : cc(s.stun), root: s.fixRoot ? s.root : cc(s.root), lift: cc(s.lift), clones: s.cloneN || (s.cloneMult ? 1 + Math.floor(k / 4) : 0), cloneMult: s.cloneMult ? s.cloneMult * (1 + ph(k, .05, .02)) : 0 };
 }
 
 /** Dano de um golpe. d = stats(); o = {mult, defMult, exec, marked, buffs:{dmg,defdmg,crit,combo}}; mon = {def, hp, maxHp}. */
@@ -2526,10 +2562,11 @@ const rarOf = it => it && it.wb ? { n: 'Relíquia', c: '#ffcf4a', m: RAR[3].m } 
 /* ---------- criação / migração de personagens ---------- */
 /** Barras de habilidade: 16 casas (1–8 e Shift+1–8); cada casa guarda o índice da habilidade (0–7) ou -1. */
 const defBar = () => [0, 1, 2, 3, 4, 5, 6, 7, -1, -1, -1, -1, -1, -1, -1, -1];
+const SK_MAX = 16;   // v3.7.0: até 16 habilidades por classe (as barras guardam o índice)
 function cleanBar(b) {
   const o = defBar().fill(-1), seen = new Set();
   if (!Array.isArray(b)) return defBar();
-  for (let i = 0; i < 16; i++) { const v = Math.floor(b[i]); if (v >= 0 && v < 9 && !seen.has(v)) { o[i] = v; seen.add(v); } }
+  for (let i = 0; i < 16; i++) { const v = Math.floor(b[i]); if (v >= 0 && v < SK_MAX && !seen.has(v)) { o[i] = v; seen.add(v); } }
   return o;
 }
 /* v1.70: tamanho da mochila e do baú (cada um aparece em 2 abas) */
@@ -2560,7 +2597,7 @@ const GM_GOLD = 999999999;
 /** Personagem do GM: nível máximo, melhor equipamento +10, habilidades no máximo. */
 function gmChar(cls, old) {
   const C = CLASSES[cls], c = old || newChar(cls, 'GM ' + C.n);
-  c.gm = 1; c.gmu = 0; c.level = MAX_LEVEL; c.xp = 0; c.sp = 0; c.sk = Array(9).fill(MAXRANK);
+  c.gm = 1; c.gmu = 0; c.level = MAX_LEVEL; c.xp = 0; c.sp = 0; c.sk = Array(SK_MAX).fill(MAXRANK);
   const tot = PTS_PER_LEVEL * (MAX_LEVEL - 1), main = Math.round(tot * .6); c.alloc = { str: 0, agi: 0, int: 0, vit: tot - main }; c.alloc[C.main] += main; c.pts = 0;
   c.gold = GM_GOLD;
   const mk = (slot, w) => { const it = genItem(slot, MAX_LEVEL, 3, cls, cls, 0, true); if (slot === 'weapon') it.cls = cls; it.plus = MAXPLUS; return it; };
@@ -2633,7 +2670,7 @@ function migrate(c) {
   if (!lkOk(c.lk)) delete c.lk; if (c.hh) c.hh = 1; else delete c.hh;   // v1.95: visual (sem visual = precisa personalizar antes de entrar)
   if (c.tut === undefined) c.tut = 99;   // v1.75: personagens que já existiam não fazem o tutorial
   if (!c.sk || !Array.isArray(c.sk)) { c.sk = Array(8).fill(0); c.sk[0] = 1; if (c.sp === undefined) c.sp = c.level; }
-  while (c.sk.length < 9) c.sk.push(0); if (c.sp === undefined) c.sp = 0;
+  while (c.sk.length < SK_MAX) c.sk.push(0); if (c.sp === undefined) c.sp = 0;
   if (c.cls === 'tanque' && !c.tkv) {            // Campo de Atração foi removido: Sentença do Colosso passa de 7 para 6
     c.tkv = 1; const old = c.sk[6] || 0; let rf = 0; for (let r = 0; r < old; r++) rf += skCost(r);
     c.sp = (c.sp || 0) + rf; c.sk[6] = c.sk[7] || 0; c.sk[7] = 0;
@@ -2644,7 +2681,11 @@ function migrate(c) {
     c.prv = 1; const old = c.sk[7] || 0; let rf = 0; for (let r = 0; r < old; r++) rf += skCost(r);
     c.sp = (c.sp || 0) + rf; c.sk[7] = 0; if (Array.isArray(c.bar)) c.bar = c.bar.map(v => v === 7 ? -1 : v);
   }
-  c.bar = cleanBar(c.bar); if (CLASSES[c.cls]) { const n = CLASSES[c.cls].skills.length; c.bar = c.bar.map(v => v >= n ? -1 : v); }   // v1.95: atalho para habilidade que não existe
+  c.bar = cleanBar(c.bar); if (CLASSES[c.cls]) { const n = CLASSES[c.cls].skills.length; c.bar = c.bar.map(v => v >= n ? -1 : v); }
+  if (c.gm && CLASSES[c.cls]) {                 // v3.7.0: GM tem todas as habilidades no rank máximo; as que não estão na barra vão para os espaços livres
+    const n = CLASSES[c.cls].skills.length; for (let i = 0; i < n; i++) c.sk[i] = MAXRANK;
+    for (let i = 0; i < n; i++) if (!c.bar.includes(i)) { const j = c.bar.indexOf(-1); if (j >= 0) c.bar[j] = i; }
+  }   // v1.95: atalho para habilidade que não existe
   c.quests = c.quests || {}; c.inv = Array.isArray(c.inv) ? c.inv : []; while (c.inv.length < INV_SIZE) c.inv.push(null);   // v1.70: mochila dobrada (48 espaços, em 2 abas)
   for (const k of ['dq', 'wq']) { const b = c[k]; if (!(b && typeof b === 'object' && Array.isArray(b.q))) delete c[k]; else { b.k = Math.floor(b.k) || 0; b.pts = Math.max(0, Math.floor(b.pts) || 0); b.ch = [0, 1, 2].map(i => b.ch && b.ch[i] ? 1 : 0);
     b.q = b.q.slice(0, 8).filter(q => q && DWT[q.id]).map(q => ({ id: q.id, n: Math.max(0, Math.floor(q.n) || 0), need: Math.max(1, Math.floor(q.need) || 1), done: q.done ? 1 : 0, got: q.got ? 1 : 0, xp: Math.max(0, Math.floor(q.xp) || 0), gold: Math.max(0, Math.floor(q.gold) || 0), ...(q.reg !== undefined ? { reg: Number(q.reg) || 0 } : {}) })); } }
@@ -2822,7 +2863,7 @@ function act(sess, m, ctx) {
   if (t === 'title') { const id = String(m.id || ''); if (id && !titleHave(c, id)) return fail('Título bloqueado'); c.title = id; return done(); }
   if (t === 'bar') { if (!Array.isArray(m.bar) || m.bar.length !== 16) return fail(); c.bar = cleanBar(m.bar); return done(); }
   if (t === 'skup') {
-    if (!intIn(m.i, 0, 9)) return fail(); const s = CLASSES[c.cls].skills[m.i]; if (!s) return fail(); const r = c.sk[m.i] || 0; if (r >= MAXRANK) return fail();
+    if (!intIn(m.i, 0, SK_MAX)) return fail(); const s = CLASSES[c.cls].skills[m.i]; if (!s) return fail(); const r = c.sk[m.i] || 0; if (r >= MAXRANK) return fail();
     if (c.level < s.lv) return fail('Nível ' + s.lv + ' necessário');
     const cost = skCost(r); if (c.sp < cost) return fail('Pontos de habilidade insuficientes');
     c.sp -= cost; c.sk[m.i] = r + 1; if (!r) { c.bar = cleanBar(c.bar); if (!c.bar.includes(m.i)) { const e = c.bar.indexOf(-1); if (e >= 0) c.bar[e] = m.i; } } F('learn'); T((r ? '⬆️ ' : '📖 ') + s.n + ' — Rank ' + (r + 1));
@@ -3222,6 +3263,9 @@ const castMs = (cls, i, x) => {
     case 'thunder': t = 1000; break;
     case 'arcRay': t = 650; break;
     case 'roll': t = 600; break;
+    case 'nuke': t = (s.delay || 500) + ((s.hits || 1) - 1) * (s.gap || 300) + 300; break;   // v3.7.0
+    case 'wave': t = (s.delay || 250) + 400; break;
+    case 'debuff': t = 450; break;
     default: t = 500;                                                                 // buff, cura, provocar, clones, metamorfose, manto, marca
   }
   return Math.round(Math.max(a, t) * skSlow(cls));
@@ -3235,7 +3279,7 @@ Object.assign(R, { DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
 Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
 Object.assign(R, { LKX, lkNew, lkMax });
 Object.assign(R, { WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
-  XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
+  SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).
    sc = escala do modelo; h = altura da barra de nome (só o cliente usa). Aplicado DEPOIS de todas as variações (que copiam o MT base), para não aumentar os derivados. */

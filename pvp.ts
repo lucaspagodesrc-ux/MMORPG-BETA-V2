@@ -88,7 +88,7 @@ export class Pvp {
   private fresh(s: any) {
     const v = this.pv(s), st = this.room.stats(s);
     v.max = Math.max(1, st.maxHp); v.hp = v.max; v.taken = 0; v.zero = 0; v.by = ""; v.byAt = 0; v.at = 0; v.reg = now();
-    s.cd = Array(8).fill(0); s.busyUntil = 0;
+    s.cd = Array(16).fill(0); s.busyUntil = 0;
   }
   private nearArenaNpc(s: any) {
     const p = this.P(s.client.sessionId); if (!p) return false;
@@ -178,7 +178,7 @@ export class Pvp {
   private cc(ts: any, o: any) {
     const vm = this.pv(ts), t = now(); let k = "", ms = 0;
     if (o.stun || o.lift) { k = "stun"; ms = Math.min(o.pvpStun || o.stun || o.lift || 0, PV.cc.stun); }
-    else if (o.root) { k = "root"; ms = Math.min(o.root, PV.cc.root); }
+    else if (o.root) { k = "root"; ms = Math.min(o.root, o.rootCap || PV.cc.root); }   // v3.7.0: Correntes Sombrias prende 10s
     else if (o.pull) { k = "stun"; ms = Math.min(500, PV.cc.stun); }
     else if (o.slow) { k = "slow"; ms = Math.min(o.slow, PV.cc.slow); }
     if (!k || ms <= 0) return;

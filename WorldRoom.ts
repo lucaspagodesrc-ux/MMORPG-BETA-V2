@@ -58,6 +58,9 @@ type POff = { cid: string; n: string; cls: string; lv: number; since: number };
 type Party = { id: number; key: string; leader: string; members: string[]; off: POff[] };
 const PARTY_OFF_MS = 180_000;
 
+/** v3.7.0: buffs de grupo têm chave própria e somam com o buff da classe de mesmo efeito */
+const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown" };
+
 export class WorldRoom extends Room<WorldState> {
   maxClients = 100;
   private sess = new Map<string, Sess>();
@@ -76,7 +79,7 @@ export class WorldRoom extends Room<WorldState> {
   private S(client: Client) { return this.sess.get(client.sessionId); }
   private stats(s: Sess) { const g = (s.c.gmu || 0) > Date.now(); if (s.d && !!s.d.gm !== g) s.d = null; return s.d || (s.d = R.stats(s.c)); }
   private touch(s: Sess) { s.d = null; s.dirty = true; }
-  private buff(s: Sess, k: string) { const b = s.buffs[k]; return b && b.until > Date.now() ? b.val : 0; }
+  private buff(s: Sess, k: string): number { const b = s.buffs[k], v = b && b.until > Date.now() ? b.val : 0; const a = BUFF_ALIAS[k]; return a ? v + this.buff(s, a) : v; }   // v3.7.0: buffs de grupo somam com os da classe
   /** Égide do Guardião: escudo que absorve dano. Vai para quem lançou e para os membros do grupo por perto (nunca para quem está em duelo). */
   private giveWard(s: Sess, v: number, dur: number, i: number) {
     const p = this.playerOf(s); if (!p) return; const until = Date.now() + dur * 1000;
@@ -86,6 +89,19 @@ export class WorldRoom extends Room<WorldState> {
       if (o !== s && (q.inst !== p.inst || cx(q.x) !== cx(p.x) || Math.hypot(q.x - p.x, q.z - p.z) > 45)) continue;
       if (o.pv && o.pv.mode === "duel") continue;
       o.ward = { v, until }; o.client.send("ward", { v, max: v, dur, by: s.c.name, me: o === s ? 1 : 0, i });
+    }
+  }
+  /** v3.7.0: buff de grupo (Bênção da Natureza, Olho do Falcão, Poder Arcano, Muralha Sagrada): você + membros do grupo por perto (nunca em duelo) */
+  private partyBuff(s: Sess, sk: any, i: number) {
+    const p = this.playerOf(s); if (!p) return; const R0 = sk.radius || 20;
+    for (const [sid, o] of this.sess) {
+      if (o !== s && (!s.partyId || o.partyId !== s.partyId)) continue;
+      const q = this.state.players.get(sid); if (!q || q.dead) continue;
+      if (o !== s && (q.inst !== p.inst || cx(q.x) !== cx(p.x) || Math.hypot(q.x - p.x, q.z - p.z) > R0)) continue;
+      if (o !== s && ((s.pv && s.pv.mode === "duel") || (o.pv && o.pv.mode === "duel"))) continue;
+      if (sk.buffs) for (const k in sk.buffs) this.addBuff(o, k, sk.buffs[k], sk.dur);
+      if (sk.heal) this.pvp.heal(o, sk.heal);
+      if (o !== s) o.client.send("abuff", { i, cls: s.c.cls, by: s.c.name, buffs: sk.buffs || {}, dur: sk.dur || 0, heal: sk.heal || 0 });
     }
   }
   /** tira o escudo (começo de duelo) */
@@ -346,7 +362,7 @@ export class WorldRoom extends Room<WorldState> {
       return;
     }
     const buffs = { dmg: this.buff(s, "dmg"), defdmg: this.buff(s, "defdmg"), crit: this.buff(s, "crit"), combo: this.buff(s, "combo"), flat: this.buff(s, "flat") };
-    const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)), hp: sim.m.hp, maxHp: sim.m.maxHp });
+    const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)) * (Date.now() < ((sim as any).ddUntil || 0) ? 1 - ((sim as any).ddV || 0) : 1), hp: sim.m.hp, maxHp: sim.m.maxHp });
     const hp0 = sim.m.hp;
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
     const died = this.sim.damage(sid, sim, r.dmg, o.slow || 0);
@@ -540,11 +556,11 @@ export class WorldRoom extends Room<WorldState> {
       this.broadcast("fx", { by: s.client.sessionId, i, pid: String(m.pid), x: p.x, z: p.z }, { except: s.client });
       return;
     }
-    const off = !["buff", "dashBack", "heal", "clone", "transform", "foilStep"].includes(sk.type);
+    const off = !["buff", "pbuff", "dashBack", "heal", "clone", "transform", "foilStep"].includes(sk.type);
     if (off && R.inTown(p.x, p.z)) return;
     if ((sk as any).ward && s.pv && s.pv.mode === "duel") return;       // Égide: não funciona em duelo
     let tgt: Sim | undefined;
-    if (["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay"].includes(sk.type)) {
+    if (["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay", "nuke", "debuff"].includes(sk.type)) {
       tgt = (s.pv && s.pv.mode && m?.pid) ? (this.pvp.target(s, String(m.pid)) as any) : this.sim.byId.get(Number(m?.tid));      // alvo: monstro ou, em duelo / Arena, outro jogador
       if (!tgt && s.pv && s.pv.mode && sk.type !== "chainPull") {   // v1.78: no PvP dá para lançar sem alvo — mira um ponto à frente (área acerta quem estiver lá)
         let gx = Number(m?.gx), gz = Number(m?.gz);
@@ -588,7 +604,7 @@ export class WorldRoom extends Room<WorldState> {
     }
     const pq: any = tgt && (tgt as any).pv ? tgt : ft && ft.pv ? ft : star.find((q: any) => q.pv);          // alvo jogador (PvP)
     this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
-    const pr = sk.proj || (C.ranged ? C.proj : null), so = { slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce };
+    const pr = sk.proj || (C.ranged ? C.proj : null), so: any = { slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce };
     const flight = tgt ? Math.max(0.2, Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z)) / 24 * 1000 : 0;
     const px = p.x, pz = p.z;
     switch (sk.type) {
@@ -735,6 +751,30 @@ export class WorldRoom extends Room<WorldState> {
       }
       case "stab3": {                      // Golpe Poderoso: 3 estocadas para a frente
         for (let n = 0; n < 3; n++) this.later(120 + n * 180, () => { const q = this.playerOf(s); if (!q || q.dead) return; this.hitLine(s, q.x, q.z, ux, uz, sk.range, 1.8, mult, so); });
+        break;
+      }
+      case "nuke": {                         // v3.7.0: área no alvo, em pulsos
+        const tx = tgt!.m.x, tz = tgt!.m.z, sk0: any = sk;
+        for (let h = 0; h < (sk0.hits || 1); h++) this.later((sk0.delay || 500) + h * (sk0.gap || 300), () => { const q = this.playerOf(s); if (!q || q.dead) return; this.hitArea(s, tx, tz, sk.radius, mult, so); });
+        break;
+      }
+      case "wave": {                         // v3.7.0: onda/corte em linha à frente (atravessa tudo)
+        const sk0: any = sk;
+        this.later(sk0.delay || 250, () => { const q = this.playerOf(s); if (!q || q.dead) return; this.hitLine(s, q.x, q.z, ux, uz, sk.range, sk0.w || 2.4, mult, so);
+          if (s.pv && s.pv.mode) for (const f of this.pvp.foes(s)) { const rx = f.m.x - q.x, rz = f.m.z - q.z, t = rx * ux + rz * uz; if (t >= -0.5 && t <= sk.range && Math.abs(rx * uz - rz * ux) <= (sk0.w || 2.4) / 2 + 0.5) this.hit(s, f, mult, so); } });
+        break;
+      }
+      case "pbuff": this.partyBuff(s, sk, i); break;   // v3.7.0: buff/cura em você e no grupo por perto
+      case "debuff": {                       // v3.7.0: Correntes Sombrias (prende) / Maldição Sombria (mana e defesa)
+        const sk0: any = sk, q0: any = tgt;
+        this.later(Math.max(150, flight), () => {
+          if (!q0 || !q0.m.alive) return;
+          this.hit(s, q0, mult, so);
+          if (sk0.ddown) {
+            if (q0.pv) { const ts = q0.pv; if (this.pvp.foes(s).includes(q0)) { this.addBuff(ts, "ddown", sk0.ddown, sk0.ddur || 5); ts.client.send("pdeb", { mp: sk0.mpDrain || 0, ddown: sk0.ddown, dur: sk0.ddur || 5, by: s.c.name, cls: s.c.cls, i }); } }
+            else { q0.ddUntil = Date.now() + (sk0.ddur || 5) * 1000; q0.ddV = sk0.ddown; }
+          }
+        });
         break;
       }
       case "dashBack": case "buff": case "transform": case "heal": for (const k in sk.buffs) this.addBuff(s, k, sk.buffs[k], sk.dur);
@@ -1126,7 +1166,7 @@ export class WorldRoom extends Room<WorldState> {
     this.state.players.set(client.sessionId, p);
     const now = Date.now();
     const s: Sess = { client, acc: a.acc, charId: c.id, c, stash: a.stash, t: now, budget: BURST, lastChat: 0, lastRecall: 0, lastPortal: 0, lastRevive: 0,
-      dirty: true, saving: false, d: null, tokens: 30, tokT: now, cd: Array(9).fill(0), lastBasic: 0, buffs: {}, cst: 0, cstAt: 0, lastSkill: -1, lastSkillAt: 0, seen: new Set(), busyUntil: 0, partyId: 0 };
+      dirty: true, saving: false, d: null, tokens: 30, tokT: now, cd: Array(R.SK_MAX || 16).fill(0), lastBasic: 0, buffs: {}, cst: 0, cstAt: 0, lastSkill: -1, lastSkillAt: 0, seen: new Set(), busyUntil: 0, partyId: 0 };
     this.sess.set(client.sessionId, s);
     mailNotify(this, s.acc.id);
     if (p.x > 450) {                                            // estava numa dungeon: volta para a instância se ainda estiver no prazo
