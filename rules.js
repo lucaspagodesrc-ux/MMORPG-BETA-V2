@@ -2812,15 +2812,14 @@ function purgeExp(c) {
 }
 /* ====================== v3.8.0: CAÇA AOS BAÚS ======================
    A cada 2 horas (horas pares de Brasília) aparecem 6 baús no mapa antigo e 6 nas Terras Mortas, em lugares aleatórios.
-   Baú do Tesouro (dourado): 5, 10 ou 20 milhões de ouro, ou 1 peça Sombria da classe com os melhores atributos e 3 gemas (vinculada, 7 dias).
-   Baú Amaldiçoado (roxo, quase igual): uma punição. Os dois têm o mesmo nome — só a cor entrega. */
+   Baú do Tesouro: 5, 10 ou 20 milhões de ouro, ou 1 peça Sombria da classe com os melhores atributos e 3 gemas (vinculada, 7 dias).
+   Baú Amaldiçoado: uma punição. v3.8.1: todos os baús são iguais (mesma cor) — só abrindo para saber. */
 const HUNT = { every: 2 * 36e5, n: 6, pBad: .4, id0: 2000000, days: 7,
   gold: [[5e6, 45], [1e7, 30], [2e7, 15]], itemW: 10,
   pun: [{ k: 1, n: 'Golpe Amaldiçoado', d: 'Perde 80% da vida atual e fica 1 minuto sem poder usar poções de vida.', nohp: 60 },
         { k: 2, n: 'Veneno do Baú', d: 'Leva 250 de dano por segundo durante 20 segundos e não pode usar poções de vida nesse tempo.', dot: 250, sec: 20, nohp: 20 },
         { k: 3, n: 'Correntes do Baú', d: 'Por 30 segundos: sem montaria, sem voltar para a cidade (B) e andando devagar.', lock: 30 }] };
-MT.hunt_ok = Object.assign({}, MT.dg_chest, { n: 'Baú Misterioso', dg: false, hunt: 1, tint: '#ffd24a' });
-MT.hunt_bad = Object.assign({}, MT.dg_chest, { n: 'Baú Misterioso', dg: false, hunt: 2, tint: '#8a3aff' });
+MT.hunt_box = Object.assign({}, MT.dg_chest, { n: 'Baú Misterioso', dg: false, hunt: 1, tint: '#ffd24a' });   // v3.8.1: um baú só; tesouro ou maldição fica no servidor
 const HUNT_GEMS = { weapon: ['w_cdmg', 'w_cdmg', 'w_cdmg'], ring: ['w_cdmg', 'w_cdmg', 'w_crit'], earring: ['a_cmax', 'a_cmax', 'a_hp'] };
 /** peça Sombria da classe no nível do personagem, melhores atributos e 3 gemas — vinculada, vence em 7 dias */
 function huntItem(cls, lvl) {
