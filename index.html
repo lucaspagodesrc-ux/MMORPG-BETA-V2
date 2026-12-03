@@ -753,7 +753,11 @@
 
 <script>window.GAME_SERVER=window.GAME_SERVER||"";</script>
 <script src="config.js" onerror="void 0"></script>
-<script>var SRV=(window.GAME_SERVER||'').replace(/\/+$/,'');   /* endereço do servidor de jogo (vazio = o mesmo site da página) */</script>
+<script>var SRV=(window.GAME_SERVER||'').replace(/\/+$/,'');   /* endereço do servidor de jogo (vazio = o mesmo site da página) */
+/* v3.8.2: se o endereço do servidor estiver bloqueado nesta rede (antivírus, rede de empresa, DNS), usa a ponte do próprio site (/srv) */
+var SRV_READY=(async()=>{if(!SRV||/^(localhost|127\.)/.test(location.hostname))return;
+ const ok=async u=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);const r=await fetch(u+'/health',{cache:'no-store',signal:c.signal});clearTimeout(t);return r.ok;}catch(e){return false;}};
+ if(await ok(SRV))return;const px=location.origin+'/srv';if(await ok(px)){SRV=px;console.log('servidor: usando a ponte do site (/srv)');}})();</script>
 <script src="colyseus-client/colyseus.js"></script>
 <script src="rules.js"></script>
 <script>
@@ -9120,7 +9124,7 @@ setInterval(()=>{if(!S)return;hoverTick();updateHud();drawMini();if(MB.open)mbDr
 /* =================== REDE: LOGIN, SAVE NO SERVIDOR, MULTIPLAYER =================== */
 const ONLINE=location.protocol.startsWith('http');let TOKEN=null;
 try{TOKEN=localStorage.getItem('mmo_token');}catch(e){}
-async function api(path,method,body){const r=await fetch(SRV+'/api/'+path,{method:method||'GET',headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json();}catch(e){}if(!r.ok){const er=new Error(j.error||'Erro '+r.status);er.status=r.status;throw er;}return j;}
+async function api(path,method,body){try{await SRV_READY;}catch(e){}let r;try{r=await fetch(SRV+'/api/'+path,{method:method||'GET',headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('Não foi possível falar com o servidor. Verifique a internet e tente de novo em alguns segundos.');}let j={};try{j=await r.json();}catch(e){}if(!r.ok){const er=new Error(j.error||'Erro '+r.status);er.status=r.status;throw er;}return j;}
 let nsT=0;
 async function enterWithAccount(){
  const d=await api('account');
