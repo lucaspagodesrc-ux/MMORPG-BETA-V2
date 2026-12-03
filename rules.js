@@ -2238,7 +2238,7 @@ function eqKey(c, it, want) {
 const tierOf = ilvl => ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilvl >= 56 ? 8 : ilvl >= 44 ? 7 : Math.min(6, Math.floor(ilvl / 4));
 const TIERC = ['#cdbb93', '#9a6536', '#8d98a8', '#4f8fd6', '#22c4a6', '#3d3aa8', '#d8342a', '#f2b632', '#ff7a1a', '#eef2f8', '#e04fb8', '#74e044'];
 const TIERC2 = ['#7d6f52', '#553314', '#4d5562', '#234a7a', '#0f6a5a', '#1a1858', '#701510', '#8a6210', '#8a3a06', '#8a94a6', '#7a1f60', '#2f7a14'];
-function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id]) o.push('fz|' + c.fzq.id);
+function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id] && !c.fzh) o.push('fz|' + c.fzq.id);   /* v3.6.9: fantasia escondida = não aparece para ninguém */
   if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');
   if (c.wg && WINGS[c.wg.id] && !c.wgh) o.push('wg|' + c.wg.id);   // v3.4: asas (escondidas = não aparecem para ninguém)   // v1.95: visual escolhido e capacete escondido (os outros jogadores também veem)
   return o.join(';'); }
@@ -2686,7 +2686,7 @@ function migrate(c) {
     c.pcf = cleanPcf(c.pcf); }
   { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }
   { const q = c.wg ? cleanItem(c.wg) : null; c.wg = q && q.k === 'wg' ? q : null; c.wgh = c.wgh ? 1 : 0; const b = {}; if (c.wbk && typeof c.wbk === 'object') for (const k in c.wbk) if (MT[k] && c.wbk[k]) b[k] = 1; c.wbk = b; }   // v3.4: asa equipada, escondida e chefes da missão   // v2.2.9: montaria equipada
-  { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' ? z : null; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
+  { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' ? z : null; if (c.fzh) c.fzh = 1; else delete c.fzh; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
   purgeExp(c);
   return c;
 }
@@ -2957,6 +2957,7 @@ function act(sess, m, ctx) {
     const old = c.wg || null; c.wg = it; c.inv[m.i] = old; T('🪽 Asas equipadas: ' + WINGS[it.id].n); return done();
   }
   if (t === 'wgun') { if (!c.wg) return fail(); if (!addItem(c.inv, c.wg)) return fail('Mochila cheia!'); T('🪽 Asas guardadas na mochila'); c.wg = null; return done(); }
+  if (t === 'fzhide') { if (c.fzh) delete c.fzh; else c.fzh = 1; T(c.fzh ? '🎭 Fantasia escondida (continua vestida)' : '🎭 Fantasia visível de novo'); return done(); }   // v3.6.9
   if (t === 'wghide') { c.wgh = c.wgh ? 0 : 1; T(c.wgh ? '🪽 Asas escondidas (os bônus continuam)' : '🪽 Asas visíveis'); return done(); }
   if (t === 'buyticket') {
     const n = npcFor('dungeon'); if (!n) return fail('Chegue perto do Guardião das Criptas.');

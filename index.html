@@ -719,6 +719,7 @@
   <div class="arow osep"><span>🏷️ Esconder meu nome</span><button id="oHideName" class="amute" title="Esconde o nome, título, guilda e nível em cima do seu personagem (só para você)">👁️</button></div>
   <div class="muted ohint">Some só da sua tela — os outros jogadores continuam vendo.</div>
   <div class="arow osep"><span>🪽 Esconder asas</span><button id="oHideWing" class="amute" title="Esconde as asas (os bônus das gemas continuam)">🪽</button></div>
+  <div class="arow osep"><span>🎭 Esconder fantasia</span><button id="oHideFz" class="amute" title="Esconde a fantasia e mostra o equipamento (ela continua vestida)">🎭</button></div>
   <div class="arow osep"><span>🪖 Esconder capacete</span><button id="oHideHelm" class="amute" title="Esconde o capacete/chapéu para mostrar o rosto (o item continua equipado)">🪖</button></div>
   <div class="muted ohint">O item continua equipado. Todos os jogadores veem seu rosto e cabelo.</div>
   <div class="arow osep"><span>📱 Controles de toque</span><button id="oMob" class="amute" title="Joystick e botões grandes para celular/tablet (recarrega o jogo)">✔</button></div>
@@ -1237,6 +1238,7 @@ const AUDUI=(function(){
  const curS=()=>window.getS?window.getS():null,hh=$('oHideHelm'),hhSync=()=>{const c=curS(),on=!!(c&&c.hh);hh.textContent=on?'🙈':'🪖';hh.classList.toggle('off',on);hh.disabled=!c;hh.title=hh.disabled?'Entre no jogo para usar':on?'Capacete escondido (clique para mostrar)':'Esconde o capacete/chapéu para mostrar o rosto (o item continua equipado)';};
  hh.addEventListener('click',()=>{if(!curS())return;try{window.doAct&&doAct({t:'hh'});}catch(e){console.warn(e);}setTimeout(hhSync,60);setTimeout(hhSync,600);});
  window.hhSync=hhSync;
+ {const hf=$('oHideFz'),hfSync=()=>{const c=curS(),on=!!(c&&c.fzh);hf.textContent=on?'🙈':'🎭';hf.classList.toggle('off',on);hf.disabled=!c||!c.fzq;hf.title=!c?'Entre no jogo para usar':!c.fzq?'Vista uma fantasia para usar':on?'Fantasia escondida (clique para mostrar)':'Esconde a fantasia e mostra o equipamento (ela continua vestida)';};hf.addEventListener('click',()=>{if(!curS())return;try{window.doAct&&doAct({t:'fzhide'});}catch(e){}setTimeout(hfSync,60);setTimeout(hfSync,600);});setInterval(hfSync,2000);}   /* v3.6.9 */
  {const hw=$('oHideWing'),hwSync=()=>{const c=curS(),on=!!(c&&c.wgh);hw.textContent=on?'🙈':'🪽';hw.classList.toggle('off',on);hw.disabled=!c||!c.wg;};hw.addEventListener('click',()=>{if(!curS())return;try{window.doAct&&doAct({t:'wghide'});}catch(e){}setTimeout(hwSync,60);setTimeout(hwSync,600);});setInterval(hwSync,2000);}
  hnSync();hn.addEventListener('click',()=>{window.OPT_HIDENAME=!window.OPT_HIDENAME;try{localStorage.setItem('mmo_hidename',window.OPT_HIDENAME?'1':'0');}catch(e){}hnSync();});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false);});
@@ -8526,7 +8528,7 @@ function renderFz(){
  }else{
   const z=S.fzq,Z=z&&FZS[z.id];
   h+='<div class="dsec">Vestindo agora</div>';
-  h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>${fem?'♀ '+Z.f:'♂ '+Z.m} • a capa fica escondida</small></div><div class="fzp"><button data-fzun="1">Tirar</button></div></div>`
+  h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>${fem?'♀ '+Z.f:'♂ '+Z.m} • ${S.fzh?'🙈 escondida (mostra o equipamento)':'a capa fica escondida'}</small></div><div class="fzp"><button data-fzhide="1" title="${S.fzh?'Mostrar a fantasia':'Esconder a fantasia (continua vestida)'}">${S.fzh?'Mostrar':'Esconder'}</button> <button data-fzun="1">Tirar</button></div></div>`
    :'<div class="fzrow"><div class="fzi">➕</div><div class="muted" style="flex:1">Nenhuma — vista uma fantasia da mochila.</div></div>';
   const inv=S.inv.map((it,i)=>it&&it.k==='fz'?{it,i}:null).filter(Boolean);
   h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>{const Q=FZS[o.it.id]||{};return `<div class="fzrow"><div class="fzi" data-inv="${o.i}" style="border-color:${col(o.it)}">${Q.i}</div><div class="fzt"><b style="color:${col(o.it)}">${Q.n}</b><small>${fem?'♀ '+Q.f:'♂ '+Q.m} • ${PRAR[Q.rar||0].n}</small></div><div class="fzp"><button data-fzeq="${o.i}">Vestir</button></div></div>`;}).join(''):'<p class="muted">Nenhuma fantasia na mochila. Compre na aba 💎 Loja ou com outros jogadores.</p>');
@@ -8539,7 +8541,7 @@ $('win-fz').addEventListener('click',e=>{const t=e.target.closest('[data-fzt]');
  const b=e.target.closest('[data-fzbuy]');if(b){ACT({t:'buyfz',id:b.dataset.fzbuy});return;}
  {const x=e.target.closest('[data-mtbuy]');if(x){ACT({t:'buymt',id:x.dataset.mtbuy});return;}const q2=e.target.closest('[data-mteq]');if(q2){ACT({t:'mteq',i:+q2.dataset.mteq});return;}if(e.target.closest('[data-mtun]')){ACT({t:'mtun'});return;}}
  const q=e.target.closest('[data-fzeq]');if(q){ACT({t:'fzeq',i:+q.dataset.fzeq});return;}
- if(e.target.closest('[data-fzun]')){ACT({t:'fzun'});return;}});
+ if(e.target.closest('[data-fzhide]')){ACT({t:'fzhide'});return;}if(e.target.closest('[data-fzun]')){ACT({t:'fzun'});return;}});
 function refreshUI(){
  if(!S)return;updateHud();renderTracker();
  if($('win-inv').style.display==='block')renderInv();
