@@ -1687,7 +1687,7 @@ const KS_SH = .5;
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   if (mo === true) mo = originFor(ilvl);
   let ax = null;   // v1.93: Astral — até 3 atributos aleatórios fora do engaste; quanto melhores, mais rara a peça
-  if (mo && OG[mo] && OG[mo].vset === 2 && slot !== 'cape') { ax = rollAstralAttr(slot, slot === 'weapon' ? (cls || owner) : owner); rar = Math.max(rar, ax.rar); }
+  if (mo && OG[mo] && OG[mo].vset === 2 && slot !== 'cape') { ax = rollAstralAttr(slot, slot === 'weapon' ? (cls || owner) : owner, rar); rar = Math.max(rar, ax.rar); }
   const tier = ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilvl >= 56 ? 8 : ilvl >= 44 ? 7 : Math.min(6, Math.floor(ilvl / 4)), mult = RAR[rar].m, j = () => rnd(.92, 1.08);
   const it = { k: 'eq', slot, ilvl, rar, req: Math.max(1, ilvl - 1), plus: 0, bon: {}, hp: 0, atk: 0, def: 0 };
   if (slot === 'weapon') { cls = cls || (Math.random() < .7 && owner ? owner : pick(Object.keys(CLASSES))); it.cls = cls; it.name = tier > 6 ? XN.weapon[cls][tier - 7] : WN[cls][tier]; it.atk = Math.round((3 + ilvl * 1.7) * mult * j()); it.icon = CLASSES[cls].wi;
@@ -1940,13 +1940,16 @@ const axValAt = (g, k) => { const n = axSteps(g); return n === g.v ? k : Math.ro
 const axOk = (g, v, cat) => g && g.cat === cat && Number.isFinite(v) && v > 0 && v <= g.v + 1e-9;
 const axPool = (cat, cls) => { const sc = cls ? schoolOf(cls) : null; return GEMS.filter(g => g.cat === cat && !(sc === 'M' && (g.k === 'ampE' || g.k === 'atkE')) && !(sc === 'E' && (g.k === 'ampM' || g.k === 'atkM'))); };
 const AX_N = [.55, .87, 1];   // chance acumulada de 1 / 2 / 3 atributos
-function rollAstralAttr(slot, cls) {
+/* v3.7.1: minRar = raridade que a peça já sorteou (drop/caixa). Antes um Épico (roxo) vinha com os mesmos atributos fracos de uma peça comum
+   (média de 1,5 atributo a ~32% do teto). Agora a raridade garante quantidade e piso de qualidade: Raro ≥2 atributos a ≥45% do teto, Épico 3 atributos a ≥70%. */
+const AX_MIN = [{ n: 1, lo: 0 }, { n: 1, lo: 0 }, { n: 2, lo: .45 }, { n: 3, lo: .7 }];
+function rollAstralAttr(slot, cls, minRar) {
   const cat = gemCat({ slot }), pool = axPool(cat, cls).slice(), list = []; let score = 0;
-  const r = Math.random(), n = r < AX_N[0] ? 1 : r < AX_N[1] ? 2 : 3;
+  const M = AX_MIN[Math.max(0, Math.min(3, minRar | 0))], r = Math.random(), n = Math.max(M.n, r < AX_N[0] ? 1 : r < AX_N[1] ? 2 : 3);
   for (let i = 0; i < n && pool.length; i++) {
     const g = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], N = axSteps(g);
-    const w = []; let tot = 0; for (let k = 1; k <= N; k++) { const x = Math.exp(-3.2 * (k - 1) / Math.max(1, N - 1)); w.push(x); tot += x; }
-    let q = Math.random() * tot, k = 1; for (; k < N; k++) { if (q < w[k - 1]) break; q -= w[k - 1]; }
+    const k0 = Math.max(1, Math.ceil(M.lo * N)), w = []; let tot = 0; for (let k = k0; k <= N; k++) { const x = Math.exp(-3.2 * (k - k0) / Math.max(1, N - 1)); w.push(x); tot += x; }
+    let q = Math.random() * tot, k = k0; for (; k < N; k++) { if (q < w[k - k0]) break; q -= w[k - k0]; }
     list.push([g.id, axValAt(g, k)]); score += k / N;
     for (let j = pool.length - 1; j >= 0; j--) if (pool[j].k === g.k) pool.splice(j, 1);   // sem opção repetida
   }
@@ -2096,6 +2099,53 @@ const SHOPS = {
 };
 
 /** Loja dos gemólogos: pergaminhos de opção (por categoria e grau) + extensor de slot. `sec` agrupa na tela. */
+/* v3.7.1: forja do Ferreiro Âncora (Praia, Nv 170–198) e do Ferreiro Cinzas (Terras Mortas, Nv 200–300) — antes abriam vazias.
+   Materiais novos caem dos monstros dessas regiões. E lojas próprias para Vulcânia, Praia e Terras Mortas (antes usavam a loja de Nevasca, com capas Nv 90). */
+{
+  Object.assign(MATS, { escamacoral: { n: 'Escama de Coral', i: '🐚', v: 1100 }, perolanegra: { n: 'Pérola Negra', i: '⚫', v: 2600 },
+    cinzaespectral: { n: 'Cinza Espectral', i: '🌫️', v: 1500 }, ossomaldito: { n: 'Osso Maldito', i: '☠️', v: 3200 } });
+  const REG = (t) => { for (const z of ZONES) if (z.t === t) return WORLD.regAt(z.x, z.z); return null; };
+  for (const t in MT) { const T = MT[t]; if (T.dummy || T.chest || T.dg || T.wb) continue; const rg = REG(t);
+    if (rg === 1200) T.mats = Object.assign({}, T.mats, T.boss ? { escamacoral: 1, perolanegra: 1, essencia: 1 } : { escamacoral: .3, perolanegra: .05, essencia: .3 });
+    else if (rg === 1500) T.mats = Object.assign({}, T.mats, T.boss ? { cinzaespectral: 1, ossomaldito: 1, essencia: 1 } : { cinzaespectral: .3, ossomaldito: .05, essencia: .3 });
+    if (rg === 1200 || rg === 1500) { if (T.boss && !T.matMax) T.matMax = 3; } }
+  const E = (id, at, n, icon, d, ing, gold, slot, lv, own, mo) => ({ id, at, n, icon, d, ing, gold, out: (cls) => genItem(slot, lv, 3, own ? cls : undefined, own ? cls : undefined, 0, mo) });
+  RECIPES.push(
+    { id: 'm_pot', at: 'mare_ferr', n: 'Poção de Vida Superior ×10', icon: '🍷', d: 'Cura de 70%.', ing: { escamacoral: 2, erva: 10 }, gold: 20000, out: () => ({ k: 'pot', id: 'hp2', n: 10 }) },
+    E('m_arma', 'mare_ferr', 'Arma de Coral (Nv 175)', '⚒️', 'Arma da sua classe • Épico', { escamacoral: 12, perolanegra: 4, essencia: 100 }, 4000000, 'weapon', 175, 1, 'b_cara'),
+    E('m_arm', 'mare_ferr', 'Armadura do Abismo Marinho (Nv 178)', '🥋', 'Épico', { escamacoral: 14, perolanegra: 3, essencia: 90 }, 3600000, 'armor', 178, 0, 'b_gol'),
+    E('m_elmo', 'mare_ferr', 'Elmo da Maré (Nv 182)', '🪖', 'Épico', { escamacoral: 12, perolanegra: 3, essencia: 90 }, 3800000, 'helmet', 182, 0, 'b_ser'),
+    E('m_botas', 'mare_ferr', 'Botas de Espuma (Nv 186)', '👢', 'Épico', { escamacoral: 12, perolanegra: 4, essencia: 100 }, 4200000, 'boots', 186, 0, 'b_sapo'),
+    E('m_anel', 'mare_ferr', 'Anel de Pérola Negra (Nv 190)', '💍', 'Épico', { perolanegra: 8, escamacoral: 6, essencia: 110 }, 4800000, 'ring', 190, 0, 'b_pir'),
+    E('m_brinco', 'mare_ferr', 'Brinco da Iara (Nv 194)', '🧿', 'Épico', { perolanegra: 8, escamacoral: 8, essencia: 120 }, 5200000, 'earring', 194, 0, 'b_sac'),
+    E('m_brac', 'mare_ferr', 'Bracelete Âncora (Nv 196)', '📿', 'Épico', { perolanegra: 10, escamacoral: 8, essencia: 120 }, 5600000, 'bracelet', 196, 0, 'b_gol'),
+    { id: 'u_pot', at: 'um_ferreiro', n: 'Poção de Mana Superior ×10', icon: '💧', d: 'Restaura 70% da mana.', ing: { cinzaespectral: 2, erva: 10 }, gold: 30000, out: () => ({ k: 'pot', id: 'mp2', n: 10 }) },
+    E('u_arma', 'um_ferreiro', 'Arma das Cinzas (Nv 210)', '⚒️', 'Arma da sua classe • Épico', { cinzaespectral: 14, ossomaldito: 4, essencia: 140 }, 7000000, 'weapon', 210, 1, true),
+    E('u_arm', 'um_ferreiro', 'Armadura do Coveiro (Nv 220)', '🥋', 'Épico', { cinzaespectral: 16, ossomaldito: 4, essencia: 140 }, 7500000, 'armor', 220, 0, true),
+    E('u_elmo', 'um_ferreiro', 'Elmo Espectral (Nv 230)', '🪖', 'Épico', { cinzaespectral: 16, ossomaldito: 5, essencia: 150 }, 8500000, 'helmet', 230, 0, true),
+    E('u_botas', 'um_ferreiro', 'Botas da Névoa (Nv 240)', '👢', 'Épico', { cinzaespectral: 18, ossomaldito: 6, essencia: 160 }, 9500000, 'boots', 240, 0, true),
+    E('u_anel', 'um_ferreiro', 'Anel do Osso Maldito (Nv 250)', '💍', 'Épico', { ossomaldito: 10, cinzaespectral: 10, essencia: 170 }, 11000000, 'ring', 250, 0, true),
+    E('u_brinco', 'um_ferreiro', 'Brinco do Lamento (Nv 260)', '🧿', 'Épico', { ossomaldito: 12, cinzaespectral: 12, essencia: 180 }, 12500000, 'earring', 260, 0, true),
+    E('u_brac', 'um_ferreiro', 'Bracelete da Cripta (Nv 270)', '📿', 'Épico', { ossomaldito: 14, cinzaespectral: 14, essencia: 190 }, 14000000, 'bracelet', 270, 0, true),
+    E('u_arma2', 'um_ferreiro', 'Arma do Senhor dos Mortos (Nv 290)', '💀', 'Arma da sua classe • Épico', { ossomaldito: 20, cinzaespectral: 20, essencia: 250 }, 20000000, 'weapon', 290, 1, true));
+  /* lojas por região: capas, poções e caixas no nível do mapa */
+  const CP = 'Capa vermelha — Tanque, Guerreiro e Cavaleiro Pesado.', EP = 'Estola azul fina — Arqueiro, Mago e Pierrot.', MP_ = 'Manto encapuzado — só para o Assassino.', FX = ' Sem raridade, atributos fixos; brilha junto com a sua armadura.';
+  const regShop = (tag, nm, capeLv, capeC, potC, boxLv, boxK, wLv, eLv, eC) => [
+    { id: 'capa_' + tag, i: '🧥', n: `Capa ${nm} (Nv ${capeLv})`, d: CP + FX, c: () => capeC, mk: () => genCape(capeLv, 'guerreiro', `Capa ${nm}`) },
+    { id: 'estola_' + tag, i: '🧣', n: `Estola ${nm} (Nv ${capeLv})`, d: EP + FX, c: () => capeC, mk: () => genCape(capeLv, 'mago', `Estola ${nm}`) },
+    { id: 'manto_' + tag, i: '🥷', n: `Manto ${nm} (Nv ${capeLv})`, d: MP_ + FX, c: () => capeC, mk: () => genCape(capeLv, 'assassino', `Manto ${nm}`) },
+    { id: 'hp_' + tag, i: '🍷', n: 'Poção de Vida Superior', d: 'Recupera 70% da vida', c: () => potC, mk: () => ({ k: 'pot', id: 'hp2', n: 1 }) },
+    { id: 'mp_' + tag, i: '💧', n: 'Poção de Mana Superior', d: 'Recupera 70% da mana', c: () => potC, mk: () => ({ k: 'pot', id: 'mp2', n: 1 }) },
+    { id: 'hp5_' + tag, i: '🍷', n: 'Poção de Vida Superior ×5', d: 'Pacote econômico', c: () => potC * 4.5, mk: () => ({ k: 'pot', id: 'hp2', n: 5 }) },
+    { id: 'mp5_' + tag, i: '💧', n: 'Poção de Mana Superior ×5', d: 'Pacote econômico', c: () => potC * 4.5, mk: () => ({ k: 'pot', id: 'mp2', n: 5 }) },
+    { id: 'box_' + tag, i: '🎁', n: `Caixa ${nm}`, d: `Equipamento de nível ${boxLv}+ (qualquer peça). Boas chances de raro/épico.`, c: c => Math.round(boxK * (1 + c.level / 100)), box: 1, mk: c => genItem(pick(slotPool(c.cls)), Math.max(boxLv, c.level) + ri(0, 3), rarRoll(1.5), undefined, c.cls, 0, true) },
+    { id: 'boxw_' + tag, i: '⚔️', n: `Caixa de Arma ${nm}`, d: `Uma arma da SUA classe, nível ${wLv}+.`, c: c => Math.round(boxK * 2 * (1 + c.level / 100)), box: 1, mk: c => genItem('weapon', Math.max(wLv, c.level + 2) + ri(0, 3), rarRoll(2), c.cls, c.cls, 0, true) },
+    { id: 'boxe_' + tag, i: '👑', n: `Caixa Lendária ${nm}`, d: `Equipamento de nível ${eLv}+ com chance muito alta de raro e épico.`, c: () => eC, box: 1, mk: c => genItem(pick(slotPool(c.cls)), Math.max(eLv, c.level + 4) + ri(0, 4), rarRoll(4), undefined, c.cls, 0, true) }];
+  SHOPS.lava = regShop('lava', 'Vulcânica', 120, 3000000, 2000, 100, 400000, 104, 115, 4500000);
+  SHOPS.mare = regShop('mare', 'das Marés', 175, 6000000, 3000, 170, 900000, 172, 185, 9000000);
+  SHOPS.um = regShop('um', 'das Cinzas', 220, 10000000, 4000, 200, 1500000, 205, 230, 15000000);
+  for (const n of NPCS) if (n.tabs && n.tabs.includes('comprar') && (n.shop || 'aurora') === 'gelo') { const rg = WORLD.regAt(n.x, n.z); if (rg === -600) n.shop = 'lava'; else if (rg === 1200) n.shop = 'mare'; else if (rg === 1500) n.shop = 'um'; }
+}
 SHOPS.scr = [
   ...[['w', 'Pergaminhos de ARMA'], ['a', 'Pergaminhos de ARMADURA / ACESSÓRIOS']].flatMap(([cat, title]) =>
     GRADES.flatMap((gr, gi) => GEMS.filter(g => g.cat === cat && g.g === gi).map(g => ({ id: 'g_' + g.id, i: '📜', n: g.n, sec: title + ' — ' + gr.n + ' (' + gr.en + ')', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + g.v + ' × nível do item' : '+' + g.v + (g.u || '')), c: () => gr.p, mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))),

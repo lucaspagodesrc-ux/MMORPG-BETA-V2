@@ -586,3 +586,9 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **Debuffs do Assassino** (tipo `debuff`, alvo até ~10 m): Correntes Sombrias (prende 10s; jogador via `pcc` com `rootCap`; chefes 35%) e Maldição Sombria (-1000 MP no jogador via `pdeb`, -30% defesa por 5s: `ddown` no jogador, `ddUntil/ddV` no monstro).
 - Tipos novos no servidor e no cliente: `wave`, `nuke`, `pbuff`, `debuff` (+ `castMs`, bots, AOE_T). Efeitos: faixas novas no `SXPACK` (só spritesheets já existentes da biblioteca `sx_*`).
 - Até 16 habilidades por classe (`SK_MAX`): recargas, barra (`cleanBar`), `skup`, `sk`. GM: `migrate` põe todas no rank 20 e coloca as novas nos espaços livres da barra.
+- **v3.7.1 — Forja, lojas por região e atributos dos roxos:**
+  - Ferreiro Âncora (Praia) e Ferreiro Cinzas (Terras Mortas) abriam a forja vazia (nenhuma receita tinha `at` deles). Agora: 8 receitas cada (poções + peças Épicas Nv 175–196 e 210–290).
+  - Materiais novos: Escama de Coral e Pérola Negra (monstros da Praia), Cinza Espectral e Osso Maldito (Terras Mortas); chefes sempre deixam.
+  - Mercadores de Vulcânia, Praia e Terras Mortas usavam a loja de Nevasca (capas Nv 90, caixas "Nv 75+"). Lojas novas `SHOPS.lava` (capas Nv 120, caixas 100+), `SHOPS.mare` (175, 170+) e `SHOPS.um` (220, 200+) — `regShop`.
+  - Atributos já vindos no item (Astral): `rollAstralAttr(slot, cls, minRar)` — a raridade sorteada no drop/caixa garante o mínimo (`AX_MIN`): Raro ≥2 atributos a ≥45% do teto; Épico 3 atributos a ≥70%. Antes o Épico tinha média de 1,5 atributo a ~32% do teto (pior que o Incomum); agora 3,0 a ~82%.
+  - Preço da forja aparece formatado (`fmt`).

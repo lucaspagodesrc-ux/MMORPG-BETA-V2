@@ -8180,7 +8180,7 @@ function renderDialog(){
  if(dlg.tab==='forja'){
   h+=RECIPES.filter(r=>(!r.cls||r.cls===S.cls)&&(r.at||'ferreiro')===n.id).map(r=>{const okM=Object.keys(r.ing).every(k=>have(k)>=r.ing[k]),okG=S.gold>=r.gold;
    const ing=Object.keys(r.ing).map(k=>`<span class="${have(k)>=r.ing[k]?'ok':'no'}">${MATS[k].i} ${MATS[k].n} ${have(k)}/${r.ing[k]}</span>`).join(' · ');
-   return `<div class="row2"><div class="ri">${r.icon}</div><div class="rt"><b>${r.n}</b><small>${r.d}</small><div class="ing">${ing}</div></div><div class="rb"><div class="${okG?'ok':'no'}">💰 ${r.gold}</div><button data-act="craft" data-id="${r.id}" ${okM&&okG?'':'disabled'}>Forjar</button></div></div>`;}).join('');
+   return `<div class="row2"><div class="ri">${r.icon}</div><div class="rt"><b>${r.n}</b><small>${r.d}</small><div class="ing">${ing}</div></div><div class="rb"><div class="${okG?'ok':'no'}">💰 ${fmt(r.gold)}</div><button data-act="craft" data-id="${r.id}" ${okM&&okG?'':'disabled'}>Forjar</button></div></div>`;}).join('');
  }else if(dlg.tab==='aprimorar'){
   const list=[];for(const s in S.eq)if(S.eq[s]&&s!=='cape')list.push({ref:'eq:'+s,it:S.eq[s],tip:`data-eq="${s}"`,eq:true});S.inv.forEach((it,i)=>{if(it&&it.k==='eq'&&it.slot!=='cape')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});
   h+='<p class="muted">Chance de sucesso cai a cada nível. Falhar a partir de +5 reduz o item em 1 nível. Máximo +10.</p>';
