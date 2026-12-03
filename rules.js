@@ -1935,8 +1935,10 @@ const gemCat = it => it && (it.slot === 'weapon' || it.slot === 'ring') ? 'w' : 
    it.ax = [[idDaGema, valor], ...] (até 3, opções diferentes). São as mesmas opções das gemas de engaste da categoria da peça,
    com valor de 1 "degrau" até o valor CHEIO de uma gema (ex.: Dano Crítico 1% a 15%). Valores altos são bem mais raros
    (peso cai exponencialmente) e deixam a peça mais rara (Incomum → Raro → ★ Épico). Gemas "× nível" guardam a fração e crescem com o nível do item. */
-const axSteps = g => (!g.sc && g.v >= 4 && Number.isInteger(g.v)) ? g.v : 10;
-const axValAt = (g, k) => { const n = axSteps(g); return n === g.v ? k : Math.round(g.v * k / n * 1e4) / 1e4; };
+/* v3.7.2: atributos que já vêm no item vão de 1 até o valor da gema (antes podiam começar em 1/10 do valor, abaixo de 1).
+   Gema com valor menor que 1 continua como era (1/10 do valor até o valor). */
+const axSteps = g => g.v < 1 ? 10 : (!g.sc && Number.isInteger(g.v)) ? g.v : 10;
+const axValAt = (g, k) => { const n = axSteps(g); if (g.v < 1) return Math.round(g.v * k / n * 1e4) / 1e4; if (!g.sc && n === g.v) return k; return Math.round((1 + (g.v - 1) * (k - 1) / Math.max(1, n - 1)) * 1e4) / 1e4; };
 const axOk = (g, v, cat) => g && g.cat === cat && Number.isFinite(v) && v > 0 && v <= g.v + 1e-9;
 const axPool = (cat, cls) => { const sc = cls ? schoolOf(cls) : null; return GEMS.filter(g => g.cat === cat && !(sc === 'M' && (g.k === 'ampE' || g.k === 'atkE')) && !(sc === 'E' && (g.k === 'ampM' || g.k === 'atkM'))); };
 const AX_N = [.55, .87, 1];   // chance acumulada de 1 / 2 / 3 atributos
@@ -2701,7 +2703,7 @@ function cleanItem(it) {
   for (const s of ['str', 'agi', 'int', 'vit']) if (it.bon && it.bon[s] > 0) nb[s] = Math.min(bmax, Math.floor(it.bon[s]));
   it.bon = nb;
   { const xa = {}; if (it.xa && typeof it.xa === 'object' && it.slot !== 'cape') for (const k in it.xa) if (xaOk(k, it.xa[k])) xa[k] = it.xa[k]; if (Object.keys(xa).length) it.xa = xa; else delete it.xa; }
-  { const cat = gemCat(it), ax = [], seen = {}; if (Array.isArray(it.ax) && it.slot !== 'cape') for (const e of it.ax.slice(0, 3)) { const g = Array.isArray(e) && GEMD[e[0]]; const v = g && Number(e[1]); if (axOk(g, v, cat) && !seen[g.k]) { seen[g.k] = 1; ax.push([g.id, v]); } } if (ax.length) it.ax = ax; else delete it.ax; }   // v1.93
+  { const cat = gemCat(it), ax = [], seen = {}; if (Array.isArray(it.ax) && it.slot !== 'cape') for (const e of it.ax.slice(0, 3)) { const g = Array.isArray(e) && GEMD[e[0]]; let v = g && Number(e[1]); if (g && g.v >= 1 && v > 0 && v < 1) v = 1;   /* v3.7.2: mínimo 1 nos itens que já existiam */ if (axOk(g, v, cat) && !seen[g.k]) { seen[g.k] = 1; ax.push([g.id, v]); } } if (ax.length) it.ax = ax; else delete it.ax; }   // v1.93
   it.sl = Math.max(0, Math.min(MAX_SLOTS, Math.floor(it.sl || 0))); if (!it.sl || it.slot === 'cape') delete it.sl;
   { const cat = gemCat(it), gm = [];   // gemas engastadas: categoria certa (a mesma opção PODE repetir em vários engastes)
     for (let i = 0; i < (it.sl || 0); i++) { const id = Array.isArray(it.gm) ? it.gm[i] : null, g = typeof id === 'string' && GEMD[id]; if (g && g.cat === cat) gm.push(id); else gm.push(null); }
@@ -2736,7 +2738,8 @@ function migrate(c) {
     const n = CLASSES[c.cls].skills.length; for (let i = 0; i < n; i++) c.sk[i] = MAXRANK;
     for (let i = 0; i < n; i++) if (!c.bar.includes(i)) { const j = c.bar.indexOf(-1); if (j >= 0) c.bar[j] = i; }
   }   // v1.95: atalho para habilidade que não existe
-  c.quests = c.quests || {}; c.inv = Array.isArray(c.inv) ? c.inv : []; while (c.inv.length < INV_SIZE) c.inv.push(null);   // v1.70: mochila dobrada (48 espaços, em 2 abas)
+  c.quests = c.quests || {}; c.inv = Array.isArray(c.inv) ? c.inv : []; while (c.inv.length < INV_SIZE) c.inv.push(null);
+  if (!c.ax1) { c.ax1 = 1; const fx = x => x && x.k === 'eq' && x.ax ? cleanItem(x) : x; c.inv = c.inv.map(fx); for (const k in (c.eq || {})) c.eq[k] = fx(c.eq[k]); }   // v3.7.2: atributos do item com mínimo 1 (mochila e equipados)   // v1.70: mochila dobrada (48 espaços, em 2 abas)
   for (const k of ['dq', 'wq']) { const b = c[k]; if (!(b && typeof b === 'object' && Array.isArray(b.q))) delete c[k]; else { b.k = Math.floor(b.k) || 0; b.pts = Math.max(0, Math.floor(b.pts) || 0); b.ch = [0, 1, 2].map(i => b.ch && b.ch[i] ? 1 : 0);
     b.q = b.q.slice(0, 8).filter(q => q && DWT[q.id]).map(q => ({ id: q.id, n: Math.max(0, Math.floor(q.n) || 0), need: Math.max(1, Math.floor(q.need) || 1), done: q.done ? 1 : 0, got: q.got ? 1 : 0, xp: Math.max(0, Math.floor(q.xp) || 0), gold: Math.max(0, Math.floor(q.gold) || 0), ...(q.reg !== undefined ? { reg: Number(q.reg) || 0 } : {}) })); } }
   c.id = c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); c.name = typeof c.name === 'string' ? c.name : CLASSES[c.cls].n;   // nome vazio = o jogador ainda vai escolher (não preencher)
