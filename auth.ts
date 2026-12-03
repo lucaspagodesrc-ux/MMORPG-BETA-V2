@@ -1,3 +1,4 @@
+import { bagExp, bagApply } from "./bag";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -101,19 +102,22 @@ authRouter.get("/account", authed, async (req, res) => {
     pool.query("select stash from accounts where id=$1", [u.id]),
   ]);
   const chars: any[] = [];
+  const xb = await bagExp(u.id);   // v3.6.8: abas temporárias
   for (const row of c.rows) {
     const d = row.data || {};
     const old = d.v !== R.VERSION;
     try {
       const ch = R.migrate(d);
-      if (old) await saveChar(u.id, ch);
+      const bg = await bagApply(u.id, xb, ch.inv, null, ch.name); ch.xbag = xb;
+      if (old || bg) await saveChar(u.id, ch);
       chars.push(ch);
     } catch (e) { console.error("migrate", row.id, e); chars.push(d); }
   }
   const st0 = a.rows[0]?.stash || [];
   const stash = R.migrateStash(st0);
+  await bagApply(u.id, xb, null, stash);
   if (JSON.stringify(st0) !== JSON.stringify(stash)) await saveStash(u.id, stash);
-  res.json({ username: u.username, chars, stash });
+  res.json({ username: u.username, chars, stash, xbag: xb });
 });
 
 const cleanName = (s: any) => String(s || "").replace(/[\u0000-\u001f<>&"]/g, "").replace(/\s+/g, " ").trim();

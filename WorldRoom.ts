@@ -1,3 +1,4 @@
+import { bagExp, bagApply } from "./bag";
 import { Room, Client, ServerError } from "colyseus";
 import { WorldState, Player } from "./schema";
 import { auctionMsg, auctionSweep } from "./auction";
@@ -317,6 +318,16 @@ export class WorldRoom extends Room<WorldState> {
       if (p) { const h = R.arenaIn(p.x) ? (s.pv?.home || TOWNS[0]) : p; s.c.pos = { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 }; }   // na Arena PK salva o lugar de onde veio
       await saveChar(s.acc.id, s.c); await saveStash(s.acc.id, s.stash);
     } catch (e) { s.dirty = true; console.error("save", e); } finally { s.saving = false; }
+  }
+  /** v3.6.8: abas temporárias venceram com o jogador online: recolhe os itens (o que não couber vai para o correio) */
+  private async bagSweep() {
+    const now = Date.now();
+    for (const s of this.sess.values()) {
+      if (!s.c.xbag || s.c.xbag > now || (s.c.inv.length <= R.INV_SIZE && s.stash.length <= R.STASH_SIZE)) continue;
+      try { await bagApply(s.acc.id, s.c.xbag, s.c.inv, s.stash, s.c.name); await this.save(s); this.touch(s); this.sync(s); mailNotify(this, s.acc.id);
+        s.client.send("res", { ok: true, out: [{ toast: "⏳ As abas temporárias venceram" }, { log: '<span style="color:#ffcc66">⏳ As abas temporárias da mochila e do baú venceram. Os itens foram para os espaços normais; o que não coube está no 📬 Correio.</span>' }] });
+      } catch (e) { console.error("bagSweep", e); }
+    }
   }
   async saveAll() { await Promise.all([...this.sess.values()].map((s) => this.save(s))); }
 
@@ -753,7 +764,7 @@ export class WorldRoom extends Room<WorldState> {
     this.autoDispose = false;   // v1.74: o mundo não é recriado quando o último jogador sai (senão chefes como o Dragão Rubro renasciam na hora)
     this.setState(new WorldState());
     // a cada minuto: anúncios vencidos do leilão voltam por correio; limpa cartas velhas
-    this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); }, 60_000); auctionSweep(this);
+    this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); }, 60_000); auctionSweep(this);
     this.setPatchRate(50);
     this.sim = new MonsterSim(this.state, {
       hit: (sid, dmg, mid) => this.sess.get(sid)?.client.send("mhit", { raw: dmg, id: mid }),
@@ -1095,6 +1106,7 @@ export class WorldRoom extends Room<WorldState> {
     if (!c.name) throw new ServerError(403, "Escolha um nome para este personagem antes de entrar.");
     if (!R.lkOk(c.lk)) throw new ServerError(403, "Personalize o visual deste personagem antes de entrar.");   // v1.95
     const stash = await loadStash(acc.id);
+    const xb = await bagExp(acc.id); c.xbag = xb; if (await bagApply(acc.id, xb, c.inv, stash, c.name)) { await saveChar(acc.id, c); await saveStash(acc.id, stash); }   // v3.6.8: abas temporárias
     return { acc, c, stash };
   }
 
