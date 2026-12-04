@@ -84,6 +84,7 @@ class Bot {
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
+  riding = false; rideAt = 0; fightAt = 0; budget = 0;   // v3.9.2: montaria
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -156,7 +157,7 @@ class Bot {
     if (this.hp <= 0) this.die();
   }
   die() {
-    if (this.dead) return; this.hp = 0; this.dead = true; this.deadAt = Date.now(); this.tgt = null; this.tasks = [];
+    if (this.dead) return; this.hp = 0; this.dead = true; this.deadAt = Date.now(); this.tgt = null; this.tasks = []; this.riding = false;   // o servidor desmonta quem morre
     if (this.pv) { if (Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.send("pdown"); } }
     this.send("died");
   }
@@ -253,12 +254,21 @@ class Bot {
     if (this.pv === "arena") this.send("arena", { op: "revive" }); else this.send("revive");   // na guerra o servidor faz renascer na base da nação
   }
   /* anda até (x,z) — devolve true quando chega */
+  /* v3.9.2: montaria — monta para andar longe (fora de luta), desce para lutar; montado anda +30/45/60% (o servidor aceita até 14 m/s) */
+  ride(on: boolean) {
+    const c = this.c, Z = c && c.mtq && R.MTS[c.mtq.id];
+    if (on && (!Z || Z.off || this.pv || this.dead || regOf(this.pos.x, this.pos.z) === 600 || regOf(this.pos.x, this.pos.z) === 1800)) on = false;
+    if (on === this.riding) return; const now = Date.now(); if (on && now - this.rideAt < 2500) return;
+    this.rideAt = now; this.riding = on; this.send("mnt", { on: on ? 1 : 0 });
+  }
+  spd() { return SPEED * (this.riding && this.c && this.c.mtq ? 1 + R.mtSpd(this.c.mtq.id) : 1); }
   go(x: number, z: number, r = 1.2) {
     if (Math.hypot(x - this.pos.x, z - this.pos.z) <= r) { this.path = null; return true; }
+    if (!this.riding && Math.hypot(x - this.pos.x, z - this.pos.z) > 20 && Date.now() - this.fightAt > 4000) this.ride(true);
     { /* v3.1.7: desempacar — se em 6 s andou menos de 0,5 m (parede, casa, servidor corrigindo), refaz o caminho e dá 2,5 s de volta por um ponto livre ao lado */
       const now = Date.now();
       if (this.detour && now < this.detour.until && this.pos.x <= 450) { const dx = this.detour.x - this.pos.x, dz = this.detour.z - this.pos.z, d = Math.hypot(dx, dz);
-        if (d > 0.6) { const st = Math.min(d, SPEED * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; } }
+        if (d > 0.6) { const st = Math.min(d, this.spd() * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; } }
       this.detour = null;
       if (now - this.stkT > 6000) { if (this.stkT && Math.hypot(this.stkP.x - this.pos.x, this.stkP.z - this.pos.z) < 0.5 && this.pos.x <= 450) {
           this.path = null; this.pathAt = 0; const a = rnd(0, 6.28);
@@ -271,10 +281,10 @@ class Bot {
         else if (!this.path) return false;   // sem verba de A* neste segundo: espera o próximo tick (se já tinha caminho, segue o antigo)
       }
       let w = this.path[0]; while (this.path.length > 1 && Math.hypot(w.x - this.pos.x, w.z - this.pos.z) < 1.2) { this.path.shift(); w = this.path[0]; }
-      if (this.path.length > 1) { const dx = w.x - this.pos.x, dz = w.z - this.pos.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, SPEED * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; }
+      if (this.path.length > 1) { const dx = w.x - this.pos.x, dz = w.z - this.pos.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, this.spd() * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; }
     }
     const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz); if (d <= r) return true;
-    const st = Math.min(d - r * 0.6, SPEED * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st;
+    const st = Math.min(d - r * 0.6, this.spd() * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st;
     this.send("move", { x: this.pos.x, z: this.pos.z }); return false;
   }
   /* chegar em outra região: pelos portais (sempre passando por Aurora) */
@@ -425,20 +435,84 @@ class Bot {
         this.tasks.push({ x: shop.x + rnd(-1, 1), z: shop.z + rnd(1, 2), r: 2.2, reg: regOf(shop.x, shop.z), why: "comprar", fn: () => { const cost = (() => { try { return one.c(this.c); } catch { return 1e9; } })(); if (this.c.gold > cost * 2.5 && this.freeSlots() > 0) this.send("a", { t: "buy", npc: shop.id, id: one.id }); } }); } };
     buy("hp", 15 + Math.min(25, Math.floor(c.level / 4)));
     if (["mago", "pierrot", "cavaleiro"].includes(c.cls) || c.level > 30) buy("mp", 8 + Math.min(15, Math.floor(c.level / 6)));
-    // gemas: compra e engasta quando sobra ouro e há engaste vazio
-    const gn = this.nearestNpc("engastar", reg);
-    if (gn) for (const key of Object.keys(c.eq || {})) {
-      const it = c.eq[key]; if (!it || it.slot === "cape" || !(it.sl > 0)) continue; const gm = Array.isArray(it.gm) ? it.gm : [], si = [...Array(it.sl).keys()].find((k) => !gm[k]); if (si === undefined) continue;
-      const cat = R.gemCat(it), opts = (R.SHOPS.scr || []).filter((x: any) => x.scr && R.GEMD[x.scr] && R.GEMD[x.scr].cat === cat).sort((a: any, b: any) => a.c() - b.c());
-      const g = opts.find((x: any) => this.gemFits(x.scr)) || opts[0]; if (!g || c.gold < g.c() * 3) continue;
-      this.task(gn, () => this.send("a", { t: "buy", npc: gn.id, id: g.id }), "comprar gema");
-      this.task(gn, () => { const gi = (this.c.inv || []).findIndex((s: any) => s && s.k === "mat" && s.id === "g_" + g.scr); if (gi >= 0) this.send("a", { t: "socket", npc: gn.id, ref: "eq:" + key, si, gi }); }, "engastar");
-      break;
-    }
+    // v3.9.2: mascotes, montaria e gemas (escolhe a gema que mais aumenta a força e cabe no bolso)
+    this.budget = (c.gold || 0) - this.reserve(); this.planPet(reg); this.planMount(); this.planGems(reg);   // um orçamento só para as três compras
     // aprimorar a arma (até +4) quando há material
     const fe = this.nearestNpc("aprimorar", reg), w = c.eq && c.eq.weapon;
     if (fe && w && (w.plus || 0) < 4) { try { const k = R.upCost(w), have = (id: string) => (c.inv || []).reduce((a: number, s: any) => a + (s && s.k === "mat" && s.id === id ? s.n || 1 : 0), 0); if (have("ferro") >= k.ferro && have("essencia") >= (k.essencia || 0) && c.gold > k.gold * 3) this.task(fe, () => this.send("a", { t: "up", npc: fe.id, ref: "eq:weapon" }), "aprimorar"); } catch {} }
     this.log("cidade:", this.tasks.map((t) => t.why).join(", "));
+  }
+  /** ouro que o bot nunca gasta em gemas, mascotes e montaria (poções e reparos) */
+  reserve() { return 200_000 + (this.c.level || 1) * 25_000; }
+  /** v3.9.2: gemas — para cada item (equipamento e mascote) acha o engaste e a gema que mais aumentam a força do personagem;
+   *  engaste vazio: qualquer ganho • engaste ocupado: troca só se ganhar 3%+ e a gema custar pouco perto do ouro. Até 4 por visita.
+   *  Com muito ouro, compra um Extensor de Slot para a arma/armadura com menos engastes. */
+  planGems(reg: number) {
+    const c = this.c, gn = this.nearestNpc("engastar", reg); if (!gn) return;
+    let gold = this.budget; if (gold <= 0) return;
+    const shop: any[] = R.SHOPS.scr || [], base = this.power(c);
+    const items: { ref: string; it: any; with: (n: any) => any }[] = [];
+    for (const key of Object.keys(c.eq || {})) { const it = c.eq[key]; if (it && it.k === "eq" && it.slot !== "cape") items.push({ ref: "eq:" + key, it, with: (n) => ({ ...c, eq: { ...c.eq, [key]: n } }) }); }
+    (Array.isArray(c.pets) ? c.pets : []).forEach((it: any, i: number) => { if (it && it.k === "pet") items.push({ ref: "pet:" + i, it, with: (n) => { const ps = c.pets.slice(); ps[i] = n; return { ...c, pets: ps }; } }); });
+    // extensor de slot (60 mi): só com muito ouro sobrando
+    const ext = shop.find((x: any) => x.id === "g_ext");
+    if (ext && gold > ext.c(c) * 10 && this.freeSlots() > 1) {
+      const t = items.filter((o) => o.it.k === "eq" && (o.it.sl || 0) < R.MAX_SLOTS && ["weapon", "armor"].includes(o.it.slot)).sort((a, b) => (a.it.sl || 0) - (b.it.sl || 0))[0];
+      if (t) { gold -= ext.c(c); this.budget = gold; this.task(gn, () => this.send("a", { t: "buy", npc: gn.id, id: "g_ext" }), "comprar extensor");
+        this.task(gn, () => this.send("a", { t: "extend", npc: gn.id, ref: t.ref }), "ampliar engaste"); }
+    }
+    type Pl = { ref: string; si: number; x: any; gain: number; cost: number; rep: boolean };
+    const plans: Pl[] = [];
+    for (const o of items) {
+      const it = o.it, sl = it.sl || 0; if (!sl) continue;
+      const isPet = it.k === "pet", cat = isPet ? "p" : R.gemCat(it), gm: any[] = Array.isArray(it.gm) ? it.gm.slice(0, sl) : []; while (gm.length < sl) gm.push(null);
+      const opts = shop.filter((x: any) => x.scr && R.GEMD[x.scr] && R.GEMD[x.scr].cat === cat && this.gemFits(x.scr));
+      let best: Pl | null = null;
+      for (let si = 0; si < sl; si++) {
+        const cur = gm[si]; if (cur && it.bd) continue;   // itens de evento não trocam gema
+        for (const x of opts) {
+          if (x.scr === cur) continue; const g = R.GEMD[x.scr]; let cost = 0; try { cost = x.c(c); } catch { continue; }
+          if (cost > gold * (cur ? 0.1 : 0.35)) continue;
+          if (isPet && gm.filter((y: any, j: number) => j !== si && y && R.GEMD[y] && R.GEMD[y].k === g.k).length >= 2) continue;   // mascote: no máximo 2 gemas do mesmo atributo
+          const g2 = gm.slice(); g2[si] = x.scr; const gain = this.power(o.with({ ...it, gm: g2 })) - base;
+          if (gain <= (cur ? base * 0.03 : 0)) continue;
+          if (!best || gain > best.gain || (gain === best.gain && cost < best.cost)) best = { ref: o.ref, si, x, gain, cost, rep: !!cur };
+        }
+      }
+      if (best) plans.push(best);   // um engaste por item por visita
+    }
+    plans.sort((a, b) => b.gain - a.gain);
+    let n = 0;
+    for (const p of plans) {
+      if (n >= 4 || p.cost > gold || this.freeSlots() < 1) break; gold -= p.cost; n++;
+      this.budget = gold; this.task(gn, () => this.send("a", { t: "buy", npc: gn.id, id: p.x.id }), "comprar gema");
+      this.task(gn, () => { const gi = (this.c.inv || []).findIndex((s: any) => s && s.k === "mat" && s.id === "g_" + p.x.scr); if (gi >= 0) this.send("a", { t: "socket", npc: gn.id, ref: p.ref, si: p.si, gi, ...(p.rep ? { rep: 1 } : {}) }); }, "engastar " + R.GEMD[p.x.scr].o);
+    }
+  }
+  /** v3.9.2: mascotes — completa os 2 lugares com o melhor mascote que o ouro paga (Lina, em Aurora) e equipa */
+  planPet(reg: number) {
+    const c = this.c, ps: any[] = Array.isArray(c.pets) ? c.pets : [null, null]; if (!ps.some((x) => !x)) return;
+    const inv = (c.inv || []).findIndex((s: any) => s && s.k === "pet"); if (inv >= 0) { this.act({ t: "peteq", i: inv }); return; }   // já tem um na mochila
+    if (this.freeSlots() < 1) return;
+    const budget = this.budget, owned = new Set(ps.filter(Boolean).map((p: any) => p.id));
+    const opts = Object.keys(R.PETS).filter((k) => R.PETS[k].price * 2 <= budget).sort((a, b) => (R.PETS[b].rar - R.PETS[a].rar) || (Math.random() - 0.5));
+    const id = opts.find((k) => !owned.has(k)) || opts[0]; if (!id) return;
+    const n = this.nearestNpc("mascotes", reg) || (Math.random() < 0.35 ? this.nearestNpc("mascotes", 0) : null); if (!n) return;   // Lina fica em Aurora: de outro mapa, só às vezes viaja até lá
+    this.budget -= R.PETS[id].price; this.task(n, () => this.send("a", { t: "buypet", npc: n.id, id }), "adotar " + R.PETS[id].n);
+    this.task(n, () => { const i = (this.c.inv || []).findIndex((s: any) => s && s.k === "pet"); if (i >= 0) this.send("a", { t: "peteq", i }); }, "equipar mascote");
+  }
+  /** v3.9.2: montaria — troca ouro por diamantes e compra a melhor montaria que cabe no bolso (sobra o dobro da reserva); depois equipa */
+  planMount() {
+    const c = this.c; if (c.mtq) return;
+    const inv = (c.inv || []).findIndex((s: any) => s && s.k === "mt" && R.MTS[s.id] && !R.MTS[s.id].off); if (inv >= 0) { this.act({ t: "mteq", i: inv }); return; }
+    if (this.freeSlots() < 1) return;
+    const dia = c.dia || 0, budget = this.budget - this.reserve();
+    const ids = Object.keys(R.MTS).filter((k) => !R.MTS[k].off && (R.mtPrice(k) <= dia || (R.mtPrice(k) - dia) * R.DIA_GOLD * 1.25 <= budget)).sort((a, b) => (R.MTS[b].rar - R.MTS[a].rar) || (Math.random() - 0.5));
+    const id = ids[0]; if (!id) return; const need = Math.max(0, R.mtPrice(id) - dia), seq: any[] = [];
+    this.budget -= need * R.DIA_GOLD; if (need > 0) seq.push({ t: "gold2dia", n: need }); seq.push({ t: "buymt", id });
+    seq.forEach((m, k) => setTimeout(() => this.send("a", m), 600 + k * 1200));
+    setTimeout(() => { const i = (this.c.inv || []).findIndex((s: any) => s && s.k === "mt" && s.id === id); if (i >= 0) this.send("a", { t: "mteq", i }); }, 600 + seq.length * 1200 + 1500);
+    this.log("montaria:", id, need ? "(+" + need + " 💎)" : "");
   }
   gemFits(gid: string) { const g = R.GEMD[gid]; if (!g) return false; const mag = ["mago", "pierrot"].includes(this.c.cls); if (g.k === "ampE") return !mag; if (g.k === "ampM") return mag; return true; }
 
@@ -469,6 +543,7 @@ class Bot {
   /* luta contra um alvo (monstro: id • jogador: pid) */
   fight(now: number, T: { x: number; z: number; id: number; pid: string }) {
     const c = this.c, C = R.CLASSES[c.cls], dist = hyp(T, this.pos), d = this.D();
+    this.fightAt = now; if (this.riding) this.ride(false);   // v3.9.2: desce da montaria para lutar
     // habilidade
     if (now > this.skUntil && (c.cls === "assassino" || now > this.actUntil)) {
       const near = [...this.mons.values()].filter((m) => this.foeOk(m) && hyp(m, this.pos) < 6).length;
@@ -543,6 +618,7 @@ class Bot {
     return out;
   }
   pvpTick(now: number) {
+    if (this.riding) this.ride(false);
     if (now < this.pvAt) return;                          // contagem / proteção
     if (this.pv === "arena" && !this.humanInArena()) { if (!this.noHumanAt) this.noHumanAt = now; } else this.noHumanAt = 0;
     if (this.pv === "arena" && (now > this.arenaUntil || (this.noHumanAt && now - this.noHumanAt > 30_000))) { /* v3.0.1: sai 30 s depois que o último jogador sair */ if (now - this.recallAt > 3000) { this.recallAt = now; this.send("arena", { op: "leave" }); } return; }
