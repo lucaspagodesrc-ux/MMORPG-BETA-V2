@@ -479,7 +479,7 @@ export class Dungeons {
     this.h.sim.lure("cart" + inst.id, c, inst.id, 2500, 6, "");                     // monstros perto do núcleo atacam o núcleo
     const foes = inst.lazy.filter((s) => s.m.alive && !s.T.node && Math.hypot(s.m.x - c.x, s.m.z - c.z) < 3.2).length;
     const near = mem.some(([, p]) => Math.hypot(p.x - c.x, p.z - c.z) <= st.r);
-    if (foes) ss.hp -= foes * st.loss * dt;
+    if (foes) ss.hp -= foes * st.loss * dt * 100 / (st.hp || 100);   // v3.9.3: st.hp = vida do núcleo (100 = a antiga); ss.hp continua em %
     ss.moving = near && !foes;
     if (ss.moving) { ss.prog = Math.min(1, ss.prog + st.spd * dt / L); c.x = ax + (bx - ax) * ss.prog; c.z = az + (bz - az) * ss.prog; ss.ck = Math.max(ss.ck, Math.floor(ss.prog * 3) / 3); }
     if (ss.hp <= 0) {                                                            // núcleo destruído: volta ao último marco (a cada 1/3 do trilho)

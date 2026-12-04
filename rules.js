@@ -1110,7 +1110,7 @@ DUNGEONS.push({
     { k: 'waves', room: [-16, 132, 16, 154], text: 'Resista à Recicladora', gap: 5000, list: [{ t: 'dg_xa', n: 8 }, { t: 'dg_xc', n: 6 }, { t: 'dg_xd', n: 6 }, { t: 'dg_xb', n: 6 }] },
     { k: 'boss', t: 'dg_xm2', at: [0, 176], room: [-14, 164, 14, 186], chest: { slot: 191, tier: 2 }, text: 'Derrote a Prensa Viva',
       mech: { overload: { at: [.6, .3], t: 'dg_xcond', n: 4, secs: 25, mult: 2.6, text: 'A Prensa entrou em SOBRECARGA! Destrua os Condutores de Energia antes da explosão!' }, big: BIG([.75], 8, 2.5, '#ff7a2a', 'Prensagem'), rain: RAIN(3, 3, 9500, 3, 1.2, '#ff4a1a', 'Chuva de Rebites') } },
-    { k: 'escort', path: [[-34, 200], [34, 200]], spd: 1.4, r: 7, loss: 2.2, room: [-40, 194, 40, 206], spawn: { every: 7000, t: ['dg_xa', 'dg_xe', 'dg_xc'], n: [2, 3], cap: 10 }, text: 'Escolte o Núcleo de Energia até o fim da esteira' },
+    { k: 'escort', path: [[-34, 200], [34, 200]], spd: 1.4, r: 7, hp: 250, loss: 1.2, room: [-40, 194, 40, 206], spawn: { every: 7000, t: ['dg_xa', 'dg_xe', 'dg_xc'], n: [2, 3], cap: 10 }, text: 'Escolte o Núcleo de Energia até o fim da esteira' },
     { k: 'boss', t: 'dg_xboss', at: [34, 226], room: [16, 214, 52, 236], chest: { slot: 192, tier: 3 }, final: true, text: 'Derrote o Supervisor Ferro-Velho',
       mech: { sweep: { every: 12000, arms: 5, len: 14, r: 1.7, mult: 1.5, delay: 1300, c: '#ff2a2a', name: 'Varredura Laser' }, overload: { at: [.5], t: 'dg_xcond', n: 5, secs: 22, mult: 2.8, text: 'O Supervisor sobrecarregou a fábrica! Destrua os Condutores!' },
         rain: RAIN(4, 3, 9000, 3.2, 1.3, '#ff4a1a', 'Ferro Derretido'), adds: { at: [.8, .4], t: 'dg_xb', n: 4 }, nova: { every: 16000, r: 7.5, mult: 2, delay: 1800, c: '#ff2a2a', name: 'Descarga Elétrica' }, enrage: .2 } }
@@ -1137,7 +1137,7 @@ DUNGEONS.push({
     { id: 'ry1', kind: 'altar', at: [0, 196], name: 'Reator Instável', sym: '☢️', col: '#ff3a4a' }],
   stages: [
     { k: 'kill', t: 'dg_ya', n: 24, need: 20, room: [-10, -78, 10, -62], text: 'Elimine as Sentinelas de Cromo' },
-    { k: 'escort', path: [[-30, -46], [30, -46]], spd: 1.3, r: 7, loss: 2.4, room: [-36, -52, 36, -40], spawn: { every: 6500, t: ['dg_ye', 'dg_yb', 'dg_ya'], n: [2, 3], cap: 10 }, text: 'Escolte o Núcleo de Energia pelo trilho' },
+    { k: 'escort', path: [[-30, -46], [30, -46]], spd: 1.3, r: 7, hp: 250, loss: 1.3, room: [-36, -52, 36, -40], spawn: { every: 6500, t: ['dg_ye', 'dg_yb', 'dg_ya'], n: [2, 3], cap: 10 }, text: 'Escolte o Núcleo de Energia pelo trilho' },
     { k: 'levers', objs: ['ly1', 'ly2', 'ly3'], win: 22, room: [-36, -34, 36, 0], guards: { t: 'dg_yc', n: 3 }, bad: { r: 5, mult: 1.7, delay: 900, c: '#6ad0ff' }, text: 'Puxe as 3 alavancas em até 22 s' },
     { k: 'boss', t: 'dg_ym1', at: [0, 22], room: [-16, 8, 16, 34], chest: { slot: 190, tier: 1 }, text: 'Derrote a Sentinela Ômega',
       mech: { sweep: { every: 10000, arms: 4, len: 13, r: 1.7, mult: 1.5, delay: 1300, c: '#ff2a2a', name: 'Varredura Laser' }, shield: { at: [.5], t: 'dg_ya', n: 4, text: 'A Sentinela ergueu um escudo de energia! Derrote as Sentinelas de Cromo!' }, big: BIG([.75], 8, 2.5, '#ff4a6a', 'Golpe de Pistão') } },
