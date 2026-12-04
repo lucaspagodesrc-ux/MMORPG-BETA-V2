@@ -8290,7 +8290,7 @@ function renderDialog(){
     const okg=gems.filter(o=>o.g.cat===cat),sc=RULES.schoolOf(S.cls);
     h+=`<div class="dsec">③ Gemas na mochila${n3?' → engaste '+(gi+1):''}</div>`;
     h+=okg.length?okg.map(o=>{const g=o.g,gr=GRADES[g.g],same=gm[gi]===g.id,occ=!!gm[gi],asked=dlg.rep===o.i,bad=((g.k==='ampE'||g.k==='atkE')&&sc==='M')||((g.k==='ampM'||g.k==='atkM')&&sc==='E');
-     return `<div class="row2"><div class="ri" data-inv="${o.i}" style="border-color:${gr.c}">${gemSvg(g.id)}</div><div class="rt"><b style="color:${gr.c}">${g.n} <small style="display:inline">×${o.m.n}</small></b><small>${g.o} <b>${RULES.gemTxt(g,IL)}</b> neste item • ${gr.n}</small>${bad?'<small class="no">⚠ não funciona para a sua classe</small>':''}${same?'<small class="muted">já está neste engaste</small>':''}</div><div class="rb"><button data-act="gins" data-id="${o.i}" ${n3&&!same?'':'disabled'}${asked?' style="background:#5a1a1a;border-color:#ff6b6b;color:#ffb0b0"':''}>${asked?'Confirmar troca':occ?'Substituir':'Engastar'}</button></div></div>`;}).join(''):'<p class="muted">Você não tem pergaminhos compatíveis com este equipamento. Compre na aba Comprar.</p>';
+     return `<div class="row2"><div class="ri" data-inv="${o.i}" style="border-color:${gr.c}">${gemSvg(g.id)}</div><div class="rt"><b style="color:${gr.c}">${g.n} <small style="display:inline">×${o.m.n}</small></b><small>${g.o} <b>${RULES.gemTxt(g,IL)}</b> neste item • ${gr.n}</small>${bad?'<small class="no">⚠ não funciona para a sua classe</small>':''}${same?'<small class="muted">já está neste engaste</small>':''}${occ&&!same?'<small class="no">⚠ a gema atual deste engaste será perdida</small>':''}</div><div class="rb"><button data-act="gins" data-id="${o.i}" ${n3&&!same?'':'disabled'}${asked?' style="background:#5a1a1a;border-color:#ff6b6b;color:#ffb0b0"':''}>${asked?'Confirmar troca':occ?'Substituir':'Engastar'}</button></div></div>`;}).join(''):'<p class="muted">Você não tem pergaminhos compatíveis com este equipamento. Compre na aba Comprar.</p>';
     const oth=gems.length-okg.length;if(oth>0)h+=`<p class="muted">+ ${oth} gema(s) de outro tipo na mochila (não servem neste item).</p>`;
    }else h+='<p class="muted">Escolha um equipamento acima.</p>';
  }else if(dlg.tab==='bau'){
@@ -8366,7 +8366,7 @@ $('dialog').addEventListener('click',e=>{
   if(a==='gext'){ACT({t:'extend',npc,ref:dlg.gsel});return;}
   if(a==='gunone'){ACT({t:'unsocket',npc,ref:dlg.gsel,si:dlg.gsi||0});return;}
   if(a==='gunall'){ACT({t:'unsocket',npc,ref:dlg.gsel,all:1});return;}
-  if(a==='gins'){const r=dlg.gsel||'',it=r.startsWith('eq:')?S.eq[r.slice(3)]:S.inv[+r.slice(4)],occ=!!(it&&it.gm&&it.gm[dlg.gsi]);if(occ&&dlg.rep!==+id){dlg.rep=+id;return renderDialog();}dlg.rep=null;ACT({t:'socket',npc,ref:r,si:dlg.gsi,gi:+id,rep:occ?1:0});return;}
+  if(a==='gins'){const r=dlg.gsel||'',it=r.startsWith('eq:')?S.eq[r.slice(3)]:r.startsWith('pet:')?(S.pets||[])[+r.slice(4)]:r==='wg:0'?S.wg:S.inv[+r.slice(4)],   /* v3.8.3: mascote e asas também (antes a troca de gema neles nunca confirmava) */occ=!!(it&&it.gm&&it.gm[dlg.gsi]);if(occ&&dlg.rep!==+id){dlg.rep=+id;return renderDialog();}dlg.rep=null;ACT({t:'socket',npc,ref:r,si:dlg.gsi,gi:+id,rep:occ?1:0});return;}
  if(a==='arenter'){if(NET.room)NET.room.send('arena',{op:'enter'});closeDialog();return;}
  if(a==='arleave'){if(NET.room)NET.room.send('arena',{op:'leave'});closeDialog();return;}
  if(a==='buyticket'){ACT({t:'buyticket',npc,id});return;}

@@ -45,7 +45,8 @@ export async function auctionMsg(room: any, s: any, m: any) {
   }
   const p = room.state.players.get(s.client.sessionId);
   const npc = R.NPCS.find((n: any) => n.id === "leilao");
-  if (!p || !npc || Math.hypot(npc.x - p.x, npc.z - p.z) > NEAR) return fail("Chegue perto do Leiloeiro.");
+  const bot = String((s.acc && s.acc.username) || "").startsWith("#bot_");   // v3.8.3: bots anunciam o que juntam de qualquer lugar
+  if (!(bot && m.op === "sell") && (!p || !npc || Math.hypot(npc.x - p.x, npc.z - p.z) > NEAR)) return fail("Chegue perto do Leiloeiro.");
   if (s.ah) return fail("Aguarde a operação anterior.");
   s.ah = 1;
   try {
@@ -112,7 +113,7 @@ export async function auctionMsg(room: any, s: any, m: any) {
       const i = m.i;
       if (!Number.isInteger(i) || i < 0 || i >= c.inv.length || !c.inv[i]) return fail("Item inválido.");
       const it = c.inv[i]; if (!["eq", "mat", "pot", "tix", "fz"].includes(it.k)) return fail("Este item não pode ser leiloado."); if (it.bd) return fail("Itens de evento são vinculados: não podem ser leiloados.");
-      const price = Number(m.price);
+      const price = bot && m.auto ? await botPrice(it) : Number(m.price);
       if (!Number.isInteger(price) || price < 1 || price > MAX_PRICE) return fail(`Informe o valor (por unidade) entre 1 e ${MAX_PRICE}.`);
       const key = invKey(it), have = invCount(c, key);
       let qty = Number(m.qty); if (!Number.isInteger(qty) || qty < 1) qty = 1;
@@ -208,6 +209,13 @@ export async function auctionMsg(room: any, s: any, m: any) {
 }
 
 /** resumo do histórico (últimas 20 vendas de cada modelo): n, média, mínimo, máximo, último preço */
+/** v3.8.3: preço que o bot pede por unidade — média das últimas vendas (3+), senão 10× o valor da loja; ±5% */
+const BOT_BASE: Record<string, number> = { ferro: 60, essencia: 200 };
+async function botPrice(it: any) {
+  const hk = R.hkeyOf(proto(it)), h = (await histOf([hk]))[hk];
+  const base = h && h.n >= 3 ? h.avg : BOT_BASE[it.id] || Math.max(1, R.sellPrice({ ...it, n: 1 }) * 10);
+  return Math.max(1, Math.min(MAX_PRICE, Math.round(base * (0.95 + Math.random() * 0.1))));
+}
 async function histOf(keys: string[]): Promise<Record<string, any>> {
   const ks = [...new Set(keys.filter(Boolean))]; if (!ks.length) return {};
   const r = await pool.query(`select hkey, count(*)::int as n, round(avg(price))::bigint as avg, min(price)::bigint as lo, max(price)::bigint as hi, (array_agg(price order by id desc))[1]::bigint as last

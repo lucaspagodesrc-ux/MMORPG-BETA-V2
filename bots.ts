@@ -398,9 +398,19 @@ class Bot {
     if (now - this.taskAt < 900) return;
     this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {}
   }
+  /** v3.8.3: Minério de Ferro e Essência Arcana que sobram vão para o leilão (guarda 30 ferros e 20 essências para aprimorar a própria arma) */
+  sellMats() {
+    const inv = this.c.inv || [], KEEP: Record<string, number> = { ferro: 30, essencia: 20 };
+    let dl = 0;
+    for (const id of Object.keys(KEEP)) {
+      let have = 0, i0 = -1; inv.forEach((s: any, i: number) => { if (s && s.k === "mat" && s.id === id && !s.bd) { have += s.n || 1; if (i0 < 0) i0 = i; } });
+      const qty = have - KEEP[id]; if (qty >= 10 && i0 >= 0) { const msg = { op: "sell", i: i0, qty, auto: 1 }; setTimeout(() => this.send("ah", msg), dl); dl += 2500; }   // um anúncio por vez
+    }
+  }
   /** passeio na cidade: vender na loja normal, comprar poções, missões, gemas e aprimorar */
   planTown(now: number) {
     const c = this.c, reg = regOf(this.pos.x, this.pos.z) === 1800 ? 0 : regOf(this.pos.x, this.pos.z);
+    this.sellMats();
     this.nextTown = now + rnd(9, 16) * 60_000; this.tasks = []; this.taskAt = now;
     const shop = this.nearestNpc("vender", reg) || this.nearestNpc("vender", 0); if (!shop) return;
     this.task(shop, () => {
