@@ -1,5 +1,6 @@
 import { bagExp, bagApply } from "./bag";
 import { Hunt } from "./hunt";
+import { rankOf } from "./rank";
 import { Room, Client, ServerError } from "colyseus";
 import { WorldState, Player } from "./schema";
 import { auctionMsg, auctionSweep } from "./auction";
@@ -880,6 +881,10 @@ export class WorldRoom extends Room<WorldState> {
       for (const sp of r.spawn) this.addDrop(s, sp.item, p.x, p.z, sp.life);
       p.level = s.c.level; this.touch(s);
       this.sync(s); this.res(s, r.out, r.ok);
+    });
+    this.onMessage("rank", async (client, m) => {          // v3.9.0: ranking (nível, poder de ataque, guildas)
+      const s = this.S(client); if (!s || !m || !this.okRate(s, 2)) return; const tab = ["lv", "pw", "gd"].includes(m.tab) ? m.tab : "lv";
+      try { client.send("rank", { tab, rows: await rankOf(tab), t: Date.now() }); } catch (e) { console.error("rank", e); client.send("rank", { tab, rows: [], err: 1 }); }
     });
     this.onMessage("ah", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) auctionMsg(this, s, m); });
     this.onMessage("mail", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) mailMsg(this, s, m); });

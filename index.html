@@ -312,6 +312,19 @@
   #win-fz .fzon{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,184,74,.35) inset}
   #btnFz{color:#7fe0ff!important;border-color:#2f6a8a!important}
   #win-pets{left:360px;top:120px;width:360px;max-height:calc(100vh - 160px);overflow:auto}
+  /* v3.9.0: ranking */
+  #win-rank{left:380px;top:96px;width:390px;max-height:calc(100vh - 140px);overflow:auto}
+  #win-rank .rkRow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:4px;background:#121c28}
+  #win-rank .rkRow.ck{cursor:pointer}#win-rank .rkRow.ck:hover{border-color:#6b5a2a;background:#182433}
+  #win-rank .rkRow.me{border-color:#3f7a4a;background:#13261b}#win-rank .rkRow.sel{border-color:#d4a62a;background:#231f12}
+  #win-rank .rkPos{width:30px;text-align:center;font-weight:800;color:#9fb0c2}#win-rank .rkCls{font-size:20px;width:24px;text-align:center}
+  #win-rank .rkName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  #win-rank .rkName small{color:#8fb8e0;font-weight:600}#win-rank .rkSub{display:block;font-size:11px;color:#8a9aac;font-weight:500;white-space:normal}
+  #win-rank .rkVal{font-weight:800;color:#ffe28a;white-space:nowrap}
+  #win-rank .rkCard{display:flex;gap:10px;align-items:center;border:1px solid #6b5a2a;border-radius:10px;padding:8px;margin-bottom:8px;background:linear-gradient(#1d2433,#121a26)}
+  #win-rank .rkPic{width:150px;height:190px;flex:none;display:grid;place-items:center;border-radius:8px;background:#0d131d;color:#8a9aac;font-size:12px;overflow:hidden}
+  #win-rank .rkPic img{width:100%;height:100%;object-fit:cover}
+  #win-rank .rkInfo{font-size:12.5px;line-height:1.6;min-width:0}#win-rank .rkInfo b{font-size:15px;color:#ffe28a}
   #win-pets .pslot{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:7px;margin-bottom:6px;background:#121c28}
   #win-pets .pslot .pi{font-size:30px;width:44px;height:44px;display:grid;place-items:center;border:2px solid #3b4b5c;border-radius:9px}
   #win-pets .pcf{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}#win-pets .pcf label{font-size:11.5px;background:#16212d;border:1px solid var(--line);border-radius:12px;padding:2px 8px;cursor:pointer;user-select:none}
@@ -679,6 +692,7 @@
     <button id="btnGuild" title="Guilda (U)">🏰</button>
     <button data-win="gm" id="mnuGm" title="Painel do GM (Y)" style="display:none">✨</button>
     <button data-win="titles" title="Títulos (T)">🏅</button>
+    <button data-win="rank" title="Ranking (R)">🏆</button>
     <button data-win="pets" title="Mascotes (P)">🐾</button>
     <button data-win="fz" id="btnFz" title="Loja de Diamantes • Fantasias e Montarias (J)">💎</button>
     <button data-win="help" title="Ajuda (H)">❔</button><button id="btnDance" title="Dançar (/dançar)">💃</button>
@@ -6155,6 +6169,7 @@ document.getElementById('ui').insertAdjacentHTML('beforeend',`<div id="dgHud" cl
 <div id="gmTimer"></div>
 <div id="win-gm" class="panel win"><h3><span>✨ Painel do GM</span><button class="x" data-close="gm">✕</button></h3><div class="gmTabs" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px"><button data-gmtab="1" class="on">🤖 Bots e Buff</button><button data-gmtab="2">👥 Online</button><button data-gmtab="3">🧪 Modelos</button></div><div id="gmT3" style="display:none"><p class="muted" style="margin:0 0 6px">Modelos novos de personagem (Assets Personagens) — <b>só para teste do GM</b>: troca a aparência do SEU personagem só na sua tela (os outros continuam vendo o normal). Andar, parado e golpe animados.</p><div id="gmModL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div></div><div id="gmT1"><h4 style="margin:2px 0 4px">🤖 Bots</h4><p class="muted" style="margin:0 0 6px">Cada personagem GM lança 10 bots (as classes em rodízio, metade em cada nação; 1 entra na hora e os outros a cada 5 minutos). Eles jogam sozinhos: caçam, fazem missões, trocam equipamento, vendem no leilão, aceitam duelos e entram na Arena e na guerra. Saem sozinhos depois de 2 horas.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-bot="on">▶️ Lançar bots</button><button data-bot="off">⏹️ Retirar meus bots</button><button data-bot="allon" style="grid-column:1/3;color:#8fe39a">🚀 Lançar todos (10 bots de cada GM da conta = 70)</button><button data-bot="all" style="grid-column:1/3;color:#ffb07a">🧹 Retirar TODOS os bots do servidor</button></div><div id="botSt" class="muted" style="margin-top:6px;font-size:12px"></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="muted">O <b>Buff do GM</b> dura 5 minutos em cada jogador: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Para buffar um jogador específico, clique nele no mapa.</p><div style="display:grid;gap:6px"><button data-gmb="self">✨ Buffar a mim</button><button data-gmb="near">🌟 Buffar todos por perto (raio 30)</button><button data-gmb="all">🎆 Buffar todos os jogadores online</button></div></div><div id="gmT2" style="display:none"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span id="gmWhoSum" class="muted" style="flex:1;font-size:12px">Carregando...</span><button id="gmWhoRf">🔄</button></div><div style="display:flex;gap:6px;margin-bottom:6px"><button data-gmwf="all" class="on">Todos</button><button data-gmwf="p">Jogadores</button><button data-gmwf="b">Bots</button></div><div id="gmWho" style="font-size:12px"></div></div></div>
 <div id="win-titles" class="panel win"><h3><span>🏅 Títulos</span><button class="x" data-close="titles">✕</button></h3><div id="titlesBody"></div></div>
+<div id="win-rank" class="panel win"><h3><span>🏆 Ranking</span><button class="x" data-close="rank">✕</button></h3><div id="rankBody"></div></div>
 <div id="win-pets" class="panel win"><h3><span>🐾 Mascotes</span><button class="x" data-close="pets">✕</button></h3><div id="petsBody"></div></div>
 <div id="win-fz" class="panel win"><h3><span>💎 Loja de Diamantes</span><span><span class="muted" id="fzDia"></span> <button class="x" data-close="fz">✕</button></span></h3><div id="fzTabs" class="ptabs"></div><div id="fzBody"></div></div>`);
 /** avisos da dungeon: runas, ondas, cristais, escudo, golpes grandes, teletransporte, fúria, frio */
@@ -7486,7 +7501,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Tab'){e.preventDefault();if(MB.open&&MB.mode==='r')mbClose();else mbOpen('r');return;}
  if(k==='b'){startRecall();return;}
  if(k==='v'){mountBtn();return;}
- if(k==='i')toggleWin('inv');else if(k==='c')toggleWin('char');else if(k==='g')toggleWin('party');else if(k==='q')toggleWin('quest');else if(k==='k')toggleWin('skill');else if(k==='t')toggleWin('titles');else if(k==='p')toggleWin('pets');else if(k==='j')toggleWin('fz');else if(k==='f')toggleWin('friends');else if(k==='y'&&S&&S.gm)toggleWin('gm');else if(k==='h')toggleWin('help');else if(k==='u')guToggle();
+ if(k==='i')toggleWin('inv');else if(k==='c')toggleWin('char');else if(k==='g')toggleWin('party');else if(k==='q')toggleWin('quest');else if(k==='k')toggleWin('skill');else if(k==='t')toggleWin('titles');else if(k==='r')toggleWin('rank');else if(k==='p')toggleWin('pets');else if(k==='j')toggleWin('fz');else if(k==='f')toggleWin('friends');else if(k==='y'&&S&&S.gm)toggleWin('gm');else if(k==='h')toggleWin('help');else if(k==='u')guToggle();
  else if(k==='escape'){AUDUI.panel(false);closeDialog();guClose();['inv','char','quest','skill','party','friends','gm','titles','help','pets','fz'].forEach(w=>setWin(w,false));$('pmenu').style.display='none';}
 });
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -7577,8 +7592,54 @@ const MOBUI=(()=>{
 })();
 
 /* =================== JANELAS =================== */
-const WINID={fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',help:'help'};
-function setWin(n,show){$(WINID[n]).style.display=show?'block':'none';if(n==='inv'&&!show&&BRKM){BRKM=false;if(!(dlg&&dlg.tab==='quebrar'))BRK.clear();}if(show)refreshUI();}
+const WINID={fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',rank:'win-rank',help:'help'};
+function setWin(n,show){$(WINID[n]).style.display=show?'block':'none';if(n==='rank'&&show){rkRender();rkReq();}if(n==='inv'&&!show&&BRKM){BRKM=false;if(!(dlg&&dlg.tab==='quebrar'))BRK.clear();}if(show)refreshUI();}
+
+/* ===== v3.9.0: Ranking — nível, poder de ataque e guildas (o servidor monta a lista; bots entram, GMs não) ===== */
+const RK={tab:'lv',rows:{},sel:null,pics:new Map(),busy:Promise.resolve()};
+function rkReq(){try{if(NET.room)NET.room.send('rank',{tab:RK.tab});}catch(e){}}
+function rkRecv(m){if(!m||!m.tab)return;RK.rows[m.tab]=m.rows||[];if(m.tab===RK.tab&&$('win-rank').style.display==='block')rkRender();}
+function rkKey(e){return e.n+'|'+e.ap+'|'+(e.fem?1:0);}
+function rkRender(){const b=$('rankBody');if(!b)return;const T=RK.tab,rows=RK.rows[T],st=b.scrollTop;
+ const tabs=[['lv','⭐ Nível'],['pw','⚔️ Poder de Ataque'],['gd','🛡️ Guildas']].map(([k,n])=>`<button data-rkt="${k}" class="${T===k?'on':''}">${n}</button>`).join('');
+ const pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';let h=`<div class="ptabs">${tabs}</div>`;
+ if(!rows)h+='<p class="muted">Carregando…</p>';
+ else if(!rows.length)h+='<p class="muted">Ninguém no ranking ainda.</p>';
+ else if(T==='gd'){const myG=GU.st?GU.st.tag:'';
+  h+=rows.map((g,i)=>`<div class="rkRow${myG&&g.tag===myG?' me':''}"><span class="rkPos">${pos(i)}</span><span class="rkCls">🏰</span><span class="rkName">${esc(g.n)} <small>[${esc(g.tag||'')}]</small><span class="rkSub">👥 ${g.m||0} membros${g.leader?' • 👑 '+esc(g.leader):''} • ${fmt(g.exp||0)} exp</span></span><span class="rkVal">Nv ${g.lv||1}</span></div>`).join('');}
+ else{const e=RK.sel!=null?rows[RK.sel]:null;
+  if(e){const C=CLASSES[e.cls]||{},pic=RK.pics.get(rkKey(e));
+   h+=`<div class="rkCard"><div class="rkPic" id="rkPic">${pic?`<img src="${pic}" alt="">`:'⏳ Carregando…'}</div><div class="rkInfo"><b>${esc(e.n)}</b><br>🏆 ${RK.sel+1}º lugar<br>${C.i||''} ${esc(C.n||e.cls)}<br>⭐ Nível ${e.lv}${e.pw!=null?`<br>⚔️ Ataque ${fmt(e.pw)}`:''}${e.tag?`<br>🏰 [${esc(e.tag)}]`:''}</div></div>`;}
+  h+=rows.map((x,i)=>{const C=CLASSES[x.cls]||{},me=S&&x.n===S.name;
+   return `<div class="rkRow ck${me?' me':''}${RK.sel===i?' sel':''}" data-rki="${i}" title="Clique para ver o personagem"><span class="rkPos">${pos(i)}</span><span class="rkCls" title="${esc(C.n||'')}">${C.i||'❔'}</span><span class="rkName">${esc(x.n)}${x.tag?` <small>[${esc(x.tag)}]</small>`:''}${T==='pw'?`<span class="rkSub">Nv ${x.lv}</span>`:''}</span><span class="rkVal">${T==='lv'?'Nv '+x.lv:'⚔️ '+fmt(x.pw||0)}</span></div>`;}).join('');}
+ h+='<p class="muted" style="margin:8px 0 0;font-size:11px">Top 50 • atualiza a cada 2 minutos'+(T==='gd'?'':' • clique no nome para ver o personagem')+'</p>';
+ b.innerHTML=h;b.scrollTop=st;}
+/* foto só das peças do boneco: alvo de render próprio, desenhado à mão logo depois de um quadro (não roda a lógica do jogo de novo) */
+async function rkShot(cam,ms,W_,H_){const rt=new BABYLON.RenderTargetTexture('rkrt',{width:W_,height:H_},scene,false,true);
+ try{rt.renderList=ms;rt.activeCamera=cam;rt.clearColor=new BABYLON.Color4(.05,.075,.115,1);rt.renderParticles=false;rt.renderSprites=false;
+  for(const t0=performance.now();performance.now()-t0<5000;){if(ms.every(m=>m.isReady(true))&&rt.isReadyForRendering())break;await new Promise(z=>setTimeout(z,100));}if(window.__rkdbg)console.log('[rank] ready',ms.length,ms.filter(m=>!m.isReady(true)).length);
+  await new Promise(z=>scene.onAfterRenderObservable.addOnce(()=>{try{const gw=engine.getRenderWidth,gh=engine.getRenderHeight;engine.getRenderWidth=()=>W_;engine.getRenderHeight=()=>H_;
+    try{cam.getProjectionMatrix(true);rt.render(false);}finally{engine.getRenderWidth=gw;engine.getRenderHeight=gh;if(scene.activeCamera)scene.setTransformMatrix(scene.activeCamera.getViewMatrix(),scene.activeCamera.getProjectionMatrix(true));}}catch(e){console.warn('[rank] rt',e);}z();}));
+  if(window.__rkdbg)console.log('[rank] rendered');const px=await rt.readPixels();if(window.__rkdbg)console.log('[rank] px',px&&px.byteLength);if(!px)return '';const cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const cx=cv.getContext('2d'),im=cx.createImageData(W_,H_),src=new Uint8Array(px.buffer,px.byteOffset,px.byteLength);
+  for(let y=0;y<H_;y++)im.data.set(src.subarray((H_-1-y)*W_*4,(H_-y)*W_*4),y*W_*4);cx.putImageData(im,0,0);return cv.toDataURL('image/png');}
+ finally{rt.dispose();}}
+/* retrato: monta o boneco longe do mapa e tira uma foto com uma câmera própria (só as peças dele entram na foto) */
+function rkPic(e){const k=rkKey(e);if(RK.pics.has(k))return Promise.resolve(RK.pics.get(k));
+ const run=async()=>{if(RK.pics.has(k))return RK.pics.get(k);const X=3000,Z=3000,o={cls:e.cls,swingAt:0,fem:e.fem?1:0};let r=null,cam=null,url='';
+  try{quiet(()=>{r=buildModel(o.cls,o);o.root=r;r.position.set(X,0,Z);r.rotation.y=Math.PI-.3;applyGear(o,parseAp(e.ap));});
+   for(const t0=performance.now();performance.now()-t0<1200;){await new Promise(z=>setTimeout(z,100));if(o.limbs&&o.limbs.glb)try{GLB.anim(o,X,Z,performance.now(),0);}catch(_){}}
+   const ms=r.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);
+   cam=new BABYLON.ArcRotateCamera('rkcam',-Math.PI/2,1.38,4.3,new BABYLON.Vector3(X,1.02,Z),scene);cam.fov=.7;cam.minZ=.1;cam.maxZ=50;
+   url=await rkShot(cam,ms,300,380);
+  }catch(err){console.warn('[rank] retrato',err);}
+  try{if(cam)cam.dispose();}catch(_){}try{clearGear(o);}catch(_){}try{if(r)r.dispose();}catch(_){}
+  if(url){RK.pics.set(k,url);if(RK.pics.size>40)RK.pics.delete(RK.pics.keys().next().value);}return url;};
+ const p=RK.busy.then(run,run);RK.busy=p.catch(()=>{});return p;}
+document.addEventListener('click',ev=>{const w=ev.target.closest&&ev.target.closest('#win-rank');if(!w)return;
+ const t=ev.target.closest('[data-rkt]');if(t){RK.tab=t.dataset.rkt;RK.sel=null;rkRender();rkReq();return;}
+ const r=ev.target.closest('[data-rki]');if(r){const i=+r.dataset.rki;RK.sel=RK.sel===i?null:i;rkRender();const e=RK.sel!=null&&(RK.rows[RK.tab]||[])[RK.sel];
+  if(e&&!RK.pics.has(rkKey(e)))rkPic(e).then(u=>{const cur=RK.sel!=null&&(RK.rows[RK.tab]||[])[RK.sel];const el=$('rkPic');if(el&&cur===e)el.innerHTML=u?`<img src="${u}" alt="">`:'Sem imagem';});
+  $('win-rank').scrollTop=0;}});
 function toggleWin(n){AUD.sfx('ui');setWin(n,$(WINID[n]).style.display!=='block');}
 document.addEventListener('click',e=>{
  const w=e.target.closest('[data-win]');if(w){toggleWin(w.dataset.win);return;}
@@ -9185,6 +9246,7 @@ async function netJoin(){
   room.onMessage('trr',m=>trReply(m));room.onMessage('gs',m=>guStatus(m));room.onMessage('gr',m=>guReply(m));room.onMessage('ginv',m=>guInvite(m));room.onMessage('gu',()=>{if(GU.open&&NET.room)guSend({op:'info',nc:GU.tab==='bau'?0:1});});
   setTimeout(()=>{if(NET.room===room)room.send('mail',{op:'list'});},1500);
   room.onMessage('ward',m=>{if(!S)return;if(m.dur){wardSet(m.v,m.dur);if(!m.me)toast('🔰 '+m.by+' protegeu você com a Égide do Guardião!');}else{if(m.hit)floatText('🔰 -'+Math.round(m.hit),P.pos,'#7fd8ff');if(m.why==='duel'&&P.ward)toast('🔰 Égide cancelada: não funciona em duelo');wardSet(m.v);}});
+  room.onMessage('rank',m=>rkRecv(m));   /* v3.9.0 */
   room.onMessage('hunt',m=>{if(!S)return;toast('🧰 Caça aos Baús: '+m.n+' baús apareceram no mapa!');AUD.sfx('levelUp');});   /* v3.8.0 */
   room.onMessage('htrap',m=>huntTrap(m));
   room.onMessage('pdeb',m=>{if(!S)return;const sk=CLASSES[m.cls]&&CLASSES[m.cls].skills[m.i]||{i:'💀',n:'Maldição',color:'#ff4a6a'};   /* v3.7.0: Maldição Sombria em você */
