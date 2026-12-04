@@ -7627,8 +7627,8 @@ async function rkShot(cam,ms,W_,H_){const rt=new BABYLON.RenderTargetTexture('rk
 function rkPic(e){const k=rkKey(e);if(RK.pics.has(k))return Promise.resolve(RK.pics.get(k));
  const run=async()=>{if(RK.pics.has(k))return RK.pics.get(k);const X=3000,Z=3000,o={cls:e.cls,swingAt:0,fem:e.fem?1:0};let r=null,cam=null,url='';
   try{quiet(()=>{r=buildModel(o.cls,o);o.root=r;r.position.set(X,0,Z);r.rotation.y=Math.PI-.3;applyGear(o,parseAp(e.ap));});
-   /* espera as peças chegarem (o modelo .glb carrega aos poucos): contagem de malhas parada por 0,6 s */
-   for(let t0=performance.now(),n=-1,ts=t0;performance.now()-t0<8000;){await new Promise(z=>setTimeout(z,150));const c=r.getChildMeshes(false).length;if(c!==n){n=c;ts=performance.now();}else if(n>1&&performance.now()-ts>600&&performance.now()-t0>800)break;if(o.limbs&&o.limbs.glb)try{GLB.anim(o,X,Z,performance.now(),0);}catch(_){}}
+   /* espera o modelo .glb da classe baixar (o._gw = boneco provisório) e as peças pararem de chegar (contagem parada por 0,6 s) */
+   for(let t0=performance.now(),n=-1,ts=t0;performance.now()-t0<15000;){await new Promise(z=>setTimeout(z,150));if(o._gw){ts=performance.now();continue;}const c=r.getChildMeshes(false).length;if(c!==n){n=c;ts=performance.now();}else if(n>1&&performance.now()-ts>600&&performance.now()-t0>800)break;if(o.limbs&&o.limbs.glb)try{GLB.anim(o,X,Z,performance.now(),0);}catch(_){}}
    const ms=r.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);
    cam=new BABYLON.ArcRotateCamera('rkcam',-Math.PI/2,1.38,4.8,new BABYLON.Vector3(X,1.05,Z),scene);cam.fov=.7;cam.minZ=.1;cam.maxZ=50;
    url=await rkShot(cam,ms,300,380);
