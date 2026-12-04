@@ -7617,19 +7617,20 @@ function rkRender(){const b=$('rankBody');if(!b)return;const T=RK.tab,rows=RK.ro
 /* foto só das peças do boneco: alvo de render próprio, desenhado à mão logo depois de um quadro (não roda a lógica do jogo de novo) */
 async function rkShot(cam,ms,W_,H_){const rt=new BABYLON.RenderTargetTexture('rkrt',{width:W_,height:H_},scene,false,true);
  try{rt.renderList=ms;rt.activeCamera=cam;rt.clearColor=new BABYLON.Color4(.05,.075,.115,1);rt.renderParticles=false;rt.renderSprites=false;
-  for(const t0=performance.now();performance.now()-t0<5000;){if(ms.every(m=>m.isReady(true))&&rt.isReadyForRendering())break;await new Promise(z=>setTimeout(z,100));}if(window.__rkdbg)console.log('[rank] ready',ms.length,ms.filter(m=>!m.isReady(true)).length);
+  for(const t0=performance.now();performance.now()-t0<5000;){if(ms.every(m=>m.isReady(true))&&rt.isReadyForRendering())break;await new Promise(z=>setTimeout(z,100));}
   await new Promise(z=>scene.onAfterRenderObservable.addOnce(()=>{try{const gw=engine.getRenderWidth,gh=engine.getRenderHeight;engine.getRenderWidth=()=>W_;engine.getRenderHeight=()=>H_;
     try{cam.getProjectionMatrix(true);rt.render(false);}finally{engine.getRenderWidth=gw;engine.getRenderHeight=gh;if(scene.activeCamera)scene.setTransformMatrix(scene.activeCamera.getViewMatrix(),scene.activeCamera.getProjectionMatrix(true));}}catch(e){console.warn('[rank] rt',e);}z();}));
-  if(window.__rkdbg)console.log('[rank] rendered');const px=await rt.readPixels();if(window.__rkdbg)console.log('[rank] px',px&&px.byteLength);if(!px)return '';const cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const cx=cv.getContext('2d'),im=cx.createImageData(W_,H_),src=new Uint8Array(px.buffer,px.byteOffset,px.byteLength);
+  const px=await rt.readPixels();if(!px)return '';const cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const cx=cv.getContext('2d'),im=cx.createImageData(W_,H_),src=new Uint8Array(px.buffer,px.byteOffset,px.byteLength);
   for(let y=0;y<H_;y++)im.data.set(src.subarray((H_-1-y)*W_*4,(H_-y)*W_*4),y*W_*4);cx.putImageData(im,0,0);return cv.toDataURL('image/png');}
  finally{rt.dispose();}}
 /* retrato: monta o boneco longe do mapa e tira uma foto com uma câmera própria (só as peças dele entram na foto) */
 function rkPic(e){const k=rkKey(e);if(RK.pics.has(k))return Promise.resolve(RK.pics.get(k));
  const run=async()=>{if(RK.pics.has(k))return RK.pics.get(k);const X=3000,Z=3000,o={cls:e.cls,swingAt:0,fem:e.fem?1:0};let r=null,cam=null,url='';
   try{quiet(()=>{r=buildModel(o.cls,o);o.root=r;r.position.set(X,0,Z);r.rotation.y=Math.PI-.3;applyGear(o,parseAp(e.ap));});
-   for(const t0=performance.now();performance.now()-t0<1200;){await new Promise(z=>setTimeout(z,100));if(o.limbs&&o.limbs.glb)try{GLB.anim(o,X,Z,performance.now(),0);}catch(_){}}
+   /* espera as peças chegarem (o modelo .glb carrega aos poucos): contagem de malhas parada por 0,6 s */
+   for(let t0=performance.now(),n=-1,ts=t0;performance.now()-t0<8000;){await new Promise(z=>setTimeout(z,150));const c=r.getChildMeshes(false).length;if(c!==n){n=c;ts=performance.now();}else if(n>1&&performance.now()-ts>600&&performance.now()-t0>800)break;if(o.limbs&&o.limbs.glb)try{GLB.anim(o,X,Z,performance.now(),0);}catch(_){}}
    const ms=r.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);
-   cam=new BABYLON.ArcRotateCamera('rkcam',-Math.PI/2,1.38,4.3,new BABYLON.Vector3(X,1.02,Z),scene);cam.fov=.7;cam.minZ=.1;cam.maxZ=50;
+   cam=new BABYLON.ArcRotateCamera('rkcam',-Math.PI/2,1.38,4.8,new BABYLON.Vector3(X,1.05,Z),scene);cam.fov=.7;cam.minZ=.1;cam.maxZ=50;
    url=await rkShot(cam,ms,300,380);
   }catch(err){console.warn('[rank] retrato',err);}
   try{if(cam)cam.dispose();}catch(_){}try{clearGear(o);}catch(_){}try{if(r)r.dispose();}catch(_){}
