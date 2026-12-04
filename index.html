@@ -327,6 +327,7 @@
   #win-rank .rkInfo{font-size:12.5px;line-height:1.6;min-width:0}#win-rank .rkInfo b{font-size:15px;color:#ffe28a}
   #win-pets .pslot{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:7px;margin-bottom:6px;background:#121c28}
   #win-pets .pslot .pi{font-size:30px;width:44px;height:44px;display:grid;place-items:center;border:2px solid #3b4b5c;border-radius:9px}
+  #oAcf{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}#oAcf label{font-size:11.5px;background:#16212d;border:1px solid var(--line);border-radius:12px;padding:2px 8px;cursor:pointer;user-select:none}
   #win-pets .pcf{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}#win-pets .pcf label{font-size:11.5px;background:#16212d;border:1px solid var(--line);border-radius:12px;padding:2px 8px;cursor:pointer;user-select:none}
   #win-gm{left:380px;top:180px;width:300px}
   #win-gm .gmTabs button.on,#win-gm [data-gmwf].on{background:#3a5a8a;border-color:#7fb0ff}
@@ -758,6 +759,7 @@
   <div class="muted ohint">Some só da sua tela — os outros jogadores continuam vendo.</div>
   <div class="arow osep"><span>🪽 Esconder asas</span><button id="oHideWing" class="amute" title="Esconde as asas (os bônus das gemas continuam)">🪽</button></div>
   <div class="arow osep"><span>🎭 Esconder fantasia</span><button id="oHideFz" class="amute" title="Esconde a fantasia e mostra o equipamento (ela continua vestida)">🎭</button></div>
+  <div class="osep" id="oAcfBox"><div class="arow"><span>🎒 Pegar ao passar por cima</span></div><div class="pcf" id="oAcf"></div><div class="muted ohint">Ao andar sobre um item, o personagem só pega o que estiver marcado. A tecla de coletar (e clicar no item) continua pegando qualquer coisa.</div></div>
   <div class="arow osep"><span>🪖 Esconder capacete</span><button id="oHideHelm" class="amute" title="Esconde o capacete/chapéu para mostrar o rosto (o item continua equipado)">🪖</button></div>
   <div class="muted ohint">O item continua equipado. Todos os jogadores veem seu rosto e cabelo.</div>
   <div class="arow osep"><span>📱 Controles de toque</span><button id="oMob" class="amute" title="Joystick e botões grandes para celular/tablet (recarrega o jogo)">✔</button></div>
@@ -1242,7 +1244,7 @@ const AUDUI=(function(){
   $('mpName').textContent=tk.ic+' '+tk.n;$('mpName').title=tk.n;$('mpPlay').textContent=on?'⏸':'▶️';$('mpAuto').classList.toggle('off',c.auto===false);$('mPin').classList.toggle('off',!MPM.on);
   $('aStat').innerHTML=c.mm?'Música pausada.':c.auto===false?'🎧 Você escolheu a música — toque em 🗺️ para voltar à música de cada mapa.':'🗺️ A música muda sozinha conforme o mapa.';
  }
- function panel(show){const open=show===undefined?pn.style.display!=='block':show;pn.style.display=open?'block':'none';if(open){sync();try{window.hhSync&&hhSync();}catch(e){}}}
+ function panel(show){const open=show===undefined?pn.style.display!=='block':show;pn.style.display=open?'block':'none';if(open){sync();try{window.hhSync&&hhSync();}catch(e){}try{window.acfRender&&acfRender();}catch(e){}}}
  AUD.onChange(sync);sync();
  $('aMv').addEventListener('input',e=>AUD.setMusicVol(e.target.value/100));
  $('aSv').addEventListener('input',e=>AUD.setSfxVol(e.target.value/100));
@@ -7438,7 +7440,7 @@ function updatePlayer(dt,now){
  animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,MELEE.has(S.cls));
  gmFx(P,(S.gmu||0)>Date.now(),now);
  // auto coleta
- for(const d of drops.slice())if(!d.life&&hyp(P.pos,{x:d.x,z:d.z})<1.5)tryPickup(d,false);
+ {const af=S.acf||RULES.PCF0();for(const d of drops.slice())if(!d.life&&hyp(P.pos,{x:d.x,z:d.z})<1.5&&(!/^(eq|mat|pot|tix|pet)$/.test(d.item&&d.item.k)||RULES.petWants(af,d.item)))tryPickup(d,false);}   /* v3.9.1: só o que estiver marcado em S.acf (outros tipos, como ouro, sempre) */
  // fecha diálogo se afastar
  if(dlg&&hyp(P.pos,dlg.npc.pos)>7)closeDialog();
  if(AH.open&&hyp(P.pos,AH.npc.pos)>9)closeAuction();
@@ -8630,11 +8632,18 @@ function renderPets(){
  for(let i=0;i<2;i++){const it=ps[i];h+=it?`<div class="pslot"><div class="pi" data-pet="${i}" style="border-color:${col(it)}">${ico(it)}</div><div style="flex:1;min-width:0"><b style="color:${col(it)}">${nm(it)}</b> <small style="color:${col(it)}">${PRAR[PETS[it.id].rar].n}</small><br>${socksH(it)||'<small class="muted">sem engastes</small>'}</div><button data-petun="${i}">Guardar</button></div>`:`<div class="pslot"><div class="pi">➕</div><div class="muted" style="flex:1">Espaço ${i+1} livre — equipe um mascote da mochila</div></div>`;}
  const inv=S.inv.map((it,i)=>it&&it.k==='pet'?{it,i}:null).filter(Boolean);
  h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>`<div class="pslot"><div class="pi" data-inv="${o.i}" style="border-color:${col(o.it)}">${ico(o.it)}</div><div style="flex:1;min-width:0"><b style="color:${col(o.it)}">${nm(o.it)}</b><br>${socksH(o.it)}</div><button data-peteq="${o.i}">Equipar</button></div>`).join(''):'<p class="muted">Nenhum. Adote com a <b>Lina, a Criadora de Mascotes</b> (Vila Aurora) ou encontre em monstros de nível 100+ (0,01%).</p>');
- const ck=(k,i,lab)=>{const v=i===undefined?cf[k]:cf[k][i];return `<label><input type="checkbox" data-pcf="${k}${i===undefined?'':':'+i}" ${v?'checked':''}> ${lab}</label>`;};
- h+='<div class="dsec">O que os mascotes pegam do chão</div><div class="pcf"><label><input type="checkbox" checked disabled> 💰 Ouro (sempre)</label>'+[0,1,2,3].map(i=>ck('e',i,`<span style="color:${RAR[i].c}">⚔️ ${RAR[i].n}</span>`)).join('')+ck('m',undefined,'🪨 Materiais')+ck('s',undefined,'📜 Gemas')+ck('p',undefined,'🧪 Poções')+ck('t',undefined,'🎟️ Ingressos')+ck('x',undefined,'🐾 Mascotes')+'</div>';
+ h+='<div class="dsec">O que os mascotes pegam do chão</div><div class="pcf">'+cfChips(cf,'pcf')+'</div>';
+ h+='<div class="dsec">O que você pega ao passar por cima</div><div class="pcf">'+cfChips(S.acf||RULES.PCF0(),'acf')+'</div>';
  $('petsBody').innerHTML=h;}
 $('petsBody').addEventListener('click',e=>{const u=e.target.closest('[data-petun]');if(u){ACT({t:'petun',s:+u.dataset.petun});return;}const q=e.target.closest('[data-peteq]');if(q){ACT({t:'peteq',i:+q.dataset.peteq});return;}});
-$('petsBody').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pcf;if(!k||!S)return;const cf=JSON.parse(JSON.stringify(S.pcf||RULES.PCF0()));const [a,b]=k.split(':');if(b!==undefined)cf[a][+b]=e.target.checked?1:0;else cf[a]=e.target.checked?1:0;S.pcf=cf;ACT({t:'petcfg',cfg:cf});});
+/* v3.9.1: marcadores de coleta (mascotes = pcf, personagem ao passar por cima = acf) */
+function cfChips(cf,attr){const ck=(k,i,lab)=>{const v=i===undefined?cf[k]:cf[k][i];return `<label><input type="checkbox" data-${attr}="${k}${i===undefined?'':':'+i}" ${v?'checked':''}> ${lab}</label>`;};
+ return '<label><input type="checkbox" checked disabled> 💰 Ouro (sempre)</label>'+[0,1,2,3].map(i=>ck('e',i,`<span style="color:${RAR[i].c}">⚔️ ${RAR[i].n}${i===3?'+':''}</span>`)).join('')+ck('m',undefined,'🪨 Materiais')+ck('s',undefined,'📜 Gemas')+ck('p',undefined,'🧪 Poções')+ck('t',undefined,'🎟️ Ingressos')+ck('x',undefined,'🐾 Mascotes');}
+function acfRender(){const b=$('oAcfBox');if(!b)return;const on=!!(TOKEN&&S&&NET.room);b.style.display=on?'':'none';if(on)$('oAcf').innerHTML=cfChips(S.acf||RULES.PCF0(),'acf');}
+function acfChange(e){const k=e.target.dataset&&e.target.dataset.acf;if(!k||!S)return;const cf=JSON.parse(JSON.stringify(S.acf||RULES.PCF0()));const [a,b]=k.split(':');if(b!==undefined)cf[a][+b]=e.target.checked?1:0;else cf[a]=e.target.checked?1:0;S.acf=cf;ACT({t:'acfg',cfg:cf});
+ if(!$('oAcf').contains(e.target))acfRender();else if($('win-pets').style.display==='block')renderPets();}
+$('oAcf').addEventListener('change',acfChange);
+$('petsBody').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.acf){acfChange(e);return;}const k=e.target.dataset&&e.target.dataset.pcf;if(!k||!S)return;const cf=JSON.parse(JSON.stringify(S.pcf||RULES.PCF0()));const [a,b]=k.split(':');if(b!==undefined)cf[a][+b]=e.target.checked?1:0;else cf[a]=e.target.checked?1:0;S.pcf=cf;ACT({t:'petcfg',cfg:cf});});
 /* v1.82: Loja de Diamantes (fantasias por raridade) e aba para vestir — só 1 fantasia por vez */
 let FZTAB='loja';
 /* v2.3.4: troca de ouro por diamantes (💰 1.000.000 = 💎 1) — confirmação em dois cliques, sem caixa do navegador */

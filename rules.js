@@ -2777,7 +2777,7 @@ function migrate(c) {
   // v1.86: capítulos da história muito abaixo do seu nível (e não iniciados) ficam marcados como vividos, sem recompensa
   if (c.quests && typeof c.quests === 'object') for (const q of MAINQ) { if (c.quests[q.id]) continue; if (q.need <= c.level - 4) c.quests[q.id] = { n: q.qty, done: true, sk: 1 }; else break; }
   { const ps = Array.isArray(c.pets) ? c.pets.slice(0, PET_EQ).map(x => x ? cleanItem(x) : null).map(x => x && x.k === 'pet' ? x : null) : []; while (ps.length < PET_EQ) ps.push(null); c.pets = ps;   // v1.80: mascotes
-    c.pcf = cleanPcf(c.pcf); }
+    c.pcf = cleanPcf(c.pcf); if (c.acf) c.acf = cleanPcf(c.acf); }
   { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }
   { const q = c.wg ? cleanItem(c.wg) : null; c.wg = q && q.k === 'wg' ? q : null; c.wgh = c.wgh ? 1 : 0; const b = {}; if (c.wbk && typeof c.wbk === 'object') for (const k in c.wbk) if (MT[k] && c.wbk[k]) b[k] = 1; c.wbk = b; }   // v3.4: asa equipada, escondida e chefes da missão   // v2.2.9: montaria equipada
   { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' ? z : null; if (c.fzh) c.fzh = 1; else delete c.fzh; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
@@ -3006,6 +3006,7 @@ function act(sess, m, ctx) {
     it.n -= n; c.inv[j] = { ...it, n }; T('✂️ Pilha separada: ' + n + ' / ' + it.n); return done();
   }
   if (t === 'petcfg') { c.pcf = cleanPcf(m.cfg); return done(); }
+  if (t === 'acfg') { c.acf = cleanPcf(m.cfg); return done(); }   // v3.9.1: o que o personagem pega ao passar por cima
   if (t === 'gold2dia') {                                                 // v2.3.4: troca de ouro por diamantes (o servidor confere tudo)
     const n = m.n; if (!Number.isInteger(n) || n < 1 || n > DIA_XMAX) return fail('Quantidade inválida.');
     const cost = n * DIA_GOLD; if (!((c.gold || 0) >= cost)) return fail('💰 Ouro insuficiente: ' + n + ' 💎 custam ' + cost.toLocaleString('pt-BR') + ' de ouro.');
