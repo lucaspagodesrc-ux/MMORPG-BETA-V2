@@ -8642,7 +8642,7 @@ function cfChips(cf,attr){const ck=(k,i,lab)=>{const v=i===undefined?cf[k]:cf[k]
 function acfRender(){const b=$('oAcfBox');if(!b)return;const on=!!(TOKEN&&S&&NET.room);b.style.display=on?'':'none';if(on)$('oAcf').innerHTML=cfChips(S.acf||RULES.PCF0(),'acf');}
 function acfChange(e){const k=e.target.dataset&&e.target.dataset.acf;if(!k||!S)return;const cf=JSON.parse(JSON.stringify(S.acf||RULES.PCF0()));const [a,b]=k.split(':');if(b!==undefined)cf[a][+b]=e.target.checked?1:0;else cf[a]=e.target.checked?1:0;S.acf=cf;ACT({t:'acfg',cfg:cf});
  if(!$('oAcf').contains(e.target))acfRender();else if($('win-pets').style.display==='block')renderPets();}
-$('oAcf').addEventListener('change',acfChange);
+$('oAcf').addEventListener('change',acfChange);window.acfRender=acfRender;   /* o painel de Opções fica em outro bloco de script */
 $('petsBody').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.acf){acfChange(e);return;}const k=e.target.dataset&&e.target.dataset.pcf;if(!k||!S)return;const cf=JSON.parse(JSON.stringify(S.pcf||RULES.PCF0()));const [a,b]=k.split(':');if(b!==undefined)cf[a][+b]=e.target.checked?1:0;else cf[a]=e.target.checked?1:0;S.pcf=cf;ACT({t:'petcfg',cfg:cf});});
 /* v1.82: Loja de Diamantes (fantasias por raridade) e aba para vestir — só 1 fantasia por vez */
 let FZTAB='loja';
