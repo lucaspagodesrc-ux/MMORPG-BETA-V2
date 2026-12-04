@@ -1830,9 +1830,9 @@ const GEMS = [
   { id: 'a_lmpu',  cat: 'a', g: 2, n: 'Gema da Sede Azul',              o: 'Aumento de Absorção de MP',               k: 'lmpUp',    v: .5,  u: '%', d: 'Soma % à Absorção de MP. Com pelo menos 2% aqui, o Limite de Absorção de MP passa a funcionar.' },
   { id: 'a_lhpl',  cat: 'a', g: 2, n: 'Gema do Cálice Vital',           o: 'Aumento do Limite de Absorção de HP',     k: 'lhpLim',   v: .2,  sc: 1, d: 'A cada golpe, recupera esse tanto de HP por monstro atingido. Só funciona com pelo menos 2% de Aumento de Absorção de HP.' },
   { id: 'a_lmpl',  cat: 'a', g: 1, n: 'Gema do Cálice Arcano',          o: 'Aumento do Limite de Absorção de MP',     k: 'lmpLim',   v: .15, sc: 1, d: 'A cada golpe, recupera esse tanto de MP por monstro atingido. Só funciona com pelo menos 2% de Aumento de Absorção de MP.' }];
-/** Teto da SOMA de cada bônus (todas as gemas equipadas) • GCAPL = teto por nível do personagem */
-const GCAP = { ampE: 200, ampM: 200, crit: 40, cdmg: 120, cmax: 20, pen: 30, drate: 25, eva: 12, lhp: 10, lmp: 6, rhp: 3, acc: 30, ignPen: 30, ignAcc: 30, ignRcrit: 30, ignRcdmg: 40, ignBlock: 25, rcrit: 30, rcdmg: 40, ramp: 40, lhpUp: 6, lmpUp: 3 };
-const GCAPL = { hp: 20, mp: 15, def: 4, rdmg: 1.5, ignRdmg: 1.5, lhpLim: 1.2, lmpLim: .9 };
+/** v3.8.6: sem teto para a soma dos atributos (gemas, atributos do item, mascote e asas) — antes Amp. parava em 200, Taxa Crítica em 40 etc.
+ *  Ficam só as travas de combate: Taxa Crítica no máximo 95% (CRIT_CAP + Taxa Crítica Máxima), Taxa de Defesa (bloqueio) 50% e Resist. ao Dano Crítico 90%. */
+const GCAP = {}, GCAPL = {};
 const CRIT_CAP = 52;   // taxa crítica máxima base (%) — sobe com "Taxa Crítica Máxima", no máximo 95%
 const GEMD = {};
 for (const g of GEMS) { GEMD[g.id] = g; MATS['g_' + g.id] = { n: g.n, i: '📜', v: Math.round(GRADES[g.g].p * .1), gem: g.id }; }
@@ -2017,8 +2017,6 @@ function gemTotals(c) {
     if (!Array.isArray(it.gm)) continue; for (const id of it.gm) { const g = id && GEMD[id]; if (g && g.cat !== 'p') t[g.k] += gemVal(g, it.ilvl); } }
   for (const it of (Array.isArray(c.pets) ? c.pets : [])) { if (!it || it.k !== 'pet' || !Array.isArray(it.gm)) continue; for (const id of it.gm) { const g = id && GEMD[id]; if (g && g.cat === 'p') t[g.k] += gemVal(g, PET_IL); } }   // v1.80: gemas dos mascotes equipados
   if (c.wg && c.wg.k === 'wg' && Array.isArray(c.wg.gm)) { const nk = {}; for (const id of c.wg.gm) { const g = id && GEMD[id]; if (g && g.cat === 'x' && (nk[g.k] = (nk[g.k] || 0) + 1) <= 2) t[g.k] += gemVal(g, WG_IL); } }   // v3.4: gemas da asa equipada (v3.6.2: no máximo 2 do mesmo atributo contam)   // v3.4: gemas da asa equipada
-  for (const k in GCAP) t[k] = Math.min(t[k], GCAP[k]);
-  for (const k in GCAPL) t[k] = Math.min(t[k], GCAPL[k] * Math.max(1, c.level || 1));
   return t;
 }
 /** Sorteia um pergaminho (drops raros). Graus altos são muito mais raros; evita gemas que a classe não usa (80%). */
@@ -2209,7 +2207,7 @@ function stats(c) {
     dodge: 25 * st.agi / (st.agi + 250) + G.eva + sb('eva'),
     atkSpd: (1 + .8 * st.agi / (st.agi + 300)) * (as ? 1.2 : 1) * (1 + sb('aspd') / 100),
     // novos (gemas/conjuntos): amp de habilidades, penetração, dano adicional, teto de crítico, redução de dano, absorção e regeneração
-    amp: 0, ampPts, ampAtk, pen: Math.min(.6, (G.pen + sb('pen')) / 100), add: G.add, cmax: G.cmax,
+    amp: 0, ampPts, ampAtk, pen: Math.min(1, (G.pen + sb('pen')) / 100), add: G.add, cmax: G.cmax,
     drate: Math.min(.5, (G.drate + sb('drate')) / 100), lhp: (G.lhp + G.lhpUp + sb('lhp')) / 100, lmp: (G.lmp + G.lmpUp + sb('lmp')) / 100, rhp: (G.rhp + sb('rhp')) / 100, gf: sb('gf') / 100,
     // atributos de pergaminho (v1.40)
     critCap: Math.min(95, CRIT_CAP + G.cmax), acc: G.acc, ignPen: G.ignPen, ignAcc: G.ignAcc, ignRcrit: G.ignRcrit, ignRcdmg: G.ignRcdmg, ignBlock: G.ignBlock, ignRdmg: Math.round(G.ignRdmg),
