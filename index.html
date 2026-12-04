@@ -600,6 +600,10 @@
   /* janelas: cabem na tela deitada */
   body.mob .win,body.mob #dialog{top:6px!important;max-height:calc(100vh - 12px);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:33}
   body.mob .win{left:50%!important;right:auto!important;transform:translateX(-50%)}
+  /* v3.8.5: celular — cabeçalho das janelas fica preso no topo (o ✕ nunca some ao rolar) e serve para arrastar a janela */
+  body.mob .win>h3,body.mob #dialog>.dh,body.mob #ahWin .dh,body.mob #mailWin .dh,body.mob #guildWin .dh,body.mob #trWin .dh{position:sticky;top:-12px;z-index:5;background:rgba(18,14,26,.97);touch-action:none;cursor:move;margin-top:-12px;padding-top:12px;padding-bottom:6px}
+  body.mob .win>h3::before,body.mob #dialog>.dh::before,body.mob #ahWin .dh::before,body.mob #mailWin .dh::before,body.mob #guildWin .dh::before,body.mob #trWin .dh::before{content:'⠿';opacity:.45;margin-right:6px;font-size:14px}
+  body.mob .win>h3 .x,body.mob .dh button[data-act="close"],body.mob .dh button[data-gu="close"],body.mob .dh button[data-ah="close"],body.mob .dh button[data-ml="close"],body.mob .dh button[data-tr="close"]{min-width:40px;min-height:36px;font-size:18px}
   /* celular em pé: pede para girar */
   body.mob #mRot{position:fixed;inset:0;z-index:99;background:#0b0e18;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:16px;text-align:center;padding:24px}
   body.mob #mRot b{font-size:44px;animation:mRot 1.6s ease-in-out infinite}
@@ -8023,6 +8027,7 @@ $('ahWin').addEventListener('click',e=>{
 (()=>{
  const SEL='.panel.win,#help,#dialog,#ahWin,#mailWin,#trWin,#guildWin,#audioPanel',order=[];
  const raise=el=>{if(el.id==='audioPanel')return;const i=order.indexOf(el);if(i>=0)order.splice(i,1);order.push(el);order.forEach((w,k)=>w.style.zIndex=String(10+k));};
+ const SP=(w,k,v)=>w.style.setProperty(k,v,'important');   /* v3.8.5: no celular o CSS centraliza as janelas com !important — o arrasto precisa vencer isso */
  const clamp=(w,x,y)=>{const W=w.offsetWidth;return[Math.max(-W+90,Math.min(innerWidth-90,x)),Math.max(0,Math.min(innerHeight-40,y))];};
  document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -8031,14 +8036,14 @@ $('ahWin').addEventListener('click',e=>{
   if(e.target.closest('button,input,select,textarea,a,label,.row2,.ri,.opt'))return;
   const hd=w.id==='help'?w:e.target.closest('h3,.dh');if(!hd||!w.contains(hd))return;
   const r=w.getBoundingClientRect();
-  w.style.transform='none';w.style.left=r.left+'px';w.style.top=r.top+'px';w.style.right='auto';w.style.bottom='auto';w.style.width=r.width+'px';
+  SP(w,'transform','none');SP(w,'left',r.left+'px');SP(w,'top',r.top+'px');SP(w,'right','auto');SP(w,'bottom','auto');w.style.width=r.width+'px';
   const dx=e.clientX-r.left,dy=e.clientY-r.top;
-  const mv=ev=>{const[x,y]=clamp(w,ev.clientX-dx,ev.clientY-dy);w.style.left=x+'px';w.style.top=y+'px';};
+  const mv=ev=>{const[x,y]=clamp(w,ev.clientX-dx,ev.clientY-dy);SP(w,'left',x+'px');SP(w,'top',y+'px');ev.preventDefault();};
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
   e.preventDefault();
  });
- addEventListener('resize',()=>{for(const w of document.querySelectorAll(SEL)){if(!w.style.left||w.style.transform!=='none')continue;const[x,y]=clamp(w,parseFloat(w.style.left)||0,parseFloat(w.style.top)||0);w.style.left=x+'px';w.style.top=y+'px';}});
+ addEventListener('resize',()=>{for(const w of document.querySelectorAll(SEL)){if(!w.style.left||w.style.transform!=='none')continue;const[x,y]=clamp(w,parseFloat(w.style.left)||0,parseFloat(w.style.top)||0);SP(w,'left',x+'px');SP(w,'top',y+'px');}});
 })();
 /* =================== CORREIO =================== */
 const MAIL={open:false,list:[],n:0,msg:'',ok:false};
@@ -8099,8 +8104,11 @@ function guInvite(m){
  $('guInvTxt').innerHTML='🏰 <b>'+esc(m.by)+'</b> convidou você para a guilda <b>'+esc(m.name)+'</b> <span style="color:#8be07f">['+esc(m.tag)+']</span>.';
  $('guInv').style.display='flex';AUD.sfx('questAccept');clearTimeout(GU.it);GU.it=setTimeout(()=>$('guInv').style.display='none',60000);
 }
+/* v3.8.5: guarda/devolve a rolagem de tudo que rola dentro de uma janela quando ela é redesenhada (antes a barra voltava para o topo sozinha a cada atualização) */
+function scrollSnap(root){const o=[],cnt={};if(!root)return o;if(root.scrollTop>0)o.push(['@root',0,root.scrollTop]);root.querySelectorAll('*').forEach(e=>{const k=(e.id||'')+'|'+(typeof e.className==='string'?e.className:'');const n=cnt[k]=(cnt[k]||0)+1;if(e.scrollTop>0)o.push([k,n,e.scrollTop]);});return o;}
+function scrollBack(root,o){if(!root||!o||!o.length)return;const cnt={},want={};for(const [k,n,t] of o)want[k+'#'+n]=t;if(want['@root#0'])root.scrollTop=want['@root#0'];root.querySelectorAll('*').forEach(e=>{const k=(e.id||'')+'|'+(typeof e.className==='string'?e.className:'');const n=cnt[k]=(cnt[k]||0)+1;const t=want[k+'#'+n];if(t)e.scrollTop=t;});}
 function guRender(){
- const w=$('guildWin'),g=GU.g;GU.dirty=0;
+ const w=$('guildWin'),g=GU.g,snap=GU.snapTab===GU.tab?scrollSnap(w):null;GU.snapTab=GU.tab;GU.dirty=0;
  if(!g&&GU.tab!=='top')GU.tab='mem';
  const tabs=g?[['mem','👥 Membros'],['prz','🎁 Prêmio semanal'],['bau','📦 Baú'],['reg','📋 Registro'],['top','🏆 Ranking']]:[['mem','ℹ️ Guilda'],['top','🏆 Ranking']];
  let h;
@@ -8144,7 +8152,7 @@ function guRender(){
   else{
    const slot=(it,at,i,act)=>`<div class="slot" data-gu="${act}" data-id="${i}" ${at}="${i}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.n>1?`<span class="cnt">${it.n}</span>`:'')+(it.plus?`<span class="pl">+${it.plus}</span>`:''):''}</div>`;
    h+=`<div class="grow"><span class="muted" style="flex:1">O baú fica no salão da guilda: fique perto da <b>Escrivã</b> (ou do <b>Baú</b> da cidade). Guardar: todos • Retirar: ${off?'você pode':'líder e oficiais'}.</span><label class="muted">Qtd. <input id="guQty" type="number" min="1" placeholder="tudo" value="${esc(GU.qty)}" style="width:72px"></label></div>
-   <div class="dsec">📦 Baú da guilda (${g.chest.filter(Boolean).length}/${g.chestCap}) — clique para retirar</div><div class="stgrid gchest">${g.chest.map((it,i)=>slot(it,'data-gc',i,'wd')).join('')}</div>
+   <div class="dsec" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📦 Baú da guilda (${g.chest.filter(Boolean).length}/${g.chestCap}) — clique para retirar</span><button data-gu="gsort" title="Junta pilhas iguais e ordena os itens (líder e oficiais)">🧹 Organizar</button></div><div class="stgrid gchest">${g.chest.map((it,i)=>slot(it,'data-gc',i,'wd')).join('')}</div>
    <div class="dsec">🎒 Sua mochila — clique para guardar</div><div class="stgrid gbag">${S.inv.map((it,i)=>it&&['eq','mat','pot','tix','fz'].includes(it.k)?slot(it,'data-inv',i,'dep'):'').join('')||'<span class="muted">Sem itens.</span>'}</div>
    <div class="dsec">💰 Cofre da guilda: <b class="pr">${fmt(g.gold)}</b></div>
    <div class="grow"><input id="guGold" type="number" min="1" placeholder="Quantia de ouro" value="${esc(GU.gold)}" style="flex:1"><button data-gu="dgold">Depositar</button><button data-gu="wgold" ${lead?'':'disabled title="Só o líder retira ouro"'}>Retirar</button></div>`;
@@ -8155,7 +8163,7 @@ function guRender(){
   if(!GU.top){h+='<p class="muted">Carregando…</p>';}
   else h+=GU.top.length?GU.top.map((t,i)=>`<div class="row2"><div class="ri">${i<3?['🥇','🥈','🥉'][i]:(i+1)+'º'}</div><div class="rt"><b>${esc(t.name)} <span class="gtg">[${esc(t.tag)}]</span></b><small>Nível ${t.lv} • ${t.n} membro(s) • líder: ${esc(t.leader||'—')}</small></div></div>`).join(''):'<p class="muted">Nenhuma guilda fundada ainda. Seja o primeiro!</p>';
  }
- w.innerHTML=h+'</div>';
+ w.innerHTML=h+'</div>';scrollBack(w,snap);
 }
 $('btnGuild').addEventListener('click',()=>{AUD.sfx('ui');guToggle();});
 $('guildWin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')guClose();if(e.key==='Enter'&&e.target.tagName==='INPUT'){const id=e.target.id;if(id==='guInvName')$('guildWin').querySelector('[data-gu="invite"]').click();else if(id==='guNotice')$('guildWin').querySelector('[data-gu="notice"]').click();else if(id==='guGold')$('guildWin').querySelector('[data-gu="dgold"]').click();else e.target.blur();}});
@@ -8176,7 +8184,7 @@ $('guildWin').addEventListener('click',e=>{
  if(a==='claim')return guSend({op:'claim',tier:+id});
  const q=Math.max(0,Math.floor(+(($('guQty')||{}).value)||0));
  if(a==='dep')return guSend({op:'dep',i:+id,q:q||undefined});
- if(a==='wd')return guSend({op:'wd',j:+id,q:q||undefined});
+ if(a==='wd')return guSend({op:'wd',j:+id,q:q||undefined});if(a==='gsort')return guSend({op:'sort'});
  if(a==='dgold'||a==='wgold'){const v=Math.floor(+$('guGold').value);if(!(v>0)){GU.msg='Digite a quantia de ouro.';GU.ok=false;return guRender();}GU.gold='';return guSend({op:a,n:v});}
 });
 $('guOk').onclick=()=>{$('guInv').style.display='none';if(NET.room)NET.room.send('gans',{ok:true});};
@@ -8345,8 +8353,8 @@ function renderDialog(){
  }
  /* v2.1.6: depois de comprar/forjar/etc. a janela do NPC é redesenhada — mantém a barra de rolagem onde estava (volta ao topo só ao trocar de aba ou abrir de novo) */
  { const D=$('dialog'),ob=D.querySelector('.dbody'),keep=dlg.sk===dlg.tab,t1=keep&&ob?ob.scrollTop:0,t2=keep?D.scrollTop:0;
-   D.innerHTML=h+'</div>';dlg.sk=dlg.tab;
-   if(keep){const nb=D.querySelector('.dbody');if(nb)nb.scrollTop=t1;D.scrollTop=t2;} }
+   const snap=keep?scrollSnap(D):null;D.innerHTML=h+'</div>';dlg.sk=dlg.tab;
+   if(keep){const nb=D.querySelector('.dbody');if(nb)nb.scrollTop=t1;D.scrollTop=t2;scrollBack(D,snap);} }   /* v3.8.5: e também listas que rolam por dentro (baú da guilda, grades) */
 }
 $('dialog').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled||!S)return;const a=b.dataset.act,id=b.dataset.id;

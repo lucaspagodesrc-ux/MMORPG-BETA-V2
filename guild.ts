@@ -293,6 +293,13 @@ export async function guildMsg(room: any, s: any, m: any) {
       addLog(g, `${s.c.name} retirou ${label}.`); g.dirty = true; await flush(g); room.touch(s); room.sync(s); await room.save(s);
       return live();
     }
+    if (op === "sort") {                                   // v3.8.5: organizar o baú da guilda (líder e oficiais)
+      if (!nearTab(room, s, ["guilda", "bau"])) return fail("Chegue perto da Escrivã da Guilda (ou do Baú) para usar o baú da guilda.");
+      if (!isOff) return fail("Só o líder e os oficiais organizam o baú.");
+      R.organizeList(g.chest, s.c.cls); addLog(g, `${s.c.name} organizou o baú.`); g.dirty = true; await flush(g);
+      room.res(s, [{ toast: "🧹 Baú da guilda organizado" }]);
+      return live();
+    }
     if (op === "dgold" || op === "wgold") {
       if (!nearTab(room, s, ["guilda", "bau"])) return fail("Chegue perto da Escrivã da Guilda para mexer no cofre.");
       const n = Math.floor(Number(m.n));
