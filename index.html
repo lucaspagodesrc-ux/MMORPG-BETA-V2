@@ -147,6 +147,7 @@
   .cwin.min .cwb,.cwin.min .cwi{display:none}.cwin.min .cwh{border-bottom:0}
   #chatTo{flex:none;max-width:120px;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:#1d2b3a;color:#cbd6e2;border:1px solid var(--line)}
   #chatTo.w{background:#3a1d45;color:#f0b3ff;border-color:#e08cff88}
+  #chatTo.g{background:#163a1f;color:#8be07f;border-color:#8be07f88}#chatIn.g{color:#b9f5ae;border-color:#8be07f99!important}   /* v4.1.3: guilda */
   #menu{position:absolute;right:12px;top:174px;bottom:10px;display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;gap:5px;z-index:3;pointer-events:none}
   #menu button{pointer-events:auto}
   @media(max-height:760px){#menu button{width:36px;height:36px;font-size:16px;border-radius:8px}#menu{gap:4px}}
@@ -5701,10 +5702,12 @@ let toastT=null;function toast(s){const el=$('toast');el.textContent=s;el.style.
 /* chat: Enter abre já falando em particular com a última pessoa (deste login); Tab troca entre as conversas e o chat geral */
 const CHAT={to:null,list:[]};
 function chatContact(nm){if(!nm||(S&&P&&nm.toLowerCase()===String(P.name||S.name||'').toLowerCase()))return;CHAT.list=CHAT.list.filter(x=>x.toLowerCase()!==nm.toLowerCase());CHAT.list.unshift(nm);if(CHAT.list.length>8)CHAT.list.length=8;}
-function chatTag(){const el=$('chatTo');if(!el)return;el.textContent=CHAT.to?'✉ '+CHAT.to:'Geral';el.classList.toggle('w',!!CHAT.to);}
-function chatOpen(){const b=$('chatBox');if(b.classList.contains('min'))cwToggle(b,false);CHAT.to=CHAT.list[0]||null;chatTag();$('chatRow').classList.add('on');$('chatIn').focus();}
+/* v4.1.3: destino '#g' = chat da guilda (verde) */
+const inGuild=()=>!!(GU.st&&GU.st.tag);
+function chatTag(){const el=$('chatTo');if(!el)return;if(CHAT.to==='#g'&&!inGuild())CHAT.to=null;const g=CHAT.to==='#g';el.textContent=g?'🏰 Guild':CHAT.to?'✉ '+CHAT.to:'Geral';el.classList.toggle('w',!!CHAT.to&&!g);el.classList.toggle('g',g);$('chatIn').classList.toggle('g',g);}
+function chatOpen(){const b=$('chatBox');if(b.classList.contains('min'))cwToggle(b,false);if(!(CHAT.to==='#g'&&inGuild()))CHAT.to=CHAT.list[0]||null;chatTag();$('chatRow').classList.add('on');$('chatIn').focus();}
 function chatClose(){$('chatRow').classList.remove('on');$('chatIn').blur();}
-function chatCycle(){const opts=[...CHAT.list,null];if(opts.length<2){CHAT.to=null;chatTag();return;}const i=opts.indexOf(CHAT.to);CHAT.to=opts[(i+1)%opts.length];chatTag();}
+function chatCycle(){const opts=[...CHAT.list,...(inGuild()?['#g']:[]),null];if(opts.length<2){CHAT.to=null;chatTag();return;}const i=opts.indexOf(CHAT.to);CHAT.to=opts[(i+1)%opts.length];chatTag();}
 function chatMsg(s,c){const el=$('chatLog');const d=document.createElement('div');d.style.color=c||'#cbd6e2';d.innerHTML=s;el.appendChild(d);while(el.children.length>80)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;}
 function cwToggle(w,mn){w.classList.toggle('min',mn);const b=w.querySelector('.cwh button');if(b){b.textContent=mn?'+':'–';b.title=mn?'Abrir':'Minimizar';}try{localStorage.setItem('cw_'+w.id,mn?'1':'0');}catch(e){}if(!mn){const c=w.querySelector('.cwb');if(c)c.scrollTop=c.scrollHeight;}}
 document.querySelectorAll('.cwh').forEach(h=>{const w=$(h.dataset.cw);let mn=false;try{mn=localStorage.getItem('cw_'+w.id)==='1';}catch(e){}if(mn)cwToggle(w,true);h.onclick=e=>{e.stopPropagation();cwToggle(w,!w.classList.contains('min'));};});
@@ -9496,7 +9499,7 @@ function doDance(){doEmote('dance');}
 {const b=$('btnDance');if(b)b.addEventListener('click',()=>doDance());}
 const chatIn=$('chatIn');
 chatIn.addEventListener('keydown',e=>{
- if(e.key==='Enter'){const t=chatIn.value.trim();{const em=/^\/(dan[cç]ar|dance|dan[cç]a)$/i.test(t)?'dance':/^\/(sim|yes)$/i.test(t)?'yes':/^\/(n[ãa]o|no)$/i.test(t)?'no':null;if(em){doEmote(em);chatIn.value='';chatClose();return;}}if(t&&NET.room)NET.room.send('chat',{text:(CHAT.to&&t[0]!=='/')?'/w '+CHAT.to+' '+t:t});chatIn.value='';chatClose();}
+ if(e.key==='Enter'){const t=chatIn.value.trim();{const em=/^\/(dan[cç]ar|dance|dan[cç]a)$/i.test(t)?'dance':/^\/(sim|yes)$/i.test(t)?'yes':/^\/(n[ãa]o|no)$/i.test(t)?'no':null;if(em){doEmote(em);chatIn.value='';chatClose();return;}}if(t&&NET.room)NET.room.send('chat',{text:(CHAT.to&&t[0]!=='/')?(CHAT.to==='#g'?'/g '+t:'/w '+CHAT.to+' '+t):t});chatIn.value='';chatClose();}
  else if(e.key==='Escape'){chatIn.value='';chatClose();}
  else if(e.key==='Tab'){e.preventDefault();chatCycle();}
  e.stopPropagation();});
