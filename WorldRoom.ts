@@ -144,8 +144,8 @@ export class WorldRoom extends Room<WorldState> {
     const VR = ACTIVE_R, C = 64, cells = new Map<number, any[]>(), key = (i: number, cx: number, cz: number) => (i * 4096 + cx + 2048) * 4096 + cz + 2048;
     for (const sim of this.sim.list) { const m = sim.m, k = key(m.inst || 0, Math.floor(m.x / C), Math.floor(m.z / C)); const c = cells.get(k); if (c) c.push(sim); else cells.set(k, [sim]); }
     const memo = new Map<any, any[]>();
-    const info = (m: any) => { let o = memo.get(m); if (!o) { const x = Math.round(m.x * 10), z = Math.round(m.z * 10), r = Math.round(m.rot * 40), hp = Math.round(m.hp * 10) / 10, al = m.alive ? 1 : 0, st = m.st || 0;
-      o = [x + "," + z + "," + r + "," + hp + "," + al + "," + st + "," + m.lvl + "," + m.maxHp, x, z, r, hp, al, st]; memo.set(m, o); } return o; };
+    const info = (m: any) => { let o = memo.get(m); if (!o) { const x = Math.round(m.x * 10), z = Math.round(m.z * 10), r = Math.round(m.rot * 40), hp = Math.round(m.hp * 10) / 10, al = m.alive ? 1 : 0, st = m.st || 0, db = m.db || 0;
+      o = [x + "," + z + "," + r + "," + hp + "," + al + "," + st + "," + db + "," + m.lvl + "," + m.maxHp, x, z, r, hp, al, st, db]; /* v3.9.9: + debuffs */ memo.set(m, o); } return o; };
     for (const s of this.sess.values()) {
       const p = this.state.players.get(s.client.sessionId); if (!p) continue;
       const px = p.x, pz = p.z, pi = p.inst || 0, cx = Math.floor(px / C), cz = Math.floor(pz / C);
@@ -157,8 +157,8 @@ export class WorldRoom extends Room<WorldState> {
           seen.add(m.id);
           const o = info(m), sig = o[0], old = mv.get(m.id);
           if (old === sig) continue;
-          if (old === undefined || !old.endsWith("," + m.lvl + "," + m.maxHp)) f.push([m.id, m.type, m.lvl, m.maxHp, m.inst || 0, o[1], o[2], o[3], o[4], o[5], o[6]]);
-          else u.push([m.id, o[1], o[2], o[3], o[4], o[5], o[6]]);
+          if (old === undefined || !old.endsWith("," + m.lvl + "," + m.maxHp)) f.push([m.id, m.type, m.lvl, m.maxHp, m.inst || 0, o[1], o[2], o[3], o[4], o[5], o[6], o[7]]);
+          else u.push([m.id, o[1], o[2], o[3], o[4], o[5], o[6], o[7]]);
           mv.set(m.id, sig);
         }
       }
@@ -404,11 +404,17 @@ export class WorldRoom extends Room<WorldState> {
     L.sort((a, b) => a.d - b.d);
     for (const e of L.slice(0, max)) this.hit(s, e.q, mult, e.q.pv ? o : { ...o, aoe: true });
   }
+  /** v3.9.9: debuff num JOGADOR (bit de R.DEBUFFS) por ms — vira o campo db do estado (ícones na cabeça e no alvo) */
+  debuffOn(s: any, bit: number, ms: number) { if (!s || !(ms > 0)) return; const u = s.dbu || (s.dbu = {}); u[bit] = Math.max(u[bit] || 0, Date.now() + ms); }
+  private debuffTick(now: number) {
+    for (const s of this.sess.values()) { const u = (s as any).dbu; let db = 0; if (u) for (const b in u) { if (u[b] > now) db |= +b; else delete u[b]; }
+      const p = this.state.players.get(s.client.sessionId); if (p && p.db !== db) p.db = db; }
+  }
   private dot(s: Sess, sim: Sim, dmg: number, slow = 0) {                     // dano contínuo fixo
     if ((sim as any).pv) return this.pvp.dot(s, sim as any, dmg, slow);
     if (s.pv && s.pv.mode === "duel") return;
     if (!sim.m.alive || sim.immune || (sim.inst && this.dg.dormant(sim))) return; const sid = s.client.sessionId;
-    const hp0 = sim.m.hp; (sim as any).lastSid = sid;
+    const hp0 = sim.m.hp; (sim as any).lastSid = sid; (sim as any).dotUntil = Date.now() + 1400;   // v3.9.9: ícone de dano contínuo
     const died = this.sim.damage(sid, sim, dmg, slow);
     this.broadcast("dmg", { id: sim.m.id, d: dmg, c: 0, by: sid });
     this.hitXp(s, sim, Math.min(dmg, hp0), { dot: true });
@@ -774,7 +780,7 @@ export class WorldRoom extends Room<WorldState> {
           if (!q0 || !q0.m.alive) return;
           this.hit(s, q0, mult, so);
           if (sk0.ddown) {
-            if (q0.pv) { const ts = q0.pv; if (this.pvp.foes(s).includes(q0)) { this.addBuff(ts, "ddown", sk0.ddown, sk0.ddur || 5); ts.client.send("pdeb", { mp: sk0.mpDrain || 0, ddown: sk0.ddown, dur: sk0.ddur || 5, by: s.c.name, cls: s.c.cls, i }); } }
+            if (q0.pv) { const ts = q0.pv; if (this.pvp.foes(s).includes(q0)) { this.addBuff(ts, "ddown", sk0.ddown, sk0.ddur || 5); this.debuffOn(ts, 16, (sk0.ddur || 5) * 1000); ts.client.send("pdeb", { mp: sk0.mpDrain || 0, ddown: sk0.ddown, dur: sk0.ddur || 5, by: s.c.name, cls: s.c.cls, i }); } }
             else { q0.ddUntil = Date.now() + (sk0.ddur || 5) * 1000; q0.ddV = sk0.ddown; }
           }
         });
@@ -824,9 +830,11 @@ export class WorldRoom extends Room<WorldState> {
     this.pvp = new Pvp(this);
     let last = Date.now(), sweepAt = 0, saveAt = 0, dgAt = 0, gmAt = 0, wbAt = 0, ptAt = 0, mvAt = 0;
     let tickErrAt = 0;
+    let dbAt = 0;
     this.setSimulationInterval(() => { try {     // v3.0.7: um erro num tick não derruba a sala (antes fechava o servidor e todo mundo caía)
       const now = Date.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
       if (this.clients.length) this.sim.update(dt);
+      if (now > dbAt) { dbAt = now + 250; this.debuffTick(now); }   // v3.9.9
       this.clonesTick(now, dt);
       if (now > sweepAt) {
         sweepAt = now + 2000;
@@ -930,7 +938,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("died", (client) => {
       const s = this.S(client), p = this.state.players.get(client.sessionId);
       if (!s || !p || p.dead) return;
-      p.dead = true; p.mt = "";
+      p.dead = true; p.mt = ""; (s as any).dbu = null; p.db = 0;   // v3.9.9: morto não tem debuff
       if (s.pv && s.pv.mode && this.pvp.onDied(s)) return;          // PvP: sem penalidade de morte (na Cidade das Máquinas só se um inimigo te derrubou)
       const r = R.act(s, { t: "died" }, { now: Date.now() });
       this.touch(s); this.sync(s); this.res(s, r.out);

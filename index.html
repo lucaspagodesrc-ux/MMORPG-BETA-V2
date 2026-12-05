@@ -50,6 +50,14 @@
   .lbl{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000;display:none;will-change:transform}
   .lbl.npc{color:#ffe28a;font-size:13px}
   .lbl.plate{text-align:center;font-size:11px}
+  /* v3.9.9: debuffs — bem pequenos em cima da cabeça, maiores no alvo, vermelhos na barra lateral */
+  .lbl .pdb{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;gap:1px;font-size:9px;line-height:1;margin-bottom:1px;filter:drop-shadow(0 0 2px #000)}
+  .lbl .pdb span{display:block;background:rgba(70,10,18,.75);border:1px solid #c03a4a;border-radius:3px;padding:1px}
+  #targetDb{display:flex;justify-content:center;gap:4px;margin-top:5px}#targetDb:empty{display:none}
+  #targetDb span{width:22px;height:22px;display:grid;place-items:center;font-size:14px;border:1px solid #c03a4a;border-radius:6px;background:rgba(70,10,18,.85);cursor:help}
+  #dbTip{position:fixed;z-index:60;display:none;pointer-events:none;max-width:230px;padding:6px 9px;border-radius:8px;background:rgba(20,10,14,.96);border:1px solid #c03a4a;color:#f3dde0;font-size:12px;line-height:1.4;box-shadow:0 4px 14px #0008}
+  #dbTip b{color:#ff8a96}
+  .bf.deb{border-color:#e04a5a!important;background:rgba(70,12,20,.92)}.bf.deb .bt{color:#ffb0b8}
   .lbl .tt{font-size:11px;font-weight:800;letter-spacing:.3px;margin-bottom:1px}.lbl .tt.br{text-shadow:0 0 6px #ffcf3a,0 0 12px #ff9a1a,0 1px 3px #000}
   .tgrp{margin:10px 0 4px;font-weight:800;color:#ffe28a;display:flex;justify-content:space-between}
 /* v2.3.9: toda janela rola quando passa da altura da tela; títulos com rolagem própria e grupos que recolhem */
@@ -680,7 +688,7 @@
     <button id="ptsBtn">⭐ Pontos disponíveis!</button>
   </div>
   <div id="tr"><canvas id="mm" width="150" height="150" class="panel"></canvas><div id="tracker" class="panel"></div></div>
-  <div id="target" class="panel"><b id="targetName">Criatura</b><div id="targetBar"><div id="targetFill"></div></div></div>
+  <div id="target" class="panel"><b id="targetName">Criatura</b><div id="targetBar"><div id="targetFill"></div></div><div id="targetDb"></div></div><div id="dbTip"></div>
   <div id="buffs"></div>
   <div id="buffwrap"><div id="buffbar"></div><div id="partybar"></div></div>
   <div id="skillbar"></div><div id="tutBox"></div><div id="tutArrow">⬇</div><div id="tutEdge">➤</div>
@@ -6628,7 +6636,7 @@ function renderBuffs(now){
  if(S&&(S.gmu||0)>Date.now())items.set('gm',{key:'gm',i:'✨',nm:'Buff do GM',col:'#ffd54a',left:S.gmu-Date.now(),dur:300000,d:'+100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa.'});
  for(const [k,el] of BFEL)if(!items.has(k)){el.remove();BFEL.delete(k);}
  for(const [k,it] of items){let el=BFEL.get(k);
-  if(!el){el=document.createElement('div');el.className='bf';el.innerHTML='<span class="bi"></span><div class="bm"></div><span class="bt"></span>';el.title=it.nm+(it.d?' — '+it.d:'');el.querySelector('.bi').textContent=it.i;el.style.borderColor=it.col;bb.appendChild(el);BFEL.set(k,el);}
+  if(!el){el=document.createElement('div');el.className='bf';el.innerHTML='<span class="bi"></span><div class="bm"></div><span class="bt"></span>';el.title=it.nm+(it.d?' — '+it.d:'');el.querySelector('.bi').textContent=it.i;el.style.borderColor=it.col;if(/^cc|^ddown$/.test(k))el.classList.add('deb');bb.appendChild(el);BFEL.set(k,el);}   /* v3.9.9: debuff = vermelho */
   const tx=it.left>=60000?Math.ceil(it.left/60000)+'m':Math.ceil(it.left/1000)+'s',bt=el.querySelector('.bt');if(bt.textContent!==tx)bt.textContent=tx;
   el.querySelector('.bm').style.height=Math.max(0,Math.min(100,(1-it.left/it.dur)*100)).toFixed(1)+'%';}
 }
@@ -7274,6 +7282,7 @@ function dgShell(m){
 }
 function syncMon(m,sm,dt,now){
  const p=m.pos,T=m.T;
+ m.db=sm.alive?(sm.db|0):0;dbPlate(m.plate,m.db);   /* v3.9.9 */
  if(sm.alive&&(sm.st&32)){if(!m.buried){m.buried=true;m.alive=false;m.dying=false;m.root.setEnabled(false);m.plate.style.display='none';if(P.sel===m)selectMonster(null);if(P.atkTarget===m)P.atkTarget=null;}p.set(sm.x,0,sm.z);return;}   /* v3.4: enterrado */
  if(m.buried&&sm.alive){m.buried=false;m.riseAt=now;try{umRiseFx(m);}catch(e){}}
  if(sm.alive&&!m.alive){m.alive=true;m.dying=false;m.root.setEnabled(true);m.root.scaling.setAll(m.bs);p.set(sm.x,0,sm.z);m.lvl=sm.lvl;m.pn.innerHTML=plateTxt(m);m.hp=sm.hp;m.maxHp=sm.maxHp;}
@@ -7322,8 +7331,8 @@ function spawnDg(type,slot,key){
 /* v1.68: o servidor manda só os monstros perto de você (mensagem "mo"); servidor antigo: usa o estado sincronizado */
 const NETM=new Map();
 function netMo(d){
- for(const a of d.f||[]){NETM.set(String(a[0]),{id:a[0],type:a[1],lvl:a[2],maxHp:a[3],inst:a[4],x:a[5]/10,z:a[6]/10,rot:a[7]/40,hp:a[8],alive:!!a[9],st:a[10]});}
- for(const a of d.u||[]){const o=NETM.get(String(a[0]));if(!o)continue;o.x=a[1]/10;o.z=a[2]/10;o.rot=a[3]/40;o.hp=a[4];o.alive=!!a[5];o.st=a[6];}
+ for(const a of d.f||[]){NETM.set(String(a[0]),{id:a[0],type:a[1],lvl:a[2],maxHp:a[3],inst:a[4],x:a[5]/10,z:a[6]/10,rot:a[7]/40,hp:a[8],alive:!!a[9],st:a[10],db:a[11]|0});}
+ for(const a of d.u||[]){const o=NETM.get(String(a[0]));if(!o)continue;o.x=a[1]/10;o.z=a[2]/10;o.rot=a[3]/40;o.hp=a[4];o.alive=!!a[5];o.st=a[6];o.db=a[7]|0;}
  for(const id of d.r||[])NETM.delete(String(id));}
 /* v3.8.0 Caça aos Baús: baús do mapa vêm do servidor (ids próprios) — cria ao ver, tira quando some ou foi aberto */
 const HUNTV=new Map();
@@ -7479,9 +7488,18 @@ function cycleTarget(){
  const wasAtk=P.atkTarget&&P.atkTarget===P.sel;selectMonster(n);TGC.seen.add(n);if(wasAtk)P.atkTarget=n;}
 function tgtFocus(range){if(curTgt())return;const n=nearestMonster(range);if(n)selectMonster(n);}
 setInterval(()=>{if(!S||!P.sel)return;const m=P.sel;const vw=Math.abs((camera.orthoRight||0)-(camera.orthoLeft||0))/2||0;if(!m.alive||hyp(P.pos,m.pos)>Math.max(TGT_FAR,vw+4)){if(P.atkTarget===m)P.atkTarget=null;selectMonster(null);}},250);
+/* v3.9.9: debuffs (bits de RULES.DEBUFFS) */
+const dbList=db=>db?RULES.DEBUFFS.filter(x=>db&x.b):[];
+function dbPlate(el,db){if(!el)return;let d=el.querySelector(':scope>.pdb');if(!db){if(d)d.remove();return;}
+ if(!d){d=document.createElement('div');d.className='pdb';el.appendChild(d);}if(d._db!==db){d._db=db;d.innerHTML=dbList(db).map(x=>`<span>${x.i}</span>`).join('');}}
+function dbTipShow(k,x,y){const D0=RULES.DEBUFFS.find(q=>q.k===k),t=$('dbTip');if(!D0){t.style.display='none';return;}
+ t.innerHTML=`<b>${D0.i} ${D0.n}</b><br>${D0.d}`;t.style.display='block';const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(4,Math.min(innerWidth-w-4,x-w/2))+'px';t.style.top=Math.min(innerHeight-h-4,y+16)+'px';}
+$('targetDb').addEventListener('mousemove',e=>{const s=e.target.closest('[data-dbk]');if(s)dbTipShow(s.dataset.dbk,e.clientX,e.clientY);else $('dbTip').style.display='none';});
+$('targetDb').addEventListener('mouseleave',()=>{$('dbTip').style.display='none';});
+$('targetDb').addEventListener('click',e=>{const s=e.target.closest('[data-dbk]');if(!s)return;const r=s.getBoundingClientRect();dbTipShow(s.dataset.dbk,r.left+r.width/2,r.bottom);clearTimeout(dbTipShow._t);dbTipShow._t=setTimeout(()=>$('dbTip').style.display='none',2500);e.stopPropagation();});   /* celular: toque mostra por 2,5 s */
 function updateTarget(){const t=$('target'),m=P.sel;if(m&&m.alive){t.style.display='block';$('targetName').innerHTML=m.T.dummy?`${m.T.n} <span style="color:#ffd27a">🎯 Treino</span>`:`${m.T.n} <span style="color:#ffd27a">Nv ${m.lvl}</span>`;$('targetFill').style.width=(Math.max(0,Math.min(1,m.hp/m.maxHp))*100)+'%';m.pf.style.width=(m.hp/m.maxHp*100)+'%';
   if(m.isFoe){$('targetName').innerHTML+=` <span style="color:#ffb0b0;font-size:11px">${Math.max(0,Math.round(m.hp)).toLocaleString('pt-BR')} / ${Math.round(m.maxHp).toLocaleString('pt-BR')}</span>`;}
-  t.classList.toggle('pk',!!PKS.mode);}else t.style.display='none';}   /* v3.2.3: na Arena/Guerra a barra do alvo desce para baixo do painel PK (antes ficava escondida atrás dos avisos do topo) */
+  t.classList.toggle('pk',!!PKS.mode);{const db=m.isFoe?(m.o&&m.o.db|0):(m.db|0),el=$('targetDb');if(el._db!==db){el._db=db;el.innerHTML=dbList(db).map(x=>`<span data-dbk="${x.k}">${x.i}</span>`).join('');}}}else t.style.display='none';}   /* v3.2.3: na Arena/Guerra a barra do alvo desce para baixo do painel PK (antes ficava escondida atrás dos avisos do topo) */
 function clickMark(pt){ring(pt.x,pt.z,.7,'#ffffff',350,.12);}
 canvas.addEventListener('pointerdown',e=>{
  $('pmenu').style.display='none';
@@ -8909,7 +8927,7 @@ const plateHtml=(nm,lv,tt,gt,sp,nt)=>{const q=sp&&SPEC_BY[sp],c=natCol(nt);retur
 /* v3.0.0: cor do nome do monstro pela força em relação ao personagem: muito forte preto, forte vermelho, médio laranja, fraco amarelo, muito fraco branco */
 function mobLvCol(lv){const d=(lv||1)-S.level;return d>=10?['#14101a','0 0 3px #fff,0 0 2px #fff']:d>=4?['#ff4a3a','0 1px 2px #000']:d>=-3?['#ffa23a','0 1px 2px #000']:d>=-9?['#ffe14a','0 1px 2px #000']:['#ffffff','0 1px 2px #000'];}
 function updateLabels(now){
- if(S&&P.root){if(!LBL_ME)LBL_ME=mkLabel('','plate');const myGt=GU.st?GU.st.tag:'',sig=S.title+'|'+S.level+'|'+S.name+'|'+myGt+'|'+(S.spec||'')+'|'+(S.nat||0);if(sig!==LBL_SIG){LBL_SIG=sig;LBL_ME.innerHTML=plateHtml(S.name,S.level,S.title,myGt,S.spec,S.nat);}if(S.hp===0||P.dead||window.OPT_HIDENAME)LBL_ME.style.display='none';else place(LBL_ME,P.pos,3.0);}   /* v1.94: opção Esconder meu nome */
+ if(S&&P.root){if(!LBL_ME)LBL_ME=mkLabel('','plate');{const me=NET.room&&NET.room.state&&NET.room.state.players&&NET.room.state.players.get(NET.room.sessionId);dbPlate(LBL_ME,me&&!P.dead?(me.db|0):0);}   /* v3.9.9 */const myGt=GU.st?GU.st.tag:'',sig=S.title+'|'+S.level+'|'+S.name+'|'+myGt+'|'+(S.spec||'')+'|'+(S.nat||0);if(sig!==LBL_SIG){LBL_SIG=sig;LBL_ME.innerHTML=plateHtml(S.name,S.level,S.title,myGt,S.spec,S.nat);}if(S.hp===0||P.dead||window.OPT_HIDENAME)LBL_ME.style.display='none';else place(LBL_ME,P.pos,3.0);}   /* v1.94: opção Esconder meu nome */
  for(const m of monsters){
   const show=m.alive&&!m.hid&&(m===P.sel||m===hover||now-m.lastHit<4000||(m.T.boss&&hyp(m.pos,P.pos)<22));
   if(!show){m.plate.style.display='none';continue;}
@@ -9430,6 +9448,7 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
   if(o.rig){animEnt(o,pos.x,pos.z,now,o.swingAt,MELEE.has(o.cls));gmFx(o,!!p.gb,now);}
   o.root.rotation.z=p.dead&&!(o.limbs&&o.limbs.AG&&o.limbs.AG.Death)?Math.PI/2:0;   /* v2.1.7: com a animação de morte não precisa tombar */
   if(o.lv!==p.level||o.tt!==p.tt||o.gt!==p.gt||o.sp!==p.sp||o.nt!==(p.nt||0)){o.lv=p.level;o.tt=p.tt;o.gt=p.gt;o.sp=p.sp;o.nt=p.nt||0;o.label.innerHTML=plateHtml(p.name,p.level,p.tt,p.gt,p.sp,o.nt);o.label.__w=0;}o.maxHp=p.mhp||1;o.hp=p.mhp?p.hp:1;o.dead=!!p.dead;
+  o.db=p.dead?0:(p.db|0);dbPlate(o.label,o.db);   /* v3.9.9: debuffs do outro jogador */
   {const nl=PKS.mode==='war'&&o!==HOVP&&!(P.sel&&P.sel.isFoe&&P.sel.o===o);if(o.label.__nl!==nl){o.label.__nl=nl;o.label.classList.toggle('nolv',nl);o.label.__w=0;}}   /* v2.3.3: na Guerra só o nome; nível ao passar o mouse ou com o alvo selecionado */
   {const hid=arenaHidden(o);if(hid!==!!o._hid){o._hid=hid;o.root.setEnabled(!hid);if(hid&&P.sel&&P.sel.isFoe&&P.sel.o===o){selectMonster(null);P.atkTarget=null;}}if(hid){o.label.style.display='none';if(o.hpEl)o.hpEl.style.display='none';return;}}   /* v3.2.0: escondido na moita da arena */
   if(o.tier>=0&&d<30)place(o.label,pos,3.0);else o.label.style.display='none';pkPlate(o);});
@@ -9554,6 +9573,7 @@ function pkBind(room){
  room.onMessage('phit',m=>pkHit(m));
  room.onMessage('pdmg',m=>pkDmg(m));
  room.onMessage('pcc',m=>pkCc(m));
+ room.onMessage('pdot',m=>{const D0=RULES.DEBUFFS.find(x=>x.k==='dot');addBuff('ccdot',1,(m.ms||1400)/1000,{i:D0.i,n:D0.n,color:'#ff6a5a',d:D0.d});});   /* v3.9.9: dano contínuo em você */
  room.onMessage('pvhp',m=>{if(PKS.mode&&Number.isFinite(m.hp)){P.hp=Math.min(D().maxHp,Math.max(1,m.hp));PKS.downAt=0;}});
  room.onMessage('arena',m=>pkArena(m));
  room.onMessage('pkfeed',m=>pkFeedAdd(m));

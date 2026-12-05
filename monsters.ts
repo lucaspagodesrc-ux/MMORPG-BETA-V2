@@ -101,7 +101,7 @@ export class MonsterSim {
         if (zone.x > 450 || R.walkAt(m.x, m.z)) break;
         if (k === 29) { m.x = zone.x; m.z = zone.z; for (let r = 2; r < 20 && !R.walkAt(m.x, m.z); r += 2) for (let b = 0; b < 6.283; b += 0.5) { const qx = zone.x + Math.cos(b) * r, qz = zone.z + Math.sin(b) * r; if (R.walkAt(qx, qz)) { m.x = qx; m.z = qz; break; } } } }
     }
-    s.sx = m.x; s.sz = m.z; s.aggro = null; s.returning = false; s.atkAt = 0; s.slowUntil = 0; s.stunUntil = s.rootUntil = s.liftUntil = s.tauntUntil = 0; m.st = 0; s.markUntil = 0; s.slamAt = now + 6000; s.wanderAt = 0;
+    s.sx = m.x; s.sz = m.z; s.aggro = null; s.returning = false; s.atkAt = 0; s.slowUntil = 0; s.stunUntil = s.rootUntil = s.liftUntil = s.tauntUntil = 0; m.st = 0; (m as any).db = 0; (s as any).ddUntil = (s as any).dotUntil = 0; s.markUntil = 0; s.slamAt = now + 6000; s.wanderAt = 0;
     s.contrib.clear(); s.xpp?.clear();
     if (T.rise && !s.inst) { (s as any).buried = true; m.st = 32; }   // v3.4: monstro de cemitério nasce enterrado e sai da terra quando alguém chega perto
     m.alive = true;
@@ -118,7 +118,7 @@ export class MonsterSim {
     if (s.T.wb && this.hooks.wbHit) this.hooks.wbHit(sessionId, s, real);
     if (!s.aggro) { s.aggro = sessionId; s.returning = false; }
     if (slowMs > 0) s.slowUntil = Date.now() + Math.min(slowMs, 6000);
-    if (m.hp <= 0) { m.alive = false; m.st = 0; s.deadAt = Date.now(); s.aggro = null; return true; }
+    if (m.hp <= 0) { m.alive = false; m.st = 0; (m as any).db = 0; s.deadAt = Date.now(); s.aggro = null; return true; }
     return false;
   }
 
@@ -234,6 +234,7 @@ export class MonsterSim {
       const lifted = now < s.liftUntil, stunned = lifted || now < s.stunUntil, rooted = now < s.rootUntil;
       if (s.dive && (stunned || now > s.dive.until)) s.dive = null;
       const fl = (stunned ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (s.immune ? 8 : 0) | (s.dive ? 16 : 0); if (m.st !== fl) m.st = fl;
+      { const a: any = s, db = (now < s.stunUntil ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (now < s.slowUntil ? 8 : 0) | (now < (a.ddUntil || 0) ? 16 : 0) | (now < s.markUntil ? 32 : 0) | (now < (a.dotUntil || 0) ? 64 : 0) | (now < s.tauntUntil ? 128 : 0); if ((m as any).db !== db) (m as any).db = db; }   // v3.9.9: debuffs para o cliente
       if (stunned) continue;                    // atordoado/levantado: não anda nem ataca
       if (!s.aggro && !s.returning && !awake(m, s.inst)) continue;   // ninguém por perto: parado
       let tgt: { id: string; x: number; z: number } | null = null, best = Infinity;

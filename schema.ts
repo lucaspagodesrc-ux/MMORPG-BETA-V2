@@ -19,8 +19,9 @@ export class Player extends Schema {
   pt = "";         // v1.80: mascotes equipados (ids separados por vírgula)
   nt = 0;          // v1.91: nação (0 = nenhuma, 1 = Kharzun, 2 = Azurath) — cor do nome
   mt = "";         // v2.2.9: montaria em que está montado agora ("" = a pé) — os outros jogadores veem
+  db = 0;          // v3.9.9: debuffs ativos (bits de R.DEBUFFS)
 }
-defineTypes(Player, { name: "string", cls: "string", level: "number", x: "float32", z: "float32", dead: "boolean", inst: "uint16", ap: "string", tt: "string", gb: "uint8", hp: "uint32", mhp: "uint32", gt: "string", sp: "string", fm: "uint8", pt: "string", nt: "uint8", mt: "string" });
+defineTypes(Player, { name: "string", cls: "string", level: "number", x: "float32", z: "float32", dead: "boolean", inst: "uint16", ap: "string", tt: "string", gb: "uint8", hp: "uint32", mhp: "uint32", gt: "string", sp: "string", fm: "uint8", pt: "string", nt: "uint8", mt: "string", db: "uint8" });
 
 // Monstro simulado no servidor: todos os jogadores veem o mesmo monstro, na mesma posição e com a mesma vida.
 export class Monster extends Schema {
@@ -35,15 +36,16 @@ export class Monster extends Schema {
   alive = true;
   inst = 0;
   st = 0;          // estados: 1 atordoado • 2 imobilizado • 4 levantado
+  db = 0;          // v3.9.9: debuffs (bits de R.DEBUFFS)
 }
 /** v3.2.6: o monstro simulado é um objeto comum (sem Schema). Ele não vai pelo estado sincronizado (as posições saem pela mensagem "mo"),
     mas como herdava de Schema cada leitura/escrita de x, z, hp... passava pelos getters/setters de sincronização — ~12% da CPU do servidor. */
 export class MonsterData {
-  id = 0; type = ""; lvl = 1; hp = 1; maxHp = 1; x = 0; z = 0; rot = 0; alive = true; inst = 0; st = 0;
+  id = 0; type = ""; lvl = 1; hp = 1; maxHp = 1; x = 0; z = 0; rot = 0; alive = true; inst = 0; st = 0; db = 0;
 }
 defineTypes(Monster, {
   id: "uint32", type: "string", lvl: "uint8", hp: "float32", maxHp: "float32",
-  x: "float32", z: "float32", rot: "float32", alive: "boolean", inst: "uint16", st: "uint8"
+  x: "float32", z: "float32", rot: "float32", alive: "boolean", inst: "uint16", st: "uint8", db: "uint8"
 });
 
 export class WorldState extends Schema {

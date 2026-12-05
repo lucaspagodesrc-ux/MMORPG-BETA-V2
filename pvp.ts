@@ -159,7 +159,7 @@ export class Pvp {
   dot(s: any, q: any, dmg: number, slow = 0) {
     const room = this.room, ts = q.pv; if (!this.foes(s).includes(q)) return;
     const V = room.stats(ts); let d = dmg * (1 - Math.min(0.85, room.buff(ts, "shield") + room.buff(ts, "apw_def"))) * (1 - (V.drate || 0));
-    d = Math.max(1, Math.round(d)); this.damage(s, ts, d, false);
+    d = Math.max(1, Math.round(d)); this.damage(s, ts, d, false); (room as any).debuffOn(ts, 64, 1400); ts.client.send("pdot", { ms: 1400 });   // v3.9.9
     if (slow) this.cc(ts, { slow });
   }
   private damage(s: any, ts: any, d: number, crit: boolean) {
@@ -183,7 +183,7 @@ export class Pvp {
     else if (o.slow) { k = "slow"; ms = Math.min(o.slow, PV.cc.slow); }
     if (!k || ms <= 0) return;
     if (k !== "slow") { if (t < vm.ccImm) return; vm.ccImm = t + ms + PV.cc.imm; }
-    ts.client.send("pcc", { k, ms });
+    ts.client.send("pcc", { k, ms }); (this.room as any).debuffOn(ts, k === "stun" ? 1 : k === "root" ? 2 : 8, ms);   // v3.9.9
   }
   /** cura aceita pelo verificador */
   heal(s: any, n: number) { const v = s.pv; if (!v || !v.mode || !(n > 0)) return; v.hp = Math.min(v.max, v.hp + n); if (v.hp > 0) v.zero = 0; }
