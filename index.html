@@ -7029,18 +7029,19 @@ function slowed(cls,fn){const K=RULES.skSlow?RULES.skSlow(cls):1;if(K===1)return
 /* ===== v3.2.4: ATAQUE AUTOMÁTICO — com um monstro selecionado (calabouço ou spot), apertar uma habilidade liga o modo automático:
    o personagem persegue o alvo, usa o ataque básico e lança as habilidades da barra em ordem (1, 2, 3...), pulando as que estão em recarga,
    sem mana ou fora de alcance. Caiu o alvo, pega o monstro mais perto (até 14 m). O aperto do jogador sempre tem prioridade (o automático
-   espera 0,8 s depois de um aperto). Para ao andar (teclado/clique no chão), ao entrar em PvP ou na cidade. */
+   espera 0,8 s depois de um aperto). Para ao andar (teclado/clique no chão), ao entrar em PvP (arena/duelo) ou na cidade.
+   v3.9.5: funciona na Cidade das Máquinas (guerra), mirando só monstros. */
 const AUTOS={on:false,ptr:0,man:0,t:0,tgt:null};
 const AUTO_SKIP=new Set(['dashBack','foilStep','roll','transform','cloak']);   /* mexem no personagem de um jeito que atrapalha a rotação */
 function autoBadge(){let b=$('autoBadge');if(!b){document.body.insertAdjacentHTML('beforeend','<div id="autoBadge" title="Clique para parar o ataque automático" style="display:none;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;background:rgba(20,40,24,.9);border:1px solid #5adf7a;color:#bfffcf;font-weight:800;font-size:12px;padding:3px 10px;border-radius:12px;cursor:pointer">🤖 AUTO — clique para parar</div>');b=$('autoBadge');b.addEventListener('click',()=>autoOff(''));}b.style.display=AUTOS.on?'block':'none';}
 function autoOff(why){if(!AUTOS.on)return;AUTOS.on=false;AUTOS.tgt=null;autoBadge();if(why)toast('🤖 Ataque automático desligado: '+why);}
 function autoArm(slot){const now=performance.now();AUTOS.man=now;
- if(PKS.mode||!S||P.dead)return;const m=P.sel;if(!m||!m.alive||m.isFoe||(m.T&&(m.T.dummy||m.T.chest||m.T.node)))return;
+ if((PKS.mode&&PKS.mode!=='war')||!S||P.dead)return;const m=P.sel;   /* v3.9.5: na Cidade das Máquinas (guerra) também — só contra monstros */if(!m||!m.alive||m.isFoe||(m.T&&(m.T.dummy||m.T.chest||m.T.node)))return;
  if(!AUTOS.on){AUTOS.on=true;toast('🤖 Ataque automático ligado: as habilidades da barra saem em ordem. Ande para parar.');}
  AUTOS.ptr=((slot|0)+1)%8;AUTOS.tgt=m;P.atkTarget=m;autoBadge();}
 function autoTick(now){
  if(!AUTOS.on)return;if(now-AUTOS.t<200)return;AUTOS.t=now;
- if(!S||P.dead){autoOff('');return;}if(PKS.mode){autoOff('PvP');return;}if(inTown(P.pos)){autoOff('zona segura');return;}
+ if(!S||P.dead){autoOff('');return;}if(PKS.mode&&PKS.mode!=='war'){autoOff('PvP');return;}if(inTown(P.pos)){autoOff('zona segura');return;}
  let m=AUTOS.tgt;
  if(!m||!m.alive){const n=nearestMonster(14);if(n&&!n.isFoe&&!(n.T&&(n.T.dummy||n.T.chest||n.T.node))){m=AUTOS.tgt=n;selectMonster(n);P.atkTarget=n;}else{autoOff('sem monstros por perto');return;}}
  else if(P.atkTarget!==m){if(P.atkTarget&&P.atkTarget.alive&&!P.atkTarget.isFoe){m=AUTOS.tgt=P.atkTarget;if(P.sel!==m)selectMonster(m);}else{autoOff('');return;}}   /* andou ou clicou no chão: o jogador assumiu */
