@@ -15,6 +15,7 @@ import { guildMsg, guildAnswer, guildJoin, guildLeave, guildChat, gpAdd, gpFromO
 import { Pvp } from "./pvp";
 import { BOTS } from "./bots";
 import { pool } from "./db";
+import { calSend, calClaim } from "./calendar";
 const R: any = require("./rules.js");
 
 const W = R.WORLD;       // v3.0.0: mundo único (x -500..440, z -370..350)
@@ -897,6 +898,7 @@ export class WorldRoom extends Room<WorldState> {
       try { client.send("rank", { tab, rows: await rankOf(tab), t: Date.now() }); } catch (e) { console.error("rank", e); client.send("rank", { tab, rows: [], err: 1 }); }
     });
     this.onMessage("ah", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) auctionMsg(this, s, m); });
+    this.onMessage("cal", (client, m) => { const s = this.S(client); if (!s || !this.okRate(s, 2)) return; if (m && m.op === "get") calClaim(this, s, () => this.touch(s), () => this.sync(s)); else calSend(s); });
     this.onMessage("mail", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) mailMsg(this, s, m); });
     this.onMessage("g", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) guildMsg(this, s, m); });
     this.onMessage("gans", (client, m) => { const s = this.S(client); if (s && this.okRate(s, 1)) guildAnswer(this, s, m); });
@@ -1214,6 +1216,7 @@ export class WorldRoom extends Room<WorldState> {
       dirty: true, saving: false, d: null, tokens: 30, tokT: now, cd: Array(R.SK_MAX || 16).fill(0), lastBasic: 0, buffs: {}, cst: 0, cstAt: 0, lastSkill: -1, lastSkillAt: 0, seen: new Set(), busyUntil: 0, partyId: 0 };
     this.sess.set(client.sessionId, s);
     mailNotify(this, s.acc.id);
+    calSend(s);
     if (p.x > 450) {                                            // estava numa dungeon: volta para a instância se ainda estiver no prazo
       const I = c.run ? this.dg.insts.get(c.run.inst) : undefined;
       if (I && !I.closed && !I.paused && (!c.run.until || Date.now() < c.run.until || (I.grp && I.members.size > 0))) {

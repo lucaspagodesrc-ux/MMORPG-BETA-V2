@@ -35,6 +35,8 @@ export async function migrate() {
     alter table accounts add column if not exists last_seen timestamptz;
     alter table accounts add column if not exists ref_by int;
     alter table accounts add column if not exists ref_done boolean not null default false;
+    alter table accounts add column if not exists cal_day int not null default 0;
+    alter table accounts add column if not exists cal_last date;
     create index if not exists accounts_ref_by on accounts(ref_by) where ref_by is not null;
     alter table accounts add column if not exists xbag bigint;
     create table if not exists once_flags(id text primary key, done_at timestamptz not null default now());
