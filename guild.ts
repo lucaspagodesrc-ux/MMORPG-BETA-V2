@@ -128,8 +128,31 @@ export function gpAdd(s: any, n: number) {
 export function gpFromOut(s: any, out: any[]) { for (const o of out) if (o && o.gp > 0) gpAdd(s, o.gp); }
 
 /* ---------- entrada e saída do jogo ---------- */
+/* v4.0.0: 5 guildas dos bots — cada bot sem guilda entra na que tiver menos gente (as guildas nascem na primeira vez; o 1º bot vira o líder) */
+const BOT_GUILDS: [string, string][] = [["Corvos de Ferro", "CRV"], ["Ordem Rosa Negra", "ORN"], ["Lobos do Trovão", "LDT"], ["Forja dos Titãs", "TITA"], ["Véu Estelar", "VEU"]];
+let botGLock: Promise<any> = Promise.resolve();
+async function botGuild(s: any) {
+  if (!String(s.acc && s.acc.username || "").startsWith("#bot_")) return;
+  const run = async () => {
+    const id: string = s.charId; if ((await pool.query("select 1 from guild_members where char_id=$1", [id])).rowCount) return;
+    const rows = (await pool.query(`select g.id, g.tag, (select count(*)::int from guild_members m where m.guild_id=g.id) n from guilds g where g.tag = any($1) and g.name = any($2)`, [BOT_GUILDS.map((b) => b[1]), BOT_GUILDS.map((b) => b[0])])).rows;   // só as guildas dos bots (nunca a de um jogador com a mesma sigla)
+    const have = new Map(rows.map((r: any) => [r.tag, r]));
+    let best: any = null, role = 0;
+    for (const [name, tag] of BOT_GUILDS) { const r: any = have.get(tag); if (!r) { best = { name, tag, n: -1 }; break; } if (r.n < R.guildCap(1) && (!best || r.n < best.n)) best = r; }
+    if (!best) return;
+    if (best.n === -1) {   // guilda ainda não existe: funda com este bot de líder
+      const chest = Array(R.guildChest(1)).fill(null);
+      const r = await pool.query("insert into guilds(name,tag,chest,wk,log) values($1,$2,$3,$4,$5) on conflict do nothing returning id", [best.name, best.tag, JSON.stringify(chest), R.weekKey(now()), JSON.stringify([{ t: now(), m: `${s.c.name} fundou a guilda.` }])]);
+      if (!r.rowCount) return; best = { id: r.rows[0].id }; role = 2;
+    }
+    await pool.query("insert into guild_members(char_id,guild_id,account_id,name,cls,level,role,seen) values($1,$2,$3,$4,$5,$6,$7,$8) on conflict do nothing", [id, best.id, s.acc.id, s.c.name, s.c.cls, s.c.level, role, now()]);
+    const g = G.get(best.id); if (g && !g.mem.has(id)) { g.mem.set(id, { id, acc: s.acc.id, n: s.c.name, cls: s.c.cls, lv: s.c.level, role, wpts: 0, tpts: 0, claimed: 0, seen: now() } as any); addLog(g, `${s.c.name} entrou na guilda.`); }
+  };
+  const p = botGLock.then(run, run); botGLock = p.catch((e) => console.error("[guilda] bot", e)); await botGLock;
+}
 export async function guildJoin(room: any, s: any) {
   rooms.add(room); ON.set(s.charId, { room, s });
+  await botGuild(s);
   if (!timer) timer = setInterval(() => { for (const g of G.values()) { rollWeek(g); flush(g); } for (const [k, v] of INV) if (v.until < now()) INV.delete(k); }, 15_000);
   try {
     const r = await pool.query("select guild_id from guild_members where char_id=$1", [s.charId]);

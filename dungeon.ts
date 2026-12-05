@@ -715,13 +715,21 @@ export class Dungeons {
     this.h.sim.frozen.delete(inst.id); this.h.sim.removeInst(inst.id); this.insts.delete(inst.id);
   }
 
+  /** v4.0.0: instância SÓ de bots — os bots não resolvem enigmas: etapa sem luta passa sozinha em 30 s; qualquer etapa empacada passa em 4 min */
+  private botAssist(inst: Inst, now: number) {
+    if (inst.done || !inst.ss || !inst.ss.t0) return;
+    for (const sid of inst.members) { const s = this.h.sess.get(sid); if (!s || !String(s.acc && s.acc.username || "").startsWith("#bot_")) return; }
+    const st = inst.def.stages[inst.stage]; if (!st) return;
+    const age = now - inst.ss.t0, fight = st.k === "kill" || st.k === "boss" || st.k === "waves";
+    if ((!fight && age > 30_000) || age > 240_000) { this.say(inst, `<span style="color:#9fe7b0">🤖 Os aventureiros resolveram a etapa.</span>`); this.advance(inst); }
+  }
   tick(now: number) {
     for (const inst of [...this.insts.values()]) {
       if (inst.paused && now - inst.paused > 600_000) this.resume(inst);      // pausa máxima de 10 min por vez
       if (inst.paused) continue;
       if (now > inst.endsAt) this.close(inst, inst.done ? `${inst.def.icon} ${inst.def.name} se fechou.` : "⏳ O tempo da dungeon acabou! Você foi levado para fora.");
       else if (!inst.members.size && inst.emptySince && now - inst.emptySince > 600_000) this.close(inst, "");
-      else if (inst.members.size) { try { this.stageTick(inst, now); } catch (e) { console.error("[dungeon] etapa", inst.def.id, e); } }
+      else if (inst.members.size) { try { this.botAssist(inst, now); this.stageTick(inst, now); } catch (e) { console.error("[dungeon] etapa", inst.def.id, e); } }
     }
   }
 }

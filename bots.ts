@@ -84,7 +84,8 @@ class Bot {
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
-  riding = false; rideAt = 0; fightAt = 0; budget = 0;   // v3.9.2: montaria
+  riding = false; rideAt = 0; fightAt = 0; budget = 0;
+  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + rnd(20, 50) * 60_000; dgPath: any = null; tgtAt = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -105,6 +106,9 @@ class Bot {
       for (const a of d.u || []) { const o = this.mons.get(a[0]); if (o) { o.x = a[1] / 10; o.z = a[2] / 10; o.hp = a[4]; o.alive = !!a[5]; } }
       for (const id of d.r || []) this.mons.delete(id);
     });
+    room.onMessage("dgenter", (m: any) => { this.dg = { id: m.id, inst: m.inst, stage: 0, done: false, at: Date.now() }; this.pos = { x: m.x, z: m.z }; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgPath = null; this.tasks = []; this.ride(false); this.log("calabouço:", m.id); });
+    room.onMessage("dg", (m: any) => { if (this.dg && m) { if (m.stage !== this.dg.stage) this.dgPath = null; this.dg.stage = m.stage | 0; this.dg.done = !!m.done; } });
+    room.onMessage("dgleave", (m: any) => { if (Number.isFinite(m && m.x)) this.pos = { x: m.x, z: m.z }; this.dg = null; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgNext = Date.now() + rnd(40, 80) * 60_000; this.nextTown = 0; });
     room.onMessage("drop", (m: any) => this.drops.set(m.id, { id: m.id, item: m.item, x: m.x, z: m.z, free: Date.now() + (m.lock || 0) }));
     room.onMessage("drm", (m: any) => this.drops.delete(m.id));
     room.onMessage("mhit", (m: any) => this.hurtMon(Number(m.raw) || 0));
@@ -195,14 +199,15 @@ class Bot {
   /** índice do item da mochila que deixa o personagem mais forte (ou -1) — "sabe" o que é item bom ou ruim */
   bestUpgrade() {
     const c = this.c, base = this.power(c); let bi = -1, bg = base * 1.01;
-    (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it)) return; const k = R.eqKey(c, it), eq = { ...c.eq, [k]: it }, p = this.power({ ...c, eq }); if (p > bg) { bg = p; bi = i; } });
+    (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it) || R.axPerfect(it)) return; const k = R.eqKey(c, it), eq = { ...c.eq, [k]: it }, p = this.power({ ...c, eq }); if (p > bg) { bg = p; bi = i; } });
     return bi;
   }
   /** itens que não servem: todo equipamento que não melhora o personagem é vendido na loja normal */
   junk(): { sell: number[] } {
-    const c = this.c, sell: number[] = [], base = this.power(c);
+    const c = this.c, sell: number[] = [], base = this.power(c); let kept = 0;
     (c.inv || []).forEach((it: any, i: number) => {
       if (!it || (it.bd && it.k !== "eq")) return;
+      if (this.ahWorthy(it) && (R.axPerfect(it) || ++kept <= 6)) return;   // v4.0.0: vai para o leilão, não para a loja (no máx. 6 comuns guardados esperando vaga)
       if (it.k === "eq") {
         if (this.usable(it)) {
           const k = R.eqKey(c, it), p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
@@ -263,6 +268,7 @@ class Bot {
   }
   spd() { return SPEED * (this.riding && this.c && this.c.mtq ? 1 + R.mtSpd(this.c.mtq.id) : 1); }
   go(x: number, z: number, r = 1.2) {
+    if (this.dg) return this.goDg(x, z, r);
     if (Math.hypot(x - this.pos.x, z - this.pos.z) <= r) { this.path = null; return true; }
     if (!this.riding && Math.hypot(x - this.pos.x, z - this.pos.z) > 20 && Date.now() - this.fightAt > 4000) this.ride(true);
     { /* v3.1.7: desempacar — se em 6 s andou menos de 0,5 m (parede, casa, servidor corrigindo), refaz o caminho e dá 2,5 s de volta por um ponto livre ao lado */
@@ -310,6 +316,7 @@ class Bot {
   nearestNpc(tab: string, reg = regOf(this.pos.x, this.pos.z)) { const L = this.npcs(tab, reg); return L.length ? L.reduce((a: any, b: any) => (hyp(b, this.pos) < hyp(a, this.pos) ? b : a)) : null; }
 
   decide(now: number) {
+    if (this.dg) { this.dgTick(now); return; }   // v4.0.0
     const c = this.c, d = this.D(), reg = regOf(this.pos.x, this.pos.z);
     if (reg === 600 || reg === 1800) { if (now - this.recallAt > 11_000) { this.recallAt = now; this.send("recall"); } return; }
     // 1) cidade: mochila cheia, sem poções, missões para entregar ou de tempos em tempos
@@ -326,6 +333,8 @@ class Bot {
     // 4) Cidade das Máquinas (guerra) para quem tem nação e Nv 130
     if (c.nat && c.level >= R.WAR.minLv) { if (now > this.nextWar) { this.nextWar = now + rnd(20, 40) * 60_000; this.mode = Math.random() < 0.55 ? "war" : "hunt"; }
       if (this.mode === "war") { if (!this.travel(-900, now)) { this.zone = null; return; } if (!this.zone || this.zone.reg !== -900) this.zone = this.pickZone(-900); this.prefT = ""; this.hunt(now); return; } }
+    // 4b) v4.0.0: de vez em quando entra num calabouço (compra o ingresso no Guardião e vai ao portal)
+    if (now > this.dgNext && this.planDungeon(now)) return;
     // 5) v2.6.2: missões — entrega as prontas, aceita novas (de qualquer mapa liberado), caça o alvo da missão
     if (this.questWork(now)) return;
     // 6) caçar: o alvo da missão ativa ou o spot que dá mais XP sem estar lotado (2+ jogadores → próximo spot)
@@ -409,6 +418,19 @@ class Bot {
     this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {}
   }
   /** v3.8.3: Minério de Ferro e Essência Arcana que sobram vão para o leilão (guarda 30 ferros e 20 essências para aprimorar a própria arma) */
+  /** v4.0.0: vale anunciar no leilão? perfeito: sempre • azul/roxo com atributo que não melhora o bot • nunca branco/verde */
+  ahWorthy(it: any) {
+    if (!it || it.k !== "eq" || it.bd || (it.rar | 0) < 2) return false;
+    if (R.axPerfect(it)) return true;
+    if (!(Array.isArray(it.ax) && it.ax.length)) return false;
+    if (this.usable(it)) { const c = this.c, k = R.eqKey(c, it); if (this.power({ ...c, eq: { ...c.eq, [k]: it } }) > this.power(c) * 1.01) return false; }   // melhor que o equipado: fica para usar
+    return true;
+  }
+  /** v4.0.0: anuncia no leilão (até 3 por vez, um a cada 2,5 s; o servidor dá o preço: perfeitos com Taxa/Dano Crítico/Amp. de 700 mi a 5 bi) */
+  sellGear() {
+    const keys = (this.c.inv || []).filter((it: any) => this.ahWorthy(it)).slice(0, 3).map((it: any) => JSON.stringify(it)); let dl = 6000;
+    for (const k of keys) { setTimeout(() => { const i = (this.c.inv || []).findIndex((s: any) => s && JSON.stringify(s) === k); if (i >= 0) this.send("ah", { op: "sell", i, qty: 1, auto: 1 }); }, dl); dl += 2500; }
+  }
   sellMats() {
     const inv = this.c.inv || [], KEEP: Record<string, number> = { ferro: 30, essencia: 20 };
     let dl = 0;
@@ -420,7 +442,7 @@ class Bot {
   /** passeio na cidade: vender na loja normal, comprar poções, missões, gemas e aprimorar */
   planTown(now: number) {
     const c = this.c, reg = regOf(this.pos.x, this.pos.z) === 1800 ? 0 : regOf(this.pos.x, this.pos.z);
-    this.sellMats();
+    this.sellMats(); this.sellGear();
     this.nextTown = now + rnd(9, 16) * 60_000; this.tasks = []; this.taskAt = now;
     const shop = this.nearestNpc("vender", reg) || this.nearestNpc("vender", 0); if (!shop) return;
     this.task(shop, () => {
@@ -517,6 +539,61 @@ class Bot {
   gemFits(gid: string) { const g = R.GEMD[gid]; if (!g) return false; const mag = ["mago", "pierrot"].includes(this.c.cls); if (g.k === "ampE") return !mag; if (g.k === "ampM") return mag; return true; }
 
   /* ---------- caça ---------- */
+  /* ---------- v4.0.0: calabouços ---------- */
+  planDungeon(now: number) {
+    this.dgNext = now + rnd(40, 80) * 60_000; if (Math.random() < 0.4 || this.pv) return false;
+    const c = this.c, def = R.DUNGEONS.filter((d: any) => c.level >= d.minLevel && c.level <= d.minLevel + 70).sort((a: any, b: any) => b.minLevel - a.minLevel)[0]; if (!def) return false;
+    const portal = R.NPCS.find((n: any) => n.dungeon === def.id); if (!portal) return false;
+    if (!(R.tixHave(c, def.id) > 0)) {
+      if ((c.gold || 0) < def.price * 3 + this.reserve() || this.freeSlots() < 2) return false;
+      const g = this.nearestNpc("dungeon", def.sellReg || def.reg || 300); if (!g) return false;
+      this.task(g, () => this.send("a", { t: "buyticket", npc: g.id, id: def.id }), "ingresso " + def.name);
+    }
+    this.task(portal, () => this.send("dgenter", { id: def.id }), "entrar em " + def.name); return true;
+  }
+  /** grade do calabouço: distância (em células) de onde o bot está até cada célula aberta na etapa atual */
+  dgField() {
+    const g0 = this.dg!, def = R.DUNGEONS.find((d: any) => d.id === g0.id); if (!def || !def.rooms) return null;
+    const G = R.dgGrid(def), cs = G.cs, toC = (x: number, z: number) => { const i = Math.floor((x - def.cx - G.x0) / cs), j = Math.floor((z - G.z0) / cs); return i < 0 || j < 0 || i >= G.w || j >= G.h ? -1 : j * G.w + i; };
+    const open = (k: number) => G.a[k] > 0 && g0.stage >= G.a[k] - 1, dist = new Int32Array(G.w * G.h).fill(-1), st = toC(this.pos.x, this.pos.z);
+    if (st < 0) return null; const q = [st]; dist[st] = 0;
+    for (let h = 0; h < q.length; h++) { const k = q[h], i = k % G.w, j = (k / G.w) | 0;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= G.w || b >= G.h) continue; const n = b * G.w + a; if (dist[n] < 0 && open(n)) { dist[n] = dist[k] + 1; q.push(n); } } }
+    return { def, G, cs, toC, dist, at: Date.now(), stage: g0.stage };
+  }
+  /** anda dentro do calabouço seguindo a grade (desce o "morro" de distâncias a partir do destino) */
+  goDg(x: number, z: number, r: number) {
+    if (Math.hypot(x - this.pos.x, z - this.pos.z) <= r) return true;
+    const now = Date.now(); let F = this.dgPath;
+    if (!F || F.stage !== this.dg!.stage || now - F.at > 1500) F = this.dgPath = this.dgField();
+    let wx = x, wz = z;
+    if (F) { let k = F.toC(x, z);
+      if (k >= 0 && F.dist[k] > 1) {   // caminho de volta: do destino até a célula vizinha do bot
+        const w = F.G.w; while (F.dist[k] > 1) { const i = k % w, j = (k / w) | 0; let nk = -1; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (j + dj) * w + (i + di); if (i + di >= 0 && i + di < w && F.dist[n] >= 0 && F.dist[n] < F.dist[k]) { nk = n; break; } } if (nk < 0) break; k = nk; }
+        const i = k % w, j = (k / w) | 0; wx = F.def.cx + F.G.x0 + (i + 0.5) * F.cs; wz = F.G.z0 + (j + 0.5) * F.cs; } }
+    const dx = wx - this.pos.x, dz = wz - this.pos.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, this.spd() * TICK / 1000);
+    this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false;
+  }
+  dgTick(now: number) {
+    const g = this.dg!;
+    if (g.done || now - g.at > 25 * 60_000) { if (now - this.recallAt > 6000) { this.recallAt = now; this.send("dgexit", { btn: 1 }); } return; }   // terminou (ou demorou demais): sai
+    if (now - this.lastPick > 700) this.loot(now);
+    if (this.tgt && (!this.tgt.alive || !this.mons.has(this.tgt.id))) this.tgt = null;
+    if (!this.tgt || now - this.tgtAt > 4000) {   // o monstro mais perto PELO CAMINHO (nada atrás de portão fechado)
+      this.tgtAt = now; const F = this.dgPath = this.dgField(); let b: Mon | null = null, bd = 1e9;
+      for (const m of this.mons.values()) { if (!this.foeOk(m)) continue; const k = F ? F.toC(m.x, m.z) : -1, dd = F ? (k >= 0 ? F.dist[k] : -1) : hyp(m, this.pos); if (dd < 0) continue; if (dd < bd) { bd = dd; b = m; } }
+      this.tgt = b;
+    }
+    if (this.tgt) { this.fight(now, { x: this.tgt.x, z: this.tgt.z, id: this.tgt.id, pid: "" }); return; }
+    // ninguém à vista: explora a parte mais nova do calabouço (onde a etapa atual acontece)
+    if (!this.wander || hyp(this.wander, this.pos) < 2.5 || now - this.tgtAt > 3500 && Math.random() < 0.02) {
+      const F = this.dgPath || this.dgField(); if (!F) return; const L: number[] = [], L2: number[] = [];
+      for (let k = 0; k < F.dist.length; k++) if (F.dist[k] > 2) { (F.G.a[k] - 1 === F.stage ? L : L2).push(k); }
+      const P = L.length ? L : L2; if (!P.length) return; const k = P[Math.floor(Math.random() * P.length)], w = F.G.w;
+      this.wander = { x: F.def.cx + F.G.x0 + ((k % w) + 0.5) * F.cs, z: F.G.z0 + (((k / w) | 0) + 0.5) * F.cs };
+    }
+    this.go(this.wander.x, this.wander.z, 1.5);
+  }
   loot(now: number) {
     if (this.tgt && this.tgt.alive && hyp(this.tgt, this.pos) < 8) return;
     let best: any = null, bd = 14;
@@ -525,7 +602,8 @@ class Bot {
     this.lastPick = now;
     if (bd <= 5) this.send("pick", { id: best.id }); else { this.tgt = null; this.go(best.x, best.z, 2); }
   }
-  foeOk(m: Mon) { return m.alive && (m.inst || 0) === 0 && !(R.MT[m.type] && R.MT[m.type].boss) && m.lvl <= this.c.level + 4; }
+  foeOk(m: Mon) { if (this.dg) return m.alive && m.inst === this.dg.inst;   // v4.0.0: no calabouço vale tudo da instância (chefes também)
+    return m.alive && (m.inst || 0) === 0 && !(R.MT[m.type] && R.MT[m.type].boss) && m.lvl <= this.c.level + 4; }
   hunt(now: number) {
     const z = this.zone; if (!z) { const t = R.WORLD.CITY[0].sp; this.go(t[0], t[1], 3); return; }
     if (this.tgt && (!this.tgt.alive || !this.mons.has(this.tgt.id) || hyp(this.tgt, z) > z.r + 18)) this.tgt = null;

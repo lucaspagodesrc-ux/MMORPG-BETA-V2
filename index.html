@@ -1370,7 +1370,8 @@ let dcache=null;
 const P={root:null,pos:new V3(0,0,5),hp:1,mp:1,dead:false,moveTo:null,atkTarget:null,interact:null,sel:null,cd:Array(16).fill(0),cdMax:Array(16).fill(1),lastSkill:-1,lastSkillAt:0,cst:0,cstAt:0,nextAtk:0,swingAt:0,potCd:0,lastCombat:0,buffs:{},moving:false,wMat:null,hand:null,rg:0};
 const monsters=[],drops=[],obstacles=[],fx=[],floaters=[],keys={};
 const JOY={on:false,x:0,y:0};   // v2.1.4: joystick do celular
-let hover=null,ACC=null; // ACC = conta: {chars:[], stash:[40]} (baú compartilhado)
+let hover=null,ACC=null,SG={v:null,at:0,inp:''};   /* v4.0.0: SG = ouro guardado no baú da conta */
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='sgIn')SG.inp=e.target.value;}); // ACC = conta: {chars:[], stash:[40]} (baú compartilhado)
 
 let tipEp=0;
 const dirty=()=>{dcache=null;tipEp++;};
@@ -8410,6 +8411,10 @@ function renderDialog(){
     const oth=gems.length-okg.length;if(oth>0)h+=`<p class="muted">+ ${oth} gema(s) de outro tipo na mochila (não servem neste item).</p>`;
    }else h+='<p class="muted">Escolha um equipamento acima.</p>';
  }else if(dlg.tab==='bau'){
+  /* v4.0.0: ouro guardado na CONTA (qualquer personagem retira) */
+  if(!S.gm){if(Date.now()-SG.at>4000&&NET.room){SG.at=Date.now();NET.room.send('sgold',{op:'get'});}
+   h+=`<div class="dsec" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>💰 Ouro guardado na conta: <b style="color:#ffe28a">${SG.v==null?'…':fmt(SG.v)}</b></span><small class="muted">qualquer personagem da conta retira</small></div>
+   <div style="display:flex;gap:6px;margin:4px 0 10px"><input id="sgIn" type="number" min="1" placeholder="Quantia de ouro" value="${esc(SG.inp||'')}" style="flex:1;min-width:0"><button data-act="sgdep" title="Guardar da mochila no baú">⬇️ Guardar</button><button data-act="sgwd" title="Retirar do baú para a mochila">⬆️ Retirar</button><button data-act="sgmax" title="Preenche com todo o ouro da mochila">Tudo</button></div>`;}
   const slotH=(it,act,i,at)=>`<div class="slot" data-act="${act}" data-id="${i}" ${at}="${i}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.n>1?`<span class="cnt">${it.n}</span>`:'')+(it.plus?`<span class="pl">+${it.plus}</span>`:''):''}</div>`;
   h+=`<div class="dsec" style="display:flex;justify-content:space-between;align-items:center"><span>📦 Baú compartilhado (${ACC.stash.filter(Boolean).length}/${ACC.stash.length}) — clique para retirar</span><button data-act="orgs" title="Junta pilhas e ordena o baú">🧹 Organizar baú</button></div><div class="ptabs">${tabsHtml(ACC.stash,SPG,STTAB=STTAB>=pgs(ACC.stash.length,SPG,RULES.STASH_SIZE).length?0:STTAB,'data-act="sttab" data-id','Baú',RULES.STASH_SIZE)}</div><div class="stgrid">`+ACC.stash.map((it,i)=>!inPg(i,ACC.stash.length,SPG,RULES.STASH_SIZE,STTAB)?'':slotH(it,'wd',i,'data-st')).join('')+`</div><div class="dsec">🎒 Sua mochila — clique para guardar</div><div class="ptabs">${tabsHtml(S.inv,IPG,INVTAB,'data-act="itab" data-id','Aba',RULES.INV_SIZE)}</div><div class="stgrid">`+S.inv.map((it,i)=>!inPg(i,S.inv.length,IPG,RULES.INV_SIZE,INVTAB)?'':slotH(it,'dep',i,'data-inv')).join('')+'</div>';
 
@@ -8470,6 +8475,8 @@ $('dialog').addEventListener('click',e=>{
  if(a==='dep'){ACT({t:'dep',npc,i:+id});return;}
  if(a==='wd'){ACT({t:'wd',npc,i:+id});return;}
  if(a==='orgs'){ACT({t:'orgs',npc});return;}
+ if(a==='sgdep'||a==='sgwd'){const n=Math.floor(+($('sgIn')||{}).value||0);if(!(n>0)){toast('Informe uma quantia de ouro.');return;}SG.inp=String(n);NET.room&&NET.room.send('sgold',{op:a==='sgdep'?'dep':'wd',n});return;}   /* v4.0.0 */
+ if(a==='sgmax'){const el=$('sgIn');if(el){el.value=String(Math.floor(S.gold||0));SG.inp=el.value;}return;}
  if(a==='sttab'){STTAB=+id;return renderDialog();}if(a==='itab'){INVTAB=+id;renderInv();return renderDialog();}
  if(a==='craft'){ACT({t:'craft',npc,id});return;}
  if(a==='evclaim'){ACT({t:'evclaim',npc,lv:+id});return;}
@@ -9573,6 +9580,7 @@ function pkBind(room){
  room.onMessage('phit',m=>pkHit(m));
  room.onMessage('pdmg',m=>pkDmg(m));
  room.onMessage('pcc',m=>pkCc(m));
+ room.onMessage('sgold',m=>{SG.v=+m.v||0;if(m.msg)toast(m.msg);if(m.ok)SG.inp='';if(dlg&&dlg.tab==='bau')renderDialog();});   /* v4.0.0 */
  room.onMessage('pdot',m=>{const D0=RULES.DEBUFFS.find(x=>x.k==='dot');addBuff('ccdot',1,(m.ms||1400)/1000,{i:D0.i,n:D0.n,color:'#ff6a5a',d:D0.d});});   /* v3.9.9: dano contínuo em você */
  room.onMessage('pvhp',m=>{if(PKS.mode&&Number.isFinite(m.hp)){P.hp=Math.min(D().maxHp,Math.max(1,m.hp));PKS.downAt=0;}});
  room.onMessage('arena',m=>pkArena(m));

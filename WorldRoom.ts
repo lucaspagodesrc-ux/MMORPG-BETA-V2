@@ -43,7 +43,7 @@ type Buff = { val: number; until: number };
 /* v1.69 — clone do Pierrot. k: "o" = Clones Ilusórios (giram em volta do dono e avançam nos monstros), "d" = clone do Florete Voador (isca: os monstros focam nele). tid = alvo (id do monstro ou "p"+sessão em PvP) */
 type PClone = { j: number; k: "o" | "d"; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
 type Sess = {
-  client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number;
+  client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number; sgold?: number;
   t: number; budget: number; lastChat: number; lastRecall: number; lastPortal: number; lastRevive: number;
   dirty: boolean; saving: boolean; d: any;
   tokens: number; tokT: number;
@@ -992,6 +992,31 @@ export class WorldRoom extends Room<WorldState> {
       if (s.pv && s.pv.mode === "war" && Date.now() - (s.pv.at || 0) < 8000) return void this.res(s, [{ toast: "Você está em combate com outro jogador: espere alguns segundos." }], false);
       const err = this.dg.enter(s, String(m?.id));
       if (err) this.res(s, [{ toast: err }], false); else { this.touch(s); this.sync(s); const pt = this.partyOf(s); if (pt) this.sendParty(pt); }
+    });
+    /* v4.0.0: ouro guardado no Baú do Aventureiro — é da CONTA (qualquer personagem deposita e retira). Tudo atômico no banco. */
+    this.onMessage("sgold", async (client, m) => {
+      const s = this.S(client), p = this.state.players.get(client.sessionId); if (!s || !p || !m || !this.okRate(s, 1)) return;
+      const say = (txt: string, ok = false) => client.send("sgold", { v: s.sgold ?? 0, msg: txt, ok: ok ? 1 : 0 });
+      try {
+        if (m.op === "get") { const r = await pool.query("select sgold from accounts where id=$1", [s.acc.id]); s.sgold = Number(r.rows[0]?.sgold || 0); return say(""); }
+        const bau = R.NPCS.some((n: any) => n.tabs && n.tabs.includes("bau") && cx(n.x) === cx(p.x) && Math.hypot(n.x - p.x, n.z - p.z) <= NPC_REACH); if (!bau) return say("Chegue perto do Baú do Aventureiro.");
+        if (s.c.gm) return say("Personagens GM não usam o cofre do baú.");
+        const n = Math.floor(Number(m.n)); if (!Number.isFinite(n) || n < 1) return say("Informe uma quantia de ouro.");
+        if (m.op === "dep") {
+          if (n > s.c.gold) return say("Você não tem esse ouro.");
+          s.c.gold -= n; this.touch(s);
+          try { const r = await pool.query("update accounts set sgold=sgold+$2 where id=$1 returning sgold", [s.acc.id, n]); s.sgold = Number(r.rows[0].sgold); }
+          catch (e) { s.c.gold += n; throw e; }
+          await this.save(s); this.sync(s); this.res(s, [{ sfx: "coin" }, { log: `<span style="color:#ffe28a">📦 Você guardou ${n.toLocaleString("pt-BR")} 💰 no Baú do Aventureiro.</span>` }]); return say("", true);
+        }
+        if (m.op === "wd") {
+          if (s.c.gold + n > R.GOLD_MAX) return say("Ouro demais na mochila.");
+          const r = await pool.query("update accounts set sgold=sgold-$2 where id=$1 and sgold>=$2 returning sgold", [s.acc.id, n]);
+          if (!r.rowCount) { const q = await pool.query("select sgold from accounts where id=$1", [s.acc.id]); s.sgold = Number(q.rows[0]?.sgold || 0); return say("O baú não tem esse ouro."); }
+          s.sgold = Number(r.rows[0].sgold); s.c.gold += n; this.touch(s);
+          await this.save(s); this.sync(s); this.res(s, [{ sfx: "coin" }, { log: `<span style="color:#ffe28a">📦 Você retirou ${n.toLocaleString("pt-BR")} 💰 do Baú do Aventureiro.</span>` }]); return say("", true);
+        }
+      } catch (e) { console.error("sgold", e); say("Erro no baú. Tente de novo."); }
     });
     this.onMessage("dgexit", (client, m) => {
       const s = this.S(client), p = this.state.players.get(client.sessionId); if (!s || !p || !p.inst) return;

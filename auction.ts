@@ -7,7 +7,7 @@ import { sendMail, mailNotify } from "./mail";
 const R: any = require("./rules.js");
 
 export const AH_SLOTS = 10, AH_FEE = 5, AH_DAYS = 3;
-const MAX_PRICE = 2_000_000_000;   // por unidade (cabe no bigint; pergaminhos custam milhões)
+const MAX_PRICE = 5_000_000_000;   // por unidade (cabe no bigint; pergaminhos custam milhões) • v4.0.0: 5 bi (itens perfeitos dos bots)
 const PAGE = 30;
 const NEAR = 8;
 
@@ -212,6 +212,14 @@ export async function auctionMsg(room: any, s: any, m: any) {
 /** v3.8.3: preço que o bot pede por unidade — média das últimas vendas (3+), senão 10× o valor da loja; ±5% */
 const BOT_BASE: Record<string, number> = { ferro: 60, essencia: 200 };
 async function botPrice(it: any) {
+  if (it && it.k === "eq") {   // v4.0.0: equipamento vendido por bot
+    const rar = it.rar | 0, lv = Math.min(1, (it.ilvl || it.req || 1) / 300), t = Math.random() * 0.5 + lv * 0.5, L = (a: number, b: number) => Math.round(a + (b - a) * t);
+    const keys = (Array.isArray(it.ax) ? it.ax : []).map((x: any) => R.GEMD[x[0]] && R.GEMD[x[0]].k), hot = keys.some((k: string) => ["crit", "cdmg", "ampE", "ampM", "cmax"].includes(k));
+    if (R.axPerfect(it)) return Math.min(MAX_PRICE, hot ? (rar >= 3 ? L(2.5e9, 5e9) : rar === 2 ? L(1.2e9, 2.5e9) : L(7e8, 1.2e9)) : (rar >= 3 ? L(3e8, 7e8) : L(1.5e8, 4e8)));   // perfeito: Taxa/Dano Crítico/Amp. = 700 mi a 5 bi pela raridade
+    const hk = R.hkeyOf(proto(it)), h = (await histOf([hk]))[hk];
+    const base = h && h.n >= 3 ? h.avg : R.sellPrice({ ...it, n: 1 }) * (rar >= 3 ? 60 : 30) * (1 + keys.length * 0.5);
+    return Math.max(1, Math.min(MAX_PRICE, Math.round(base * (0.95 + Math.random() * 0.1))));
+  }
   const hk = R.hkeyOf(proto(it)), h = (await histOf([hk]))[hk];
   const base = h && h.n >= 3 ? h.avg : BOT_BASE[it.id] || Math.max(1, R.sellPrice({ ...it, n: 1 }) * 10);
   return Math.max(1, Math.min(MAX_PRICE, Math.round(base * (0.95 + Math.random() * 0.1))));
