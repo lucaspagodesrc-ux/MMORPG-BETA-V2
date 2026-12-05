@@ -345,11 +345,11 @@ class Bot {
         if (n) { this.planTown(now); if (this.tasks.length) return; } } }
     // 3) Arena PK quando um jogador de verdade estiver lá
     if (c.level >= BOT_ARENA_LV && c.nat && now > this.nextArena && this.hp > d.maxHp * 0.6 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena • v3.1.3: Nv 50, vai na hora, de qualquer mapa (Mestre da Arena mais perto ou o de Aurora) */ const n = this.nearestNpc("arena", reg) || this.nearestNpc("arena", 0); if (n) { this.nextArena = now + 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
+    // 3b) v4.0.0: de vez em quando entra num calabouço (compra o ingresso no Guardião e vai ao portal)
+    if (now > this.dgNext && this.planDungeon(now)) return;
     // 4) Cidade das Máquinas (guerra) para quem tem nação e Nv 130
     if (c.nat && c.level >= R.WAR.minLv) { if (now > this.nextWar) { this.nextWar = now + rnd(20, 40) * 60_000; this.mode = Math.random() < 0.55 ? "war" : "hunt"; }
       if (this.mode === "war") { if (!this.travel(-900, now)) { this.zone = null; return; } if (!this.zone || this.zone.reg !== -900) this.zone = this.pickZone(-900); this.prefT = ""; this.hunt(now); return; } }
-    // 4b) v4.0.0: de vez em quando entra num calabouço (compra o ingresso no Guardião e vai ao portal)
-    if (now > this.dgNext && this.planDungeon(now)) return;
     // 5) v2.6.2: missões — entrega as prontas, aceita novas (de qualquer mapa liberado), caça o alvo da missão
     if (this.questWork(now)) return;
     // 6) caçar: o alvo da missão ativa ou o spot que dá mais XP sem estar lotado (2+ jogadores → próximo spot)
