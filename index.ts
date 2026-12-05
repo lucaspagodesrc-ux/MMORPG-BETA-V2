@@ -55,6 +55,14 @@ async function main() {
     if (!fs.existsSync(file)) { r.status(404).end(); return; }
     r.type(f.endsWith(".glb") ? "model/gltf-binary" : f.endsWith(".png") ? "image/png" : f.endsWith(".json") ? "application/json" : "image/webp").sendFile(file, { maxAge: "1d" });
   });
+  // v4.2.0: imagens da página inicial e da prévia do link (pasta site/)
+  app.get("/site/:f", (q, r) => {
+    const f = String(q.params.f || "");
+    if (!/^[a-z0-9_-]+\.(webp|jpg|png)$/i.test(f)) { r.status(404).end(); return; }
+    const file = path.join(__dirname, "site", f);
+    if (!fs.existsSync(file)) { r.status(404).end(); return; }
+    r.type(f.endsWith(".jpg") ? "image/jpeg" : f.endsWith(".png") ? "image/png" : "image/webp").sendFile(file, { maxAge: "7d" });
+  });
   // v1.85: artes das telas de login e de carregamento (tela_*.jpg na mesma pasta) — cache de 7 dias
   app.get("/telas/:f", (q, r) => {
     const f = String(q.params.f || "");

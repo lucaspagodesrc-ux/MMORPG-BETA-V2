@@ -8,3 +8,4 @@ Object.assign(window.LANG_EN.d,{"⬇️ Guardar":"⬇️ Deposit","⬆️ Retira
 Object.assign(window.LANG_EN.d,{"Mostrar o menu":"Show menu","Esconder o menu":"Hide menu"});   /* v4.1.2 */
 Object.assign(window.LANG_EN.d,{"🏰 Guild":"🏰 Guild"});   /* v4.1.3 */
 Object.assign(window.LANG_EN.d,{"👥 Grupo":"👥 Party"});   /* v4.1.4 */
+Object.assign(window.LANG_EN.d,{"🎮 Jogar grátis":"🎮 Play free","ou entre com sua conta":"or sign in to your account","Conheça o jogo ▾":"Discover the game ▾","💾 Salvar minha conta":"💾 Save my account","Escolha um usuário e uma senha. Seus personagens, itens e ouro continuam iguais — e você poderá entrar de qualquer aparelho.":"Choose a username and password. Your characters, items and gold stay the same — and you can sign in from any device.","Salvar":"Save","Agora não":"Not now","🤝 Indique um amigo":"🤝 Refer a friend","Copiar":"Copy","🔗 Link copiado!":"🔗 Link copied!"});   /* v4.2.0 */
