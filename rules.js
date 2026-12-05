@@ -1903,7 +1903,7 @@ const PGEMS = [];
 /* ====================== v3.4: ASAS ======================
    Item k:'wg' (não empilha). 1 equipada (c.wg); c.wgh = escondida (só a aparência; os bônus continuam). Compradas com OURO na Vendedora de Asas
    (Aurora) depois da missão "Caçador de Lendas": derrotar todos os chefes de spot do mundo (menos os das Terras Mortas) — c.wbk.
-   Engastes: começam em rar×2+3 e o Extensor de Slot leva até 10. Só aceitam GEMAS DE ASA (as de ARMA com metade do valor).
+   Engastes: começam em rar×2+3 e o Extensor de Slot leva até 10. Só aceitam GEMAS DE ASA (as de ARMA e as de ARMADURA com metade do valor; atributo repetido só uma vez).
    Valor "por nível" usa WG_IL. */
 const WG_MAXSL = 10, WG_IL = 300;
 const WINGS = {
@@ -1912,7 +1912,9 @@ const WINGS = {
   a1r: { n: 'Asas da Tempestade Sombria', i: '🪽', rar: 2, price: 1.5e9, f: 'wg_a1r', d: 'Asas de penas escuras e lâminas de cristal azul.' } };
 const newWg = id => ({ k: 'wg', id, sl: WINGS[id].rar * 2 + 3 });
 const WGEMS = [];
-for (const b of GEMS.filter((g) => g.cat === 'w')) { const wg = { id: 'x_' + b.id.slice(2), cat: 'x', g: b.g, b: b.id, n: 'Gema de Asa: ' + b.o, o: b.o, k: b.k, v: Math.round(b.v / 2 * 1000) / 1000, u: b.u, sc: b.sc, d: b.d + ' Versão para ASAS: metade do valor da gema de arma.' };
+// v3.9.7: além das de ARMA, as de ARMADURA também (metade do valor) — menos os atributos que já vieram das de arma (Amp., Taxa Crítica, Crít. Máxima)
+const _wgK = new Set(GEMS.filter((g) => g.cat === 'w').map((g) => g.k));
+for (const b of GEMS.filter((g) => g.cat === 'w' || (g.cat === 'a' && !_wgK.has(g.k)))) { const wg = { id: 'x_' + b.id.slice(2), cat: 'x', g: b.g, b: b.id, n: 'Gema de Asa: ' + b.o, o: b.o, k: b.k, v: Math.round(b.v / 2 * 1000) / 1000, u: b.u, sc: b.sc, d: b.d + ' Versão para ASAS: metade do valor da gema de ' + (b.cat === 'w' ? 'arma' : 'armadura') + '.' };
   WGEMS.push(wg); GEMD[wg.id] = wg; MATS['g_' + wg.id] = { n: wg.n, i: '🪽', v: Math.round(GRADES[wg.g].p / 2 * .1), gem: wg.id }; }
 /** chefes que contam para a missão das asas: chefes de spot do mundo (sem chefes de mundo, calabouço e Terras Mortas) */
 let WBQ_ = null;
