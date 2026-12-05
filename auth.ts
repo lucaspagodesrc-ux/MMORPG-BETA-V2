@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { Router, Request, Response, NextFunction } from "express";
 import { pool } from "./db";
 import { guildCharDeleted } from "./guild";
+import { GUEST_PREFIX, applyRef, refCode } from "./referral";
 const R: any = require("./rules.js");
 
 const SECRET =
@@ -77,16 +78,51 @@ export const authRouter = Router();
 authRouter.post("/register", limit, async (req, res) => {
   const { username, password } = req.body || {};
   if (!/^[A-Za-z0-9_]{3,20}$/.test(String(username))) return res.status(400).json({ error: "Usuário: 3 a 20 letras, números ou _." });
-  if (String(username).toLowerCase() === GM_USER) return res.status(409).json({ error: "Esse usuário já existe." });
+  if (String(username).toLowerCase() === GM_USER || String(username).toLowerCase().startsWith(GUEST_PREFIX)) return res.status(409).json({ error: "Esse usuário já existe." });
   if (typeof password !== "string" || password.length < 6 || password.length > 72) return res.status(400).json({ error: "A senha deve ter de 6 a 72 caracteres." });
   try {
     const hash = await bcrypt.hash(password, 10);
-    const r = await pool.query("insert into accounts(username,pass_hash) values($1,$2) returning id,username", [username, hash]);
+    const ip = clientIp(req), r = await pool.query("insert into accounts(username,pass_hash,reg_ip,last_ip,last_seen) values($1,$2,$3,$3,now()) returning id,username", [username, hash, ip]);
+    try { await applyRef(r.rows[0].id, (req.body || {}).ref, ip); } catch (e) { console.error("ref", e); }
     res.json({ token: signToken(r.rows[0]) });
   } catch (e: any) {
     if (e.code === "23505") return res.status(409).json({ error: "Esse usuário já existe." });
     console.error(e);
     res.status(500).json({ error: "Erro no servidor." });
+  }
+});
+
+/* v4.2.0: jogar sem cadastro — conta de convidado (até 3 por IP por dia); o jogador salva depois com usuário e senha */
+authRouter.post("/guest", limit, async (req, res) => {
+  try {
+    const ip = clientIp(req);
+    const n = (await pool.query("select count(*)::int n from accounts where guest and reg_ip=$1 and created_at > now() - interval '1 day'", [ip])).rows[0].n;
+    if (n >= 3) return res.status(429).json({ error: "Muitas contas de convidado deste local hoje. Crie uma conta com usuário e senha." });
+    const hash = await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10);
+    for (let t = 0; t < 5; t++) {
+      const u = GUEST_PREFIX + crypto.randomBytes(4).toString("hex").slice(0, 6);
+      try {
+        const r = await pool.query("insert into accounts(username,pass_hash,guest,reg_ip,last_ip,last_seen) values($1,$2,true,$3,$3,now()) returning id,username", [u, hash, ip]);
+        try { await applyRef(r.rows[0].id, (req.body || {}).ref, ip); } catch (e) { console.error("ref", e); }
+        return res.json({ token: signToken(r.rows[0]), guest: true });
+      } catch (e: any) { if (e.code !== "23505") throw e; }
+    }
+    res.status(500).json({ error: "Tente de novo." });
+  } catch (e) { console.error(e); res.status(500).json({ error: "Erro no servidor." }); }
+});
+/* convidado escolhe usuário e senha: a conta (personagens, itens, baú) continua a mesma */
+authRouter.post("/claim", limit, authed, async (req, res) => {
+  const u = (req as any).user as AuthUser, { username, password } = req.body || {};
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(String(username))) return res.status(400).json({ error: "Usuário: 3 a 20 letras, números ou _." });
+  if (String(username).toLowerCase() === GM_USER || String(username).toLowerCase().startsWith(GUEST_PREFIX)) return res.status(409).json({ error: "Esse usuário já existe." });
+  if (typeof password !== "string" || password.length < 6 || password.length > 72) return res.status(400).json({ error: "A senha deve ter de 6 a 72 caracteres." });
+  try {
+    const r = await pool.query("update accounts set username=$2, pass_hash=$3, guest=false where id=$1 and guest returning id,username", [u.id, username, await bcrypt.hash(password, 10)]);
+    if (!r.rowCount) return res.status(400).json({ error: "Esta conta já tem usuário e senha." });
+    res.json({ token: signToken(r.rows[0]), username: r.rows[0].username });
+  } catch (e: any) {
+    if (e.code === "23505") return res.status(409).json({ error: "Esse usuário já existe." });
+    console.error(e); res.status(500).json({ error: "Erro no servidor." });
   }
 });
 
@@ -111,7 +147,7 @@ authRouter.get("/account", authed, async (req, res) => {
   const u = (req as any).user as AuthUser;
   const [c, a] = await Promise.all([
     pool.query("select id,data from characters where account_id=$1 order by updated_at", [u.id]),
-    pool.query("select stash from accounts where id=$1", [u.id]),
+    pool.query("update accounts set last_ip=$2, last_seen=now() where id=$1 returning stash, guest, (select count(*)::int from accounts x where x.ref_by=$1) refs, (select count(*)::int from accounts x where x.ref_by=$1 and x.ref_done) refok", [u.id, clientIp(req)]),
   ]);
   const chars: any[] = [];
   const xb = await bagExp(u.id);   // v3.6.8: abas temporárias
@@ -129,7 +165,8 @@ authRouter.get("/account", authed, async (req, res) => {
   const stash = R.migrateStash(st0);
   await bagApply(u.id, xb, null, stash);
   if (JSON.stringify(st0) !== JSON.stringify(stash)) await saveStash(u.id, stash);
-  res.json({ username: u.username, chars, stash, xbag: xb });
+  const A0 = a.rows[0] || {};
+  res.json({ username: u.username, chars, stash, xbag: xb, guest: !!A0.guest, ref: refCode(u.id), refs: A0.refs || 0, refok: A0.refok || 0, token: signToken(u) });   // v4.2.0: token renovado a cada entrada (convidado não perde a conta enquanto jogar)
 });
 
 const cleanName = (s: any) => String(s || "").replace(/[\u0000-\u001f<>&"]/g, "").replace(/\s+/g, " ").trim();

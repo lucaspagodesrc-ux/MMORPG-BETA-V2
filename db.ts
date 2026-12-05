@@ -29,6 +29,13 @@ export async function migrate() {
     create index if not exists characters_account on characters(account_id);
     alter table accounts add column if not exists ah_gold bigint not null default 0;
     alter table accounts add column if not exists sgold bigint not null default 0;
+    alter table accounts add column if not exists guest boolean not null default false;
+    alter table accounts add column if not exists reg_ip text;
+    alter table accounts add column if not exists last_ip text;
+    alter table accounts add column if not exists last_seen timestamptz;
+    alter table accounts add column if not exists ref_by int;
+    alter table accounts add column if not exists ref_done boolean not null default false;
+    create index if not exists accounts_ref_by on accounts(ref_by) where ref_by is not null;
     alter table accounts add column if not exists xbag bigint;
     create table if not exists once_flags(id text primary key, done_at timestamptz not null default now());
     create table if not exists bot_squads(gm text primary key, data jsonb not null, at timestamptz not null default now());

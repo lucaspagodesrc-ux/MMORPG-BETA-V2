@@ -2686,7 +2686,7 @@ function cleanItem(it) {
   if (it.k === 'pet') { const P = PETS[it.id]; if (!P) return null; const sl = Math.max(0, Math.min(PET_MAXSL, Number.isInteger(it.sl) ? it.sl : P.rar + 2)); const o = { k: 'pet', id: it.id, sl };
     if (Array.isArray(it.gm)) { const gm = it.gm.slice(0, sl).map(g => (g && GEMD[g] && GEMD[g].cat === 'p') ? g : null); while (gm.length < sl) gm.push(null); if (gm.some(Boolean)) o.gm = gm; } return o; }
   if (it.k === 'fz') return FZS[it.id] ? newFz(it.id) : null;
-  if (it.k === 'mt') return MTS[it.id] ? newMt(it.id) : null;
+  if (it.k === 'mt') { if (!MTS[it.id]) return null; const q = newMt(it.id); if (Number.isFinite(it.bx) && it.bx > 0) { q.bd = 1; q.bx = it.bx; q.exp = it.bx; } return q; }   // v4.2.0: montaria temporária (indicação) vence em bx
   if (it.k === 'wg') { const W = WINGS[it.id]; if (!W) return null; const sl = Math.max(0, Math.min(WG_MAXSL, Number.isInteger(it.sl) ? it.sl : W.rar * 2 + 3)); const o = { k: 'wg', id: it.id, sl };
     if (Array.isArray(it.gm)) { const gm = it.gm.slice(0, sl).map(g => (g && GEMD[g] && GEMD[g].cat === 'x') ? g : null); while (gm.length < sl) gm.push(null); if (gm.some(Boolean)) o.gm = gm; } return o; }
   if (it.k === 'tix') return DUNGEONS.some(d => d.id === it.id) && Number.isFinite(it.n) ? { k: 'tix', id: it.id, n: Math.max(1, Math.min(99, Math.floor(it.n))) } : null;
@@ -2809,6 +2809,7 @@ function evtPack(cls, L) {
 function purgeExp(c) {
   const now = Date.now(), gone = it => it && it.bd && now > (it.bx || EVT.end); let n = 0;   // v3.8.0: cada item vence na própria data
   for (const k in c.eq) if (gone(c.eq[k])) { c.eq[k] = null; n++; }
+  if (gone(c.mtq)) { c.mtq = null; n++; }   // v4.2.0: montaria temporária
   if (Array.isArray(c.inv)) for (let i = 0; i < c.inv.length; i++) if (gone(c.inv[i])) { c.inv[i] = null; n++; }
   return n;
 }
@@ -2886,7 +2887,7 @@ function act(sess, m, ctx) {
   const colOf = it => it.k === 'eq' ? RAR[it.rar].c : '#fff';
   const npcFor = tab => { const n = npcById(m.npc); if (!n || !n.tabs.includes(tab)) return null; if (ctx && ctx.near && !ctx.near(n)) return null; return n; };
   const t = m && m.t;
-  { const pn = purgeExp(c); if (pn) L('<span style="color:#ff9a6a">🎄 O evento terminou: ' + pn + ' item(ns) do evento venceram.</span>'); }
+  { const pn = purgeExp(c); if (pn) L('<span style="color:#ff9a6a">⏳ ' + pn + ' item(ns) com validade venceram e sumiram.</span>'); }
   const DW = ev => { const o = dwEv(c, ev); if (o.length) out.push(...o); };
 
   if (t === 'break') {
@@ -3040,7 +3041,7 @@ function act(sess, m, ctx) {
   }
   if (t === 'mteq') {                                                     // equipa uma montaria da mochila (só 1; a anterior volta para o mesmo espaço)
     if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'mt' || !MTS[it.id]) return fail('Escolha uma montaria.');
-    const old = c.mtq || null; c.mtq = newMt(it.id); c.inv[m.i] = old; T('🐎 Montaria equipada: ' + MTS[it.id].n); return done();
+    const old = c.mtq || null; c.mtq = cleanItem(it); c.inv[m.i] = old; T('🐎 Montaria equipada: ' + MTS[it.id].n); return done();
   }
   if (t === 'mtun') {
     if (!c.mtq) return fail(); if (!addItem(c.inv, c.mtq)) return fail('Mochila cheia!'); T('🐎 Montaria guardada na mochila'); c.mtq = null; return done();

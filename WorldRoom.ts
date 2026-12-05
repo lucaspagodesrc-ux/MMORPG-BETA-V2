@@ -1,6 +1,7 @@
 import { bagExp, bagApply } from "./bag";
 import { Hunt } from "./hunt";
 import { rankOf } from "./rank";
+import { refLevel, REF_LEVEL } from "./referral";
 import { Room, Client, ServerError } from "colyseus";
 import { WorldState, Player } from "./schema";
 import { auctionMsg, auctionSweep } from "./auction";
@@ -335,6 +336,7 @@ export class WorldRoom extends Room<WorldState> {
       const p = this.state.players.get(s.client.sessionId);
       if (p) { const h = R.arenaIn(p.x) ? (s.pv?.home || TOWNS[0]) : p; s.c.pos = { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 }; }   // na Arena PK salva o lugar de onde veio
       await saveChar(s.acc.id, s.c); await saveStash(s.acc.id, s.stash);
+      if (s.c.level >= REF_LEVEL && !(s as any).refOk) { (s as any).refOk = true; refLevel(s.acc.id, s.c.name, s.c.level).catch((e) => console.error("ref", e)); }   // v4.2.0: prêmio de indicação
     } catch (e) { s.dirty = true; console.error("save", e); } finally { s.saving = false; }
   }
   /** v3.6.8: abas temporárias venceram com o jogador online: recolhe os itens (o que não couber vai para o correio) */
