@@ -7,3 +7,4 @@ Object.assign(window.LANG_EN.d,{"🎒 Pegar ao passar por cima":"🎒 Pick up wh
 Object.assign(window.LANG_EN.d,{"⬇️ Guardar":"⬇️ Deposit","⬆️ Retirar":"⬆️ Withdraw","Tudo":"All","Quantia de ouro":"Gold amount","qualquer personagem da conta retira":"any character on the account can withdraw","Informe uma quantia de ouro.":"Enter an amount of gold.","O baú não tem esse ouro.":"The chest doesn't have that much gold."});   /* v4.0.0 */
 Object.assign(window.LANG_EN.d,{"Mostrar o menu":"Show menu","Esconder o menu":"Hide menu"});   /* v4.1.2 */
 Object.assign(window.LANG_EN.d,{"🏰 Guild":"🏰 Guild"});   /* v4.1.3 */
+Object.assign(window.LANG_EN.d,{"👥 Grupo":"👥 Party"});   /* v4.1.4 */

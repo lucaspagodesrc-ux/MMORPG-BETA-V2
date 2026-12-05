@@ -148,6 +148,7 @@
   #chatTo{flex:none;max-width:120px;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:#1d2b3a;color:#cbd6e2;border:1px solid var(--line)}
   #chatTo.w{background:#3a1d45;color:#f0b3ff;border-color:#e08cff88}
   #chatTo.g{background:#163a1f;color:#8be07f;border-color:#8be07f88}#chatIn.g{color:#b9f5ae;border-color:#8be07f99!important}   /* v4.1.3: guilda */
+  #chatTo.p{background:#3a3313;color:#ffd84a;border-color:#ffd84a88}#chatIn.p{color:#ffe98a;border-color:#ffd84a99!important}   /* v4.1.4: grupo */
   #menu{position:absolute;right:12px;top:174px;bottom:10px;display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;gap:5px;z-index:3;pointer-events:none}
   #menu button{pointer-events:auto}
   @media(max-height:760px){#menu button{width:36px;height:36px;font-size:16px;border-radius:8px}#menu{gap:4px}}
@@ -5703,11 +5704,11 @@ let toastT=null;function toast(s){const el=$('toast');el.textContent=s;el.style.
 const CHAT={to:null,list:[]};
 function chatContact(nm){if(!nm||(S&&P&&nm.toLowerCase()===String(P.name||S.name||'').toLowerCase()))return;CHAT.list=CHAT.list.filter(x=>x.toLowerCase()!==nm.toLowerCase());CHAT.list.unshift(nm);if(CHAT.list.length>8)CHAT.list.length=8;}
 /* v4.1.3: destino '#g' = chat da guilda (verde) */
-const inGuild=()=>!!(GU.st&&GU.st.tag);
-function chatTag(){const el=$('chatTo');if(!el)return;if(CHAT.to==='#g'&&!inGuild())CHAT.to=null;const g=CHAT.to==='#g';el.textContent=g?'🏰 Guild':CHAT.to?'✉ '+CHAT.to:'Geral';el.classList.toggle('w',!!CHAT.to&&!g);el.classList.toggle('g',g);$('chatIn').classList.toggle('g',g);}
-function chatOpen(){const b=$('chatBox');if(b.classList.contains('min'))cwToggle(b,false);if(!(CHAT.to==='#g'&&inGuild()))CHAT.to=CHAT.list[0]||null;chatTag();$('chatRow').classList.add('on');$('chatIn').focus();}
+const inGuild=()=>!!(GU.st&&GU.st.tag),inParty=()=>!!(PARTY&&PARTY.members&&PARTY.members.length);   /* v4.1.4: '#p' = grupo (amarelo) */
+function chatTag(){const el=$('chatTo');if(!el)return;if(CHAT.to==='#g'&&!inGuild())CHAT.to=null;if(CHAT.to==='#p'&&!inParty())CHAT.to=null;const g=CHAT.to==='#g',pp=CHAT.to==='#p';el.textContent=g?'🏰 Guild':pp?'👥 Grupo':CHAT.to?'✉ '+CHAT.to:'Geral';el.classList.toggle('w',!!CHAT.to&&!g&&!pp);el.classList.toggle('g',g);el.classList.toggle('p',pp);$('chatIn').classList.toggle('g',g);$('chatIn').classList.toggle('p',pp);}
+function chatOpen(){const b=$('chatBox');if(b.classList.contains('min'))cwToggle(b,false);if(!((CHAT.to==='#g'&&inGuild())||(CHAT.to==='#p'&&inParty())))CHAT.to=CHAT.list[0]||null;chatTag();$('chatRow').classList.add('on');$('chatIn').focus();}
 function chatClose(){$('chatRow').classList.remove('on');$('chatIn').blur();}
-function chatCycle(){const opts=[...CHAT.list,...(inGuild()?['#g']:[]),null];if(opts.length<2){CHAT.to=null;chatTag();return;}const i=opts.indexOf(CHAT.to);CHAT.to=opts[(i+1)%opts.length];chatTag();}
+function chatCycle(){const opts=[...CHAT.list,...(inParty()?['#p']:[]),...(inGuild()?['#g']:[]),null];if(opts.length<2){CHAT.to=null;chatTag();return;}const i=opts.indexOf(CHAT.to);CHAT.to=opts[(i+1)%opts.length];chatTag();}
 function chatMsg(s,c){const el=$('chatLog');const d=document.createElement('div');d.style.color=c||'#cbd6e2';d.innerHTML=s;el.appendChild(d);while(el.children.length>80)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;}
 function cwToggle(w,mn){w.classList.toggle('min',mn);const b=w.querySelector('.cwh button');if(b){b.textContent=mn?'+':'–';b.title=mn?'Abrir':'Minimizar';}try{localStorage.setItem('cw_'+w.id,mn?'1':'0');}catch(e){}if(!mn){const c=w.querySelector('.cwb');if(c)c.scrollTop=c.scrollHeight;}}
 document.querySelectorAll('.cwh').forEach(h=>{const w=$(h.dataset.cw);let mn=false;try{mn=localStorage.getItem('cw_'+w.id)==='1';}catch(e){}if(mn)cwToggle(w,true);h.onclick=e=>{e.stopPropagation();cwToggle(w,!w.classList.contains('min'));};});
@@ -8209,7 +8210,7 @@ function guClose(){GU.open=false;clearInterval(GU.t);{const a=document.activeEle
 function guToggle(){GU.open?guClose():guOpen();}
 /** "gs": resumo da minha guilda (ou null) — vem ao entrar e a cada mudança de cargo/nível */
 function guStatus(m){
- GU.st=m||null;if(!m)GU.g=null;
+ GU.st=m||null;if(!m)GU.g=null;chatTag();
  if(GU.open||(dlg&&dlg.tab==='guilda'))guSend({op:'info',nc:GU.tab==='bau'?0:1});
  if(GU.open)guRender();if(dlg)renderDialog();
 }
@@ -9305,7 +9306,7 @@ async function netJoin(){
   const room=await cl.joinOrCreate('world',{token:TOKEN,charId:S.id,x:P.pos.x,z:P.pos.z});
   NET.room=room;NET.lv=S.level;
   room.onMessage('chat',m=>{if((m.kind==='g'||m.kind==='p')&&m.from&&(!S||m.from!==S.name)){const tx=String(m.text||''),hit=EMOT_RE.find(r=>r[0].test(tx));if(hit)for(const o of NET.others.values())if(o.name===m.from){o._emo={k:hit[1],t:performance.now()};break;}}
-  if(m.kind==='w'&&m.from){const nm=String(m.from).replace(/^para\s+/,'');chatContact(nm);}const c=m.kind==='w'?'#e08cff':m.kind==='p'?'#7fe0ff':m.kind==='gd'?(m.sys?'#7fbf8a':'#8be07f'):m.kind==='sys'?'#9fb0c2':m.kind==='wb'?'#ffb347':'#cbd6e2';(m.kind==='wb'?logMsg:chatMsg)(`<span style="color:${c}${m.kind==='wb'?';font-weight:600':''}">${m.kind==='w'?'[Sussurro] ':m.kind==='p'?'[Grupo] ':m.kind==='gd'?'[Guilda] ':''}${m.from?'<b data-notr>'+esc(m.from)+'</b>: ':''}${m.from&&m.kind!=='sys'?'<span data-notr>'+esc(emo(m.text))+'</span>':esc(m.kind==='sys'?m.text:emo(m.text))}</span>`);if((m.kind==='g'||m.kind==='p')&&m.from)bubSay(m.from,m.text,m.kind==='p');});
+  if(m.kind==='w'&&m.from){const nm=String(m.from).replace(/^para\s+/,'');chatContact(nm);}const c=m.kind==='w'?'#e08cff':m.kind==='p'?'#ffd84a':m.kind==='gd'?(m.sys?'#7fbf8a':'#8be07f'):m.kind==='sys'?'#9fb0c2':m.kind==='wb'?'#ffb347':'#cbd6e2';(m.kind==='wb'?logMsg:chatMsg)(`<span style="color:${c}${m.kind==='wb'?';font-weight:600':''}">${m.kind==='w'?'[Sussurro] ':m.kind==='p'?'[Grupo] ':m.kind==='gd'?'[Guilda] ':''}${m.from?'<b data-notr>'+esc(m.from)+'</b>: ':''}${m.from&&m.kind!=='sys'?'<span data-notr>'+esc(emo(m.text))+'</span>':esc(m.kind==='sys'?m.text:emo(m.text))}</span>`);if((m.kind==='g'||m.kind==='p')&&m.from)bubSay(m.from,m.text,m.kind==='p');});
   room.onMessage('correct',m=>{if(hyp(P.pos,m)>3){P.pos.x=m.x;P.pos.z=m.z;P.moveTo=null;}});
   room.onMessage('sync',m=>{
    if(!m||!m.c)return;S=m.c;if(ACC){const i=ACC.chars.findIndex(c=>c.id===S.id);if(i>=0)ACC.chars[i]=S;ACC.stash=m.st||ACC.stash;}
@@ -9346,7 +9347,7 @@ async function netJoin(){
   room.onMessage('dgleave',m=>leaveDungeonLocal(m));
   room.onMessage('dgmsg',m=>dgMsg(m));
   room.onMessage('dg',m=>{const pv=DG.st;DG.st=m;if(S)try{renderTracker();}catch(e){}setPaused(!!m.paused);P.dgMaxZ=m.maxZ;if(DG.cur&&DG.cur.rooms)dgApplyStage(m,pv);else DG.gates.forEach((g,i)=>g.setEnabled(!m.done&&i>=m.stage));if(DG.exit2){const was=DG.exit2.root.isEnabled(false);DG.exit2.root.setEnabled(!!m.done);if(m.done&&!was){ring(DG.exit2.pos.x,DG.exit2.pos.z,3.2,'#d4a62a',900);AUD.sfx('teleport');}}updDgHud();});
-  room.onMessage('party',m=>{PARTY=m;NET.hpL=null;renderParty();});
+  room.onMessage('party',m=>{PARTY=m;NET.hpL=null;renderParty();chatTag();});
   NETM.clear();room.onMessage('mo',netMo);
   room.onMessage('pinv',m=>showInvite(m.from));
   room.onMessage('matk',m=>remoteBasic(m));pkBind(room);
@@ -9499,7 +9500,7 @@ function doDance(){doEmote('dance');}
 {const b=$('btnDance');if(b)b.addEventListener('click',()=>doDance());}
 const chatIn=$('chatIn');
 chatIn.addEventListener('keydown',e=>{
- if(e.key==='Enter'){const t=chatIn.value.trim();{const em=/^\/(dan[cç]ar|dance|dan[cç]a)$/i.test(t)?'dance':/^\/(sim|yes)$/i.test(t)?'yes':/^\/(n[ãa]o|no)$/i.test(t)?'no':null;if(em){doEmote(em);chatIn.value='';chatClose();return;}}if(t&&NET.room)NET.room.send('chat',{text:(CHAT.to&&t[0]!=='/')?(CHAT.to==='#g'?'/g '+t:'/w '+CHAT.to+' '+t):t});chatIn.value='';chatClose();}
+ if(e.key==='Enter'){const t=chatIn.value.trim();{const em=/^\/(dan[cç]ar|dance|dan[cç]a)$/i.test(t)?'dance':/^\/(sim|yes)$/i.test(t)?'yes':/^\/(n[ãa]o|no)$/i.test(t)?'no':null;if(em){doEmote(em);chatIn.value='';chatClose();return;}}if(t&&NET.room)NET.room.send('chat',{text:(CHAT.to&&t[0]!=='/')?(CHAT.to==='#g'?'/g '+t:CHAT.to==='#p'?'/p '+t:'/w '+CHAT.to+' '+t):t});chatIn.value='';chatClose();}
  else if(e.key==='Escape'){chatIn.value='';chatClose();}
  else if(e.key==='Tab'){e.preventDefault();chatCycle();}
  e.stopPropagation();});
