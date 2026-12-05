@@ -34,7 +34,8 @@ const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à 
 const SPEED = 6.4;                   // m/s a pé (o servidor aceita até 14)
 const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]));
 
-/* nomes de personagens de filmes de fantasia e ficção (Senhor dos Anéis, Matrix, Star Wars, Duna, Blade Runner...); 1 = feminino */
+/* nomes de personagens de filmes de fantasia e ficção (Senhor dos Anéis, Matrix, Star Wars, Duna, Blade Runner...) e de anime (v4.1.0); 1 = feminino.
+   Nunca com sufixo (II, III, Jr...): são 130+ nomes para no máximo 70 bots. */
 const NAMES: [string, number][] = [
   ["Aragorn", 0], ["Arwen", 1], ["Legolas", 0], ["Galadriel", 1], ["Gimli", 0], ["Eowyn", 1], ["Boromir", 0], ["Tauriel", 1],
   ["Faramir", 0], ["Rosie", 1], ["Gandalf", 0], ["Goldberry", 1], ["Frodo", 0], ["Lobelia", 1], ["Samwise", 0], ["Idril", 1],
@@ -43,6 +44,8 @@ const NAMES: [string, number][] = [
   ["Seraph", 0], ["Sati", 1], ["Luke", 0], ["Leia", 1], ["Han Solo", 0], ["Padme", 1], ["Obi-Wan", 0], ["Rey", 1],
   ["Atreides", 0], ["Chani", 1], ["Stilgar", 0], ["Jessica", 1], ["Deckard", 0], ["Rachael", 1], ["Roy Batty", 0], ["Pris", 1],
   ["Jake Sully", 0], ["Neytiri", 1], ["Kyle Reese", 0], ["Sarah Connor", 1], ["Ripley", 1], ["Furiosa", 1], ["Max Rockatansky", 0], ["Thranduil", 0],
+  // v4.1.0: personagens famosos de anime
+  ["Goku", 0], ["Vegeta", 0], ["Bulma", 1], ["Naruto", 0], ["Sasuke", 0], ["Sakura", 1], ["Hinata", 1], ["Kakashi", 0], ["Itachi", 0], ["Luffy", 0], ["Zoro", 0], ["Nami", 1], ["Nico Robin", 1], ["Sanji", 0], ["Ichigo", 0], ["Rukia", 1], ["Orihime", 1], ["Edward Elric", 0], ["Winry", 1], ["Mikasa", 1], ["Eren", 0], ["Levi", 0], ["Historia", 1], ["Light Yagami", 0], ["Misa", 1], ["Tanjiro", 0], ["Nezuko", 1], ["Shinobu", 1], ["Rengoku", 0], ["Gojo", 0], ["Nobara", 1], ["Megumi", 0], ["Yuji", 0], ["Saitama", 0], ["Tatsumaki", 1], ["Asuna", 1], ["Kirito", 0], ["Rem", 1], ["Emilia", 1], ["Subaru", 0], ["Spike Spiegel", 0], ["Faye", 1], ["Inuyasha", 0], ["Kagome", 1], ["Sesshomaru", 0], ["Gon", 0], ["Killua", 0], ["Hisoka", 0], ["Kurapika", 0], ["Yusuke", 0], ["Seiya", 0], ["Shiryu", 0], ["Ikki", 0], ["Hyoga", 0], ["Shun", 0], ["Usagi", 1], ["Motoko", 1], ["Alucard", 0], ["Guts", 0], ["Casca", 1], ["Erza", 1], ["Natsu", 0], ["Lucy", 1], ["Lelouch", 0], ["Kaguya", 1], ["Zero Two", 1], ["Holo", 1], ["Violet", 1], ["Yor", 1], ["Loid", 0], ["Anya", 1], ["Denji", 0], ["Makima", 1], ["Megumin", 1], ["Kazuma", 0], ["Frieren", 1], ["Fern", 1], ["Himmel", 0],
 ];
 const BANNED = new Set(["caio rocha"]);   // nomes que não podem ser usados (bots que já tinham esse nome ganham outro)
 const STAT: Record<string, Record<string, number>> = {     // como cada classe distribui os pontos (proporção)
@@ -732,23 +735,23 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
   const acc = r.rows[0];
   const ch = await pool.query("select id,name,data from characters where account_id=$1 limit 1", [acc.id]);
   const freeName = async (start: number): Promise<[string, number] | null> => {
-    for (let tries = 0; tries < NAMES.length + 10; tries++) {
-      const [base, fem] = NAMES[(start + tries) % NAMES.length], name = tries < NAMES.length ? base : base.split(" ")[0] + " " + ["II", "III", "do Norte", "do Sul", "Jr"][tries % 5];
+    for (let tries = 0; tries < NAMES.length; tries++) {
+      const [base, fem] = NAMES[(start + tries) % NAMES.length], name = base;
       if (BANNED.has(name.toLowerCase())) continue;
       const taken = await pool.query("select 1 from characters where lower(name)=lower($1) limit 1", [name]); if (!taken.rowCount) return [name, fem];
     }
     return null;
   };
   if (ch.rows[0]) {
-    if (BANNED.has(String(ch.rows[0].name || "").toLowerCase()) || !NAMES.some(([n]) => String(ch.rows[0].name || "").toLowerCase().startsWith(n.toLowerCase()))) {   // renomeia (mantém nível, itens e tudo mais)
+    if (BANNED.has(String(ch.rows[0].name || "").toLowerCase()) || !NAMES.some(([n]) => String(ch.rows[0].name || "").toLowerCase() === n.toLowerCase())) {   // renomeia (mantém nível, itens e tudo mais)
       const c0 = R.migrate(ch.rows[0].data || {}), nf = await freeName(Math.floor(Math.random() * NAMES.length));
       if (nf) { const [nm, f] = nf; c0.name = nm; if (!!c0.fem !== !!f) { c0.fem = f; c0.lk = R.lkFix(c0.lk, f) || c0.lk; } await saveChar(acc.id, c0); }
     }
     return { acc, charId: ch.rows[0].id };
   }
   let k = (sqIdx * 6 + slot * 7 + Math.floor(Math.random() * 3)) % NAMES.length, c: any = null;
-  for (let tries = 0; tries < NAMES.length + 10; tries++) {
-    const [base, fem] = NAMES[(k + tries) % NAMES.length], name = tries < NAMES.length ? base : base.split(" ")[0] + " " + ["II", "III", "do Norte", "do Sul", "Jr"][tries % 5];
+  for (let tries = 0; tries < NAMES.length; tries++) {
+    const [base, fem] = NAMES[(k + tries) % NAMES.length], name = base;
     if (BANNED.has(name.toLowerCase())) continue;
     const taken = await pool.query("select 1 from characters where lower(name)=lower($1) limit 1", [name]); if (taken.rowCount) continue;
     const lk = R.lkFix("n" + [9, 9, 6].map((m) => Math.floor(Math.random() * m)).join("") + String(Math.floor(Math.random() * 24)).padStart(2, "0") + [6, 4, 8].map((m) => Math.floor(Math.random() * m)).join(""), fem);
@@ -757,7 +760,7 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
   if (!c) throw new Error("sem nome livre");
   for (let t = 0; ; t++) {   // v3.1.1: dois esquadrões lançados juntos podem escolher o mesmo nome no mesmo instante — tenta outro
     try { await saveChar(acc.id, c); break; }
-    catch (e: any) { if (t >= 4 || !/characters_name_lower/.test(String(e && e.message))) throw e; const [base] = NAMES[Math.floor(Math.random() * NAMES.length)]; c.name = base.split(" ")[0] + " " + ["II", "III", "do Norte", "do Sul", "Jr"][(t + Math.floor(Math.random() * 5)) % 5]; }
+    catch (e: any) { if (t >= 4 || !/characters_name_lower/.test(String(e && e.message))) throw e; const nf = await freeName(Math.floor(Math.random() * NAMES.length)); if (!nf) throw e; c.name = nf[0]; }
   }
   return { acc, charId: c.id };
 }
