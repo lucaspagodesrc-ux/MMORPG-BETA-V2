@@ -195,6 +195,18 @@ class Bot {
       if (bi >= 0 && this.act({ t: "skup", i: bi })) return; }
     if ((c.tut || 0) < 99) { if (this.act({ t: "tut", s: (c.tut || 0) < 9 ? 9 : 99 })) return; }
     const up = this.bestUpgrade(); if (up >= 0 && this.act({ t: "equip", i: up })) return;
+    this.petMountEquip();
+  }
+  /** v4.1.1: mascote ou montaria que caiu (ou foi comprada): equipa na hora — lugar vazio, ou troca pelo pior se a raridade for maior */
+  petMountEquip() {
+    const c = this.c, inv: any[] = c.inv || [], ps: any[] = Array.isArray(c.pets) ? c.pets : [null, null];
+    const pScore = (p: any) => (p ? ((R.PETS[p.id] && R.PETS[p.id].rar) || 0) * 10 + (p.sl || 0) + (Array.isArray(p.gm) ? p.gm.filter(Boolean).length : 0) : -1);
+    let bi = -1, bs = -1; inv.forEach((it: any, i: number) => { if (it && it.k === "pet" && pScore(it) > bs) { bs = pScore(it); bi = i; } });
+    if (bi >= 0) { const free = ps.findIndex((x: any) => !x); if (free >= 0) { if (this.act({ t: "peteq", i: bi, s: free })) return; }
+      else { const lo = pScore(ps[1]) < pScore(ps[0]) ? 1 : 0; if (bs > pScore(ps[lo]) + 5 && this.act({ t: "peteq", i: bi, s: lo })) return; } }
+    const mR = (id: string) => (R.MTS[id] && !R.MTS[id].off ? R.MTS[id].rar : -1);
+    let mi = -1, mr = c.mtq ? mR(c.mtq.id) : -1; inv.forEach((it: any, i: number) => { if (it && it.k === "mt" && mR(it.id) > mr) { mr = mR(it.id); mi = i; } });
+    if (mi >= 0) this.act({ t: "mteq", i: mi });
   }
   power(c: any) { const d = R.stats(c); return (d.dmg || d.atk || 1) * (1 + Math.min(d.crit || 0, 60) / 100 * ((d.critMul || 1.5) - 1)) * (d.atkSpd || 1) + (d.def || 0) * 1.4 + (d.maxHp || 0) * 0.07; }
   usable(it: any) { const c = this.c; return it && it.k === "eq" && c.level >= (it.req || 0) && (!it.cls || it.cls === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)); }
@@ -479,10 +491,11 @@ class Bot {
     const items: { ref: string; it: any; with: (n: any) => any }[] = [];
     for (const key of Object.keys(c.eq || {})) { const it = c.eq[key]; if (it && it.k === "eq" && it.slot !== "cape") items.push({ ref: "eq:" + key, it, with: (n) => ({ ...c, eq: { ...c.eq, [key]: n } }) }); }
     (Array.isArray(c.pets) ? c.pets : []).forEach((it: any, i: number) => { if (it && it.k === "pet") items.push({ ref: "pet:" + i, it, with: (n) => { const ps = c.pets.slice(); ps[i] = n; return { ...c, pets: ps }; } }); });
-    // extensor de slot (60 mi): só com muito ouro sobrando
+    // extensor de slot (60 mi): com ouro sobrando (5× o preço) amplia um engaste por visita — arma e armadura primeiro, depois mascotes e os outros itens
     const ext = shop.find((x: any) => x.id === "g_ext");
-    if (ext && gold > ext.c(c) * 10 && this.freeSlots() > 1) {
-      const t = items.filter((o) => o.it.k === "eq" && (o.it.sl || 0) < R.MAX_SLOTS && ["weapon", "armor"].includes(o.it.slot)).sort((a, b) => (a.it.sl || 0) - (b.it.sl || 0))[0];
+    if (ext && gold > ext.c(c) * 5 && this.freeSlots() > 1) {
+      const pri = (o: any) => (o.it.k === "pet" ? 2 : ["weapon", "armor"].includes(o.it.slot) ? 0 : 3);
+      const t = items.filter((o) => (o.it.k === "pet" ? (o.it.sl || 0) < R.PET_MAXSL : (o.it.sl || 0) < R.MAX_SLOTS)).sort((a, b) => pri(a) - pri(b) || (a.it.sl || 0) - (b.it.sl || 0))[0];
       if (t) { gold -= ext.c(c); this.budget = gold; this.task(gn, () => this.send("a", { t: "buy", npc: gn.id, id: "g_ext" }), "comprar extensor");
         this.task(gn, () => this.send("a", { t: "extend", npc: gn.id, ref: t.ref }), "ampliar engaste"); }
     }
