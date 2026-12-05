@@ -135,7 +135,6 @@ class Bot {
       else if (m.st === "dead") { this.dead = true; this.deadAt = Date.now(); }
       else if (m.st === "resp") { this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); }
     });
-    room.onMessage("dgenter", () => { this.room.send("dgexit", {}); });    // bots não usam calabouços (sai na hora se cair num)
     for (const k of ["chat", "xp", "ahr", "wbs", "wbmsg", "wbr", "wbend", "wbmy", "mailr", "mailn", "trr", "gs", "gr", "ginv", "gu", "ward", "abuff", "gmb", "dmg", "mat", "slam", "fx", "cl", "clspin", "clones", "dgleave", "dgmsg", "dg", "party", "pinv", "matk", "pdmg", "pkfeed", "pcc", "botst", "txp"]) room.onMessage(k, () => {});
     room.onLeave(() => { this.room = null; if (this.alive) this.reconnect(1); });   // v2.6.4: caiu a conexão com o servidor ainda no ar → tenta voltar
     this.timer = setInterval(() => { try { this.tick(); } catch (e) { if (process.env.BOT_LOG) console.error(e); } }, TICK);
