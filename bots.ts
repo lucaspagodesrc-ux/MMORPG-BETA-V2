@@ -85,7 +85,7 @@ class Bot {
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
   riding = false; rideAt = 0; fightAt = 0; budget = 0;
-  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + rnd(20, 50) * 60_000; dgPath: any = null; tgtAt = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
+  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + rnd(20, 50) * 60_000; dgPath: any = null; tgtAt = 0; dgLost = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -317,6 +317,7 @@ class Bot {
 
   decide(now: number) {
     if (this.dg) { this.dgTick(now); return; }   // v4.0.0
+    { const me: any = this.me(); if (me && me.inst) { if (!this.dgLost) this.dgLost = now; else if (now - this.dgLost > 20_000) { this.dgLost = now; this.send("dgexit", { btn: 1 }); } return; } this.dgLost = 0; }   // já entrou mas o "dgenter" ainda não chegou: espera (antes o bot pedia "voltar à cidade" e saía na hora)
     const c = this.c, d = this.D(), reg = regOf(this.pos.x, this.pos.z);
     if (reg === 600 || reg === 1800) { if (now - this.recallAt > 11_000) { this.recallAt = now; this.send("recall"); } return; }
     // 1) cidade: mochila cheia, sem poções, missões para entregar ou de tempos em tempos
