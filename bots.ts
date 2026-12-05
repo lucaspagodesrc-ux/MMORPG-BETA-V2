@@ -85,7 +85,7 @@ class Bot {
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
   riding = false; rideAt = 0; fightAt = 0; budget = 0;
-  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + rnd(20, 50) * 60_000; dgPath: any = null; tgtAt = 0; dgLost = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
+  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + rnd(20, 50) * 60_000; dgPath: any = null; tgtAt = 0; dgLost = 0; dgDeaths = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -106,9 +106,9 @@ class Bot {
       for (const a of d.u || []) { const o = this.mons.get(a[0]); if (o) { o.x = a[1] / 10; o.z = a[2] / 10; o.hp = a[4]; o.alive = !!a[5]; } }
       for (const id of d.r || []) this.mons.delete(id);
     });
-    room.onMessage("dgenter", (m: any) => { this.dg = { id: m.id, inst: m.inst, stage: 0, done: false, at: Date.now() }; this.pos = { x: m.x, z: m.z }; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgPath = null; this.tasks = []; this.ride(false); this.log("calabouço:", m.id); });
+    room.onMessage("dgenter", (m: any) => { this.dgDeaths = 0; this.dg = { id: m.id, inst: m.inst, stage: 0, done: false, at: Date.now() }; this.pos = { x: m.x, z: m.z }; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgPath = null; this.tasks = []; this.ride(false); this.log("calabouço:", m.id); });
     room.onMessage("dg", (m: any) => { if (this.dg && m) { if (m.stage !== this.dg.stage) this.dgPath = null; this.dg.stage = m.stage | 0; this.dg.done = !!m.done; } });
-    room.onMessage("dgleave", (m: any) => { if (Number.isFinite(m && m.x)) this.pos = { x: m.x, z: m.z }; this.dg = null; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgNext = Date.now() + rnd(40, 80) * 60_000; this.nextTown = 0; });
+    room.onMessage("dgleave", (m: any) => { if (Number.isFinite(m && m.x)) this.pos = { x: m.x, z: m.z }; this.dg = null; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgNext = Math.max(this.dgNext, Date.now() + rnd(40, 80) * 60_000); this.nextTown = 0; });
     room.onMessage("drop", (m: any) => this.drops.set(m.id, { id: m.id, item: m.item, x: m.x, z: m.z, free: Date.now() + (m.lock || 0) }));
     room.onMessage("drm", (m: any) => this.drops.delete(m.id));
     room.onMessage("mhit", (m: any) => this.hurtMon(Number(m.raw) || 0));
@@ -160,7 +160,7 @@ class Bot {
     if (this.hp <= 0) this.die();
   }
   die() {
-    if (this.dead) return; this.hp = 0; this.dead = true; this.deadAt = Date.now(); this.tgt = null; this.tasks = []; this.riding = false;   // o servidor desmonta quem morre
+    if (this.dead) return; this.hp = 0; this.dead = true; this.deadAt = Date.now(); this.tgt = null; if (this.dg) this.dgDeaths++; this.tasks = []; this.riding = false;   // o servidor desmonta quem morre
     if (this.pv) { if (Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.send("pdown"); } }
     this.send("died");
   }
@@ -542,7 +542,7 @@ class Bot {
   /* ---------- v4.0.0: calabouços ---------- */
   planDungeon(now: number) {
     this.dgNext = now + rnd(40, 80) * 60_000; if (Math.random() < 0.4 || this.pv) return false;
-    const c = this.c, def = R.DUNGEONS.filter((d: any) => c.level >= d.minLevel && c.level <= d.minLevel + 70).sort((a: any, b: any) => b.minLevel - a.minLevel)[0]; if (!def) return false;
+    const c = this.c, def = R.DUNGEONS.filter((d: any) => c.level >= d.minLevel + 8 && c.level <= d.minLevel + 70).sort((a: any, b: any) => b.minLevel - a.minLevel)[0]; if (!def) return false;
     const portal = R.NPCS.find((n: any) => n.dungeon === def.id); if (!portal) return false;
     if (!(R.tixHave(c, def.id) > 0)) {
       if ((c.gold || 0) < def.price * 3 + this.reserve() || this.freeSlots() < 2) return false;
@@ -576,7 +576,9 @@ class Bot {
   }
   dgTick(now: number) {
     const g = this.dg!;
-    if (g.done || now - g.at > 25 * 60_000) { if (now - this.recallAt > 6000) { this.recallAt = now; this.send("dgexit", { btn: 1 }); } return; }   // terminou (ou demorou demais): sai
+    if (g.done || now - g.at > 25 * 60_000 || this.dgDeaths >= 3) {   // terminou, demorou demais ou morreu 3 vezes (forte demais para ele): sai
+      if (this.dgDeaths >= 3 && !g.done) this.dgNext = now + rnd(90, 150) * 60_000;
+      if (now - this.recallAt > 6000) { this.recallAt = now; this.send("dgexit", { btn: 1 }); } return; }   // terminou (ou demorou demais): sai
     if (now - this.lastPick > 700) this.loot(now);
     if (this.tgt && (!this.tgt.alive || !this.mons.has(this.tgt.id))) this.tgt = null;
     if (!this.tgt || now - this.tgtAt > 4000) {   // o monstro mais perto PELO CAMINHO (nada atrás de portão fechado)
