@@ -152,6 +152,11 @@
   @media(max-height:760px){#menu button{width:36px;height:36px;font-size:16px;border-radius:8px}#menu{gap:4px}}
   #menu button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(13,20,31,.9);color:#fff;font-size:19px;cursor:pointer}
   #menu button:hover{border-color:var(--gold)}
+  /* v4.1.2: barra da direita recolhível — a seta mostra/esconde; aberta, recolhe sozinha após 1 min sem mexer o mouse */
+  #menu{transition:transform .25s ease,opacity .25s ease}body:not(.mob):not(.menuHid) #menu{right:30px}
+  body.menuHid:not(.mob) #menu{transform:translateX(calc(100% + 24px));opacity:0}body.menuHid:not(.mob) #menu button{pointer-events:none}
+  #menuTab{position:absolute;right:0;top:174px;z-index:4;width:24px;height:42px;border:1px solid var(--line);border-right:0;border-radius:9px 0 0 9px;background:rgba(13,20,31,.92);color:#ffe28a;font-size:13px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+  #menuTab:hover{border-color:var(--gold)}body.mob #menuTab{display:none}
   .win{display:none;top:92px;width:318px;padding:12px;z-index:6}
   #win-inv{right:12px;top:230px}#win-char{left:12px;top:190px;width:300px}#charBody{max-height:calc(100vh - 262px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}@media(max-width:700px){#charBody{max-height:calc(100vh - 130px)}}#win-quest{left:340px;top:140px;width:392px}#questBody{max-height:72vh;overflow:auto;padding-right:2px}
   .win h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
@@ -694,6 +699,7 @@
   <div id="skillbar"></div><div id="tutBox"></div><div id="tutArrow">⬇</div><div id="tutEdge">➤</div>
   <div id="log" class="panel cwin"><div class="cwh" data-cw="log"><span>📜 Mensagens do jogo</span><button title="Minimizar">–</button></div><div class="cwb" id="logBody"></div></div>
   <div id="chatBox" class="panel cwin"><div class="cwh" data-cw="chatBox"><span>💬 Chat</span><span class="cwk">Enter = falar • Tab = trocar destino</span><button title="Minimizar">–</button></div><div class="cwb" id="chatLog"></div><div class="cwi" id="chatRow"><span id="chatTo" title="Tab ou clique: trocar destino">Geral</span><input id="chatIn" maxlength="200" placeholder="Digite e aperte Enter • Esc fecha" autocomplete="off"></div></div>
+  <button id="menuTab" title="Mostrar o menu">◀</button>
   <div id="menu">
     <button data-win="inv" title="Mochila (I)">🎒</button>
     <button data-win="char" title="Personagem (C)">🧍</button>
@@ -7958,6 +7964,14 @@ function pkMinBtn(){const p=$('pkHud'),b=$('pkMin');if(!b)return;const m=p.class
  let shown=false;setInterval(()=>{const on=h.style.display==='block';if(on&&!shown)load();shown=on;},250);   /* ao reaparecer, volta para onde o jogador deixou */
  addEventListener('resize',()=>{if(h.style.display==='block'&&h.style.getPropertyValue('transform')==='none'){const r=h.getBoundingClientRect();put(r.left,r.top);}});
 })();
+/* v4.1.2: barra do menu da direita — começa recolhida; seta mostra/esconde; aberta, recolhe sozinha depois de 1 minuto sem mexer o mouse */
+const MENUT={last:Date.now()};
+function menuShow(on){document.body.classList.toggle('menuHid',!on);const t=$('menuTab');t.textContent=on?'▶':'◀';t.title=on?'Esconder o menu':'Mostrar o menu';MENUT.last=Date.now();}
+window.menuShow=menuShow;
+$('menuTab').addEventListener('click',e=>{menuShow(document.body.classList.contains('menuHid'));e.stopPropagation();});
+addEventListener('mousemove',()=>{MENUT.last=Date.now();},{passive:true});
+setInterval(()=>{if(!document.body.classList.contains('menuHid')&&Date.now()-MENUT.last>60000)menuShow(false);},5000);
+menuShow(false);
 setInterval(()=>{try{wbBeams();renderWbHud();}catch(e){}},500);
 setInterval(()=>{if(S&&$('win-quest').style.display==='block'&&QW.tab==='b')renderQuest();},5000);
 function wbHtml(){
@@ -8565,7 +8579,7 @@ function tutTick(){
  const b=$('tutBox'),txt=T.d();b.style.display='block';
  const h=`<div class="th"><span>🎓 Tutorial • ${TUT.i+1}/${TUTS.length}</span><button data-tut="skip">Pular tutorial</button></div><div class="tt">${T.t}</div><div>${txt}</div><div class="pb"><i style="width:${Math.round(TUT.i/TUTS.length*100)}%"></i></div>`;
  if(b.__h!==h){b.innerHTML=h;b.__h=h;}
- const el=T.el?T.el():null,vis=!!el&&el.offsetParent!==null;
+ const el=T.el?T.el():null,vis=!!el&&el.offsetParent!==null;if(el&&el.closest&&el.closest('#menu')&&document.body.classList.contains('menuHid')&&window.menuShow)menuShow(true);   /* v4.1.2: tutorial aponta para o menu: abre a barra */
  if(TUT.hl&&TUT.hl!==el){TUT.hl.classList.remove('tutHL');TUT.hl=null;}
  if(vis){if(TUT.hl!==el){el.classList.add('tutHL');TUT.hl=el;}const r=el.getBoundingClientRect(),a=$('tutArrow');a.style.display='block';a.style.left=(r.left+r.width/2)+'px';a.style.top=(r.top-4)+'px';}else $('tutArrow').style.display='none';
 }
