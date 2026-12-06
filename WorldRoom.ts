@@ -1136,6 +1136,12 @@ export class WorldRoom extends Room<WorldState> {
       this.sysTo(t, "Você foi removido do grupo."); this.partyLeave(t.client.sessionId, `${this.state.players.get(t.client.sessionId)?.name} foi removido do grupo.`);
     });
 
+    // v4.4.2: dança sem mensagem no chat — só avisa os outros jogadores qual animação tocar
+    this.onMessage("emo", (client, m) => {
+      const p = this.state.players.get(client.sessionId), s = this.S(client);
+      if (!p || !s || !m || !["dance", "dzombie", "dcheer", "dfold"].includes(m.k) || !this.okRate(s, 1)) return;
+      this.broadcast("emo", { from: p.name, k: m.k }, { except: client });
+    });
     this.onMessage("chat", (client, m) => {
       const p = this.state.players.get(client.sessionId), s = this.S(client);
       if (!p || !s || typeof m?.text !== "string") return;
