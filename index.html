@@ -8849,7 +8849,8 @@ function petsTick(dt,now){
    const t=now*.001+n.ph;let y=0,rz2=0;
    if(D.mv==='fly')y=1.35+Math.sin(t*3.2)*.14;else if(D.mv==='float')y=.65+Math.sin(t*2.2)*.12;
    else if(D.mv==='hop')y=Math.abs(Math.sin(t*(mv?9:4)))*(mv?.38:.12);else{rz2=mv?Math.sin(t*9)*.05:0;}
-   const T=n.top;if(T._legs&&T._legs.length){n.wp=(n.wp||0)+(mv?dt*9:0);const a=mv?Math.sin(n.wp)*.6:0;T._legs.forEach((l,j)=>{l.rotation.x+=((j?a:-a)-l.rotation.x)*Math.min(1,dt*12);});}   /* passos: uma perna para frente, a outra para trás */
+   const T=n.top;{const en=!(ow!==P&&ow._hid);if(T.isEnabled()!==en)T.setEnabled(en);const vis=ow===P&&P._bush?.45:1;if(T._vis!==vis){T._vis=vis;for(const m of T.getChildMeshes(false))m.visibility=vis;}}   /* v4.4.3: mascote some junto na moita da arena */
+   if(T._legs&&T._legs.length){n.wp=(n.wp||0)+(mv?dt*9:0);const a=mv?Math.sin(n.wp)*.6:0;T._legs.forEach((l,j)=>{l.rotation.x+=((j?a:-a)-l.rotation.x)*Math.min(1,dt*12);});}   /* passos: uma perna para frente, a outra para trás */
    T.position.set(n.x,y+(op.y||0),n.z);T.rotation.y=n.yaw;T.rotation.z=rz2;
    if(!n.sx){n.sx=1;n.fxT=now+6000+Math.random()*8000;SFX2.gen('pspawn',{root:T});}else if(!mv&&now>n.fxT){n.fxT=now+11000+Math.random()*10000;if(hyp(P.pos,{x:n.x,z:n.z})<28)SFX2.gen('pidle',{root:T});}   /* v2.4.3 aparece com fumaça; parado, às vezes solta corações */
    if(D.mv==='hop'){const sq=1-Math.abs(Math.cos(t*(mv?9:4)))*.12;T.scaling.set(D.sc/Math.sqrt(sq),D.sc*sq,D.sc/Math.sqrt(sq));}}
@@ -9692,7 +9693,8 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
   if(o.lv!==p.level||o.tt!==p.tt||o.gt!==p.gt||o.sp!==p.sp||o.nt!==(p.nt||0)){o.lv=p.level;o.tt=p.tt;o.gt=p.gt;o.sp=p.sp;o.nt=p.nt||0;o.label.innerHTML=plateHtml(p.name,p.level,p.tt,p.gt,p.sp,o.nt);o.label.__w=0;}o.maxHp=p.mhp||1;o.hp=p.mhp?p.hp:1;o.dead=!!p.dead;
   o.db=p.dead?0:(p.db|0);dbPlate(o.label,o.db);   /* v3.9.9: debuffs do outro jogador */
   {const nl=PKS.mode==='war'&&o!==HOVP&&!(P.sel&&P.sel.isFoe&&P.sel.o===o);if(o.label.__nl!==nl){o.label.__nl=nl;o.label.classList.toggle('nolv',nl);o.label.__w=0;}}   /* v2.3.3: na Guerra só o nome; nível ao passar o mouse ou com o alvo selecionado */
-  {const hid=arenaHidden(o);if(hid!==!!o._hid){o._hid=hid;o.root.setEnabled(!hid);if(hid&&P.sel&&P.sel.isFoe&&P.sel.o===o){selectMonster(null);P.atkTarget=null;}}if(hid){o.label.style.display='none';if(o.hpEl)o.hpEl.style.display='none';return;}}   /* v3.2.0: escondido na moita da arena */
+  {const hid=arenaHidden(o);if(o._mo&&o._mo.root&&o._mo.root.isEnabled()===hid)o._mo.root.setEnabled(!hid);   /* v4.4.3: a montaria some junto na moita */
+   if(hid!==!!o._hid){o._hid=hid;o.root.setEnabled(!hid);if(hid&&P.sel&&P.sel.isFoe&&P.sel.o===o){selectMonster(null);P.atkTarget=null;}}if(hid){o.label.style.display='none';if(o.hpEl)o.hpEl.style.display='none';return;}}   /* v3.2.0: escondido na moita da arena */
   if(o.tier>=0&&d<30)place(o.label,pos,3.0);else o.label.style.display='none';pkPlate(o);});
  declutterPl();
  for(const [id,o] of NET.others)if(!seen.has(id)){killRemote(o);NET.others.delete(id);}
@@ -9995,7 +9997,8 @@ function pkFeedAdd(m){
 function pkTick(now){
  if(!S)return;
  apwTick(now);
- {const inB=PKS.mode==='arena'&&RULES.arenaBush(P.pos.x,P.pos.z)>=0;if(inB!==!!P._bush&&P.root){P._bush=inB;for(const m of P.root.getChildMeshes(false))m.visibility=inB?.45:1;if(inB)toast('🌿 Você está escondido na moita: os outros jogadores não te veem.');}}   /* v3.2.0 */
+ {const inB=PKS.mode==='arena'&&RULES.arenaBush(P.pos.x,P.pos.z)>=0;if(inB!==!!P._bush&&P.root){P._bush=inB;for(const m of P.root.getChildMeshes(false))m.visibility=inB?.45:1;if(inB)toast('🌿 Você está escondido na moita: os outros jogadores não te veem.');}
+  {const mo=P.mnt&&P.mnt.o,vis=P._bush?.45:1;if(mo&&mo.root&&mo._vis!==vis){mo._vis=vis;for(const m of mo.root.getChildMeshes(false))m.visibility=vis;}}}   /* v4.4.3: montaria também */   /* v3.2.0 */
  if(PKS.goUntil&&now>PKS.goUntil){PKS.goUntil=0;$('duBig').style.display='none';}
  if(!PKS.mode)return;
  if(P.sel&&P.sel.isFoe&&now-PKS.tgtT>150){PKS.tgtT=now;if(P.sel.alive)updateTarget();else selectMonster(null);}
@@ -10218,7 +10221,7 @@ MNT.make=function(id){const D=MTDEF[id],ct=MNT.ct[id];
  const AG={};for(const g of I.animationGroups){g.stop();g.enableBlending=true;g.blendingSpeed=.12;AG[g.name]=g;}
  const sh=shadowDisc(root,1);sh.scaling.set(.75*D.sc*.55,1.05*D.sc*.55,1);   /* sombra só da montaria (oval) */
  return {id,D,root,top,meshes,AG,cur:null,still:0,nextIdle:0,nextVoz:0,stepT:0,dead:0,owner:null};};
-MNT.get=function(id){const p=MNT.pool[id];const o=p&&p.length?p.pop():quiet(()=>MNT.make(id));o.root.setEnabled(true);o.top.scaling.setAll(o.D.sc);o.dead=0;o.cur=null;o.still=MNT.now;o.nextVoz=MNT.now+8000+Math.random()*10000;MNT.live.add(o);MNT.play(o,'Idle');return o;};
+MNT.get=function(id){const p=MNT.pool[id];const o=p&&p.length?p.pop():quiet(()=>MNT.make(id));o.root.setEnabled(true);if(o._vis&&o._vis!==1){o._vis=1;for(const m of o.root.getChildMeshes(false))m.visibility=1;}o.top.scaling.setAll(o.D.sc);o.dead=0;o.cur=null;o.still=MNT.now;o.nextVoz=MNT.now+8000+Math.random()*10000;MNT.live.add(o);MNT.play(o,'Idle');return o;};
 MNT.free=function(o){for(const n in o.AG)o.AG[n].stop();o.cur=null;o.root.setEnabled(false);o.owner=null;MNT.live.delete(o);(MNT.pool[o.id]||(MNT.pool[o.id]=[])).push(o);};
 MNT.play=function(o,n,sp,once){if(o.cur===n&&!once)return;const g=o.AG[n]||o.AG.Idle;if(!g)return;for(const k in o.AG)if(o.AG[k]!==g&&o.AG[k].isPlaying)o.AG[k].stop();g.start(!once,sp||1,g.from,g.to);o.cur=n;if(once){g.onAnimationGroupEndObservable.addOnce(()=>{if(o.cur===n){o.cur=null;MNT.play(o,'Idle');}});}};
 /* coloca a montaria embaixo de quem monta (pos = posição do cavaleiro; a sela fica nela) e escolhe a animação pelo movimento */
