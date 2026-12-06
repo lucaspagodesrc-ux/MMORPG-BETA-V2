@@ -1685,6 +1685,7 @@ function rarRoll(b) { b = b || 0; const r = Math.random(), k = 1 + b; if (r < .0
    ataque de arma + metade da defesa/vida que um escudo do mesmo nível daria. Escudos antigos somem (cleanItem). */
 const KS_SH = .5;
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
+  ilvl = Math.max(1, Math.min(MAX_LEVEL, Math.floor(ilvl) || 1));   // v4.4.4: nenhum item passa do nível máximo (caixas somavam até +2 ao seu nível)
   if (mo === true) mo = originFor(ilvl);
   let ax = null;   // v1.93: Astral — até 3 atributos aleatórios fora do engaste; quanto melhores, mais rara a peça
   if (mo && OG[mo] && OG[mo].vset === 2 && slot !== 'cape') { ax = rollAstralAttr(slot, slot === 'weapon' ? (cls || owner) : owner, rar); rar = Math.max(rar, ax.rar); }
