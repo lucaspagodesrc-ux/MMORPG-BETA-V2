@@ -507,6 +507,9 @@
   #calBox .cDay.d7{background:linear-gradient(180deg,#2a2140,#121a2a)}
   #calGo{padding:10px;border-radius:8px;border:1px solid #f3d27a;background:linear-gradient(180deg,#ffe9a8,#d79c38);color:#2a1a06;font-weight:800;cursor:pointer}#calGo:disabled{opacity:.5;cursor:default}
   @media(max-width:560px){#calBox .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  #danceMenu{position:fixed;z-index:70;display:flex;flex-direction:column;gap:4px;padding:10px;min-width:170px}
+  #danceMenu button{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:#132033;color:#e6eef7;font-weight:700;cursor:pointer;text-align:left}
+  #danceMenu button span{font-size:18px}#danceMenu button:hover{border-color:#f3d27a;background:#1d2a40}
   #saveBtn{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:7;display:none;padding:5px 12px;border-radius:14px;border:1px solid #f3d27a;background:linear-gradient(180deg,#ffe9a8,#d79c38);color:#2a1a06;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 0 12px rgba(255,200,90,.35)}
   body:has(#select[style*="grid"]) #saveBtn{left:auto;right:136px;top:28px;transform:none;z-index:40}
   #login .vbg{position:absolute;inset:0;z-index:0;pointer-events:none}
@@ -4929,7 +4932,7 @@ const GLB=(()=>{
   cavaleiro_f:'cavaleiro_f.glb',guerreiro_f:'guerreiro_f.glb',tanque_f:'tanque_f.glb',assassino_f:'assassino_f.glb',arqueiro_f:'arqueiro_f.glb',mago_f:'mago_f.glb',pierrot_f:'pierrot_f.glb'},C={},WAIT=[],TINT=['Armor','Helmet','Boots'],DEF='#e8b84a';
  for(const id in RULES.FZS){FILES['fz_'+id]='fz_'+id+'.glb';FILES['fz_'+id+'_f']='fz_'+id+'_f.glb';}   /* v1.82: fantasias (♂ e ♀) */
  const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js'];
- let ldr=null,IPC=null;const GLBV='218';   /* troque ao atualizar os modelos para o navegador baixar de novo */
+ let ldr=null,IPC=null;const GLBV='219';   /* troque ao atualizar os modelos para o navegador baixar de novo */
  /* acabamento fosco: os modelos não passam pelo contraste/saturação extra da cena (era isso que fazia brilhar) */
  const MATTE=()=>{if(!IPC){IPC=new BABYLON.ImageProcessingConfiguration();IPC.isEnabled=false;}return IPC;};
  const loadLoader=()=>ldr||(ldr=new Promise((ok,no)=>{if(BABYLON.SceneLoader&&BABYLON.SceneLoader.IsPluginForExtensionAvailable&&BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return ok();
@@ -5005,7 +5008,18 @@ const GLB=(()=>{
  /* animação: escolhe e posiciona os clipes pelo estado do personagem (andar/parado/golpe/habilidade) */
  const KA={shield:'Shield',throw:'Throw',beam:'Cast',jump:'Jump',stomp:'Jump',sky:'Jump',spin:'Attack',spin3:'Attack',stab:'Attack',both:'Attack',sumo:'Attack',dash:'Attack',pick:'PickUp',talk:'Interact'};
  const KA2={stab:['Swing'],dash:['DashA','Swing'],throw:['Throw2'],stomp:['NJump'],buff:['ShieldUp','Block'],beam:['ShieldHold'],spin:['Spin'],spin3:['Spin3','Spin'],pick:['PickUp'],talk:['Interact'],chest:['Chest'],drink:['Drink']};   /* v2.1.7: clipes novos (Quaternius UAL 1 e 2) usados quando o modelo já tem */
- const EMOC={dance:{c:'Dance',ms:15000,loop:1000},yes:{c:'Yes',ms:2400},no:{c:'No',ms:2400}};   /* emotes */
+ const EMOC={dance:{c:'Dance',ms:15000,loop:1000},dance2:{c:'Dance2',ms:15000,loop:750},dzombie:{c:'DZombie',ms:15000,loop:1300},dninja:{c:'DNinja',ms:15000,loop:1250},dcheer:{c:'DCheer',ms:15000,loop:700},dfold:{c:'DFold',ms:15000,loop:2500},yes:{c:'Yes',ms:2400},no:{c:'No',ms:2400}};   /* emotes (v4.4.0: 6 danças) */
+ /* v4.4.0: animação própria de cada habilidade (índice = posição na lista de habilidades da classe). c = clipe do modelo; d = duração (ms).
+    Clipes novos do pacote Quaternius UAL 1 e 2 (CC0): Roll, Focus, SpellBig, Taunt, Throw2, Crouch, Combo, Heavy, Uppercut, ShieldUp, SwA/SwB, DashA. */
+ const SKD={Roll:650,Focus:800,SpellBig:850,Taunt:750,Throw2:560,Crouch:600,SwA:560,SwB:560,DashA:650,Combo:1000,Heavy:750,Uppercut:540,ShieldUp:620,Cast:700,Jump:800,Spell:520,Throw:520,Shoot:560,Swing:650,Spin:700,Shield:420,ShieldHold:750,NJump:650};
+ const SKC={
+  guerreiro:{3:'Taunt',4:'Jump',5:'Focus',6:'ShieldUp',7:'Cast',8:'Heavy'},
+  arqueiro:{1:'Cast',2:'Roll',3:'Focus',4:'Taunt',8:'Jump',10:'Focus',11:'Crouch'},
+  mago:{0:'Throw2',1:'Jump',2:'Focus',3:'Cast',5:'Focus',6:'Cast',7:'SpellBig',9:'Jump',10:'ShieldUp'},
+  assassino:{2:'Throw2',4:'SwA',5:'Crouch',6:'Roll',7:'Throw2',9:'DashA',10:'Cast',11:'Focus'},
+  cavaleiro:{5:'Taunt',11:'Cast'},
+  tanque:{0:'Throw2',2:'Taunt',3:'Throw',4:'Uppercut',5:'ShieldUp',6:'Heavy',8:'Combo'},
+  pierrot:{0:'SwA',2:'Roll',3:'Taunt',4:'Combo',5:'Cast',9:'Jump'}};
  const pick2=(AG,k)=>{const l=KA2[k];if(l)for(const n of l)if(AG[n])return n;return null;};
  const DUR={shield:420,jump:800,beam:750,throw:520,spin:700,spin3:1500,stomp:650,sumo:1100,stab:650,sky:700,dash:650,pick:650,talk:1100,chest:1000,drink:900,buff:700};
  /* aplica a mistura dos clipes nos ossos: W = [[clipe, peso, quadro], ...] */
@@ -5041,14 +5055,15 @@ const GLB=(()=>{
   const a=Math.min(1,L.spd/3.2),AG=L.AG;
   const kind=(o.swKind&&o.swKA===sa)?o.swKind:null,free=!kind||!KA[kind],dflt=L.cls==='arqueiro'||L.cls==='mago'?'Cast':'Attack';
   /* v2.1.6/2.1.7: ataque básico por classe — arqueiro puxa a corda e solta; mago lança com a mão livre; tanque alterna jab e direto */
-  let clip0=kind?pick2(AG,kind):null,D=DUR[kind]||420;if(kind&&KA[kind]&&RULES.skSlow)D*=RULES.skSlow(L.cls);   /* v2.3.2: guerreiro 40% mais lento nas habilidades */
+  let clip0=kind?pick2(AG,kind):null,D=DUR[kind]||420;if(kind&&KA[kind]&&RULES.skSlow)D*=RULES.skSlow(L.cls);
+  {const oc=o.swSkA===sa&&o.swSk!=null&&SKC[L.cls]&&SKC[L.cls][o.swSk];if(oc&&AG[oc]){clip0=oc;D=(SKD[oc]||600)*(RULES.skSlow?RULES.skSlow(L.cls):1);}}   /* v4.4.0 */   /* v2.3.2: guerreiro 40% mais lento nas habilidades */
   const soft=kind==='pick'||kind==='talk'||kind==='chest'||kind==='drink';
   if(!clip0&&free&&!soft){if(o._pSa!==sa){o._pSa=sa;o._pN=(o._pN||0)+1;}
    if(L.cls==='arqueiro'&&AG.Shoot){clip0='Shoot';D=560;}else if(L.cls==='mago'&&AG.Spell){clip0='Spell';D=520;}
    else if(L.cls==='tanque'&&AG.Punch1){clip0=AG.Punch3?['Punch1','Punch2','Punch3'][o._pN%3]:(o._pN%2?'Punch1':'Punch2');D=520;}
    else if((L.cls==='guerreiro'||L.cls==='cavaleiro')&&AG.SwA){clip0=o._pN%2?'SwA':'SwB';D=560;}}
   else if(!clip0)clip0=KA[kind];
-  const sw=(now-(sa||0))/D;let clip=sw>0&&sw<1?(clip0||(soft?null:dflt)):null;if(clip&&!AG[clip])clip=soft?null:dflt;const act=!!clip;
+  const sw=(now-(sa||0))/D;let clip=sw>0&&sw<1?(clip0||(soft?null:dflt)):null;if(clip&&!AG[clip])clip=soft?null:dflt;const act=!!clip;o._clip=clip;
   const fa=act?Math.min(1,sw/.08,(1-sw)/.12):0;
   L.ph+=(L.spd*dt)/(1.6*(SCALE[L.cls]||1));            // passos acompanham a distância andada
   const W=[],set=(n,w,f)=>{const g=AG[n];if(!g||!(w>1e-3))return;W.push([n,w,g.from+(g.to-g.from)*f]);};
@@ -7284,7 +7299,7 @@ function castSkill0(i){
  if(s.type==='starJump'){stars=pickStar(s.range,s.jumps||5);if(!stars.length){toast('Sem alvo próximo');return;}}
  let hc=null;if(s.type==='hexStar'||s.type==='bomb'){const t0=(curTgt()&&hyp(P.pos,P.sel.pos)<=s.range+2)?P.sel:nearestMonster(s.range);hc=t0?{x:t0.pos.x,z:t0.pos.z}:{x:P.pos.x+dirx*(s.type==='bomb'?6:5),z:P.pos.z+dirz*(s.type==='bomb'?6:5)};}   /* v1.89: centro da estrela */
  if(s.type==='chainPull'&&tgt)stars=pickGrab(tgt,s.radius,s.cnt);
- P.mp-=s.mp;P.cd[i]=now+s.cd*1000;P.cdMax[i]=s.cd*1000;P.actUntil=now+RULES.animMs(S.cls,i);P.skUntil=now+RULES.castMs(S.cls,i,{dist:tgt?hyp(P.pos,tgt.pos):0,n:stars.length,hits:s.hits});P.swingAt=now;P.swKind=s.anim||(s.type==='dash'?'dash':s.type==='buff'?'buff':null);P.swKA=now;P.lastCombat=now;
+ P.mp-=s.mp;P.cd[i]=now+s.cd*1000;P.cdMax[i]=s.cd*1000;P.actUntil=now+RULES.animMs(S.cls,i);P.skUntil=now+RULES.castMs(S.cls,i,{dist:tgt?hyp(P.pos,tgt.pos):0,n:stars.length,hits:s.hits});P.swingAt=now;P.swKind=s.anim||(s.type==='dash'?'dash':s.type==='buff'?'buff':null);P.swKA=now;P.swSk=i;P.swSkA=now;P.lastCombat=now;
  if(NET.room){const cm=pkCastMsg(i,tgt||ft,stars,dirx,dirz);if(tgt&&tgt.virt){cm.tid=0;cm.gx=tgt.pos.x;cm.gz=tgt.pos.z;delete cm.pid;}if(hc){cm.cx=hc.x;cm.cz=hc.z;}NET.room.send('cast',cm);}
  if(C.combo){
   const prevOk=P.lastSkill>=0&&now-P.lastSkillAt<3500;
@@ -9608,7 +9623,7 @@ function remoteSkill0(m){
  if(m.rc){if(s.type==='mark'||s.type==='cloak'){if(s.type==='cloak'&&o.cloakEnd)o.cloakEnd();smokeAt(m.x,m.z,5,1);ring(m.x,m.z,1.6,s.color,350);return;}   /* v1.89 */
   if(s.type==='foilStep'){if(o.foil){foilPlantMove(o.foil.node,m.fx,m.fz);ring(m.fx,m.fz,1.4,s.color,350);ring(m.x,m.z,1.8,s.color,420);}return;}if(o.dag&&o.dag.st==='stuck')o.dag.recall();return;}
  if(m.pid){const tg=NET.room&&m.pid===NET.room.sessionId?P:remoteOf(m.pid),tp=tg===P?P.pos:(tg&&tg.root.position);if(tp)ring(tp.x,tp.z,2.6,s.color,700);return;}
- const mo=m.tid?monsters.find(x=>x.id===m.tid):(m.ptid?ptOf(m.ptid):null),now=performance.now(),from=o.root.position;o.swingAt=now;if(!o.rig&&(RIGFX.has(s.type)||(s.type==='single'&&(s.proj||(C.ranged?C.proj:null))==='hook'))){AUD.skill(o.cls,m.i,{hits:s.hits},spat(from,28));if(fxLvl()!=='m'&&hyp(P.pos,from)<34)VFX.launch(s,from,1);skillFx(s,from,mo?mo.pos:null);return;}o.swKind=s.anim||(s.type==='dash'?'dash':s.type==='buff'?'buff':null);o.swKA=now;if(m.dx||m.dz)o.root.rotation.y=Math.atan2(m.dx,m.dz);
+ const mo=m.tid?monsters.find(x=>x.id===m.tid):(m.ptid?ptOf(m.ptid):null),now=performance.now(),from=o.root.position;o.swingAt=now;if(!o.rig&&(RIGFX.has(s.type)||(s.type==='single'&&(s.proj||(C.ranged?C.proj:null))==='hook'))){AUD.skill(o.cls,m.i,{hits:s.hits},spat(from,28));if(fxLvl()!=='m'&&hyp(P.pos,from)<34)VFX.launch(s,from,1);skillFx(s,from,mo?mo.pos:null);return;}o.swKind=s.anim||(s.type==='dash'?'dash':s.type==='buff'?'buff':null);o.swKA=now;o.swSk=m.i;o.swSkA=now;if(m.dx||m.dz)o.root.rotation.y=Math.atan2(m.dx,m.dz);
  if(mo)o.root.rotation.y=Math.atan2(mo.pos.x-from.x,mo.pos.z-from.z);
  AUD.skill(o.cls,m.i,{hits:s.hits},spat(from,28));const sxOn=SFX2.play(o,o.cls,m.i,Number.isFinite(m.cx)?{pos:new V3(m.cx,0,m.cz)}:mo,false,m.dx||0,m.dz||0,s);if(sxOn&&FXCTX)FXCTX.sx=1;   /* v2.4.3 */
  if(fxLvl()!=='m'&&hyp(P.pos,from)<34&&!sxOn)VFX.launch(s,from,1);if(!(s.type==='aoeSelf'&&(s.delay||s.fxMon))&&!sxOn)skillFx(s,from,mo?mo.pos:null);
@@ -9690,9 +9705,20 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
  if(now-NET.tm>100){NET.tm=now;room.send('move',{x:P.pos.x,z:P.pos.z});if((PARTY||PKS.mode)&&now-(NET.hpT||0)>400){NET.hpT=now;const mh=Math.round(D().maxHp),h=Math.round(P.hp);if(NET.hpL!==h+'/'+mh){NET.hpL=h+'/'+mh;room.send('hp',{hp:h,max:mh});}}}
 }
 /* v2.1.7: dança (emote). Os outros jogadores veem pela mensagem "💃 *dançando*" no chat. Para ao andar ou atacar. */
-const EMOT_TX={dance:'💃 *dançando*',yes:'👍 *sim*',no:'👎 *não*'},EMOT_RE=[[/\*dan[cç]ando\*/i,'dance'],[/^👍 \*sim\*$/,'yes'],[/^👎 \*não\*$/,'no']];
+/* v4.4.0: 6 danças; ao clicar no 💃 aparece a lista para escolher */
+const DANCAS=[['dance','💃','Clássica'],['dance2','🕺','Requebrado'],['dzombie','🧟','Zumbi'],['dninja','🥷','Ninja'],['dcheer','🙌','Pulinhos'],['dfold','😎','Pose de chefe']];
+const EMOT_TX={dance:'💃 *dançando*',yes:'👍 *sim*',no:'👎 *não*'};for(const [k,i,n] of DANCAS)if(k!=='dance')EMOT_TX[k]=i+' *dançando: '+n+'*';
+const EMOT_RE=[...DANCAS.filter(d=>d[0]!=='dance').map(([k,i,n])=>[new RegExp('\\*dan[cç]ando: '+n+'\\*','i'),k]),[/\*dan[cç]ando\*/i,'dance'],[/^👍 \*sim\*$/,'yes'],[/^👎 \*não\*$/,'no']];
 function doEmote(k){if(!S||P.dead)return;P.moveTo=null;P.atkTarget=null;P._emo={k,t:performance.now()};if(NET.room&&(!P._emT||performance.now()-P._emT>3000)){P._emT=performance.now();NET.room.send('chat',{text:EMOT_TX[k]});}}
-function doDance(){doEmote('dance');}
+function danceMenu(){let m=$('danceMenu');if(m){m.remove();return;}if(!S||P.dead)return;
+ m=document.createElement('div');m.id='danceMenu';m.className='panel';
+ m.innerHTML='<b style="font-size:12px;color:#ffd86a">Escolha a dança</b>'+DANCAS.map(([k,i,n])=>`<button data-dz="${k}"><span>${i}</span> ${n}</button>`).join('');
+ document.body.appendChild(m);const b=$('btnDance'),r=b?b.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};
+ const w=m.offsetWidth,h=m.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-8;if(y<8)y=r.bottom+8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(x+w>r.left&&r.left>innerWidth/2)x=Math.max(8,r.left-w-8),y=Math.max(8,Math.min(innerHeight-h-8,r.top));
+ m.style.left=x+'px';m.style.top=y+'px';
+ m.addEventListener('click',e=>{const t=e.target.closest('[data-dz]');if(!t)return;doEmote(t.dataset.dz);m.remove();});
+ setTimeout(()=>{const off=e=>{if(!m.contains(e.target)&&e.target.id!=='btnDance'){m.remove();document.removeEventListener('pointerdown',off,true);}};document.addEventListener('pointerdown',off,true);},0);}
+function doDance(){danceMenu();}
 {const b=$('btnDance');if(b)b.addEventListener('click',()=>doDance());}
 const chatIn=$('chatIn');
 chatIn.addEventListener('keydown',e=>{
