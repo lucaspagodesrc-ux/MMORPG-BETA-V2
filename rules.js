@@ -3011,7 +3011,8 @@ function act(sess, m, ctx) {
     it.n -= n; c.inv[j] = { ...it, n }; T('✂️ Pilha separada: ' + n + ' / ' + it.n); return done();
   }
   if (t === 'petcfg') { c.pcf = cleanPcf(m.cfg); return done(); }
-  if (t === 'acfg') { c.acf = cleanPcf(m.cfg); return done(); }   // v3.9.1: o que o personagem pega ao passar por cima
+  if (t === 'acfg') { c.acf = cleanPcf(m.cfg); return done(); }
+  if (t === 'eqhide') { if (m.v) c.eqh = 1; else delete c.eqh; T(m.v ? '🔒 Seu equipamento está escondido dos outros jogadores.' : '👁️ Os outros jogadores podem ver seu equipamento.'); return done(); }   // v4.5.0   // v3.9.1: o que o personagem pega ao passar por cima
   if (t === 'gold2dia') {                                                 // v2.3.4: troca de ouro por diamantes (o servidor confere tudo)
     const n = m.n; if (!Number.isInteger(n) || n < 1 || n > DIA_XMAX) return fail('Quantidade inválida.');
     const cost = n * DIA_GOLD; if (!((c.gold || 0) >= cost)) return fail('💰 Ouro insuficiente: ' + n + ' 💎 custam ' + cost.toLocaleString('pt-BR') + ' de ouro.');

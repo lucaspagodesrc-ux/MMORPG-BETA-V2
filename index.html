@@ -178,7 +178,7 @@
   #menuTab{position:absolute;right:12px;top:174px;z-index:4;width:42px;height:40px;border:1px solid var(--line);border-radius:10px;background:rgba(13,20,31,.92);color:#ffe28a;font-size:13px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
   #menuTab:hover{border-color:var(--gold)}body.mob #menuTab{display:none}
   .win{display:none;top:92px;width:318px;padding:12px;z-index:6}
-  #win-inv{right:12px;top:230px}#win-char{left:12px;top:190px;width:300px}#charBody{max-height:calc(100vh - 262px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}@media(max-width:700px){#charBody{max-height:calc(100vh - 130px)}}#win-quest{left:340px;top:140px;width:392px}#questBody{max-height:72vh;overflow:auto;padding-right:2px}
+  #win-inv{right:12px;top:230px}#win-char{left:12px;top:190px;width:300px}#win-insp{left:330px;top:150px;width:300px}#inspBody{max-height:calc(100vh - 222px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}#charBody{max-height:calc(100vh - 262px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}@media(max-width:700px){#charBody{max-height:calc(100vh - 130px)}}#win-quest{left:340px;top:140px;width:392px}#questBody{max-height:72vh;overflow:auto;padding-right:2px}
   .win h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
   .x{background:none;border:none;color:#9fb0c2;font-size:16px;cursor:pointer}
   #invGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
@@ -780,6 +780,7 @@
     <button id="btnMenu" title="Trocar personagem">🚪</button>
   </div>
   <div id="win-inv" class="panel win"><h3><span>🎒 Mochila</span><span><span class="muted" id="invGold"></span> <button class="x" data-close="inv">✕</button></span></h3><div id="invTabs" class="ptabs"></div><div id="invGrid"></div><div id="invTools"><button id="btnOrg" title="Junta pilhas e ordena: equipamentos, poções e materiais">🧹 Organizar mochila</button><button id="btnBrk" title="Selecione vários equipamentos e quebre de uma vez: os materiais de criação vêm daqui">🔨 Quebrar itens</button></div><div id="invBrk" style="display:none"><div id="invBrkInfo"></div><div class="selbtns"><button data-brkact="sel">🔨 Quebrar selecionados</button><button data-brkact="common">Equip. comuns</button><button data-brkact="clear">Limpar</button><button data-brkact="off">Sair</button></div></div><div id="invSell" style="display:none"><div id="invSellInfo"></div><div class="selbtns"><button data-sellact="sel">💰 Vender selecionados</button><button data-sellact="common">Equip. comuns</button><button data-sellact="mats">Materiais</button><button data-sellact="clear">Limpar</button></div></div><p class="muted" style="margin:8px 0 0">Clique: equipar / usar • Ctrl+clique numa pilha: separar • Botão direito ou Shift+clique: derrubar no chão (some em 30 s) • Passe o mouse para ver detalhes e comparar com o equipado.</p></div>
+  <div id="win-insp" class="panel win"><h3><span id="inspT">👁️ Equipamento</span><button class="x" data-close="insp">✕</button></h3><div id="inspBody"></div></div>
   <div id="win-char" class="panel win"><h3><span>🧍 Personagem</span><button class="x" data-close="char">✕</button></h3><div id="charBody"></div></div>
   <div id="win-skill" class="panel win"><h3><span>📖 Habilidades</span><button class="x" data-close="skill">✕</button></h3><div id="skillBody"></div></div>
   <div id="win-quest" class="panel win"><h3><span>📜 Missões</span><button class="x" data-close="quest">✕</button></h3><div id="questBody"></div></div>
@@ -6888,19 +6889,20 @@ $('partybar').addEventListener('click',e=>{
  let b='';
  if(me)b=`<button data-pleave2="1">🚪 Sair do grupo</button>`;
  else{b=isFriend(n)?`<button data-pdel="${esc(n)}">💔 Remover amigo</button>`:`<button data-padd="${esc(n)}">🤝 Adicionar amigo</button>`;
-  b+=`<button data-ptr="${esc(n)}">🔁 Propor troca</button>${GU.st&&GU.st.role>=1&&!o.gt?`<button data-pgu="${esc(n)}">🏰 Convidar para a guilda</button>`:''}`;{const w=wallBtn(sidOf(n));if(w)b+=w;}
+  b+=`<button data-pinsp="${esc(n)}">👁️ Ver equipamento</button><button data-ptr="${esc(n)}">🔁 Propor troca</button>${GU.st&&GU.st.role>=1&&!o.gt?`<button data-pgu="${esc(n)}">🏰 Convidar para a guilda</button>`:''}`;{const w=wallBtn(sidOf(n));if(w)b+=w;}
   if(!PKS.mode)b+=`<button data-pduel="${esc(sidOf(n))}" style="color:#ff9a6a">⚔️ Desafiar para duelo</button>`;
   if(S.gm){let sid='';const st=NET.room&&NET.room.state;if(st&&st.players)st.players.forEach((p,id)=>{if(p.name===n)sid=id;});if(sid)b+=`<button data-pgm="${esc(sid)}" style="color:#ffe28a">✨ Buff do GM</button>`;}}
  m.innerHTML=`<b>${esc(n)}</b>${b}<button data-pcl="1">Cancelar</button>`;
  m.style.display='block';m.style.left=Math.min(e.clientX+8,innerWidth-190)+'px';m.style.top=Math.min(e.clientY+8,innerHeight-150)+'px';});
 function showPMenu(o,x,y){
  const m=$('pmenu'),n=o.name||'?';const fr=isFriend(n);
- m.innerHTML=`<b>${esc(n)}${o.lv>0?' <small style="color:#ffd27a">Nv '+o.lv+'</small>':''}</b>${fr?`<button data-pdel="${esc(n)}">💔 Remover amigo</button>`:`<button data-padd="${esc(n)}">🤝 Adicionar amigo</button>`}<button data-pinv2="${esc(n)}">👥 Convidar para o grupo</button><button data-ptr="${esc(n)}">🔁 Propor troca</button>${PKS.mode?'':`<button data-pduel="${esc(o.nid||o.id||sidOf(n))}" style="color:#ff9a6a">⚔️ Desafiar para duelo</button>`}${wallBtn(o.id||sidOf(n))}${S&&S.gm&&o.id?`<button data-pgm="${esc(o.id)}" style="color:#ffe28a">✨ Buff do GM</button>`:''}<button data-pcl="1">Cancelar</button>`;
+ m.innerHTML=`<b>${esc(n)}${o.lv>0?' <small style="color:#ffd27a">Nv '+o.lv+'</small>':''}</b>${fr?`<button data-pdel="${esc(n)}">💔 Remover amigo</button>`:`<button data-padd="${esc(n)}">🤝 Adicionar amigo</button>`}<button data-pinsp="${esc(n)}">👁️ Ver equipamento</button><button data-pinv2="${esc(n)}">👥 Convidar para o grupo</button><button data-ptr="${esc(n)}">🔁 Propor troca</button>${PKS.mode?'':`<button data-pduel="${esc(o.nid||o.id||sidOf(n))}" style="color:#ff9a6a">⚔️ Desafiar para duelo</button>`}${wallBtn(o.id||sidOf(n))}${S&&S.gm&&o.id?`<button data-pgm="${esc(o.id)}" style="color:#ffe28a">✨ Buff do GM</button>`:''}<button data-pcl="1">Cancelar</button>`;
  m.style.display='block';m.style.left=Math.min(x+8,innerWidth-190)+'px';m.style.top=Math.min(y+8,innerHeight-150)+'px';}
 $('pmenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('pmenu').addEventListener('click',e=>{
  const du=e.target.closest('[data-pduel]');if(du&&NET.room)NET.room.send('dreq',{pid:du.dataset.pduel});
  const tr=e.target.closest('[data-ptr]');if(tr)trInvite(tr.dataset.ptr);
+ const isp=e.target.closest('[data-pinsp]');if(isp&&NET.room){INSP.req=isp.dataset.pinsp;NET.room.send('insp',{name:isp.dataset.pinsp});}
  const gi=e.target.closest('[data-pgu]');if(gi&&NET.room){GU.pmT=performance.now()+5000;guSend({op:'invite',name:gi.dataset.pgu});}   /* v1.78: convite de guilda pelo menu do jogador */
  const a=e.target.closest('[data-padd]'),d=e.target.closest('[data-pdel]'),i=e.target.closest('[data-pinv2]'),gm=e.target.closest('[data-pgm]'),wl=e.target.closest('[data-pwall]');
  if(wl)wallAlly(wl.dataset.pwall);
@@ -7718,7 +7720,7 @@ window.addEventListener('keydown',e=>{
  if(k==='b'){startRecall();return;}
  if(k==='v'){mountBtn();return;}
  if(k==='i')toggleWin('inv');else if(k==='c')toggleWin('char');else if(k==='g')toggleWin('party');else if(k==='q')toggleWin('quest');else if(k==='k')toggleWin('skill');else if(k==='t')toggleWin('titles');else if(k==='r')toggleWin('rank');else if(k==='p')toggleWin('pets');else if(k==='j')toggleWin('fz');else if(k==='f')toggleWin('friends');else if(k==='y'&&S&&S.gm)toggleWin('gm');else if(k==='h')toggleWin('help');else if(k==='u')guToggle();
- else if(k==='escape'){AUDUI.panel(false);closeDialog();guClose();['inv','char','quest','skill','party','friends','gm','titles','help','pets','fz'].forEach(w=>setWin(w,false));$('pmenu').style.display='none';}
+ else if(k==='escape'){AUDUI.panel(false);closeDialog();guClose();['inv','char','quest','skill','party','friends','gm','titles','help','pets','fz','insp'].forEach(w=>setWin(w,false));$('pmenu').style.display='none';}
 });
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 /* =================== v2.1.4: MODO CELULAR (controles de toque) =================== */
@@ -7808,7 +7810,7 @@ const MOBUI=(()=>{
 })();
 
 /* =================== JANELAS =================== */
-const WINID={fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',rank:'win-rank',help:'help'};
+const WINID={insp:'win-insp',fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',rank:'win-rank',help:'help'};
 function setWin(n,show){$(WINID[n]).style.display=show?'block':'none';if(n==='rank'&&show){rkRender();rkReq();}if(n==='inv'&&!show&&BRKM){BRKM=false;if(!(dlg&&dlg.tab==='quebrar'))BRK.clear();}if(show)refreshUI();}
 
 /* ===== v3.9.0: Ranking — nível, poder de ataque e guildas (o servidor monta a lista; bots entram, GMs não) ===== */
@@ -7967,10 +7969,26 @@ function useItem(i){
  if(it.cls&&it.cls!==S.cls){toast('Item de outra classe');return;}
  ACT({t:'equip',i});
 }
+/* v4.5.0: ver o equipamento de outro jogador (menu ao clicar nele). Quem marcou "Esconder meu equipamento" na janela C aparece bloqueado. */
+const INSP={d:null,req:''};
+function inspShow(m){if(!m)return;const T=$('inspT'),B=$('inspBody');
+ if(m.off){toast('😕 '+(m.name||'Esse jogador')+' não está online.');return;}
+ if(m.hid){toast('🔒 '+m.name+' escondeu o equipamento.');return;}
+ INSP.d=m;const C=CLASSES[m.cls]||{i:'',n:m.cls},d=m.d||{},eq=m.eq||{};T.textContent='👁️ '+m.name;
+ let h='<div id="eqGrid">'+['helmet','weapon','armor','boots','cape','#wg','ring','ring2','bracelet','bracelet2','earring','earring2'].map(s=>{
+  if(s==='#wg'){const w=m.wg;return `<div class="eqs"><div class="slot" data-iq="#wg"${w?` style="border-color:${col(w)}"`:''}>${w?ico(w):'<span style="opacity:.3">🪽</span>'}</div><small>Asas</small></div>`;}
+  const it=eq[s];return `<div class="eqs"><div class="slot" data-iq="${s}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''):`<span style="opacity:.3">${SLOT_ICON[s]}</span>`}</div><small>${SLOTS[RULES.keyBase(s)]}${s.endsWith('2')?' 2':''}</small></div>`;}).join('')+'</div>';
+ const R1=(n,v)=>`<div class="stat"><span>${n}</span><b>${v}</b></div>`,pc=x=>(+x||0).toFixed(1),E=m.cls==='mago'||m.cls==='pierrot';
+ h+=R1(`${C.i} ${C.n}`,'Nível '+m.level)+(m.gt?R1('🏰 Guilda',esc(m.gt)):'');
+ if(d.dmg!=null){h+='<div class="dsec" style="margin:8px 0 2px">⚔ Atributos</div>'+R1(E?'Ataque Mágico':'Ataque',Math.round(d.dmg))+R1('Taxa Crítica',pc(Math.min(d.crit,d.critCap||52))+'%')+R1('Dano Crítico','+'+pc(((d.critMul||1)-1)*100)+'%')+R1('Perfuração',pc((d.pen||0)*100)+'%')+R1('Acerto',pc(d.acc)+'%')+R1('Dano Adicional','+'+Math.round(d.add||0))+
+  R1('HP',Math.round(d.maxHp))+R1('MP',Math.round(d.maxMp))+R1('Defesa',Math.round(d.def))+R1('Evasão',pc(d.dodge)+'%')+R1('Taxa de Defesa',pc((d.drate||0)*100)+'%')+R1('Redução de Danos',Math.round(d.rdmg||0))+R1('Vel. de ataque','×'+(+d.atkSpd||1).toFixed(2));}
+ h+='<div class="muted" style="font-size:11px;margin-top:8px">Passe o mouse (ou toque) nos itens para ver os detalhes.</div>';
+ B.innerHTML=h;setWin('insp',true);}
 function renderChar(){
  const d=D(),C=CLASSES[S.cls];
  let h='<div id="eqGrid">'+(()=>{const r1=['helmet','weapon','armor','boots'];r1.push('cape');r1.push('#wg');while(r1.length<6)r1.push(null);return r1.concat(['ring','ring2','bracelet','bracelet2','earring','earring2']);})().map(s=>{if(!s)return '<div></div>';if(s==='#wg'){const w=S.wg;return `<div class="eqs"><div class="slot" data-wgq="1" title="${w?'':'Asas: compre na Vendedora de Asas (Aurora) e equipe pela mochila'}"${w?` style="border-color:${col(w)}"`:''}>${w?ico(w):`<span style="opacity:.3">${wingSvg('#8899aa')}</span>`}</div><small>Asas</small></div>`;}   /* v3.9.6: asas equipadas */
  const it=S.eq[s];return `<div class="eqs"><div class="slot${DYE&&RULES.isDk(it)?' dyeok':''}" data-eq="${s}" data-unequip="${s}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''):`<span style="opacity:.3">${SLOT_ICON[s]}</span>`}</div><small>${SLOTS[RULES.keyBase(s)]}${s.endsWith('2')?' 2':''}</small></div>`;}).join('')+'</div>';
+ h+=`<label class="stat" style="cursor:pointer" title="Quando ligado, os outros jogadores não conseguem ver seus itens equipados"><span>🔒 Esconder meu equipamento</span><input type="checkbox" id="eqHide" ${S.eqh?'checked':''}></label>`;
  h+=`<div class="stat"><span>${C.i} ${C.n}</span><b>Nível ${S.level}</b></div>`;
  if(S.pts>0)h+=`<div class="stat"><span class="ok">Pontos disponíveis</span><b class="ok">${S.pts}</b></div>`;
  for(const k of['str','agi','int','vit'])h+=`<div class="stat"><span>${STN[k]}${C.main===k?' ⭐':''}</span><span><b>${d[k]}</b>${S.pts>0?`<button data-stat="${k}">+</button>`:''}</span></div>`;
@@ -8018,6 +8036,7 @@ function renderChar(){
  h+=`<div class="stat"><span>Abates</span><b>${S.kills}</b></div>`;
  $('charBody').innerHTML=h;
 }
+$('win-char').addEventListener('change',e=>{if(e.target.id==='eqHide')ACT({t:'eqhide',v:e.target.checked?1:0});});
 $('win-char').addEventListener('click',e=>{
  const st=e.target.closest('[data-stat]');if(st&&S.pts>0){ACT({t:'stat',k:st.dataset.stat});return;}
  const u=e.target.closest('[data-unequip]');if(u){if(DYE){dyeTarget('eq:'+u.dataset.unequip,S.eq[u.dataset.unequip]);return;}if(!S.eq[u.dataset.unequip])return;ACT({t:'unequip',slot:u.dataset.unequip});}
@@ -9217,9 +9236,9 @@ function tipDraw(){
 function tipRefresh(){if(tipCtx&&tip.style.display==='block'){const c=tipCtx;tipDraw();c.ep=tipEp;}}
 document.addEventListener('mousemove',e=>tipMove(e));
 function tipMove(e){
- const t=S&&e.target.closest?e.target.closest('[data-inv],[data-eq],[data-st],[data-ah],[data-mi],[data-ti],[data-gc],[data-pet],[data-wgq]'):null;
+ const t=S&&e.target.closest?e.target.closest('[data-inv],[data-eq],[data-st],[data-ah],[data-mi],[data-ti],[data-gc],[data-pet],[data-wgq],[data-iq]'):null;
  if(!t){if(tipCtx)tipHide();return;}
- const it=t.dataset.wgq!==undefined?S.wg:t.dataset.pet!==undefined?(S.pets||[])[+t.dataset.pet]:t.dataset.gc!==undefined?(GU.g&&GU.g.chest&&GU.g.chest[+t.dataset.gc]):t.dataset.mi!==undefined?tipMail(t.dataset.mi):t.dataset.ti!==undefined?tipTrade(t.dataset.ti):t.dataset.ah!==undefined?(AH.list[+t.dataset.ah]||{}).item:t.dataset.st!==undefined?ACC.stash[+t.dataset.st]:t.dataset.inv!==undefined?S.inv[+t.dataset.inv]:S.eq[t.dataset.eq];
+ const it=t.dataset.iq!==undefined?(t.dataset.iq==='#wg'?INSP.d&&INSP.d.wg:INSP.d&&INSP.d.eq&&INSP.d.eq[t.dataset.iq]):t.dataset.wgq!==undefined?S.wg:t.dataset.pet!==undefined?(S.pets||[])[+t.dataset.pet]:t.dataset.gc!==undefined?(GU.g&&GU.g.chest&&GU.g.chest[+t.dataset.gc]):t.dataset.mi!==undefined?tipMail(t.dataset.mi):t.dataset.ti!==undefined?tipTrade(t.dataset.ti):t.dataset.ah!==undefined?(AH.list[+t.dataset.ah]||{}).item:t.dataset.st!==undefined?ACC.stash[+t.dataset.st]:t.dataset.inv!==undefined?S.inv[+t.dataset.inv]:S.eq[t.dataset.eq];
  if(!it){if(tipCtx)tipHide();return;}
  const own=t.dataset.eq!==undefined,js=JSON.stringify(it),hk=hkOf(it);
  if(tipCtx&&tipCtx.js===js&&tipCtx.own===own&&tipCtx.ep===tipEp){tipCtx.x=e.clientX;tipCtx.y=e.clientY;tipPlace(e.clientX,e.clientY);return;}
@@ -9536,7 +9555,7 @@ async function netJoin(){
   room.onMessage('txp',m=>{if(S&&m&&typeof m.v==='number'){S.txp=m.v;txHud();}});   // v2.5.2: XP técnica   // XP por golpe (leve, sem reenviar o personagem)
   room.onMessage('ahr',m=>ahReply(m));
   room.onMessage('wbs',m=>wbStatus(m));room.onMessage('wbmsg',m=>wbMsg(m));room.onMessage('wbr',m=>wbRank(m));room.onMessage('wbend',m=>wbEnd(m));room.onMessage('wbmy',m=>wbMy(m));
-  room.onMessage('mailr',m=>mailReply(m));room.onMessage('cal',m=>calMsg(m));room.onMessage('emo',m=>{if(!m||!m.from)return;for(const o of NET.others.values())if(o.name===m.from){o._emo={k:m.k,t:performance.now()};break;}});room.onMessage('mailn',m=>{MAIL.n=m.n|0;mailBadge();if(MAIL.open)NET.room.send('mail',{op:'list'});});
+  room.onMessage('mailr',m=>mailReply(m));room.onMessage('cal',m=>calMsg(m));room.onMessage('insp',m=>inspShow(m));room.onMessage('emo',m=>{if(!m||!m.from)return;for(const o of NET.others.values())if(o.name===m.from){o._emo={k:m.k,t:performance.now()};break;}});room.onMessage('mailn',m=>{MAIL.n=m.n|0;mailBadge();if(MAIL.open)NET.room.send('mail',{op:'list'});});
   room.onMessage('trr',m=>trReply(m));room.onMessage('gs',m=>guStatus(m));room.onMessage('gr',m=>guReply(m));room.onMessage('ginv',m=>guInvite(m));room.onMessage('gu',()=>{if(GU.open&&NET.room)guSend({op:'info',nc:GU.tab==='bau'?0:1});});
   setTimeout(()=>{if(NET.room===room)room.send('mail',{op:'list'});},1500);
   room.onMessage('ward',m=>{if(!S)return;if(m.dur){wardSet(m.v,m.dur);if(!m.me)toast('🔰 '+m.by+' protegeu você com a Égide do Guardião!');}else{if(m.hit)floatText('🔰 -'+Math.round(m.hit),P.pos,'#7fd8ff');if(m.why==='duel'&&P.ward)toast('🔰 Égide cancelada: não funciona em duelo');wardSet(m.v);}});

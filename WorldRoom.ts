@@ -1137,6 +1137,18 @@ export class WorldRoom extends Room<WorldState> {
     });
 
     // v4.4.2: dança sem mensagem no chat — só avisa os outros jogadores qual animação tocar
+    // v4.5.0: ver o equipamento de outro jogador (se ele não escondeu)
+    this.onMessage("insp", (client, m) => {
+      const s = this.S(client); if (!s || !this.okRate(s, 2)) return;
+      const t = this.findByName(String(m?.name || "").slice(0, 24)); if (!t || !t.c) return client.send("insp", { name: String(m?.name || "").slice(0, 24), off: 1 });
+      const c = t.c, gm = (c as any).gm && !s.c.gm;
+      if (((c as any).eqh || gm) && t !== s) return client.send("insp", { name: c.name, hid: 1 });   // escondido (ou GM)
+      let d: any = {}; try { d = this.stats(t); } catch (e) { }
+      const K = ["dmg", "def", "maxHp", "maxMp", "crit", "critMul", "critCap", "dodge", "pen", "acc", "add", "atkSpd", "drate", "rdmg", "rcrit", "rcdmg", "ampPts"];
+      const ds: any = {}; for (const k of K) if (typeof d[k] === "number") ds[k] = d[k];
+      const p = this.state.players.get(t.client.sessionId);
+      client.send("insp", { name: c.name, cls: c.cls, fem: !!(c as any).fem, level: c.level, gt: p ? (p as any).gt || "" : "", eq: c.eq, wg: (c as any).wg || null, d: ds });
+    });
     this.onMessage("emo", (client, m) => {
       const p = this.state.players.get(client.sessionId), s = this.S(client);
       if (!p || !s || !m || !["dance", "dzombie", "dcheer", "dfold"].includes(m.k) || !this.okRate(s, 1)) return;
