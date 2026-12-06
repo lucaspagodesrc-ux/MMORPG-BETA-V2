@@ -7406,20 +7406,21 @@ function learnSkill(i){
 function renderSkills(){
  const C=CLASSES[S.cls];
  const allMax=C.skills.every((s,i)=>rk(i)>=MAXRANK),bar=S.bar||RULES.defBar();
- const barH=(base,label)=>`<div class="muted" style="font-size:11px">${label}</div><div class="edrow">${Array.from({length:8},(_,j)=>{const n=base+j,si=bar[n],s=si>=0?C.skills[si]:null;return `<div class="edslot${s?' has':''}" data-eslot="${n}"${s?` draggable="true" data-dragsk="${si}" title="${s.n} (botão direito remove)"`:''}><span class="key">${base?'⇧'+(j+1):j+1}</span>${s?s.i:''}</div>`;}).join('')}</div>`;
+ const barH=(base,label)=>`<div class="muted" style="font-size:11px">${label}</div><div class="edrow">${Array.from({length:8},(_,j)=>{const n=base+j,si=bar[n],s=si>=100?dzSk(si):si>=0?C.skills[si]:null;return `<div class="edslot${s?' has':''}" data-eslot="${n}"${s?` draggable="true" data-dragsk="${si}" title="${s.n} (botão direito remove)"`:''}><span class="key">${base?'⇧'+(j+1):j+1}</span>${s?s.i:''}</div>`;}).join('')}</div>`;
  let h=`<div class="muted" style="margin-bottom:4px">🎛️ <b>Suas barras</b>: arraste uma habilidade para um número (ou clique na habilidade e depois no número). Botão direito no número remove.</div>`+barH(0,'Barra 1 — teclas 1 a 8')+barH(8,'Barra 2 — Shift + 1 a 8')+(allMax?`<p class="ok" style="margin:0 0 6px">✔ Todas as habilidades estão no rank máximo (${MAXRANK})!</p>`:`<div class="stat"><span>Pontos de habilidade</span><b class="${RULES.canSkillUp(S)?'ok':''}">${S.sp}</b></div><p class="muted">Ganhe 1 ponto por nível e 1 a cada 100% de <b>XP técnica</b> (${(S.txp||0).toLocaleString('pt-BR')}% agora): cada golpe de habilidade em monstros ou no fantoche soma 0,06% — o ataque básico não conta. Melhorar custa 1 ponto (ranks 1–3), 2 (4–10) e 3 (11–20). Rank máximo ${MAXRANK}: os 5 primeiros ranks rendem mais (+20% de efeito, -4% de recarga, +6% de mana); depois o ganho é menor.</p>`);
  C.skills.forEach((s,i)=>{
   const r=rk(i),locked=S.level<s.lv,cost=RULES.skCost(r),st=skStat(i);
   const bp=bar.indexOf(i),keyTxt=bp<0?'sem atalho':(bp>=8?'Shift+'+(bp-7):'tecla '+(bp+1));
   h+=`<div class="row2 ${locked&&!r?'dim':''}${SELSK===i?' picked':''}"${r?` draggable="true" data-dragsk="${i}"`:''}><div class="ri"${r?` data-pick="${i}" title="Clique para escolher e depois clique em um número"`:''}>${s.i}</div><div class="rt"><b>${s.n}</b> <small style="display:inline">• Rank ${r}/${MAXRANK}${locked?' • Nv '+s.lv:''} • ${keyTxt}</small><small>${s.d}</small><small>Mana ${st.mp} • Recarga ${st.cd.toFixed(1)}s${st.mult?' • Dano ×'+st.mult.toFixed(1):''}${st.pct?' • Cura '+Math.round(st.pct*100)+'%':''}${st.radius?' • Área '+st.radius.toFixed(1):''}${st.hits?' • '+st.hits+' golpes':''}${st.cloneMult?' • '+st.clones+(st.clones>1?' clones':' clone')+' ('+Math.round(st.cloneMult*100)+'% do ataque básico)':''}${st.dur&&st.cloneMult?' • Dura '+st.dur+'s':''}${st.stun?' • Atordoa '+(st.stun/1000).toFixed(1)+'s':''}${st.root?' • Imobiliza '+(st.root/1000).toFixed(1)+'s':''}${st.lift?' • Levanta '+(st.lift/1000).toFixed(1)+'s':''}${st.pull?' • Puxa':''}${st.clones?' • '+st.clones+' clone(s) • '+Math.round(st.cloneMult*100)+'% do dano cada':''}${s.after?' • Combo após: '+s.after.map(j=>C.skills[j].n).join(' / '):''}${st.defMult?' • +'+Math.round(st.defMult*100)+'% DEF em dano':''}${st.buffs&&st.buffs.defdmg?' • DEF→dano '+Math.round(st.buffs.defdmg*100)+'%':''}</small></div><div class="rb">${r>=MAXRANK?'<span class="ok">Máx</span>':`<button data-act="skup" data-id="${i}" ${locked||S.sp<cost?'disabled':''}>${r?'Melhorar':'Aprender'} (${cost})</button>`}</div></div>`;
  });
+ h+=`<div class="muted" style="margin:8px 0 4px">💃 <b>Danças</b>: arraste para a barra (ou clique e depois clique em um número) para dançar com uma tecla.</div><div class="edrow">${DANCAS.map((d,k)=>`<div class="edslot has${SELSK===100+k?' picked':''}" draggable="true" data-dragsk="${100+k}" data-pick="${100+k}" title="${d[2]}">${d[1]}</div>`).join('')}</div>`;
  if(S.gm)h+=`<div class="row2" style="border-color:#ffd54a"><div class="ri">✨</div><div class="rt"><b>Buff do GM</b> <small style="display:inline">• habilidade exclusiva de GM</small><small>Buffa jogadores por 5 min: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Quem recebe ganha estrelas girando ao redor. Também pelo clique em um jogador no mapa.</small><small>Usar: <button data-gmk="self">Em mim</button> <button data-gmk="near">Por perto (raio 30)</button> <button data-gmk="all">Todos online</button></small></div></div>`;
  $('skillBody').innerHTML=h;
 }
 let SELSK=-1;
 function setBar(nb){S.bar=nb;ACT({t:'bar',bar:nb});buildSkillbar();renderSkills();}
 function placeSkill(slot,si){
- if(!rk(si)){toast('Aprenda a habilidade antes de colocá-la na barra');return;}
+ if(si<100&&!rk(si)){toast('Aprenda a habilidade antes de colocá-la na barra');return;}
  const nb=(S.bar||RULES.defBar()).slice(),old=nb[slot],from=nb.indexOf(si);nb[slot]=si;if(from>=0&&from!==slot)nb[from]=old;SELSK=-1;setBar(nb);
 }
 $('skillBody').addEventListener('click',e=>{
@@ -7430,7 +7431,12 @@ $('skillBody').addEventListener('click',e=>{
 $('skillBody').addEventListener('contextmenu',e=>{const es=e.target.closest('[data-eslot]');if(!es)return;e.preventDefault();const nb=(S.bar||RULES.defBar()).slice();nb[+es.dataset.eslot]=-1;setBar(nb);});
 $('skillBody').addEventListener('dragstart',e=>{const d=e.target.closest('[data-dragsk]');if(!d)return;e.dataTransfer.setData('text/plain',d.dataset.dragsk);e.dataTransfer.effectAllowed='move';});
 $('skillBody').addEventListener('dragover',e=>{if(e.target.closest('[data-eslot]'))e.preventDefault();});
-$('skillBody').addEventListener('drop',e=>{const es=e.target.closest('[data-eslot]');if(!es)return;e.preventDefault();const si=+e.dataTransfer.getData('text/plain');if(Number.isInteger(si)&&si>=0&&si<8)placeSkill(+es.dataset.eslot,si);});
+$('skillBody').addEventListener('drop',e=>{const es=e.target.closest('[data-eslot]');if(!es)return;e.preventDefault();const si=+e.dataTransfer.getData('text/plain');if(skOk(si))placeSkill(+es.dataset.eslot,si);});
+/* v4.4.1: dança na barra (100 + nº da dança); arrastar habilidade ou dança direto para a barra de baixo */
+function dzSk(si){const d=DANCAS[si-100];return d?{i:d[1],n:'Dança: '+d[2],d:'Dança (para ao andar ou atacar)'}:null;}
+function skOk(si){return Number.isInteger(si)&&((si>=0&&si<16)||(si>=100&&si<100+DANCAS.length));}
+$('skillbar').addEventListener('dragover',e=>{if(e.target.closest('[data-slot]')){e.preventDefault();e.dataTransfer.dropEffect='move';}});
+$('skillbar').addEventListener('drop',e=>{const s=e.target.closest('[data-slot]');if(!s)return;e.preventDefault();const si=+e.dataTransfer.getData('text/plain');if(skOk(si)){placeSkill(+s.dataset.slot,si);const m=$('danceMenu');if(m)m.remove();}});
 function usePot(kind){
  if(!S||P.dead)return;const now=performance.now();if(now<P.potCd)return;
  const d=D(),key=kind==='hp'?'hp':'mp',mx=kind==='hp'?d.maxHp:d.maxMp;
@@ -7703,7 +7709,7 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held=false
 window.addEventListener('keydown',e=>{
  if(!S||e.target.tagName==='INPUT')return;if(e.key==='Enter'){if(NET.room){e.preventDefault();chatOpen();}return;}const k=e.key.toLowerCase();keys[k]=true;
  if(e.code==='Space'){e.preventDefault();if(!P.dead){const n=nearestMonster(CLASSES[S.cls].range+3);if(n){selectMonster(n);P.atkTarget=n;}else toast('Nenhum inimigo por perto');}return;}
- {const dm=/^Digit([1-8])$/.exec(e.code);if(dm){e.preventDefault();const bar=S.bar||RULES.defBar(),si=bar[(+dm[1]-1)+(e.shiftKey?8:0)];if(si>=0){autoArm(+dm[1]-1+(e.shiftKey?8:0));castSkill(si);}return;}}
+ {const dm=/^Digit([1-8])$/.exec(e.code);if(dm){e.preventDefault();const bar=S.bar||RULES.defBar(),si=bar[(+dm[1]-1)+(e.shiftKey?8:0)];if(si>=100){const d=DANCAS[si-100];if(d)doEmote(d[0]);}else if(si>=0){autoArm(+dm[1]-1+(e.shiftKey?8:0));castSkill(si);}return;}}
  if(k==='z'){e.preventDefault();cycleTarget();return;}   /* v2.3.8: trocar de alvo */
  if(k==='9'){usePot('hp');return;}if(k==='0'){usePot('mp');return;}
  if(k==='e'){const d=drops.some(o=>hyp(P.pos,{x:o.x,z:o.z})<3.6);if(d){collectNear(3.6);return;}const n=allNpcs().find(n=>hyp(P.pos,n.pos)<4.5);if(n)openDialog(n);else toast('Nada por perto.');return;}
@@ -8704,16 +8710,16 @@ $('dialog').addEventListener('click',e=>{
 let SBSIG='',SBEL=[],POTEL=[];
 function buildSkillbar(){
  const C=CLASSES[S.cls];if(!S.bar)S.bar=RULES.defBar();
- const slot=n=>{const si=S.bar[n],s=si>=0?C.skills[si]:null;return `<div class="sk${n>=8?' sk2':''}${s?'':' empty'}" data-slot="${n}"${s?` title="${s.n} — ${s.d}"`:''}><span class="key">${n>=8?'⇧'+(n-7):n+1}</span>${s?s.i:''}<div class="cdm"></div><span class="cdt"></span><span class="rk"></span></div>`;};
+ const slot=n=>{const si=S.bar[n],s=si>=100?dzSk(si):si>=0?C.skills[si]:null;return `<div class="sk${n>=8?' sk2':''}${s?'':' empty'}" data-slot="${n}"${s?` title="${s.n} — ${s.d}"`:''}><span class="key">${n>=8?'⇧'+(n-7):n+1}</span>${s?s.i:''}<div class="cdm"></div><span class="cdt"></span><span class="rk"></span></div>`;};
  const r=(a,b)=>Array.from({length:b-a},(_,j)=>slot(a+j)).join('');
  $('skillbar').innerHTML=`<div class="sbrow${S.bar.slice(8).some(v=>v>=0)?'':' hide'}" id="sbr2">${r(8,16)}</div><div class="sbrow">${r(0,8)}`+['hp','mp'].map((k,i)=>`<div class="sk pot" data-pot="${k}" title="${POTS[k].n}"><span class="key">${i?0:9}</span>${qi(QP[k])}<span class="cnt"></span></div>`).join('')+'<div class="sk mtb" id="mtBtn" title="Montaria (V)"><span class="key">V</span><i>🐎</i></div></div>';setTimeout(()=>{try{mtBtnSync();}catch(e){}},0);
  SBSIG=S.bar.join();SBEL=[...$('skillbar').querySelectorAll('[data-slot]')];POTEL=[...$('skillbar').querySelectorAll('.pot')];
 }
-$('skillbar').addEventListener('pointerdown',e=>{if(e.target.closest('#mtBtn')){e.stopPropagation();mountBtn();return;}const s=e.target.closest('[data-slot]');if(s){e.stopPropagation();const si=S.bar[+s.dataset.slot];if(si>=0){autoArm(+s.dataset.slot);castSkill(si);}return;}const p=e.target.closest('[data-pot]');if(p){e.stopPropagation();usePot(p.dataset.pot);}});
+$('skillbar').addEventListener('pointerdown',e=>{if(e.target.closest('#mtBtn')){e.stopPropagation();mountBtn();return;}const s=e.target.closest('[data-slot]');if(s){e.stopPropagation();const si=S.bar[+s.dataset.slot];if(si>=100){const d=DANCAS[si-100];if(d)doEmote(d[0]);}else if(si>=0){autoArm(+s.dataset.slot);castSkill(si);}return;}const p=e.target.closest('[data-pot]');if(p){e.stopPropagation();usePot(p.dataset.pot);}});
 function updateSkillbar(now){
  if(!S.bar)S.bar=RULES.defBar();if(S.bar.join()!==SBSIG||!SBEL.length)buildSkillbar();
  const C=CLASSES[S.cls];
- for(const el of SBEL){const si=S.bar[+el.dataset.slot];if(si<0)continue;const r=rk(si),left=P.cd[si]-now;el.classList.toggle('locked',!r);el.querySelector('.rk').textContent=r?'R'+r:'';
+ for(const el of SBEL){const si=S.bar[+el.dataset.slot];if(si<0||si>=100)continue;const r=rk(si),left=P.cd[si]-now;el.classList.toggle('locked',!r);el.querySelector('.rk').textContent=r?'R'+r:'';
   el.querySelector('.cdm').style.height=left>0?(left/P.cdMax[si]*100)+'%':'0';el.querySelector('.cdt').textContent=left>0?Math.ceil(left/1000):'';el.classList.toggle('nomp',r>0&&P.mp<skStat(si).mp);const sa=C.skills[si]&&C.skills[si].after;el.classList.toggle('combo',!!(r>0&&C.combo&&sa&&P.lastSkill>=0&&now-P.lastSkillAt<3500&&sa.includes(P.lastSkill)));}
  for(const el of POTEL){const k=el.dataset.pot,pc=have(k)+have(k+'2');el.querySelector('.cnt').textContent=pc;el.style.opacity=pc?1:.45;}
  renderBuffs(now);
@@ -9705,14 +9711,15 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
  if(now-NET.tm>100){NET.tm=now;room.send('move',{x:P.pos.x,z:P.pos.z});if((PARTY||PKS.mode)&&now-(NET.hpT||0)>400){NET.hpT=now;const mh=Math.round(D().maxHp),h=Math.round(P.hp);if(NET.hpL!==h+'/'+mh){NET.hpL=h+'/'+mh;room.send('hp',{hp:h,max:mh});}}}
 }
 /* v2.1.7: dança (emote). Os outros jogadores veem pela mensagem "💃 *dançando*" no chat. Para ao andar ou atacar. */
-/* v4.4.0: 6 danças; ao clicar no 💃 aparece a lista para escolher */
-const DANCAS=[['dance','💃','Clássica'],['dance2','🕺','Requebrado'],['dzombie','🧟','Zumbi'],['dninja','🥷','Ninja'],['dcheer','🙌','Pulinhos'],['dfold','😎','Pose de chefe']];
+/* v4.4.0: danças; ao clicar no 💃 aparece a lista para escolher */
+const DANCAS=[['dance','💃','Clássica'],['dzombie','🧟','Zumbi'],['dcheer','🙌','Pulinhos'],['dfold','😎','Pose de chefe']];   /* v4.4.1: Requebrado e Ninja retirados */
 const EMOT_TX={dance:'💃 *dançando*',yes:'👍 *sim*',no:'👎 *não*'};for(const [k,i,n] of DANCAS)if(k!=='dance')EMOT_TX[k]=i+' *dançando: '+n+'*';
 const EMOT_RE=[...DANCAS.filter(d=>d[0]!=='dance').map(([k,i,n])=>[new RegExp('\\*dan[cç]ando: '+n+'\\*','i'),k]),[/\*dan[cç]ando\*/i,'dance'],[/^👍 \*sim\*$/,'yes'],[/^👎 \*não\*$/,'no']];
 function doEmote(k){if(!S||P.dead)return;P.moveTo=null;P.atkTarget=null;P._emo={k,t:performance.now()};if(NET.room&&(!P._emT||performance.now()-P._emT>3000)){P._emT=performance.now();NET.room.send('chat',{text:EMOT_TX[k]});}}
 function danceMenu(){let m=$('danceMenu');if(m){m.remove();return;}if(!S||P.dead)return;
  m=document.createElement('div');m.id='danceMenu';m.className='panel';
- m.innerHTML='<b style="font-size:12px;color:#ffd86a">Escolha a dança</b>'+DANCAS.map(([k,i,n])=>`<button data-dz="${k}"><span>${i}</span> ${n}</button>`).join('');
+ m.innerHTML='<b style="font-size:12px;color:#ffd86a">Escolha a dança</b><small style="color:#9fb0c8;font-size:11px">ou arraste para a barra de habilidades</small>'+DANCAS.map(([k,i,n],j)=>`<button data-dz="${k}" draggable="true" data-dragdz="${100+j}"><span>${i}</span> ${n}</button>`).join('');
+ m.addEventListener('dragstart',e=>{const t=e.target.closest('[data-dragdz]');if(!t)return;e.dataTransfer.setData('text/plain',t.dataset.dragdz);e.dataTransfer.effectAllowed='move';});
  document.body.appendChild(m);const b=$('btnDance'),r=b?b.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};
  const w=m.offsetWidth,h=m.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-8;if(y<8)y=r.bottom+8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(x+w>r.left&&r.left>innerWidth/2)x=Math.max(8,r.left-w-8),y=Math.max(8,Math.min(innerHeight-h-8,r.top));
  m.style.left=x+'px';m.style.top=y+'px';

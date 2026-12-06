@@ -2617,10 +2617,11 @@ const rarOf = it => it && it.wb ? { n: 'Relíquia', c: '#ffcf4a', m: RAR[3].m } 
 /** Barras de habilidade: 16 casas (1–8 e Shift+1–8); cada casa guarda o índice da habilidade (0–7) ou -1. */
 const defBar = () => [0, 1, 2, 3, 4, 5, 6, 7, -1, -1, -1, -1, -1, -1, -1, -1];
 const SK_MAX = 16;   // v3.7.0: até 16 habilidades por classe (as barras guardam o índice)
+const DANCE_BASE = 100, DANCE_N = 4;   // v4.4.1: dança na barra = 100 + nº da dança (0–3)
 function cleanBar(b) {
   const o = defBar().fill(-1), seen = new Set();
   if (!Array.isArray(b)) return defBar();
-  for (let i = 0; i < 16; i++) { const v = Math.floor(b[i]); if (v >= 0 && v < SK_MAX && !seen.has(v)) { o[i] = v; seen.add(v); } }
+  for (let i = 0; i < 16; i++) { const v = Math.floor(b[i]); if (((v >= 0 && v < SK_MAX) || (v >= DANCE_BASE && v < DANCE_BASE + DANCE_N)) && !seen.has(v)) { o[i] = v; seen.add(v); } }
   return o;
 }
 /* v1.70: tamanho da mochila e do baú (cada um aparece em 2 abas) */
@@ -2735,7 +2736,7 @@ function migrate(c) {
     c.prv = 1; const old = c.sk[7] || 0; let rf = 0; for (let r = 0; r < old; r++) rf += skCost(r);
     c.sp = (c.sp || 0) + rf; c.sk[7] = 0; if (Array.isArray(c.bar)) c.bar = c.bar.map(v => v === 7 ? -1 : v);
   }
-  c.bar = cleanBar(c.bar); if (CLASSES[c.cls]) { const n = CLASSES[c.cls].skills.length; c.bar = c.bar.map(v => v >= n ? -1 : v); }
+  c.bar = cleanBar(c.bar); if (CLASSES[c.cls]) { const n = CLASSES[c.cls].skills.length; c.bar = c.bar.map(v => v >= n && v < DANCE_BASE ? -1 : v); }
   if (c.gm && CLASSES[c.cls]) {                 // v3.7.0: GM tem todas as habilidades no rank máximo; as que não estão na barra vão para os espaços livres
     const n = CLASSES[c.cls].skills.length; for (let i = 0; i < n; i++) c.sk[i] = MAXRANK;
     for (let i = 0; i < n; i++) if (!c.bar.includes(i)) { const j = c.bar.indexOf(-1); if (j >= 0) c.bar[j] = i; }
