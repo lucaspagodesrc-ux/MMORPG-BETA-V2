@@ -1,4 +1,4 @@
-# v4.8.3: marca 128 na grade do servidor = "estrutura alta" (casa, muralha, torre, mausoléu, morro): quem voa NÃO passa por cima.
+# v4.8.3/v4.8.7: marca 128 na grade do servidor = "estrutura alta" (casa, muralha, torre, mausoléu, morro): quem voa NÃO passa por cima.
 # O resto do que não é andável (rio, lago, mar, lava, cerca, vazio do Arquipélago) dá para sobrevoar.
 # uso: python3 tall.py <repo> [grid_ce.npy com a marca 'alto' já posta pelo gen_ce]
 import sys, re, json, base64, numpy as np
@@ -37,14 +37,10 @@ for f, A in (('/world_1.json', A1), ('/world_2.json', A2)):
         if n in BIG:
             I = A.get(n) or A1.get(n) or A2.get(n); w = I[4] * p[4] if I else 6
             stamp(p[1], p[2], max(1.5, w * .42))
-    for w in D.get('mwalls', []) + []:
-        for t in np.linspace(0, 1, 40): stamp(w[0] + (w[2] - w[0]) * t, w[1] + (w[3] - w[1]) * t, 1.6)
     for t in D.get('towers', []): stamp(t[0], t[1], 2.6)
 # muralhas e torres das cidades (WLDD no cliente)
 i = html.index('const WLDD='); WD = json.loads(html[i + 11:html.index('};', i) + 1])
-for w in WD['walls']:
-    L = max(1, int(np.hypot(w[2] - w[0], w[3] - w[1]) / 1.0))
-    for t in np.linspace(0, 1, L + 1): stamp(w[0] + (w[2] - w[0]) * t, w[1] + (w[3] - w[1]) * t, 1.4)
+# v4.8.7: muros das cidades NÃO barram o voo (voa a 5 m, passa por cima); as torres continuam barrando
 for t in WD['towers']: stamp(t[0], t[1], 2.4)
 # Arquipélago: casas e moinhos (vem do gerador: grid_ce.npy com bit 128)
 if len(sys.argv) > 2:

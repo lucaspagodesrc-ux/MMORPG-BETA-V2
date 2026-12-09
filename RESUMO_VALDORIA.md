@@ -649,6 +649,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.8.4 — Sombra no chão ao voar/pular:** `shGround` (no `animEnt`) desconta a altura e a inclinação do corpo da sombra (`root._shd`, guardada pelo `shadowDisc`), que fica deitada no chão embaixo do personagem e um pouco menor quanto mais alto; volta ao normal ao pousar. Vale para você e para os outros jogadores voando.
 - **v4.8.5 — Quem voa só leva dano de longe:** `monsters.ts` lê `p.fy`. Monstro de longe (`far` = tem `shot` ou alcance ≥ 4,5: magos, arqueiros, fantasmas, elementais…) continua mirando e acertando quem voa. Corpo a corpo não puxa briga com quem está voando, larga o alvo quando ele levanta voo (volta para o lugar) e o golpe não acerta; rasante de voador, pisão do chefe e círculos no chão (`areaHit`) também não pegam quem voa.
 - **v4.8.6 — Voando não ataca:** no ar não sai ataque básico nem habilidade (em monstros ou jogadores): cliente (`flyNoAtk` no `basicAttack` e no `castSkill0`, aviso a cada 1,5 s) e servidor (`atk` e `cast` ignorados com `s.fly`).
+- **v4.8.7 — Voo por cima dos muros:** altura do voo 5 m (`R.FLY.h`); os muros das cidades (e os muros das Terras Mortas) saíram da marca 128 da grade (`ferramentas/voo/tall.py`), então quem voa passa por cima. Torres, casas, mausoléu e morros continuam barrando.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
