@@ -651,6 +651,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.8.6 — Voando não ataca:** no ar não sai ataque básico nem habilidade (em monstros ou jogadores): cliente (`flyNoAtk` no `basicAttack` e no `castSkill0`, aviso a cada 1,5 s) e servidor (`atk` e `cast` ignorados com `s.fly`).
 - **v4.8.7 — Voo por cima dos muros:** altura do voo 5 m (`R.FLY.h`); os muros das cidades (e os muros das Terras Mortas) saíram da marca 128 da grade (`ferramentas/voo/tall.py`), então quem voa passa por cima. Torres, casas, mausoléu e morros continuam barrando.
 - **v4.8.8 — X = ataque básico:** o que o espaço fazia antes (ataca o alvo selecionado ou o inimigo mais perto; voando, avisa que não dá). Ajuda (H) atualizada: X ataca, Espaço pula/voa. Q continua abrindo as Missões.
+- **v4.9.0 — Céu:** corrida aérea (Mestra Zéfira em Porto dos Ventos: 24 anéis voando, 6 min, prêmio 1x/dia, ranking semanal aba 🪽 Corrida — `R.SKY`, `raceStep` no `move`); 10 ilhotas soltas (`gen_ce.py` islets) com 🎁 Baú das Nuvens (6 h por jogador, `c.isc`); Mensageiro alado (Carteira Pluma: 3 cartas com prazo, 1x/dia, `c.ms`/`c.msd`); chefe de mundo **Dragão das Nuvens** (`wb_c`, `invis`: só a sombra no chão, circula a ilha i5; quem está no chão bate na sombra, quem voa leva bola de fogo `wbfb` — `worldboss.skyTick`); botão 🪽 pular/voar no celular; ⌨️ teclas configuráveis (`KB`, salva no navegador; tradução do evento na captura). Obs.: `CreateGround` do jogo repete a UV pelo tamanho — a sombra normaliza a UV.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

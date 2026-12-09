@@ -196,6 +196,35 @@ while n_fl < 260:
     if edge_d[max(0, i - 3):i + 4, max(0, j - 3):j + 4].min() < 1e8: continue
     put(FL[rng.integers(len(FL))], px, pz, rng.uniform(1.4, 4.2), rng.uniform(-7, 7)); n_fl += 1
 
+# ---------- v4.9: ilhotas sem ponte (só se chega voando), cada uma com um baú no meio ----------
+rng2 = np.random.default_rng(4242)
+landish = binary_dilation(walk | bridge, iterations=7)          # longe de ilha e de ponte
+place['islets'] = []
+tries = 0
+while len(place['islets']) < 10 and tries < 6000:
+    tries += 1
+    px, pz = rng2.uniform(-300, 300), rng2.uniform(-1635, -1125)
+    j = int((px - X0) // 2); i = int((Z1 - pz) // 2)
+    if landish[max(0, i - 5):i + 6, max(0, j - 5):j + 6].any(): continue
+    if any(math.hypot(px - a, pz - b) < 42 for a, b in place['islets']): continue
+    if math.hypot(px - place['portal'][0], pz - place['portal'][1]) < 60: continue
+    R0 = rng2.uniform(6.5, 8.5); ph = rng2.uniform(0, 6.283, 2)
+    d = np.hypot(XX - px, ZZ - pz); th = np.arctan2(ZZ - pz, XX - px)
+    m = d < R0 * (1 + .12 * np.sin(3 * th + ph[0]) + .07 * np.sin(5 * th + ph[1]))
+    walk |= m; walkable |= m; own[m] = -2
+    place['islets'].append([round(px, 1), round(pz, 1)])
+isl_m = own == -2
+rimI = binary_dilation(isl_m, iterations=1) & ~isl_m
+H[isl_m | rimI] = 0.0
+H[binary_dilation(isl_m, iterations=2) & ~isl_m & ~rimI] = -2.5
+ch[isl_m] = 0
+props[:] = [p for p in props if not (abs(p[3]) > .5 and any(math.hypot(p[1] - a, p[2] - b) < 16 for a, b in place['islets']))]   # tira pedras voando em cima das ilhotas
+for (a, b) in place['islets']:
+    for q in range(4):
+        ang = rng2.uniform(0, 6.283); r = rng2.uniform(3.2, 5.2)
+        n = [*BUSH, 'mrock1', 'srock2', 'mcol'][rng2.integers(len(BUSH) + 3)]
+        put(n, a + math.cos(ang) * r, b + math.sin(ang) * r, rng2.uniform(.7, 1.0))
+
 # ---------- arquivos ----------
 os.makedirs(OUT, exist_ok=True)
 Hc = np.clip(np.round(H * 4 + 80), 0, 255).astype(np.uint8)

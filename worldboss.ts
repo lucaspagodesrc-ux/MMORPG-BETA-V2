@@ -124,6 +124,7 @@ export class WorldBosses {
     if (now >= b.endsAt) return this.despawn(b);
     const near: [string, any][] = [];
     this.room.state.players.forEach((p: any, id: string) => { if (!p.dead && !p.inst && p.x <= 450 && Math.hypot(p.x - m.x, p.z - m.z) < 70) near.push([id, p]); });
+    if (d.sky) this.skyTick(b, now);
     if (now >= b.aggroAt) {                                           // a cada 14 s o chefe troca de alvo: ninguém fica parado batendo no mesmo tanque
       b.aggroAt = now + 14_000;
       const c = near.filter(([, p]) => Math.hypot(p.x - m.x, p.z - m.z) < 16);
@@ -149,6 +150,24 @@ export class WorldBosses {
     if (now >= b.rankAt) { b.rankAt = now + 2000; this.pushRank(b, near); }
   }
 
+  /** v4.9: chefe CELESTE — o dragão voa alto: a sombra (o próprio monstro) dá voltas lentas sobre a ilha; quem estiver VOANDO perto leva bola de fogo
+   *  (aviso antes; quem pousar a tempo escapa). Quem está no chão não toma dano dele: é quem bate na sombra. */
+  private skyTick(b: Boss, now: number) {
+    const s = b.s, m = s.m, d = b.d, k = d.sky, a: any = b;
+    s.aggro = null; s.returning = false;
+    const dt = Math.min(2, (now - (a.skyAt || now)) / 1000); a.skyAt = now; a.ang = (a.ang || 0) + dt * k.spd / k.r;
+    m.x = Math.round((d.x + Math.cos(a.ang) * k.r) * 100) / 100; m.z = Math.round((d.z + Math.sin(a.ang) * k.r) * 100) / 100; (m as any).rot = Math.atan2(-Math.sin(a.ang), Math.cos(a.ang));
+    if (now < (a.fbAt || 0)) return; a.fbAt = now + k.every;
+    const tg: [string, any][] = [];
+    this.room.state.players.forEach((p: any, id: string) => { if (!p.dead && !p.inst && p.fy && Math.hypot(p.x - m.x, p.z - m.z) < k.reach) tg.push([id, p]); });
+    if (!tg.length) return;
+    const watch: string[] = []; this.room.state.players.forEach((p: any, id: string) => { if (!p.inst && Math.hypot(p.x - m.x, p.z - m.z) < 140) watch.push(id); });
+    for (const [id, p] of tg.slice(0, 12)) {
+      const msg = { t: id, x: p.x, z: p.z, d: k.delay, fx: m.x, fz: m.z };
+      for (const w of watch) this.room.sess.get(w)?.client.send("wbfb", msg);
+      setTimeout(() => { const q: any = this.room.state.players.get(id); if (!m.alive || !q || q.dead || q.inst || !q.fy) return; (this.room.sim as any).hooks.hit(id, s.atk * k.mult, m.id); }, k.delay);
+    }
+  }
   /** ranking de dano: top 5 para todos que estão perto + posição de cada participante */
   private pushRank(b: Boss, near: [string, any][]) {
     const all = [...b.parts.values()].sort((a, c) => c.dmg - a.dmg), total = all.reduce((a, p) => a + p.dmg, 0);

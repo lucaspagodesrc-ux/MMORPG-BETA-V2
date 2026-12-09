@@ -116,7 +116,7 @@ export class MonsterSim {
     m.hp = Math.max(0, m.hp - dmg);
     s.contrib.set(sessionId, (s.contrib.get(sessionId) || 0) + real); s.lastHitBy = sessionId;
     if (s.T.wb && this.hooks.wbHit) this.hooks.wbHit(sessionId, s, real);
-    if (!s.aggro) { s.aggro = sessionId; s.returning = false; }
+    if (!s.aggro && !s.T.invis) { s.aggro = sessionId; s.returning = false; }   // v4.9: o chefe celeste (só a sombra) não persegue ninguém
     if (slowMs > 0) s.slowUntil = Date.now() + Math.min(slowMs, 6000);
     if (m.hp <= 0) { m.alive = false; m.st = 0; (m as any).db = 0; s.deadAt = Date.now(); s.aggro = null; return true; }
     return false;

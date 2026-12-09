@@ -27,6 +27,10 @@ export async function rankOf(tab: string): Promise<any[]> {
     const r = await pool.query(`select g.name, g.tag, g.exp, (select count(*)::int from guild_members x where x.guild_id = g.id) as n, l.name as leader
       from guilds g left join guild_members l on l.guild_id = g.id and l.role = 2 order by g.exp desc, g.id limit ${TOP}`);
     rows = r.rows.map((x: any) => ({ n: x.name, tag: x.tag, lv: R.guildLv(Number(x.exp)), exp: Number(x.exp), m: x.n, leader: x.leader || "" }));
+  } else if (tab === "ar") {   // v4.9: corrida aérea — melhor tempo da semana
+    const wk = R.weekKey ? R.weekKey(Date.now()) : 0;
+    const r = await pool.query(base + ` and (c.data->'rcw'->>'wk')::int = $1 order by (c.data->'rcw'->>'b')::numeric asc limit ${TOP}`, [wk]);
+    rows = r.rows.map((x: any) => entry(x, { ms: Number(x.data && x.data.rcw && x.data.rcw.b) || 0 }));
   } else return [];
   for (const e of rows) delete e._c;
   cache[tab] = { t: now, rows };

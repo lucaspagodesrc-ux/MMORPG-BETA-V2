@@ -3,8 +3,8 @@
    Só se chega pelo portal de Nevasca (Nv 300+) → Porto dos Ventos. Gerado por ferramentas/celeste (gen_ce.py + rules_ce.py).
    Monstros = modelos que já existiam, repintados para o céu (branco, turquesa, dourado; alguns com asas — `ck` no MT → CR.KEY no cliente).
    Itens: conjunto do VENTO (OG.wd = 1): atributos do Astral e +25% nos atributos base. */
-const CE_REG = 2100;
-{ const P = __PLACE__;
+const CE_REG = 2100, CEP = {};   /* CEP = pontos do mapa (ilhas, ilhotas…) para os sistemas do céu */
+{ const P = __PLACE__; Object.assign(CEP, P);
   const ceMob = (model, ck, o) => Object.assign(mcMob(model, o), { ck }), ceBoss = (model, ck, o) => Object.assign(mcBoss(model, o), ck ? { ck } : {});
   Object.assign(MT, {
     ce_harp: ceMob('espectro', 'ce_harp', { n: 'Harpia das Nuvens', lv: [300, 304], fly: 1, spd: 3.4, h: 2.4 }),

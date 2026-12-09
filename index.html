@@ -351,6 +351,8 @@
   #win-pets{left:360px;top:120px;width:360px;max-height:calc(100vh - 160px);overflow:auto}
   /* v3.9.0: ranking */
   #win-rank{left:380px;top:96px;width:390px;max-height:calc(100vh - 140px);overflow:auto}
+  #win-kb{left:50%;top:116px;transform:translateX(-50%);width:440px;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);overflow:auto}.kbGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.kbRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}.kbRow button{min-width:64px;padding:3px 6px;font-weight:700}.kbRow button.on{background:#ffd86a;color:#222}.kbRow button.ch{border-color:#9fe7ff;background:#1e4a5a;color:#dff8ff}
+  #skyHud{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(10,22,38,.82);border:1px solid #9fe7ff;border-radius:10px;padding:5px 14px;color:#eaf6ff;font-size:13px;line-height:1.5;z-index:25;pointer-events:none;display:none;text-align:center;white-space:nowrap}#skyHud .m{color:#9ab4c8;font-size:11px}#skyHud .w{color:#ffb86a}.dlvBtn{background:#ffe8a8;color:#3a2a08;font-weight:700;border-radius:8px;padding:4px 10px}
   #win-rank .rkRow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:4px;background:#121c28}
   #win-rank .rkRow.ck{cursor:pointer}#win-rank .rkRow.ck:hover{border-color:#6b5a2a;background:#182433}
   #win-rank .rkRow.me{border-color:#3f7a4a;background:#13261b}#win-rank .rkRow.sel{border-color:#d4a62a;background:#231f12}
@@ -689,6 +691,7 @@
   body.mob #mAct>*{pointer-events:auto;position:absolute;display:grid;place-items:center;border-radius:50%;touch-action:manipulation;color:#fff;padding:0}
   body.mob #mAtk{right:6px;bottom:8px;width:84px;height:84px;background:radial-gradient(circle at 40% 35%,#ffcf6b,#c47a12);border:3px solid #ffe3a0;font-size:34px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
   body.mob #mAtk:active,body.mob #skillbar .sk:active,body.mob #mAct>*:active{transform:scale(.92)}
+  body.mob #mJump{left:-62px;top:132px;width:58px;height:58px;background:radial-gradient(circle at 40% 35%,#c8f4ff,#2a86a8);border:2px solid #e2f9ff;font-size:26px;box-shadow:0 4px 12px rgba(0,0,0,.45)}body.mob #mJump.on{background:radial-gradient(circle at 40% 35%,#fff2b8,#d89a2a);border-color:#fff2c8}
   body.mob #mSwap{left:127px;top:95px;width:30px;height:30px;background:rgba(14,18,30,.85);border:1px solid rgba(255,255,255,.28);font-size:14px}
   body.mob #mSwap b{position:absolute;bottom:-6px;font-size:8px;background:#222a3a;border-radius:6px;padding:0 3px}
   body.mob #mTgt{left:13px;top:50px;width:40px;height:40px;background:rgba(14,18,30,.85);border:1px solid rgba(255,120,120,.6);font-size:16px;line-height:1;align-content:center}body.mob #mTgt small{display:block;font-size:8px;color:#ffb3b3;font-weight:700}
@@ -787,6 +790,7 @@
   <div id="win-char" class="panel win"><h3><span>🧍 Personagem</span><button class="x" data-close="char">✕</button></h3><div id="charBody"></div></div>
   <div id="win-skill" class="panel win"><h3><span>📖 Habilidades</span><button class="x" data-close="skill">✕</button></h3><div id="skillBody"></div></div>
   <div id="win-quest" class="panel win"><h3><span>📜 Missões</span><button class="x" data-close="quest">✕</button></h3><div id="questBody"></div></div>
+  <div id="win-kb" class="panel win"><h3><span>⌨️ Teclas</span><button class="x" data-close="kb">✕</button></h3><div id="kbBody"></div></div>
 </div>
 
 <div id="dialog" class="panel"></div>
@@ -798,13 +802,15 @@
 <div id="guInv" class="panel"><span id="guInvTxt"></span><button id="guOk">Aceitar</button><button id="guNo">Recusar</button></div>
 <div id="death"><div>💀 Você morreu</div><button id="reviveBtn">Voltar à cidade</button></div>
 <div id="help" class="panel">
-  <b style="color:#ffe28a">CONTROLES</b> <button class="x" data-close="help" style="float:right">✕</button><br>
+  <b style="color:#ffe28a">CONTROLES</b> <button class="x" data-close="help" style="float:right">✕</button> <button data-win="kb" style="float:right;margin-right:6px">⌨️ Configurar teclas</button><br>
   <span class="muted">Clique no chão</span> — andar (segure para seguir o mouse)<br>
   <span class="muted">Clique no monstro</span> — selecionar e atacar automaticamente<br>
   <span class="muted">WASD / Setas</span> — andar direto<br>
   <span class="muted">1 a 8</span> — habilidades da barra 1 • <span class="muted">Shift + 1 a 8</span> — barra 2 (monte suas barras em <span class="muted">K</span>) · <span class="muted">9 / 0</span> — poção de vida / mana<br>
   <span class="muted">X</span> — atacar o inimigo mais próximo (ou o que está selecionado)<br>
-  <span class="muted">Espaço</span> — pular • dois toques e segurar, com asas = voar<br>
+  <span class="muted">Espaço</span> — pular • dois toques e segurar, com asas = voar (no celular: botão 🪽)<br>
+  <span class="muted">Teclas:</span> todas as teclas acima podem ser trocadas em <b>⌨️ Configurar teclas</b> (botão aqui em cima).<br>
+  <span class="muted">Céu 🪽:</span> em Porto dos Ventos — <b>Mestra Zéfira</b> (corrida aérea pelos anéis, ranking semanal) e <b>Carteira Pluma</b> (mensageiro alado, 1 vez por dia). 10 ilhotas soltas têm <b>🎁 Baús das Nuvens</b> (a cada 6 h). O <b>Dragão das Nuvens</b> é chefe de mundo: quem está no chão bate na sombra dele; quem voa leva bolas de fogo.<br>
   <span class="muted">Z</span> — trocar de alvo (próximo inimigo perto)<br>
   <span class="muted">U</span> — janela da Guilda • <span class="muted">/g texto</span> — chat da guilda<br>
   <span class="muted">E</span> — pegar item / falar com NPC próximo · <span class="muted">Clique no NPC</span> — conversar<br>
@@ -1535,7 +1541,7 @@ const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máqu
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
 const SLOT_ICON={shield:'🛡️',weapon:'⚔️',helmet:'🪖',armor:'🥋',boots:'👢',ring:'💍',ring2:'💍',bracelet:'📿',bracelet2:'📿',earring:'🧿',earring2:'🧿',cape:'🧥'};
 const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Evasão',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
-const TABN={tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'🏟️ Arena PK',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações'};
+const TABN={tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'🏟️ Arena PK',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações',corrida:'🏁 Corrida',ibau:'🎁 Baú',carta:'📨 Cartas'};
 /* =================== ESTADO =================== */
 let S=null;            // dados do personagem (salvos)
 let dcache=null;
@@ -3720,7 +3726,7 @@ function nimpBuild(){
 /* respiração (o tronco estica de leve) e cabeça balançando/olhando para os lados, só nos NPCs perto do jogador */
 function nimpAnim(now){
  const N=NIMP;if(!N.mesh)return;const t=now/1000,B=N.base,C=N.cur,I=N.info,R=N.R,U=N.U;let ch=false;
- for(let k=0;k<N.list.length;k++){const e=N.list[k];if(e.d.chest||e.d.id==='bau'||hyp(P.pos,e.d.pos)>40)continue;   /* baú não "respira" */ch=true;const hh=e.IM[5],ph=N.ph[k];
+ for(let k=0;k<N.list.length;k++){const e=N.list[k];if(e.d.chest||e.d.id==='bau'||e.d.ibau||hyp(P.pos,e.d.pos)>40)continue;   /* baú não "respira" */ch=true;const hh=e.IM[5],ph=N.ph[k];
   const br=.007*Math.sin(t*1.7+ph),look=Math.sin(t*.37+ph*2.1),sw=.018*Math.sin(t*.9+ph)+.022*Math.max(-1,Math.min(1,look*2.2))*(Math.abs(look)>.55?1:Math.abs(look)/.55),nod=.006*Math.sin(t*1.3+ph*.7);
   for(let q=0;q<e.n;q++){const vi=e.b+q,v=I[vi*2],nk=I[vi*2+1];
    const lift=v<.12?0:v<nk?(v-.12)/(nk-.12):1,hd=v>nk?(v-nk)/(1-nk):0;
@@ -3739,7 +3745,7 @@ function buildNpc(d){
  const add=(m,x,y,z,mt,rx)=>{m.parent=r;m.position.set(x,y,z);m.material=mt;meta(m);if(rx)m.rotation.x=rx;return m;};
  const D=(name,parts,w,par)=>CH.det(par||r,name,parts,w,meta);
  const {GOLD,STEEL,LEA,LEA2,WOOD,CM}=CH;
- const IM=(d.chest||d.id==='bau')?NPCIMG.n.bau:NPCIMG.n[d.id];   /* v3.2.9: o baú (as 5 cidades) também é imagem */
+ const IM=(d.chest||d.id==='bau'||d.ibau)?NPCIMG.n.bau:NPCIMG.n[d.id];   /* v3.2.9: o baú (as 5 cidades) também é imagem */
  if(IM){const {R,U}=nimpAxes(),pl=B.CreatePlane('nimgPk',{width:IM[4],height:IM[5]},scene);   // área de clique = a figura inteira (invisível)
   pl.position.set(d.x+U.x*IM[5]/2,U.y*IM[5]/2,d.z+U.z*IM[5]/2);pl.rotationQuaternion=BABYLON.Quaternion.FromLookDirectionLH(BABYLON.Vector3.Cross(R,U).normalize(),U);pl.visibility=0;pl.isPickable=true;meta(pl);NIMP.list.push({d,IM,pl});}
  if(!d.chest&&d.id!=='bau'&&!IM){
@@ -3758,7 +3764,7 @@ function buildNpc(d){
   D('np',K.P,.022);if(K.H.length)D('nh',K.H,.022);if(K.hand.length)CH.det(NL.hR,'nw',K.hand,.02,meta);
   if(orc)r.scaling.setAll(sc);
  }
- if((d.chest||d.id==='bau')&&!IM){
+ if((d.chest||d.id==='bau'||d.ibau)&&!IM){
   const wd=CM('#7a5532','wood'),wd2=CM('#8a6038','wood'),gd=GOLD();
   const P_=[box(1.5,.8,1,0,.4,0,wd),cyl(1.5,1,1,16,0,.85,0,wd2,{rz:FS}),box(.12,1.05,1.06,-.5,.55,0,gd),box(.12,1.05,1.06,.5,.55,0,gd),box(.12,.18,1.06,-.7,.1,0,gd),box(.12,.18,1.06,.7,.1,0,gd),sph(.25,0,.75,.52,gd,null,6),box(.24,.3,.06,0,.62,.52,CM('#c9a227','metal')),cyl(.04,.06,.06,6,0,.84,.56,CM('#3a2a1a','dark'))];
   for(const sx of[-.7,.7])for(const sz of[-.42,.42])P_.push(sph(.1,sx,.78,sz,gd,null,4));
@@ -4752,6 +4758,7 @@ DRG.anim=function(m,now){const D=m.root._drg;if(!D)return;
 setTimeout(()=>DRG.start(),0);
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
+ if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
  {const cn=CR.pick(type,key);if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
   if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*.42));r._sr=1;return r;}
   CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});}}
@@ -4934,7 +4941,7 @@ function monVis(m){const root=m.root,T=m.T;m.lazy=0;
  try{buildMonster(T.model||m.type,m.id,m.type,root);if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
  root.position.copyFrom(p);root.rotation.y=ry;root.scaling.copyFrom(sc);
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
- lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});}
+ if(!T.invis)lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});}
 setInterval(()=>{if(!MLAZY.length||typeof P==='undefined'||!P||!P.pos)return;const t0=performance.now(),px=P.pos.x,pz=P.pos.z;
  const c=[];for(let i=MLAZY.length-1;i>=0;i--){const m=MLAZY[i];if(!m.lazy){MLAZY.splice(i,1);continue;}const d=Math.hypot(m.pos.x-px,m.pos.z-pz);if(d<70)c.push([d,m]);}
  c.sort((a,b)=>a[0]-b[0]);   /* os mais perto primeiro; perto da tela monta mais de uma vez por rodada */
@@ -4986,7 +4993,7 @@ function buildWbArena(Z){
  const bm=new BABYLON.StandardMaterial('wbbm'+Z.t,scene);bm.emissiveColor=C3.FromHexString(col);bm.diffuseColor=C3.Black();bm.specularColor=C3.Black();bm.alpha=.3;bm.disableLighting=true;bm.backFaceCulling=false;beam.material=bm;beam.setEnabled(false);
  WBA[Z.t]={beam,rings:[r1,r2],t0:rnd(0,6)};
 }
-for(const Z of ZONES)if(Z.wb)buildWbArena(Z);
+for(const Z of ZONES)if(Z.wb&&!Z.sky)buildWbArena(Z);
 for(const Z of ZONES){if(Z.t!=='espantalho')continue;   // campo de treino: cerca de madeira (lado da cidade aberto) + chão de terra
  const h=Z.r+1.4,wm=mat('fcw'+Z.x,'#7a5a34'),post=(x,z)=>{const p=staticMesh(B.CreateCylinder('fp',{height:1.2,diameter:.22,tessellation:6},scene));p.position.set(x,.6,z);p.material=wm;obstacles.push({x,z,r:.25});};
  const rail=(x1,z1,x2,z2)=>{for(const y of[.45,.9]){const d=Math.hypot(x2-x1,z2-z1),b=staticMesh(B.CreateBox('fr',{width:.1,height:.1,depth:d},scene));b.position.set((x1+x2)/2,y,(z1+z2)/2);b.rotation.y=Math.atan2(x2-x1,z2-z1);b.material=wm;}};
@@ -6025,11 +6032,82 @@ function applyRes(r){
  if(!r||!r.out)return;
  for(const o of r.out){
   if(o.toast)toast(o.toast);if(o.log)logMsg(o.log);if(o.sfx)AUD.sfx(o.sfx);
-  if(o.lvl)levelFx(o.lvl);if(o.heal)doHeal(o.heal);if(o.float)floatText(o.float.t,P.pos,o.float.c);
+  if(o.lvl)levelFx(o.lvl);if(o.heal)doHeal(o.heal);if(o.float)floatText(o.float.t,P.pos,o.float.c);skyRes(o);
  }
  if(S)refreshUI();
 }
 
+/* =================== v4.9: CÉU — corrida aérea, baús das ilhotas, mensageiro alado e Dragão das Nuvens (só a sombra) =================== */
+const SKYC={race:null,rm:[],hud:null,fb:[],ht:0,mats:null};
+function skyFmt(ms){ms=Math.max(0,ms||0);const s=Math.floor(ms/1000),m=Math.floor(s/60),d=Math.floor(ms%1000/100);return m+':'+String(s%60).padStart(2,'0')+','+d;}
+function skyDur(ms){const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min';}
+function skyNpc(id){return NPCS.find(n=>n.id===id)||null;}
+function skyMats(){if(SKYC.mats)return SKYC.mats;const mk=(n,c,a)=>{const m=new BABYLON.StandardMaterial(n,scene);m.emissiveColor=C3.FromHexString(c);m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.disableLighting=true;m.alpha=a;m.backFaceCulling=false;return m;};
+ return SKYC.mats={nx:mk('skyRn','#ffd86a',.95),far:mk('skyRf','#9fe7ff',.45),beam:mk('skyRb','#ffd86a',.22),fb:mk('skyFb','#ffb24a',.95)};}
+function skyRingsClear(){for(const r of SKYC.rm){try{r.dispose();}catch(e){}}SKYC.rm=[];}
+function skyRingsBuild(){skyRingsClear();const RG=RULES.SKY.rings,M=skyMats(),y=RULES.FLY.h+1.1;
+ RG.forEach((g,i)=>{const nx=RG[i+1]||RG[i],pv=RG[i-1]||g,hd=Math.atan2((nx[0]-pv[0]),(nx[1]-pv[1]));
+  const t=BABYLON.MeshBuilder.CreateTorus('skyR'+i,{diameter:RULES.SKY.R*1.6,thickness:.45,tessellation:28},scene);t.position.set(g[0],y,g[1]);t.rotation.set(Math.PI/2,hd,0);t.isPickable=false;t.alwaysSelectAsActiveMesh=true;t.material=M.far;t.setEnabled(false);
+  const b=BABYLON.MeshBuilder.CreateCylinder('skyB'+i,{diameter:.6,height:60,tessellation:8},scene);b.parent=t;b.rotation.x=-Math.PI/2;b.position.set(0,0,-30-RULES.SKY.R*.8);b.isPickable=false;b.alwaysSelectAsActiveMesh=true;b.material=M.beam;b.setEnabled(false);
+  t._b=b;SKYC.rm.push(t);});}
+function skyRace(r){
+ if(r.st==='go'){SKYC.race={i:0,n:r.n,t0:Date.now()};skyRingsBuild();closeDialog();toast('🏁 Valendo! Dois toques no espaço e segure para voar.');}
+ else if(r.st==='ring'){if(!SKYC.race){SKYC.race={i:r.i,n:r.n,t0:Date.now()};skyRingsBuild();}SKYC.race.i=r.i;const g=RULES.SKY.rings[r.i-1];if(g)ring(g[0],g[1],4,'#ffd86a',600);}
+ else if(r.st==='end'){const t=r.ms;SKYC.race=null;skyRingsClear();toast('🏁 Chegada! '+skyFmt(t)+(r.best===t?' — novo recorde!':''));}
+ else if(r.st==='fail'){SKYC.race=null;skyRingsClear();}
+ if(dlg&&dlg.tab==='corrida')renderDialog();}
+function skyRes(o){
+ if(o.race)skyRace(o.race);
+ if(o.msgr!==undefined){if(o.msgr)S.ms=Object.assign({},o.msgr);else delete S.ms;if(dlg)renderDialog();}
+ if(o.ibau){S.isc=S.isc||{};S.isc[o.ibau.id]=o.ibau.until;if(dlg&&dlg.tab==='ibau')renderDialog();}}
+function skyHud(){let el=SKYC.hud;if(!el){el=SKYC.hud=document.createElement('div');el.id='skyHud';document.body.appendChild(el);}
+ const now=Date.now(),L=[];
+ if(!SKYC.race&&S&&S.rc&&S.rc.t0&&now-S.rc.t0<RULES.SKY.lim){SKYC.race={i:S.rc.i||0,n:RULES.SKY.rings.length,t0:S.rc.t0};skyRingsBuild();}   /* voltou ao jogo com a corrida valendo */
+ const R=SKYC.race;
+ if(R){const left=RULES.SKY.lim-(now-R.t0),g=RULES.SKY.rings[R.i],d=g?Math.round(Math.hypot(P.pos.x-g[0],P.pos.z-g[1])):0;
+  if(left<-1500){SKYC.race=null;skyRingsClear();}
+  else L.push(`🏁 Anel <b>${Math.min(R.i+1,R.n)}/${R.n}</b> • ${skyFmt(now-R.t0)} <span class="m">(${skyFmt(Math.max(0,left))} restante)</span>${g?` • 📍 ${d} m`:''}${P.fly?'':' • <span class="w">voe para passar!</span>'}`);}
+ if(S&&S.ms){const n=skyNpc(S.ms.to),left=S.ms.until-now;
+  L.push(left>0?`📨 Carta <b>${(S.ms.st||0)+1}/${RULES.SKY.msgN}</b> → <b>${n?n.name:'?'}</b> • ${Math.ceil(left/1000)} s${n?` • 📍 ${Math.round(Math.hypot(P.pos.x-(n.pos?n.pos.x:n.x),P.pos.z-(n.pos?n.pos.z:n.z)))} m`:''}`:'📨 <span class="w">Prazo esgotado</span> — volte à Carteira Pluma');}
+ el.innerHTML=L.join('<br>');el.style.display=L.length?'block':'none';}
+/* sombra do Dragão das Nuvens: ele voa alto demais para ser visto — só a sombra passa pelo chão */
+let SKYSHM=null;
+function skyShadowMat(){if(SKYSHM)return SKYSHM;const S_=512,dt=new BABYLON.DynamicTexture('skyShT',{width:S_,height:S_},scene,true),c=dt.getContext();c.clearRect(0,0,S_,S_);
+ c.save();c.translate(0,S_);c.scale(1,-1);c.fillStyle='#000';const X=S_/2;
+ c.beginPath();c.ellipse(X,232,30,92,0,0,7);c.fill();                                   /* corpo */
+ c.beginPath();c.ellipse(X,118,18,30,0,0,7);c.fill();                                   /* cabeça (frente = topo da imagem) */
+ c.beginPath();c.moveTo(X-10,96);c.lineTo(X-30,62);c.lineTo(X-4,92);c.moveTo(X+10,96);c.lineTo(X+30,62);c.lineTo(X+4,92);c.fill();   /* chifres */
+ c.beginPath();c.moveTo(X-14,310);c.quadraticCurveTo(X-40,400,X+6,470);c.lineTo(X+18,462);c.quadraticCurveTo(X-8,400,X+14,310);c.fill();   /* cauda */
+ for(const s of [-1,1]){c.beginPath();c.moveTo(X+s*20,190);c.lineTo(X+s*120,150);c.lineTo(X+s*236,120);c.lineTo(X+s*214,190);c.lineTo(X+s*226,232);c.lineTo(X+s*170,236);c.lineTo(X+s*166,270);c.lineTo(X+s*112,262);c.lineTo(X+s*96,296);c.lineTo(X+s*24,270);c.closePath();c.fill();}   /* asas */
+ c.restore();c.globalCompositeOperation='source-in';c.fillStyle='rgba(8,12,24,.5)';c.fillRect(0,0,S_,S_);c.globalCompositeOperation='source-over';
+ dt.hasAlpha=true;dt.wrapU=dt.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;dt.update(false);
+ const m=new BABYLON.StandardMaterial('skyShM',scene);m.diffuseTexture=dt;m.useAlphaFromDiffuseTexture=true;m.diffuseColor=C3.Black();m.emissiveColor=C3.Black();m.specularColor=C3.Black();m.zOffset=-2;m.backFaceCulling=false;
+ return SKYSHM=m;}
+function skyShadow(r){const g=BABYLON.MeshBuilder.CreateGround('skysh',{width:20,height:20},scene);{const uv=g.getVerticesData('uv'),mx=Math.max(...uv)||1;g.setVerticesData('uv',uv.map(v=>v/mx));}   /* o CreateGround do jogo repete a textura pelo tamanho; aqui é uma imagem só */
+ g.parent=r;g.position.y=.07;g.isPickable=false;g.alwaysSelectAsActiveMesh=true;g.material=skyShadowMat();r._skysh=g;
+ const hb=BABYLON.MeshBuilder.CreateCylinder('skyhb',{diameter:12,height:5,tessellation:10},scene);hb.parent=r;hb.position.y=2.5;hb.visibility=0;hb.alwaysSelectAsActiveMesh=true;return r;}
+/* bola de fogo: cai do dragão em quem está voando */
+function skyFb(m){if(!m||typeof scene==='undefined'||!P)return;const me=!!(NET.room&&m.t===NET.room.sessionId),o=me?null:NET.others.get(m.t);
+ const tgt=()=>me?P.pos:(o&&!o.gone&&o.root?o.root.position:{x:m.x,y:RULES.FLY.h,z:m.z});
+ if(Math.hypot(P.pos.x-m.x,P.pos.z-m.z)>110)return;
+ const node=new BABYLON.TransformNode('skyfb',scene);node.position.set(m.fx,16,m.fz);const fx={root:node,alive:true};
+ const s=BABYLON.MeshBuilder.CreateSphere('skyfbs',{diameter:.9,segments:8},scene);s.parent=node;s.isPickable=false;s.alwaysSelectAsActiveMesh=true;s.material=skyMats().fb;
+ let L=null;try{L=SFX2.gen('skyfb',fx);}catch(e){}
+ SKYC.fb.push({node,fx,L,s,t0:performance.now(),d:m.d||1100,tgt,me,sx:m.fx,sz:m.fz});
+ if(me){toast('🔥 Bola de fogo do Dragão das Nuvens! Pouse para se proteger.');AUD.sfx('cdReset');}}
+function skyFbStep(now){for(let i=SKYC.fb.length-1;i>=0;i--){const f=SKYC.fb[i],k=Math.min(1,(now-f.t0)/f.d),tp=f.tgt(),e=k*(.6+.4*k);
+ f.node.position.set(f.sx+(tp.x-f.sx)*e,16+((tp.y||0)+1-16)*e,f.sz+(tp.z-f.sz)*e);
+ if(k<1)continue;SKYC.fb.splice(i,1);f.fx.alive=false;try{SFX2.stop(f.L);}catch(_){}try{f.s.dispose();}catch(_){}
+ try{SFX2.gen('skyexp',{root:f.node});}catch(_){}if(Math.hypot(P.pos.x-tp.x,P.pos.z-tp.z)<40)AUD.sfx('hit');
+ setTimeout(()=>{try{f.node.dispose();}catch(_){}},2000);}}
+try{if(SFX2&&SFX2.PK&&SFX2.PK.gen){SFX2.PK.gen.skyfb=[{s:'fireball',a:'gSelf',fol:1,lp:1,d:5000,sc:2.6,c:'#ffffff',ad:1}];SFX2.PK.gen.skyexp=[{s:'midair_fireball_explosion',a:'gSelf',sc:4.2,c:'#ffffff',ad:1}];}}catch(e){}
+function skyFrame(){if(!S||!P)return;const now=performance.now();
+ if(SKYC.fb.length)skyFbStep(now);
+ if(SKYC.race&&SKYC.rm.length){const i=SKYC.race.i,M=skyMats();SKYC.rm.forEach((t,j)=>{const on=j>=i&&j<i+4;if(t.isEnabled()!==on)t.setEnabled(on);if(!on)return;const nx=j===i;t.material=nx?M.nx:M.far;t._b.setEnabled(nx);t.scaling.setAll(nx?1+.06*Math.sin(now*.006):1);});}
+ for(const m of monsters)if(m.T.invis&&m.alive&&m.root._skysh){const g=m.root._skysh;g.scaling.x=1+.1*Math.sin(now*.0035);g.scaling.z=1-.03*Math.sin(now*.0035);}
+ if(now-SKYC.ht>150){SKYC.ht=now;skyHud();}}
+setInterval(()=>{if(!S||TOKEN||!S.rc||!P)return;const rr=RULES.raceStep(S,P.pos.x,P.pos.z,!!P.fly&&!P.dead,Date.now());if(rr){for(const sp of rr.spawn)spawnDrop(sp.item,P.pos,sp.life);dirty();applyRes(rr);save();}},100);   /* offline: anéis da corrida */
+scene.onBeforeRenderObservable.add(skyFrame);
 
 /* =================== DUNGEON: CENÁRIO, HUD E ESTÁTUAS =================== */
 let PAUSED=false;
@@ -7849,6 +7927,46 @@ window.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',()=>held=false);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held=false;});
+/* =================== v4.9: TECLAS CONFIGURÁVEIS ===================
+   A tecla escolhida vira a tecla padrão antes de chegar ao jogo (um evento de teclado "traduzido"), então todo o resto continua igual.
+   Trocar para uma tecla já usada troca as duas de lugar. Fica salvo neste navegador. */
+const KBA=[['up','KeyW','Andar ↑'],['left','KeyA','Andar ←'],['down','KeyS','Andar ↓'],['right','KeyD','Andar →'],['jump','Space','Pular / voar (2 toques e segurar)'],['atk','KeyX','Ataque básico'],['tgt','KeyZ','Trocar de alvo'],['talk','KeyE','Pegar item / falar com NPC'],
+ ['sk1','Digit1','Habilidade 1'],['sk2','Digit2','Habilidade 2'],['sk3','Digit3','Habilidade 3'],['sk4','Digit4','Habilidade 4'],['sk5','Digit5','Habilidade 5'],['sk6','Digit6','Habilidade 6'],['sk7','Digit7','Habilidade 7'],['sk8','Digit8','Habilidade 8'],
+ ['hp','Digit9','Poção de vida'],['mp','Digit0','Poção de mana'],['recall','KeyB','Voltar à cidade'],['mount','KeyV','Montaria'],['map','KeyM','Mapa-múndi'],
+ ['inv','KeyI','Mochila'],['char','KeyC','Personagem'],['skill','KeyK','Habilidades'],['quest','KeyQ','Missões'],['party','KeyG','Grupo'],['friends','KeyF','Amigos'],['guild','KeyU','Guilda'],['titles','KeyT','Títulos'],['rank','KeyR','Ranking'],['pets','KeyP','Mascotes'],['fz','KeyJ','Loja de Diamantes'],['help','KeyH','Ajuda']];
+const KBD=Object.fromEntries(KBA.map(x=>[x[0],x[1]])),KBDC=new Set(KBA.map(x=>x[1]));
+const KB={m:{},rev:{},syn:false,wait:null};
+const kbKey=c=>c==='Space'?' ':/^Key/.test(c)?c.slice(3).toLowerCase():/^Digit/.test(c)?c.slice(5):c;
+const kbName=c=>!c?'—':c==='Space'?'Espaço':/^Key/.test(c)?c.slice(3):/^Digit/.test(c)?c.slice(5):/^Numpad/.test(c)?'Num '+c.slice(6):/^Arrow/.test(c)?{ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[c]:({Semicolon:'Ç',Comma:',',Period:'.',Minus:'-',Equal:'=',Slash:';',Backquote:"'",Quote:'~',BracketLeft:'´',BracketRight:'[',Backslash:']',IntlBackslash:'\\',IntlRo:'/'})[c]||c;
+function kbRev(){KB.rev={};for(const a in KB.m)KB.rev[KB.m[a]]=a;}
+function kbLoad(){let o={};try{o=JSON.parse(localStorage.getItem('kb')||'{}')||{};}catch(e){}
+ for(const [a,d] of KBA)KB.m[a]=typeof o[a]==='string'&&o[a]?o[a]:d;kbRev();
+ if(Object.keys(KB.rev).length!==KBA.length){for(const [a,d] of KBA)KB.m[a]=d;kbRev();}}
+function kbSave(){try{const o={};for(const [a,d] of KBA)if(KB.m[a]!==d)o[a]=KB.m[a];localStorage.setItem('kb',JSON.stringify(o));}catch(e){}}
+function kbL(a){return kbName(KB.m[a]||KBD[a]);}
+function kbSet(a,code){KB.wait=null;
+ if(code==='Escape'){kbRender();return;}
+ if(/^(Enter|NumpadEnter|Tab|Shift|Control|Alt|Meta|Context|CapsLock|F\d)/.test(code)||!code){toast('Essa tecla não pode ser usada.');kbRender();return;}
+ const old=KB.m[a],other=KB.rev[code];if(other&&other!==a)KB.m[other]=old;KB.m[a]=code;kbRev();kbSave();kbRender();
+ toast(other&&other!==a?`⌨️ ${kbName(code)} = ${KBA.find(x=>x[0]===a)[2]} • ${kbName(old)} = ${KBA.find(x=>x[0]===other)[2]}`:`⌨️ ${kbName(code)} = ${KBA.find(x=>x[0]===a)[2]}`);
+ try{if(S)SBSIG="";buildSkillbar();}catch(e){}}
+function kbXlate(e){if(KB.syn)return;
+ if(KB.wait&&e.type==='keydown'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)kbSet(KB.wait,e.code);return;}
+ const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(e.ctrlKey||e.metaKey)return;
+ const a=KB.rev[e.code],def=a?KBD[a]:null;
+ if(a&&def===e.code)return;                                   /* tecla no lugar de sempre */
+ if(!a){if(KBDC.has(e.code)){e.preventDefault();e.stopImmediatePropagation();}return;}   /* tecla padrão que foi trocada: fica sem função */
+ e.preventDefault();e.stopImmediatePropagation();
+ const ev=new KeyboardEvent(e.type,{key:kbKey(def),code:def,shiftKey:e.shiftKey,altKey:e.altKey,repeat:e.repeat,bubbles:true,cancelable:true});
+ KB.syn=true;try{window.dispatchEvent(ev);}finally{KB.syn=false;}}
+kbLoad();window.addEventListener('keydown',kbXlate,true);window.addEventListener('keyup',kbXlate,true);
+function kbRender(){const b=$('kbBody');if(!b)return;
+ b.innerHTML='<p class="muted" style="margin:0 0 6px">Clique na tecla e aperte a nova. Se ela já for usada, as duas trocam de lugar. <b>Esc</b> cancela. Shift + tecla de habilidade = barra 2.</p><div class="kbGrid">'+
+  KBA.map(([a,d,n])=>`<div class="kbRow"><span>${n}</span><button data-kb="${a}" class="${KB.wait===a?'on':''}${KB.m[a]!==d?' ch':''}">${KB.wait===a?'aperte…':kbName(KB.m[a])}</button></div>`).join('')+
+  '</div><div style="margin-top:8px;text-align:right"><button data-kb="__reset">↺ Voltar ao padrão</button></div>';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kb]');if(!b)return;const a=b.dataset.kb;
+ if(a==='__reset'){for(const [k,d] of KBA)KB.m[k]=d;kbRev();kbSave();KB.wait=null;kbRender();try{if(S)SBSIG="";buildSkillbar();}catch(_){}toast('⌨️ Teclas no padrão.');return;}
+ KB.wait=KB.wait===a?null:a;kbRender();});
 window.addEventListener('keydown',e=>{
  if(!S||e.target.tagName==='INPUT')return;if(e.key==='Enter'){if(NET.room){e.preventDefault();chatOpen();}return;}const k=e.key.toLowerCase();keys[k]=true;
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)flyKey(true,e.timeStamp);return;}
@@ -7862,7 +7980,7 @@ window.addEventListener('keydown',e=>{
  if(k==='b'){startRecall();return;}
  if(k==='v'){mountBtn();return;}
  if(k==='i')toggleWin('inv');else if(k==='c')toggleWin('char');else if(k==='g')toggleWin('party');else if(k==='q')toggleWin('quest');else if(k==='k')toggleWin('skill');else if(k==='t')toggleWin('titles');else if(k==='r')toggleWin('rank');else if(k==='p')toggleWin('pets');else if(k==='j')toggleWin('fz');else if(k==='f')toggleWin('friends');else if(k==='y'&&S&&S.gm)toggleWin('gm');else if(k==='h')toggleWin('help');else if(k==='u')guToggle();
- else if(k==='escape'){AUDUI.panel(false);closeDialog();guClose();['inv','char','quest','skill','party','friends','gm','titles','help','pets','fz','insp'].forEach(w=>setWin(w,false));$('pmenu').style.display='none';}
+ else if(k==='escape'){AUDUI.panel(false);closeDialog();guClose();['inv','char','quest','skill','party','friends','gm','titles','help','pets','fz','insp','kb'].forEach(w=>setWin(w,false));$('pmenu').style.display='none';}
 });
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space'&&S)flyKey(false,e.timeStamp);});
 /* =================== v4.8.2: PULO E VOO ===================
@@ -7888,7 +8006,9 @@ const MOBUI=(()=>{
  for(let p=0;p<4;p++)for(let i=0;i<4;i++)css+=`body.mob #skillbar.pg${p} .sk[data-slot="${p*4+i}"]{display:grid;place-items:center;left:${POS[i][0]}px;top:${POS[i][1]}px}`;
  B.appendChild(mk('style','',css));
  const sb=$('skillbar');let pg=0;sb.classList.add('pg0');
- const act=mk('div','mAct','<button id="mTgt" title="Trocar alvo">⇆<small>alvo</small></button><button id="mSwap" title="Outras habilidades">⟳<b>1</b></button><button id="mAtk" title="Atacar • falar • pegar">⚔️</button>');B.appendChild(act);
+ const act=mk('div','mAct','<button id="mTgt" title="Trocar alvo">⇆<small>alvo</small></button><button id="mSwap" title="Outras habilidades">⟳<b>1</b></button><button id="mAtk" title="Atacar • falar • pegar">⚔️</button><button id="mJump" title="Pular • 2 toques e segurar = voar">🪽</button>');B.appendChild(act);
+ {const j=$('mJump'),up=e=>{if(S)flyKey(false,e.timeStamp);};j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fs();try{j.setPointerCapture(e.pointerId);}catch(_){}if(S)flyKey(true,e.timeStamp);});j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);   /* v4.9: pular/voar no celular */
+  setInterval(()=>{if(S&&P)j.classList.toggle('on',!!P.fly);},250);}
  const pages=()=>{const r2=$('sbr2');return r2&&!r2.classList.contains('hide')?4:2;};
  const tap=(el,fn)=>el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fs();fn(e);});
  tap($('mSwap'),()=>{sb.classList.remove('pg'+pg);pg=(pg+1)%pages();sb.classList.add('pg'+pg);$('mSwap').querySelector('b').textContent=pg+1;AUD.sfx('ui');});
@@ -7965,8 +8085,8 @@ const MOBUI=(()=>{
 })();
 
 /* =================== JANELAS =================== */
-const WINID={insp:'win-insp',fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',rank:'win-rank',help:'help'};
-function setWin(n,show){$(WINID[n]).style.display=show?'block':'none';if(n==='rank'&&show){rkRender();rkReq();}if(n==='inv'&&!show&&BRKM){BRKM=false;if(!(dlg&&dlg.tab==='quebrar'))BRK.clear();}if(show)refreshUI();}
+const WINID={kb:'win-kb',insp:'win-insp',fz:'win-fz',pets:'win-pets',inv:'win-inv',char:'win-char',quest:'win-quest',skill:'win-skill',party:'win-party',friends:'win-friends',gm:'win-gm',titles:'win-titles',rank:'win-rank',help:'help'};
+function setWin(n,show){$(WINID[n]).style.display=show?'block':'none';if(n==='kb'){KB.wait=null;if(show)kbRender();}if(n==='rank'&&show){rkRender();rkReq();}if(n==='inv'&&!show&&BRKM){BRKM=false;if(!(dlg&&dlg.tab==='quebrar'))BRK.clear();}if(show)refreshUI();}
 
 /* ===== v3.9.0: Ranking — nível, poder de ataque e guildas (o servidor monta a lista; bots entram, GMs não) ===== */
 const RK={tab:'lv',rows:{},sel:null,pics:new Map(),busy:Promise.resolve()};
@@ -7974,7 +8094,7 @@ function rkReq(){try{if(NET.room)NET.room.send('rank',{tab:RK.tab});}catch(e){}}
 function rkRecv(m){if(!m||!m.tab)return;RK.rows[m.tab]=m.rows||[];if(m.tab===RK.tab&&$('win-rank').style.display==='block')rkRender();}
 function rkKey(e){return e.n+'|'+e.ap+'|'+(e.fem?1:0);}
 function rkRender(){const b=$('rankBody');if(!b)return;const T=RK.tab,rows=RK.rows[T],st=b.scrollTop;
- const tabs=[['lv','⭐ Nível'],['pw','⚔️ Poder de Ataque'],['gd','🛡️ Guildas']].map(([k,n])=>`<button data-rkt="${k}" class="${T===k?'on':''}">${n}</button>`).join('');
+ const tabs=[['lv','⭐ Nível'],['pw','⚔️ Poder de Ataque'],['gd','🛡️ Guildas'],['ar','🪽 Corrida']].map(([k,n])=>`<button data-rkt="${k}" class="${T===k?'on':''}">${n}</button>`).join('');
  const pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';let h=`<div class="ptabs">${tabs}</div>`;
  if(!rows)h+='<p class="muted">Carregando…</p>';
  else if(!rows.length)h+='<p class="muted">Ninguém no ranking ainda.</p>';
@@ -7984,8 +8104,8 @@ function rkRender(){const b=$('rankBody');if(!b)return;const T=RK.tab,rows=RK.ro
   if(e){const C=CLASSES[e.cls]||{},pic=RK.pics.get(rkKey(e));
    h+=`<div class="rkCard"><div class="rkPic" id="rkPic">${pic?`<img src="${pic}" alt="">`:'⏳ Carregando…'}</div><div class="rkInfo"><b>${esc(e.n)}</b><br>🏆 ${RK.sel+1}º lugar<br>${C.i||''} ${esc(C.n||e.cls)}<br>⭐ Nível ${e.lv}${e.pw!=null?`<br>⚔️ Ataque ${fmt(e.pw)}`:''}${e.tag?`<br>🏰 [${esc(e.tag)}]`:''}</div></div>`;}
   h+=rows.map((x,i)=>{const C=CLASSES[x.cls]||{},me=S&&x.n===S.name;
-   return `<div class="rkRow ck${me?' me':''}${RK.sel===i?' sel':''}" data-rki="${i}" title="Clique para ver o personagem"><span class="rkPos">${pos(i)}</span><span class="rkCls" title="${esc(C.n||'')}">${C.i||'❔'}</span><span class="rkName">${esc(x.n)}${x.tag?` <small>[${esc(x.tag)}]</small>`:''}${T==='pw'?`<span class="rkSub">Nv ${x.lv}</span>`:''}</span><span class="rkVal">${T==='lv'?'Nv '+x.lv:'⚔️ '+fmt(x.pw||0)}</span></div>`;}).join('');}
- h+='<p class="muted" style="margin:8px 0 0;font-size:11px">Top 50 • atualiza a cada 2 minutos'+(T==='gd'?'':' • clique no nome para ver o personagem')+'</p>';
+   return `<div class="rkRow ck${me?' me':''}${RK.sel===i?' sel':''}" data-rki="${i}" title="Clique para ver o personagem"><span class="rkPos">${pos(i)}</span><span class="rkCls" title="${esc(C.n||'')}">${C.i||'❔'}</span><span class="rkName">${esc(x.n)}${x.tag?` <small>[${esc(x.tag)}]</small>`:''}${T==='pw'||T==='ar'?`<span class="rkSub">Nv ${x.lv}</span>`:''}</span><span class="rkVal">${T==='lv'?'Nv '+x.lv:T==='ar'?'⏱️ '+skyFmt(x.ms):'⚔️ '+fmt(x.pw||0)}</span></div>`;}).join('');}
+ h+='<p class="muted" style="margin:8px 0 0;font-size:11px">'+(T==='ar'?'Melhor tempo da corrida aérea nesta semana • ':'')+'Top 50 • atualiza a cada 2 minutos'+(T==='gd'?'':' • clique no nome para ver o personagem')+'</p>';
  b.innerHTML=h;b.scrollTop=st;}
 /* foto só das peças do boneco: alvo de render próprio, desenhado à mão logo depois de um quadro (não roda a lógica do jogo de novo) */
 async function rkShot(cam,ms,W_,H_){const rt=new BABYLON.RenderTargetTexture('rkrt',{width:W_,height:H_},scene,false,true);
@@ -8726,11 +8846,20 @@ var QDONE_OPEN=(()=>{try{return localStorage.getItem('qdoneOpen')==='1';}catch(e
 function renderDialog(){
  if(!dlg)return;const n=dlg.npc;
  if(dlg.tab==='guilda'&&document.activeElement&&/^gd/.test(document.activeElement.id||''))return;   // digitando o nome da guilda: não recria os campos
- let h=`<div class="dh"><b>${n.icon} ${n.name}</b><span class="muted">💰 ${S.gm?'∞':fmt(S.gold)}</span><button data-act="close">✕</button></div><div class="greet">${n.greet}</div><div class="tabs">`+n.tabs.map(t=>`<button class="tab ${t===dlg.tab?'on':''}" data-act="tab" data-id="${t}">${TABN[t]}</button>`).join('')+'</div><div class="dbody">';
+ let h=`<div class="dh"><b>${n.icon} ${n.name}</b><span class="muted">💰 ${S.gm?'∞':fmt(S.gold)}</span><button data-act="close">✕</button></div><div class="greet">${n.greet}${S.ms&&S.ms.to===n.id?'<div style="margin-top:6px"><button data-act="msd" class="dlvBtn">📨 Entregar carta</button></div>':''}</div><div class="tabs">`+n.tabs.map(t=>`<button class="tab ${t===dlg.tab?'on':''}" data-act="tab" data-id="${t}">${TABN[t]}</button>`).join('')+'</div><div class="dbody">';
  if(dlg.tab==='forja'){
   h+=RECIPES.filter(r=>(!r.cls||r.cls===S.cls)&&(r.at||'ferreiro')===n.id).map(r=>{const okM=Object.keys(r.ing).every(k=>have(k)>=r.ing[k]),okG=S.gold>=r.gold;
    const ing=Object.keys(r.ing).map(k=>`<span class="${have(k)>=r.ing[k]?'ok':'no'}">${MATS[k].i} ${MATS[k].n} ${have(k)}/${r.ing[k]}</span>`).join(' · ');
    return `<div class="row2"><div class="ri">${r.icon}</div><div class="rt"><b>${r.n}</b><small>${r.d}</small><div class="ing">${ing}</div></div><div class="rb"><div class="${okG?'ok':'no'}">💰 ${fmt(r.gold)}</div><button data-act="craft" data-id="${r.id}" ${okM&&okG?'':'disabled'}>Forjar</button></div></div>`;}).join('');
+ }else if(dlg.tab==='corrida'){const RR=RULES.SKY,on=!!SKYC.race,now=Date.now(),wk=RULES.weekKey(now);
+  h+=`<p class="muted">${RR.rings.length} anéis de vento ligam as ilhas. Passe <b>voando</b> por dentro deles, na ordem (o próximo brilha dourado e tem um feixe de luz). Limite de ${RR.lim/60000} min. O prêmio sai 1 vez por dia; o melhor tempo da semana entra no Ranking 🏆 (aba 🪽 Corrida).</p>`;
+  h+=`<div class="row2"><div class="ri">🏁</div><div class="rt"><b>Corrida dos Ventos</b><small>Recorde: <b>${S.rcb?skyFmt(S.rcb):'—'}</b>${S.rcw&&S.rcw.wk===wk?' • nesta semana: '+skyFmt(S.rcw.b):''}${S.rcd===RULES.dayKey(now)?' • prêmio de hoje já recebido':' • prêmio do dia disponível'}</small></div><div class="rb">${on?'<button data-act="rcx">Desistir</button>':S.wg?'<button data-act="rcs">Começar</button>':'<button disabled>Precisa de asas</button>'}</div></div>`;
+ }else if(dlg.tab==='ibau'){const left=((S.isc||{})[n.isl]||0)-Date.now();
+  h+=`<p class="muted">Há ${RULES.SKY.islets.length} ilhotas soltas no céu, longe das pontes — só se chega voando. Cada baú pode ser aberto por você 1 vez a cada 6 horas.</p>`;
+  h+=`<div class="row2"><div class="ri">🎁</div><div class="rt"><b>Baú das Nuvens</b><small>${left>0?'Vazio — volta a encher em '+skyDur(left):'Cheio! Ouro, 🪶 Penas Celestes, poções e às vezes uma peça do Vento.'}</small></div><div class="rb"><button data-act="ibau"${left>0?' disabled':''}>Abrir</button></div></div>`;
+ }else if(dlg.tab==='carta'){const now=Date.now(),ms=S.ms,done=S.msd===RULES.dayKey(now),tn=ms&&skyNpc(ms.to);
+  h+=`<p class="muted">1 vez por dia: leve ${RULES.SKY.msgN} cartas, uma de cada vez, para moradores das ilhas. Cada carta tem prazo — voando dá tempo. Para entregar, fale com a pessoa e clique em <b>📨 Entregar carta</b>.</p>`;
+  h+=`<div class="row2"><div class="ri">📨</div><div class="rt"><b>Mensageiro Alado</b><small>${done?'Cartas de hoje entregues. Volte amanhã!':ms?(ms.until>now?`Carta ${(ms.st||0)+1}/${RULES.SKY.msgN} para <b>${tn?tn.name:'?'}</b> • ${Math.ceil((ms.until-now)/1000)} s`:'Prazo esgotado — pegue as cartas de novo.'):'Prêmio: ouro, XP, 🪶 Penas, 💠 Cristal do Vento e talvez uma peça do Vento.'}</small></div><div class="rb">${done?'<button disabled>Feito</button>':ms&&ms.until>now?'<button disabled>Em entrega</button>':S.wg?'<button data-act="msg">Pegar cartas</button>':'<button disabled>Precisa de asas</button>'}</div></div>`;
  }else if(dlg.tab==='aprimorar'){
   const list=[];for(const s in S.eq)if(S.eq[s]&&s!=='cape')list.push({ref:'eq:'+s,it:S.eq[s],tip:`data-eq="${s}"`,eq:true});S.inv.forEach((it,i)=>{if(it&&it.k==='eq'&&it.slot!=='cape')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});
   h+='<p class="muted">Chance de sucesso cai a cada nível. Falhar a partir de +5 reduz o item em 1 nível. Máximo +10.</p>';
@@ -8847,6 +8976,7 @@ $('dialog').addEventListener('click',e=>{
  if(a==='sgdep'||a==='sgwd'){const n=Math.floor(+($('sgIn')||{}).value||0);if(!(n>0)){toast('Informe uma quantia de ouro.');return;}SG.inp=String(n);NET.room&&NET.room.send('sgold',{op:a==='sgdep'?'dep':'wd',n});return;}   /* v4.0.0 */
  if(a==='sgmax'){const el=$('sgIn');if(el){el.value=String(Math.floor(S.gold||0));SG.inp=el.value;}return;}
  if(a==='sttab'){STTAB=+id;return renderDialog();}if(a==='itab'){INVTAB=+id;renderInv();return renderDialog();}
+ if(a==='rcs'||a==='rcx'||a==='ibau'||a==='msg'||a==='msd'){ACT({t:a,npc});return;}   /* v4.9: céu */
  if(a==='craft'){ACT({t:'craft',npc,id});return;}
  if(a==='evclaim'){ACT({t:'evclaim',npc,lv:+id});return;}
  if(a==='up'){ACT({t:'up',npc,ref:id});return;}
@@ -8884,9 +9014,9 @@ $('dialog').addEventListener('click',e=>{
 let SBSIG='',SBEL=[],POTEL=[];
 function buildSkillbar(){
  const C=CLASSES[S.cls];if(!S.bar)S.bar=RULES.defBar();
- const slot=n=>{const si=S.bar[n],s=si>=100?dzSk(si):si>=0?C.skills[si]:null;return `<div class="sk${n>=8?' sk2':''}${s?'':' empty'}" data-slot="${n}"${s?` title="${s.n} — ${s.d}"`:''}><span class="key">${n>=8?'⇧'+(n-7):n+1}</span>${s?s.i:''}<div class="cdm"></div><span class="cdt"></span><span class="rk"></span></div>`;};
+ const slot=n=>{const si=S.bar[n],s=si>=100?dzSk(si):si>=0?C.skills[si]:null;return `<div class="sk${n>=8?' sk2':''}${s?'':' empty'}" data-slot="${n}"${s?` title="${s.n} — ${s.d}"`:''}><span class="key">${n>=8?'⇧'+kbL('sk'+(n-7)):kbL('sk'+(n+1))}</span>${s?s.i:''}<div class="cdm"></div><span class="cdt"></span><span class="rk"></span></div>`;};
  const r=(a,b)=>Array.from({length:b-a},(_,j)=>slot(a+j)).join('');
- $('skillbar').innerHTML=`<div class="sbrow${S.bar.slice(8).some(v=>v>=0)?'':' hide'}" id="sbr2">${r(8,16)}</div><div class="sbrow">${r(0,8)}`+['hp','mp'].map((k,i)=>`<div class="sk pot" data-pot="${k}" title="${POTS[k].n}"><span class="key">${i?0:9}</span>${qi(QP[k])}<span class="cnt"></span></div>`).join('')+'<div class="sk mtb" id="mtBtn" title="Montaria (V)"><span class="key">V</span><i>🐎</i></div></div>';setTimeout(()=>{try{mtBtnSync();}catch(e){}},0);
+ $('skillbar').innerHTML=`<div class="sbrow${S.bar.slice(8).some(v=>v>=0)?'':' hide'}" id="sbr2">${r(8,16)}</div><div class="sbrow">${r(0,8)}`+['hp','mp'].map((k,i)=>`<div class="sk pot" data-pot="${k}" title="${POTS[k].n}"><span class="key">${kbL(i?'mp':'hp')}</span>${qi(QP[k])}<span class="cnt"></span></div>`).join('')+'<div class="sk mtb" id="mtBtn" title="Montaria"><span class="key">'+kbL('mount')+'</span><i>🐎</i></div></div>';setTimeout(()=>{try{mtBtnSync();}catch(e){}},0);
  SBSIG=S.bar.join();SBEL=[...$('skillbar').querySelectorAll('[data-slot]')];POTEL=[...$('skillbar').querySelectorAll('.pot')];
 }
 $('skillbar').addEventListener('pointerdown',e=>{if(e.target.closest('#mtBtn')){e.stopPropagation();mountBtn();return;}const s=e.target.closest('[data-slot]');if(s){e.stopPropagation();const si=S.bar[+s.dataset.slot];if(si>=100){const d=DANCAS[si-100];if(d)doEmote(d[0]);}else if(si>=0){autoArm(+s.dataset.slot);castSkill(si);}return;}const p=e.target.closest('[data-pot]');if(p){e.stopPropagation();usePot(p.dataset.pot);}});
@@ -9712,7 +9842,7 @@ async function netJoin(){
   room.onMessage('xp',m=>{if(S&&m&&typeof m.xp==='number'){S.xp=m.xp;}});
   room.onMessage('txp',m=>{if(S&&m&&typeof m.v==='number'){S.txp=m.v;txHud();}});   // v2.5.2: XP técnica   // XP por golpe (leve, sem reenviar o personagem)
   room.onMessage('ahr',m=>ahReply(m));
-  room.onMessage('wbs',m=>wbStatus(m));room.onMessage('wbmsg',m=>wbMsg(m));room.onMessage('wbr',m=>wbRank(m));room.onMessage('wbend',m=>wbEnd(m));room.onMessage('wbmy',m=>wbMy(m));
+  room.onMessage('wbs',m=>wbStatus(m));room.onMessage('wbmsg',m=>wbMsg(m));room.onMessage('wbr',m=>wbRank(m));room.onMessage('wbend',m=>wbEnd(m));room.onMessage('wbmy',m=>wbMy(m));room.onMessage('wbfb',m=>skyFb(m));
   room.onMessage('mailr',m=>mailReply(m));room.onMessage('cal',m=>calMsg(m));room.onMessage('insp',m=>inspShow(m));room.onMessage('emo',m=>{if(!m||!m.from)return;for(const o of NET.others.values())if(o.name===m.from){o._emo={k:m.k,t:performance.now()};break;}});room.onMessage('mailn',m=>{MAIL.n=m.n|0;mailBadge();if(MAIL.open)NET.room.send('mail',{op:'list'});});
   room.onMessage('trr',m=>trReply(m));room.onMessage('gs',m=>guStatus(m));room.onMessage('gr',m=>guReply(m));room.onMessage('ginv',m=>guInvite(m));room.onMessage('gu',()=>{if(GU.open&&NET.room)guSend({op:'info',nc:GU.tab==='bau'?0:1});});
   setTimeout(()=>{if(NET.room===room)room.send('mail',{op:'list'});},1500);

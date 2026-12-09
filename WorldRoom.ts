@@ -887,6 +887,7 @@ export class WorldRoom extends Room<WorldState> {
         client.send("correct", { x, z });
       } else s.budget -= d;
       p.x = x; p.z = z;
+      if ((s.c as any).rc) { const rr = R.raceStep(s.c, x, z, !!(s as any).fly && !p.dead, Date.now()); if (rr) { for (const sp of rr.spawn) this.addDrop(s, sp.item, p.x, p.z, sp.life); p.level = s.c.level; this.touch(s); this.sync(s); this.res(s, rr.out); } }   // v4.9: corrida aérea (anéis)
     });
 
     // Ações de economia/inventário: o servidor valida tudo e devolve o resultado (nunca confia no cliente).
@@ -903,7 +904,7 @@ export class WorldRoom extends Room<WorldState> {
       this.sync(s); this.res(s, r.out, r.ok);
     });
     this.onMessage("rank", async (client, m) => {          // v3.9.0: ranking (nível, poder de ataque, guildas)
-      const s = this.S(client); if (!s || !m || !this.okRate(s, 2)) return; const tab = ["lv", "pw", "gd"].includes(m.tab) ? m.tab : "lv";
+      const s = this.S(client); if (!s || !m || !this.okRate(s, 2)) return; const tab = ["lv", "pw", "gd", "ar"].includes(m.tab) ? m.tab : "lv";
       try { client.send("rank", { tab, rows: await rankOf(tab), t: Date.now() }); } catch (e) { console.error("rank", e); client.send("rank", { tab, rows: [], err: 1 }); }
     });
     this.onMessage("ah", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) auctionMsg(this, s, m); });
