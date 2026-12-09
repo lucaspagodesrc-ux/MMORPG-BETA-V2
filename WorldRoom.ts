@@ -1211,6 +1211,7 @@ export class WorldRoom extends Room<WorldState> {
     if (!c.name) throw new ServerError(403, "Escolha um nome para este personagem antes de entrar.");
     if (!R.lkOk(c.lk)) throw new ServerError(403, "Personalize o visual deste personagem antes de entrar.");   // v1.95
     if (!c.gm && R.lkGMHair(c.lk)) c.lk = R.lkNoGM(c.lk);   // v4.6.0: cabelo em teste só no GM
+    { const o = R.lkParse(c.lk); if (o && ((R.LOOK.x.off || {}).h || []).includes(o.h)) c.lk = R.lkFix(c.lk, !!c.fem) || c.lk; }   // v4.6.2: cabelo tirado (arquivo apagado) vira o cabelo 2
     const stash = await loadStash(acc.id);
     const xb = await bagExp(acc.id); c.xbag = xb; if (await bagApply(acc.id, xb, c.inv, stash, c.name)) { await saveChar(acc.id, c); await saveStash(acc.id, stash); }   // v3.6.8: abas temporárias
     return { acc, c, stash };

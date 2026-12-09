@@ -97,12 +97,15 @@ def scalp_cap(o, V, F, off):
     bm.to_mesh(me); bm.free(); me.update()
     print('   touca: vértices novos', len(CV), 'faixa', CV.min(0).round(2), CV.max(0).round(2), 'base', base, 'total', len(me.vertices))
     return len(keep)
-def face_clean(V, F):
+def face_clean(V, F, nape=False):
     """v4.6.1: pedaços soltos pequenos na frente do rosto (abaixo da linha do cabelo) saem"""
     roots = loose_parts(V, F); ids, cnt = np.unique(roots, return_counts=True); bad = set()
     for r, c in zip(ids, cnt):
         P = V[roots == r]; m = P.mean(0)
         if m[1] < -.12 and m[2] < 1.99 and abs(m[0]) < .26 and P[:, 2].max() < 2.03: bad.add(r)
+        if c <= 6 and m[1] < -.10 and P[:, 2].max() < 2.12: bad.add(r)   # v4.6.2: pontinhos na testa
+        if c <= 6 and P[:, 2].max() < 1.80: bad.add(r)                   # v4.6.2: pontinhos soltos embaixo
+        if nape and P[:, 2].min() < 1.70 and m[1] > .10 and abs(m[0]) < .2: bad.add(r)   # v4.6.2: placa na nuca
     keep = ~np.isin(roots, list(bad)); mp = -np.ones(len(V), int); mp[keep] = np.arange(keep.sum())
     return V[keep], [[mp[i] for i in f] for f in F if all(keep[i] for i in f)], len(bad)
 def decimate(o, maxv):
@@ -189,7 +192,7 @@ for it in ITEMS:
         bm = bmesh.new(); bm.from_mesh(o.data); big = [f for f in bm.faces if f.calc_area() > it['maxarea']]
         print('  placas grandes tiradas', len(big)); bmesh.ops.delete(bm, geom=big, context='FACES_ONLY'); bm.to_mesh(o.data); bm.free(); o.data.update()
     Vm = np.array([tuple(v.co) for v in o.data.vertices]); Fm = [list(p.vertices) for p in o.data.polygons]
-    if it.get('fclean'): Vm, Fm, nb = face_clean(Vm, Fm); print('  pedaços no rosto tirados', nb)
+    if it.get('fclean'): Vm, Fm, nb = face_clean(Vm, Fm, it.get('nape')); print('  pedaços no rosto tirados', nb)
     om = mkobj('m', Vm, Fm); pm = push_out(om, BM, it.get('margin', .012))
     CAPALL = bool(it.get('capall'))
     if it.get('scalp'): print('  touca m', scalp_cap(om, H['Vm'], H['Fm'], it['scalp']))
