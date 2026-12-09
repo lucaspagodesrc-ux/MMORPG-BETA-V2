@@ -2855,7 +2855,7 @@ const PX=(()=>{
 let SHD=null;
 function shadowDisc(parent,radius){
  if(!SHD){SHD=B.CreateDisc('shsrc',{radius:1,tessellation:20},scene);SHD.material=M.shadow;SHD.isPickable=false;SHD.isVisible=false;}
- const i=SHD.createInstance('sh');i.parent=parent;i.rotation.x=Math.PI/2;i.position.y=.04;i.scaling.set(radius,radius,radius);i.isPickable=false;return i;
+ const i=SHD.createInstance('sh');i.parent=parent;i.rotation.x=Math.PI/2;i.position.y=.04;i.scaling.set(radius,radius,radius);i.isPickable=false;if(!parent._shd)parent._shd=i;return i;
 }
 /* ---- níveis de detalhe: 0 = boneco completo (perto) | 1 = proxy (longe, na tela) | 2 = desligado (fora da tela) ---- */
 const LOD={list:[],t:0,back:0};
@@ -6822,7 +6822,10 @@ function rollRemote(o,dur){
 
 
 /* =================== GUERREIRO: Metamorfose (bárbaro) =================== */
-function animEnt(o,px,pz,now,sa,melee){if(o.fly){const q=o._fq||(o._fq={x:px,z:pz,lx:px,lz:pz,t:0}),mv=Math.hypot(px-q.lx,pz-q.lz)>.01;q.lx=px;q.lz=pz;q.t+=((mv?.62:.12)-q.t)*.12;o.root.rotation.x=q.t;o._ftl=1;animLimbs(o,q.x,q.z,now,sa,melee);return;}   /* v4.8.3: voando — pernas paradas e corpo projetado para a frente */
+/* v4.8.4: no voo e no pulo a sombra fica no chão (compensa a altura e a inclinação do corpo) */
+function shGround(o,on){const sh=o.root&&o.root._shd;if(!sh)return;if(on){const h=Math.max(0,o.root.position.y-.04),t=o.root.rotation.x||0;sh.position.set(0,-h*Math.cos(t),h*Math.sin(t));sh.rotation.x=Math.PI/2-t;const k=Math.max(.55,1-h*.08);sh.scaling.x=sh.scaling.z=sh.scaling.y=(sh._r0||(sh._r0=sh.scaling.x))*k;o._shg=1;}
+ else if(o._shg){o._shg=0;sh.position.set(0,.04,0);sh.rotation.x=Math.PI/2;if(sh._r0)sh.scaling.setAll(sh._r0);}}
+function animEnt(o,px,pz,now,sa,melee){shGround(o,!!o.fly||(o===P&&!P.mnt&&P.jumpAt&&now-P.jumpAt<650));if(o.fly){const q=o._fq||(o._fq={x:px,z:pz,lx:px,lz:pz,t:0}),mv=Math.hypot(px-q.lx,pz-q.lz)>.01;q.lx=px;q.lz=pz;q.t+=((mv?.62:.12)-q.t)*.12;o.root.rotation.x=q.t;o._ftl=1;animLimbs(o,q.x,q.z,now,sa,melee);return;}   /* v4.8.3: voando — pernas paradas e corpo projetado para a frente */
  if(o._ftl){o._ftl=0;o._fq=null;o.root.rotation.x=0;}animLimbs(o,px,pz,now,sa,melee);}       /* escudo: no meio das costas */
 
 function swordFire(o,on){
