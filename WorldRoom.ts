@@ -958,7 +958,7 @@ export class WorldRoom extends Room<WorldState> {
       const now = Date.now();
       if (now - s.lastRecall < 10_000) return;
       s.lastRecall = now;
-      const t = TOWNS.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a));
+      const t = R.townFor(p.x, p.z);   // v4.8: cidade do próprio mapa
       p.x = t.x; p.z = t.z; s.budget = BURST; s.t = now;
     });
 
@@ -984,7 +984,7 @@ export class WorldRoom extends Room<WorldState> {
       if (s.pv && s.pv.mode === "war") { if (s.pv.rs) return; s.lastRevive = now; this.pvp.warRevive(s); return; }   // v1.91: renasce na base da nação
       s.lastRevive = now; p.dead = false;
       if (p.inst) { const I = this.dg.insts.get(p.inst); if (I) { const st = this.dg.startOf(I.def); p.x = st.x; p.z = st.z; s.budget = BURST; s.t = now; return; } }
-      const t = TOWNS.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a));
+      const t = R.townFor(p.x, p.z);   // v4.8: cidade do próprio mapa
       p.x = t.x; p.z = t.z; s.budget = BURST; s.t = now;
     });
 
@@ -1229,7 +1229,7 @@ export class WorldRoom extends Room<WorldState> {
       const old = pos.x < -750 ? -900 : pos.x < -450 ? -600 : pos.x < -150 ? -300 : pos.x > 150 ? 300 : 0, C = W.cityOf(old); pos.x = C.sp[0]; pos.z = C.sp[1]; }
     c.wv = 3;
     p.x = clampX(pos.x, pos.x); p.z = clampZ(pos.z, pos.x > 450 ? 1 : 0);
-    if (p.x <= 450 && !R.walkAt(p.x, p.z)) { const t = TOWNS.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a)); p.x = t.x; p.z = t.z; }
+    if (p.x <= 450 && !R.walkAt(p.x, p.z)) { const t = R.townFor(p.x, p.z); /* v4.8: cidade do próprio mapa */ p.x = t.x; p.z = t.z; }
     this.state.players.set(client.sessionId, p);
     const now = Date.now();
     const s: Sess = { client, acc: a.acc, charId: c.id, c, stash: a.stash, t: now, budget: BURST, lastChat: 0, lastRecall: 0, lastPortal: 0, lastRevive: 0,

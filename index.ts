@@ -21,6 +21,7 @@ async function main() {
   import("./mail").then((m) => m.gmAstralGift());   // v1.93: presente único da conta GM
   import("./mail").then((m) => m.gmWingGift());   // v3.4: as 3 asas para cada personagem GM
   import("./mail").then((m) => m.gmShadowGift());   // v3.5: conjunto Sombrio nas 3 cores para cada personagem GM
+  import("./mail").then((m) => m.gmWindGift());   // v4.8: conjunto do Vento (Arquipélago Celeste) para cada personagem GM
 
   const app = express();
   app.set("trust proxy", 1);
