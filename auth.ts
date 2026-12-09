@@ -185,6 +185,7 @@ authRouter.post("/chars", authed, async (req, res) => {
   if (R.CLS_OFF && R.CLS_OFF[cls]) return res.status(400).json({ error: "Essa classe está indisponível no momento." });   // v2.3.9: Tanque fora por enquanto
   if (nameErr(nm)) return res.status(400).json({ error: nameErr(nm) });
   if (!R.lkOk(lk)) return res.status(400).json({ error: "Escolha o visual do personagem (olhos, cabelo, rosto e pele)." });   // v1.95
+  if (R.lkGMHair(lk)) return res.status(400).json({ error: "Esse cabelo ainda está em teste (só GM)." });   // v4.6.0
   if (await nameTaken(nm)) return res.status(409).json({ error: NAME_USED });
   const n = await pool.query("select count(*)::int as n from characters where account_id=$1", [u.id]);
   if (n.rows[0].n >= 6 && u.username.toLowerCase() !== GM_USER) return res.status(400).json({ error: "Limite de 6 personagens." });
@@ -219,6 +220,7 @@ authRouter.post("/chars/:id/look", authed, async (req, res) => {
   const c = R.migrate(cur.rows[0].data || {});
   // v2.1.9: o visual é definitivo depois de escolhido (só volta a ser editável quando R.LOOK_VER sobe numa atualização)
   if (!R.lkCanEdit(c)) return res.status(403).json({ error: "O visual deste personagem já foi definido e não pode mais ser alterado." });
+  if (R.lkGMHair(lk) && !c.gm) return res.status(403).json({ error: "Esse cabelo ainda está em teste (só GM)." });   // v4.6.0
   c.lk = R.lkFix(lk, c.fem); c.lkv = R.LOOK_VER; await saveChar(u.id, c);
   res.json({ char: c });
 });

@@ -1210,6 +1210,7 @@ export class WorldRoom extends Room<WorldState> {
     if (!c) throw new ServerError(404, "Personagem não encontrado.");
     if (!c.name) throw new ServerError(403, "Escolha um nome para este personagem antes de entrar.");
     if (!R.lkOk(c.lk)) throw new ServerError(403, "Personalize o visual deste personagem antes de entrar.");   // v1.95
+    if (!c.gm && R.lkGMHair(c.lk)) c.lk = R.lkNoGM(c.lk);   // v4.6.0: cabelo em teste só no GM
     const stash = await loadStash(acc.id);
     const xb = await bagExp(acc.id); c.xbag = xb; if (await bagApply(acc.id, xb, c.inv, stash, c.name)) { await saveChar(acc.id, c); await saveStash(acc.id, stash); }   // v3.6.8: abas temporárias
     return { acc, c, stash };

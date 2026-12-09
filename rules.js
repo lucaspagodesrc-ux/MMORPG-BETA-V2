@@ -2352,13 +2352,19 @@ const LK_DEF = 'n00002110';
    (cabelos2_m/f.glb, barbas2_m.glb). Índices novos continuam depois dos antigos: olho/sobrancelha 9+, boca 6+, cabelo 24+, barba 8+.
    Código longo: 'x' + olho(2) + sobrancelha(2) + boca(2) + cabelo(2) + cor(1) + pele(1) + barba(2). */
 LOOK.x = { eyesM: 35, eyesF: 20, mouthsM: 23, mouthsF: 8,
-  hairs: [],   // v3.6.1: os cabelos novos foram tirados (avaliação do dono)
+  /* v4.6.0: cabelos novos EM TESTE (só GM): 24 em diante, arquivos cab3_m_N.glb / cab3_f_N.glb (um por cabelo) */
+  hairs: ["Franja + rabo (anime)", "Cacheado volumoso", "Curto bagunçado", "Curto ondulado", "Topete curto", "Repicado lateral", "Raspado nas laterais", "Despenteado", "Longo com rabo", "Repartido médio", "Tigela", "Penteado para trás", "Ondulado com volume", "Franja cheia", "Espetado bagunçado", "Coque com cabelo longo", "Anime topete", "Anime folhas", "Anime rabo alto", "Anime chanel", "Anime repicado", "Anime espetado", "Anime coque", "Anime cuia", "Anime meio preso", "Longo para trás", "Feminino 1", "Feminino 2", "Feminino 3", "Feminino 4", "Feminino 5", "Feminino 6", "Feminino 7", "Anime volumoso", "Juba selvagem", "Chanel liso", "Longo liso", "Oriental", "Mechas 1", "Mechas 2", "Mechas 3", "Mechas 4", "Mechas 5", "Mechas 6", "Mechas 7", "Mechas 8", "Mechas 9", "Mechas 10", "Mechas 11", "Mechas 12"],
+  hairGM: true,
   beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada'],   // v3.6.1: barbas 9 a 13 tiradas
   off: { e: [9 + 22], b: [9 + 27, 9 + 29] } };   // v3.6.1: tirados da escolha — olho novo 23, sobrancelhas novas 28 e 30
 const LKX = { e: 9, b: 9, m: 6, h: 24, bd: 8 };   // onde começam os itens novos
 const lkMax = () => ({ e: LKX.e + LOOK.x.eyesM - 1, b: LKX.b + LOOK.x.eyesM - 1, m: LKX.m + LOOK.x.mouthsM - 1, h: LKX.h + LOOK.x.hairs.length - 1, bd: LKX.bd + LOOK.x.beards.length - 1 });
 /** visual usa algum item novo (código longo 'x') */
 const lkNew = o => !!o && (o.e >= LKX.e || o.b >= LKX.b || o.m >= LKX.m || o.h >= LKX.h || o.bd >= LKX.bd);
+/** v4.6.0: cabelo em teste (só personagem GM) */
+const lkGMHair = s => { const o = lkParse(s); return !!(o && LOOK.x.hairGM && o.h >= LKX.h); };
+/** tira o cabelo em teste de quem não é GM (volta para o cabelo 1) */
+const lkNoGM = s => { const o = lkParse(s); if (!o || !(LOOK.x.hairGM && o.h >= LKX.h)) return s; o.h = 1; return lkStr(o); };
 /* v2.1.9: o visual escolhido na criação é definitivo. Para liberar UMA nova edição para todos (ex.: atualização com cabelos/rostos novos),
    aumente LOOK_VER (0 -> 1 -> 2...): quem personalizou numa versão menor pode editar mais uma vez. */
 const LOOK_VER = 2;   // v2.2: cabelos novos -> todos podem editar o visual 1 vez • v3.6.1: olhos, bocas e barbas novos -> mais uma edição para todos
@@ -3357,7 +3363,7 @@ const DG_ID0 = 1000000;
 for (const n of NPCS) if (n.tabs.includes('aprimorar') && !n.tabs.includes('tintas')) n.tabs.push('tintas');   // v3.5: Tintas do conjunto Sombrio
 Object.assign(R, { DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
 Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
-Object.assign(R, { LKX, lkNew, lkMax });
+Object.assign(R, { LKX, lkNew, lkMax, lkGMHair, lkNoGM });
 /** v3.9.9: debuffs que aparecem em cima da cabeça, no alvo e na barra lateral (bit = campo db de monstros e jogadores) */
 const DEBUFFS = [
   { b: 1, k: 'stun', i: '😵', n: 'Atordoado', d: 'Não pode se mover nem atacar.' },

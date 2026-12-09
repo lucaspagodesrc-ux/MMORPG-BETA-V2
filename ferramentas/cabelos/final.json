@@ -1,0 +1,504 @@
+[
+{
+"file": "cabeca_com_cabelo.blend",
+"hair": "^Hair24$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Franja + rabo (anime)",
+"id": 24
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair25$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Cacheado volumoso",
+"id": 25
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair26$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Curto bagunçado",
+"id": 26
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair27$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Curto ondulado",
+"id": 27
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair28$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Topete curto",
+"id": 28
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair29$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Repicado lateral",
+"id": 29
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair30$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Raspado nas laterais",
+"id": 30
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair31$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Despenteado",
+"id": 31
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair32$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Longo com rabo",
+"id": 32
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair33$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Repartido médio",
+"id": 33
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair34$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Tigela",
+"id": 34
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair35$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Penteado para trás",
+"id": 35
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair36$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Ondulado com volume",
+"id": 36
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair37$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Franja cheia",
+"id": 37
+},
+{
+"file": "cabelos_encaixados.blend",
+"hair": "^Hair38$",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Espetado bagunçado",
+"id": 38
+},
+{
+"file": "cabeçacom cabelo.blend",
+"hair": "^tripo",
+"off": [
+0.35611105,
+-1.6332678,
+0.0
+],
+"name": "Coque com cabelo longo",
+"maxv": 16000,
+"id": 39
+},
+{
+"file": "anime_hair_1.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime topete",
+"id": 40
+},
+{
+"file": "anime_hair_12.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime folhas",
+"id": 41
+},
+{
+"file": "anime_hair_17.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime rabo alto",
+"id": 42,
+"hcut": 0.42,
+"s": 0.85
+},
+{
+"file": "anime_hair_18.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime chanel",
+"id": 43
+},
+{
+"file": "anime_hair_19.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime repicado",
+"id": 44
+},
+{
+"file": "anime_hair_2.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime espetado",
+"id": 45
+},
+{
+"file": "anime_hair_3.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime coque",
+"id": 46
+},
+{
+"file": "anime_hair_4.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime cuia",
+"id": 47
+},
+{
+"file": "anime_hair_6.glb",
+"skip": "Eyebrow|EyeLashes|EyeSocket|new_animetest",
+"head": "Front_parts14_78",
+"name": "Anime meio preso",
+"id": 48
+},
+{
+"file": "hair_style_of_manjiro__sano_aka_mikey.glb",
+"hair": "Object_(14|15|5)$",
+"head": "Object_9$",
+"name": "Longo para trás",
+"id": 49,
+"front": 1
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_8$",
+"name": "Feminino 2",
+"id": 50,
+"k": 0.8
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_4$",
+"name": "Feminino 3",
+"id": 51,
+"k": 0.8
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_10$",
+"name": "Feminino 4",
+"id": 52,
+"k": 0.8
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_12$",
+"name": "Feminino 5",
+"id": 53,
+"k": 0.8
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_(14|16)$",
+"name": "Feminino 6",
+"id": 54,
+"k": 0.8
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_18$",
+"name": "Feminino 7",
+"id": 55,
+"k": 0.8
+},
+{
+"file": "female_hairs.glb",
+"hair": "^Object_20$",
+"name": "Feminino 8",
+"id": 56,
+"k": 0.8
+},
+{
+"file": "highpoly_anime_style_hairs.glb",
+"name": "Anime volumoso",
+"maxv": 14000,
+"id": 57,
+"k": 0.72
+},
+{
+"file": "hair.glb",
+"name": "Juba selvagem",
+"maxv": 14000,
+"id": 58,
+"k": 0.64
+},
+{
+"file": "ported_hair.glb",
+"hair": "Model_mesh",
+"head": "^Sphere",
+"name": "Chanel liso",
+"id": 59,
+"s": 0.85
+},
+{
+"file": "ported_hair (1).glb",
+"hair": "Model_mesh",
+"head": "^Sphere",
+"name": "Longo liso",
+"id": 60
+},
+{
+"file": "hair_style_-_oriental_1.glb",
+"name": "Oriental",
+"id": 61,
+"k": 0.8
+},
+{
+"id": 62,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+0,
+0
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 1"
+},
+{
+"id": 63,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+30,
+0
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 2"
+},
+{
+"id": 64,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+60,
+0
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 3"
+},
+{
+"id": 65,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+90,
+0
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 4"
+},
+{
+"id": 66,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+120,
+0
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 5"
+},
+{
+"id": 67,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+150,
+0
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 6"
+},
+{
+"id": 68,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+0,
+48
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 7"
+},
+{
+"id": 69,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+30,
+48
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 8"
+},
+{
+"id": 70,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+60,
+48
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 9"
+},
+{
+"id": 71,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+90,
+48
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 10"
+},
+{
+"id": 72,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+120,
+48
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 11"
+},
+{
+"id": 73,
+"file": "male_fashion_hair_collection_08_lowpoly_haircard.glb",
+"grid": {
+"big": 5000,
+"hc": [
+150,
+48
+],
+"R": 17,
+"below": 30
+},
+"name": "Mechas 12"
+}
+]

@@ -5102,7 +5102,7 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',bm2:'barbas2_m.glb'},XC={},XFV='361';   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',bm2:'barbas2_m.glb'},XC={},XFV='460';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
@@ -5110,16 +5110,18 @@ const GLB=(()=>{
    e.ok=true;e.cb.splice(0).forEach(f=>{try{f();}catch(er){console.warn(er);}});}).catch(er=>console.warn('extra',k,er));
   return e;}
  const HMAT={};
+ /* v4.6.0: cabelos novos têm mechas finas de um lado só: material dos dois lados */
+ function hairMat2(hex){let m=HMAT['2'+hex];if(m)return m;m=HMAT['2'+hex]=hairMat(hex).clone('hair2'+hex);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
  function hairMat(hex){let m=HMAT[hex];if(m)return m;m=HMAT[hex]=new BABYLON.PBRMaterial('hair'+hex,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.55;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();return m;}
  /* prende uma cópia da peça no osso da cabeça: local = peça (modelo) × inverso(cabeça parada) */
  function attachX(L,ent,name){const c=ent.src.clone(name+'_'+L.top.uniqueId,null,true);c.makeGeometryUnique&&0;c.setEnabled(true);c.isPickable=false;c.alwaysSelectAsActiveMesh=true;
   const M=ent.w.multiply(BABYLON.Matrix.Invert(L.rest)),sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();M.decompose(sc,q,ps);
   c.parent=L.hd;c.scaling.copyFrom(sc);c.rotationQuaternion=q;c.position.copyFrom(ps);return c;}
- function setX(o,L,slot,file,name,on,hex){const cur=L[slot];
+ function setX(o,L,slot,file,name,on,hex,two){const cur=L[slot];const MT=()=>two?hairMat2(hex):hairMat(hex);
   if(!on){if(cur){cur.dispose();L[slot]=null;}return;}
-  if(cur&&cur._nm===name){cur.material=hairMat(hex);cur.setEnabled(true);return;}
+  if(cur&&cur._nm===name){cur.material=MT();cur.setEnabled(true);return;}
   if(cur){cur.dispose();L[slot]=null;}
-  const e=xload(file);const go=()=>{if(L.top.isDisposed()||!e.m[name]||!L.rest)return;if(L[slot]){L[slot].dispose();}const c=attachX(L,e.m[name],name);c._nm=name;c.material=hairMat(hex);L[slot]=c;};
+  const e=xload(file);const go=()=>{if(L.top.isDisposed()||!e.m[name]||!L.rest)return;if(L[slot]){L[slot].dispose();}const c=attachX(L,e.m[name],name);c._nm=name;c.material=MT();L[slot]=c;};
   if(e.ok)go();else e.cb.push(go);}
  function lookApply(o,ap){const L=o.glbLook,P_=o.glbParts||{};const hh=!!(ap&&ap.hh&&ap.hh.mo==='1');
   if(hh&&P_.Helm)for(const i in P_.Helm)P_.Helm[i].forEach(n=>n.setEnabled(false));
@@ -5128,7 +5130,8 @@ const GLB=(()=>{
   for(const n of[...L.head,...L.face,...L.skin])n.setEnabled(showHead);
   const hex=LO.hairCols[lk.hc][1];
   const KX=RULES.LKX,h2=lk.h>=KX.h,b2=lk.bd>=KX.bd;   /* v3.6: itens novos vêm dos arquivos *2 */
-  setX(o,L,'hairM',o.fem?'hf':'hm','Hair'+lk.h,hh&&lk.h>0&&!h2,hex);   /* cabelo só com o capacete/chapéu escondido */
+  const hk=h2?'h3'+(o.fem?'f':'m')+lk.h:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+lk.h+'.glb';
+  setX(o,L,'hairM',hk,'Hair'+lk.h,hh&&lk.h>0,hex,h2);   /* cabelo só com o capacete/chapéu escondido; v4.6.0: novos (24+) em arquivo próprio */
   const masked=!hh&&(o.cls==='assassino'||(o.cls==='arqueiro'&&setOf(ap&&ap.helmet)===3));
   setX(o,L,'beardM','bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),!o.fem&&showHead&&!masked&&lk.bd>0,hex);
   const sig=RULES.lkStr(lk)+(o.fem?'f':'m');if(L._sig===sig)return;L._sig=sig;
@@ -9364,12 +9367,14 @@ function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,
  const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}">${i+1}</button>`).join('');
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="${v.h===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
+ /* v4.6.0: cabelos em teste (só GM), numerados a partir de 24 */
+ const hx=X.hairs.map((x,i)=>`<button data-lk="h:${KX.h+i}" class="${v.h===KX.h+i?'on':''}" title="🧪 ${esc(x)} (em teste)" style="border-style:dashed">${KX.h+i}</button>`).join('');
  const beards=L.beards.map((x,i)=>`<button data-lk="bd:${i}" class="${v.bd===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
  return `<div id="lkBox"><div class="lkTop"><b style="color:#ffe28a">🎨 Visual do personagem</b><span><button data-lkrand="1" title="Sortear tudo">🎲 Sortear</button> <button data-pvz="1" title="Aproximar/afastar a câmera">${PV.face?'🧍 Corpo':'🔍 Rosto'}</button></span></div>
   <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}${gx('e',KX.e,fem?X.eyesF:X.eyesM)}</div>
   <div class="lkRow"><b>Sobrancelha</b>${num('b',nb)}${gx('b',KX.b,fem?X.eyesF:X.eyesM)}</div>
   <div class="lkRow"><b>Boca</b>${num('m',L.mouthsN)}${gx('m',KX.m,fem?X.mouthsF:X.mouthsM)}</div>
-  <div class="lkRow"><b>Cabelo</b>${hairs}${gx('h',KX.h,X.hairs.length,X.hairs)}<span class="muted" style="flex-basis:100%">${esc(L.hairs[v.h]||'')}</span></div>
+  <div class="lkRow"><b>Cabelo</b>${hairs}${X.hairGM&&!lkGM()?'':hx}<span class="muted" style="flex-basis:100%">${esc(v.h>=KX.h?'🧪 '+(X.hairs[v.h-KX.h]||''):(L.hairs[v.h]||''))}</span></div>
   <div class="lkRow"><b>Cor do cabelo</b>${sw('hc',L.hairCols)}</div>
   ${fem?'':`<div class="lkRow"><b>Barba</b>${beards}${gx('bd',KX.bd,X.beards.length,X.beards)}<span class="muted" style="flex-basis:100%">${esc(v.bd>=KX.bd?X.beards[v.bd-KX.bd]:L.beards[v.bd])}</span></div>`}
   <div class="lkRow"><b>Pele</b>${sw('s',L.skins)}</div>
