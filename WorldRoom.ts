@@ -453,7 +453,7 @@ export class WorldRoom extends Room<WorldState> {
     let k = 1 + this.partyBonus(s);
     if (o.aoe) k += 0.1;
     if (!o.basic && !o.dot && sim.inst) k += 0.2;
-    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (sim.lazy ? 0.35 : 1);   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
+    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1);   // v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
     (s as any).xpAcc = ((s as any).xpAcc || 0) + x;
     const now = Date.now(); if (now - ((s as any).xpAt || 0) >= 700) this.flushXp(s);
   }
@@ -490,7 +490,7 @@ export class WorldRoom extends Room<WorldState> {
       if (share < 0.1 && sid !== sim.lastHitBy) return;               // quem só encostou não ganha
       const c = s.c, out: any[] = [];
       this.flushXp(s);                                               // paga o XP de golpe que ainda estava acumulado
-      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1)));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
+      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1)));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
       c.kills = (c.kills || 0) + 1;
       out.push({ log: `<span style="color:#ffd27a">${T.n} Nv ${mlvl} derrotado! +${xp} XP</span>` });
       if (R.gainXp(c, xp)) { out.push({ lvl: c.level }); const p = this.state.players.get(sid); if (p) p.level = c.level; }

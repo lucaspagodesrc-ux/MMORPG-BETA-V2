@@ -6371,7 +6371,7 @@ function dgDiffOpen(d){
  const DD=RULES.DG_DIFF,tix=RULES.tixHave(S,d.id),pt=typeof PARTY!=='undefined'&&PARTY&&PARTY.members&&PARTY.members.length>1;
  let h=`<div class="ddH"><b>${d.icon} ${d.name}</b><button class="x" data-dd="x">✕</button></div><div class="muted ddS">🎟️ Ingressos: <b>${tix}</b> • 💰 ${fmt(S.gold)}</div>`;
  for(let lv=1;lv<=DD.max;lv++){const g=RULES.dgDiffGold(lv),c=Math.round(RULES.dgDiffChance(lv)*100),ok=tix>0&&(S.gm||S.gold>=g);
-  h+=`<button class="ddB${ok?'':' off'}" data-dd="${lv}" ${ok?'':'disabled'}><b>Nível ${lv}</b><span>${lv===1?'Ingresso':'Ingresso + '+fmt(g/1e6)+' mi 💰'}</span><small>${lv===1?'Monstros normais • drops normais':'Monstros: defesa e dano ×'+lv+' • raros/roxos/perfeitos: '+c+'%'}</small></button>`;}
+  h+=`<button class="ddB${ok?'':' off'}" data-dd="${lv}" ${ok?'':'disabled'}><b>Nível ${lv}</b><span>${lv===1?'Ingresso':'Ingresso + '+fmt(g/1e6)+' mi 💰'}</span><small>${lv===1?'Monstros normais • drops normais':'Monstros: defesa e dano ×'+lv+' • XP ×'+String(RULES.dgDiffXp(lv)).replace('.',',')+' • raros/roxos/perfeitos: '+c+'%'}</small></button>`;}
  if(pt)h+=`<p class="muted ddS">Em grupo, vale a dificuldade escolhida pelo líder: quem entra depois paga o extra dela.</p>`;
  if(!tix)h+=`<p class="muted ddS">Você precisa de um ingresso (Guardião dos calabouços ou drop).</p>`;
  const B=$('dgDiff');B.innerHTML=h;B.style.display='flex';
