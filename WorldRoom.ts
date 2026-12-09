@@ -116,6 +116,11 @@ export class WorldRoom extends Room<WorldState> {
     if (s.tokens < cost) return false; s.tokens -= cost; return true;
   }
   private isPaused(p: any) { const I = p && p.inst ? this.dg.insts.get(p.inst) : undefined; return !!(I && I.paused); }
+  /** v4.8.2: caiu no vazio do Arquipélago — morre (mesma perda de XP da morte normal) e renasce na ilha mais perto */
+  private fall(s: Sess, p: any) {
+    if (p.dead) return; (s as any).fly = false; p.fy = 0; p.dead = true; p.mt = ""; (s as any).dbu = null; p.db = 0;
+    s.client.send("fall", {}); const r = R.act(s, { t: "died" }, { now: Date.now() }); this.touch(s); this.sync(s); this.res(s, r.out);
+  }
   private sync(s: Sess) { if (s.c.gm) s.c.gold = R.GM_GOLD; const p = this.state.players.get(s.client.sessionId); if (p) { const ap = R.apOf(s.c); if (p.ap !== ap) p.ap = ap; const tt = s.c.title || ""; if (p.tt !== tt) p.tt = tt; const gb = (s.c.gmu || 0) > Date.now() ? 1 : 0; if (p.gb !== gb) p.gb = gb; const sp = s.c.spec || ""; if (p.sp !== sp) p.sp = sp; const pt = (Array.isArray(s.c.pets) ? s.c.pets : []).filter(Boolean).map((x: any) => x.id).join(","); if (p.pt !== pt) p.pt = pt; const nt = s.c.nat | 0; if (p.nt !== nt) p.nt = nt; } s.client.send("sync", { c: s.c, st: s.stash }); }
   private res(s: Sess, out: any[], ok = true) { gpFromOut(s, out); s.client.send("res", { ok, out }); }
   private addDrop(s: Sess, item: any, x: number, z: number, life: number) {
@@ -867,7 +872,10 @@ export class WorldRoom extends Room<WorldState> {
         if (I && I.def.rooms) { const q = this.dg.clampMove(I, p.x, p.z, x, z); if (Math.hypot(q.x - x, q.z - z) > 1.2) client.send("correct", { x: q.x, z: q.z }); x = q.x; z = q.z; }   // paredes e portões das salas
         else if (I) z = Math.min(z, this.dg.maxZ(I) - 0.5);                                                                                                                    // portões da cripta
       }
-      if (!p.inst && p.x <= 450 && x <= 450 && !R.walkAt(x, z) && R.walkAt(p.x, p.z)) { x = p.x; z = p.z; client.send("correct", { x, z }); }   // v3.0.0: rio, mar, montanha, muro
+      const fl = !!(s as any).fly && !p.inst && R.regAt(x, z) === R.FLY.reg;   // v4.8.2: voando sobre o vazio do Arquipélago
+      if ((s as any).fly && !fl) { (s as any).fly = false; p.fy = 0; }
+      if (!p.inst && !fl && p.x <= 450 && R.regAt(p.x, p.z) === R.FLY.reg && !R.walkAt(p.x, p.z) && !p.dead) { this.fall(s, p); return; }   // parou de voar em cima do vazio: cai
+      if (!fl && !p.inst && p.x <= 450 && x <= 450 && !R.walkAt(x, z) && R.walkAt(p.x, p.z)) { x = p.x; z = p.z; client.send("correct", { x, z }); }   // v3.0.0: rio, mar, montanha, muro
       if (p.x > 1650) { const A = R.ARENA, ax = x - A.x, az = z - A.z, ad = Math.hypot(ax, az), lim = A.r - 0.8; if (ad > lim) { x = A.x + (ax / ad) * lim; z = A.z + (az / ad) * lim; client.send("correct", { x, z }); } }   // Arena PK: arena redonda
       if (p.x > 1650 && R.arenaWallAt(x, z, 0.3)) { const q = R.arenaPush(x, z, 0.45); x = q.x; z = q.z; client.send("correct", { x, z }); }   // v3.2.0: muros da arena
       const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
@@ -911,6 +919,7 @@ export class WorldRoom extends Room<WorldState> {
     // v2.2.9: montar / desmontar (só a montaria equipada; morto não monta)
     this.onMessage("mnt", (client, m) => {
       const s = this.S(client), p = this.state.players.get(client.sessionId); if (!s || !p || !this.okRate(s, 1)) return;
+      if ((s as any).fly && m && m.on) return;   // v4.8.2: voando não monta
       const id = m && m.on && !p.dead && s.c.mtq && R.MTS[s.c.mtq.id] ? String(s.c.mtq.id) : ""; if (p.mt !== id) p.mt = id;
     });
     this.onMessage("cast", (client, m) => { const s = this.S(client); if (!s || !this.okRate(s, 0.5)) return;
@@ -942,7 +951,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("died", (client) => {
       const s = this.S(client), p = this.state.players.get(client.sessionId);
       if (!s || !p || p.dead) return;
-      p.dead = true; p.mt = ""; (s as any).dbu = null; p.db = 0;   // v3.9.9: morto não tem debuff
+      p.dead = true; p.mt = ""; (s as any).dbu = null; p.db = 0; (s as any).fly = false; p.fy = 0;   // v3.9.9: morto não tem debuff
       if (s.pv && s.pv.mode && this.pvp.onDied(s)) return;          // PvP: sem penalidade de morte (na Cidade das Máquinas só se um inimigo te derrubou)
       const r = R.act(s, { t: "died" }, { now: Date.now() });
       this.touch(s); this.sync(s); this.res(s, r.out);
@@ -976,6 +985,14 @@ export class WorldRoom extends Room<WorldState> {
       p.x = to.x; p.z = to.z; s.budget = BURST; s.t = s.tpAt = now;
     });
 
+    /* v4.8.2: VOO — duplo toque no espaço e segura (cliente). Só com asas equipadas, a pé, fora de calabouço e no Arquipélago Celeste. */
+    this.onMessage("fly", (client, m) => {
+      const s = this.S(client), p = this.state.players.get(client.sessionId); if (!s || !p || !this.okRate(s, 1)) return;
+      if (m && m.on) { if (p.dead || p.inst || p.mt || !(s.c as any).wg || R.regAt(p.x, p.z) !== R.FLY.reg) { client.send("fly", { on: 0 }); return; } (s as any).fly = true; p.fy = 1; return; }
+      (s as any).fly = false; p.fy = 0;
+      if (!p.dead && !p.inst && R.regAt(p.x, p.z) === R.FLY.reg && !R.walkAt(p.x, p.z)) this.fall(s, p);
+    });
+
     this.onMessage("revive", (client) => {
       const p = this.state.players.get(client.sessionId), s = this.S(client);
       if (!p || !s || (s.pv && s.pv.mode === "arena")) return;            // na Arena o servidor reaparece o jogador sozinho
@@ -984,7 +1001,7 @@ export class WorldRoom extends Room<WorldState> {
       if (s.pv && s.pv.mode === "war") { if (s.pv.rs) return; s.lastRevive = now; this.pvp.warRevive(s); return; }   // v1.91: renasce na base da nação
       s.lastRevive = now; p.dead = false;
       if (p.inst) { const I = this.dg.insts.get(p.inst); if (I) { const st = this.dg.startOf(I.def); p.x = st.x; p.z = st.z; s.budget = BURST; s.t = now; return; } }
-      const t = R.townFor(p.x, p.z);   // v4.8: cidade do próprio mapa
+      const t = (R.regAt(p.x, p.z) === R.FLY.reg && !R.walkAt(p.x, p.z) && R.nearWalk(p.x, p.z)) || R.townFor(p.x, p.z);   // v4.8.2: caiu do Arquipélago = ilha mais perto • v4.8: cidade do próprio mapa
       p.x = t.x; p.z = t.z; s.budget = BURST; s.t = now;
     });
 

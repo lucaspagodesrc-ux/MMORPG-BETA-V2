@@ -1230,6 +1230,12 @@ const WORLD = (() => {
 })();
 R.WORLD = WORLD; R.regAt = WORLD.regAt; R.walkAt = WORLD.walk; R.cityAt = WORLD.cityAt;
 /** v4.8: cidade segura para renascer/retornar — nos mapas separados (Terras Mortas 1500, Arquipélago 2100) é a cidade do próprio mapa; no resto, a mais perto (como antes) */
+/** v4.8.2: ponto andável mais perto na mesma região (quem cai do Arquipélago volta para a ilha mais perto) */
+R.nearWalk = (x, z) => { const rg = WORLD.regAt(x, z || 0); if (WORLD.walk(x, z)) return { x, z };
+  for (let r = 2; r <= 160; r += 2) { const n = Math.max(8, Math.round(r * 1.6)); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    if (WORLD.walk(px, pz) && WORLD.regAt(px, pz) === rg && WORLD.walk(px + 3, pz) && WORLD.walk(px - 3, pz) && WORLD.walk(px, pz + 3) && WORLD.walk(px, pz - 3)) return { x: Math.round(px * 10) / 10, z: Math.round(pz * 10) / 10 }; } }
+  return null; };
+R.FLY = { h: 2.2, spd: 1.5, reg: 2100 };   /* v4.8.2: voo com asas (só no Arquipélago Celeste): meia altura, +50% de velocidade */
 R.townFor = (x, z) => { const rg = WORLD.regAt(x, z || 0), L = WORLD.CITY.filter((c) => c.safe), SEP = [1500, 2100], pool = SEP.includes(rg) ? L.filter((c) => c.reg === rg) : L.filter((c) => !SEP.includes(c.reg));
   let b = null, bd = 1e18; for (const c of (pool.length ? pool : L)) { const d = Math.hypot(c.sp[0] - x, c.sp[1] - z); if (d < bd) { bd = d; b = c; } } return { x: b.sp[0], z: b.sp[1], name: b.name }; };
 

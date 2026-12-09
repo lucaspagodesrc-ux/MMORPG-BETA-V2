@@ -665,7 +665,7 @@ export class Dungeons {
     if (!free) R.tixTake(c, id);   // v1.79: o ingresso sai da mochila
     c.run = { id, inst: inst.id, ends: inst.endsAt };
     { const pt = this.h.partyOf(s); inst.members.add(sid); inst.emptySince = 0; if (inst.members.size > 1 || (pt && pt.members.length > 1)) inst.grp = true; }
-    p.inst = inst.id; p.dead = false;
+    p.inst = inst.id; p.dead = false; s.fly = false; p.fy = 0;   // v4.8.2: entrou no calabouço = para de voar
     let back = this.startOf(def);
     if (free && c.pos && c.pos.x > 450 && Math.abs(c.pos.x - def.cx) < 100) {   // voltando: onde estava (se ainda for um lugar válido)
       if (def.rooms) { if (R.dgWalk(def, inst.stage, c.pos.x, c.pos.z, 0.5)) back = c.pos; }

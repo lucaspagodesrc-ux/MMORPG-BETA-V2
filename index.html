@@ -2608,7 +2608,7 @@ const WGR={L:new Set(),
   if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}},
  tick(){const now=performance.now();for(const o of this.L){const w=o._wg;if(!w||w.g.isDisposed()){this.L.delete(o);continue;}
   const p=o.root?o.root.position:(o.pos||null);if(!p)continue;let sp=0;if(w.lp){sp=Math.hypot(p.x-w.lp.x,p.z-w.lp.z)/Math.max(.05,(now-w.lt)/1000);}w.lp={x:p.x,z:p.z};w.lt=now;
-  const st=(o.mnt||sp>5.5)?'run':sp>.6?'walk':'idle';if(st!==w.st){w.st=st;CR.play(w.C,st,true);}}}};
+  const st=(o.mnt||o.fly||sp>5.5)?'run':sp>.6?'walk':'idle';if(st!==w.st){w.st=st;CR.play(w.C,st,true);}}}};
 setInterval(()=>{try{WGR.tick();}catch(e){}},220);
 /* v4.8: ARMADURA DO VENTO — asinhas brancas e turquesa nas costas (só quando não há asas equipadas/visíveis) */
 const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=!!(ar&&ar.mo&&OG[ar.mo]&&OG[ar.mo].wd),ch=o.glbChest,par=ch&&ch.n&&!ch.n.isDisposed()?ch.n:null,want=wd&&par&&!(ap.wg&&ap.wg.mo);
@@ -3384,7 +3384,7 @@ function obGrid(){const now=performance.now();if(OBG.g&&OBG.n===obstacles.length
  OBG.g=G;OBG.n=obstacles.length;OBG.a=obstacles;OBG.t=now;return G;}
 function collide(p,rad){if(rad>2.4){for(const o of obstacles)col1(p,rad,o);return;}const c=obGrid().get(Math.floor(p.x/8)*65536+Math.floor(p.z/8));if(c)for(const o of c)col1(p,rad,o);}
 function col1(p,rad,o){const dx=p.x-o.x,dz=p.z-o.z,min=o.r+rad;if(Math.abs(dx)>min||Math.abs(dz)>min)return;const d=Math.hypot(dx,dz);if(d<min&&d>1e-4){p.x=o.x+dx/d*min;p.z=o.z+dz/d*min;}}
-const clampMap=p=>{if(p.x>1650){const dx=p.x-1800,l=Math.hypot(dx,p.z);if(l>35){p.x=1800+dx/l*35;p.z=p.z/l*35;}if(RULES.arenaWallAt(p.x,p.z,.4)){const q=RULES.arenaPush(p.x,p.z,.45);p.x=q.x;p.z=q.z;}return;}if(p.x>450){if(NET.inst&&DG.cur&&DG.cur.rooms){dgClamp(p);return;}p.x=Math.max(588,Math.min(612,p.x));p.z=Math.max(-78,Math.min(79,p.z));if(NET.inst&&p===P.pos&&P.dgMaxZ!==undefined&&p.z>P.dgMaxZ-.5)p.z=P.dgMaxZ-.5;return;}wClamp(p);};   /* v3.0.0: mundo único — grade de 2 m (rios, morros, muros e objetos sólidos) */
+const clampMap=p=>{if(p.x>1650){const dx=p.x-1800,l=Math.hypot(dx,p.z);if(l>35){p.x=1800+dx/l*35;p.z=p.z/l*35;}if(RULES.arenaWallAt(p.x,p.z,.4)){const q=RULES.arenaPush(p.x,p.z,.45);p.x=q.x;p.z=q.z;}return;}if(p.x>450){if(NET.inst&&DG.cur&&DG.cur.rooms){dgClamp(p);return;}p.x=Math.max(588,Math.min(612,p.x));p.z=Math.max(-78,Math.min(79,p.z));if(NET.inst&&p===P.pos&&P.dgMaxZ!==undefined&&p.z>P.dgMaxZ-.5)p.z=P.dgMaxZ-.5;return;}if(p===P.pos&&(P.fly||P.fall)&&inCE(p)){p.x=Math.max(-335,Math.min(335,p.x));p.z=Math.max(-1675,Math.min(-1100,p.z));return;}wClamp(p);};   /* v4.8.2: voando passa por cima do vazio */   /* v3.0.0: mundo único — grade de 2 m (rios, morros, muros e objetos sólidos) */
 
 /* =================== HAND-PAINTED: texturas "absolutas" de roupas e brasões (cor própria, sem multiplicar) =================== */
 {const {P,SZ,RGB,TAU}=PAINT;
@@ -7334,11 +7334,11 @@ function damagePlayer(raw,src){
  if(P.hp<=0){P.hp=0;die();}
 }
 function die(){
- P.dead=true;P.ward=null;delete P.buffs.ward;AUD.sfx('playerDie');P.atkTarget=null;P.moveTo=null;P.interact=null;selectMonster(null);closeDialog();
+ P.dead=true;P.fly=false;P.fall=null;P.ward=null;delete P.buffs.ward;AUD.sfx('playerDie');P.atkTarget=null;P.moveTo=null;P.interact=null;selectMonster(null);closeDialog();
  P.root.rotation.z=Math.PI/2;$('death').style.display='flex';ACT({t:'died'});save();
 }
 function revive(){
- P.dead=false;AUD.sfx('revive');P.root.rotation.z=0;{const t=NET.inst?(DG.cur&&DG.cur.rooms?DG.cur.start:{x:600,z:-72}):(regionOf(P.pos)===6&&S.nat&&WARD.base[S.nat])?{x:WARD.base[S.nat].x,z:WARD.base[S.nat].z}:nearestTown();P.pos.set(t.x,0,t.z);if(NET.inst){DG.lx=t.x;DG.lz=t.z;}camera.target.copyFromFloats(t.x,.6,t.z);}P.hp=D().maxHp*.7;P.mp=D().maxMp*.5;$('death').style.display='none';if(NET.room)NET.room.send('revive');
+ P.dead=false;AUD.sfx('revive');P.root.rotation.z=0;{const t=NET.inst?(DG.cur&&DG.cur.rooms?DG.cur.start:{x:600,z:-72}):(regionOf(P.pos)===6&&S.nat&&WARD.base[S.nat])?{x:WARD.base[S.nat].x,z:WARD.base[S.nat].z}:(inCE(P.pos)&&!WD.walk(P.pos.x,P.pos.z)&&RULES.nearWalk(P.pos.x,P.pos.z))||nearestTown();   /* v4.8.2: caiu do céu = ilha mais perto */P.pos.set(t.x,0,t.z);if(NET.inst){DG.lx=t.x;DG.lz=t.z;}camera.target.copyFromFloats(t.x,.6,t.z);}P.hp=D().maxHp*.7;P.mp=D().maxMp*.5;$('death').style.display='none';if(NET.room)NET.room.send('revive');
 }
 function basicAttack(m,now){
  if(PAUSED||(S.cls!=='assassino'&&now<(P.actUntil||0))||(PKS.mode&&pkNoAtk(m,now)))return;
@@ -7738,7 +7738,9 @@ function updatePlayer(dt,now){
  if(P.roll){rollStep(dt,now);return;}
  if(now<(P.lock||0)){P.moving=false;return;}
  if(now<PKS.cc.stun){P.moving=false;P.moveTo=null;return;}
- const spd=6*(1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(P.mnt?1+P.mnt.spd:1),rooted=now<PKS.cc.root;   /* v2.2.9: montado anda mais rápido */
+ if(P.fall){const t=(now-P.fall.t0)/1000;P.pos.y=P.fall.y0-14*t*t;if(t>.95){P.fall=null;P.pos.y=0;die();}if(P.limbs&&P.limbs.glb)animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,false);return;}   /* v4.8.2: caindo do céu */
+ if(P.fly&&(NET.inst||!inCE(P.pos)||!S.wg||P.mnt))flyStop();
+ const spd=6*(1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(P.mnt?1+P.mnt.spd:1)*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;   /* v2.2.9: montado anda mais rápido */
  const f=camera.target.subtract(camera.position);f.y=0;f.normalize();const rt=new V3(f.z,0,-f.x);
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(JOY.x||JOY.y){ix=JOY.x;iy=JOY.y;}
  P.moving=false;
@@ -7761,7 +7763,7 @@ function updatePlayer(dt,now){
    if(d>2.8){tgt=n.pos;stop=2.5;}else{P.interact=null;openDialog(n);}
   }else if(P.moveTo){tgt=P.moveTo;}
   if(tgt&&NET.inst&&DG.cur&&DG.cur.rooms){const sv=dgSteer(tgt);if(sv!==tgt){tgt=sv;stop=.3;}}
-  else if(tgt){const sv=wSteer(tgt);if(sv!==tgt){tgt=sv;stop=.3;}}   /* v3.0.0: contorna rios, morros e muros */
+  else if(tgt&&!P.fly){const sv=wSteer(tgt);if(sv!==tgt){tgt=sv;stop=.3;}}   /* v3.0.0: contorna rios, morros e muros (voando vai reto) */
   if(tgt&&!rooted){
    const dx=tgt.x-P.pos.x,dz=tgt.z-P.pos.z,d=Math.hypot(dx,dz);
    if(d>stop){const st=Math.min(spd*dt,d-stop);P.pos.x+=dx/d*st;P.pos.z+=dz/d*st;P.root.rotation.y=Math.atan2(dx,dz);P.moving=true;}
@@ -7772,7 +7774,8 @@ function updatePlayer(dt,now){
  collide(P.pos,.4);clampMap(P.pos);P._lp={x:P.pos.x,z:P.pos.z};
  // animação
  const sw=(now-P.swingAt)/260;
- if(!P.mnt)P.pos.y=P.moving?Math.abs(Math.sin(now*.013))*.09:0;else P.pos.y=MNT.seatY(P.mnt.o,P)+(P.moving?Math.abs(Math.sin(now*.0108))*.07:0);
+ if(P.fly)P.pos.y=RULES.FLY.h+Math.sin(now*.003)*.15;else if(P.jumpAt&&now-P.jumpAt<600&&!P.mnt)P.pos.y=1.3*Math.sin(Math.PI*(now-P.jumpAt)/600);   /* v4.8.2: voo e pulo */
+ else if(!P.mnt)P.pos.y=P.moving?Math.abs(Math.sin(now*.013))*.09:0;else P.pos.y=MNT.seatY(P.mnt.o,P)+(P.moving?Math.abs(Math.sin(now*.0108))*.07:0);
  {const ph=Math.floor(now*.013/Math.PI);if(P.moving&&!P.roll&&!P.mnt&&ph!==P.stPh){P.stPh=ph;if(ph%2===0)AUD.step(...stepKind());}else if(!P.moving)P.stPh=-1;}   /* v2.2.6 passos */
  animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,MELEE.has(S.cls));
  gmFx(P,(S.gmu||0)>Date.now(),now);
@@ -7840,7 +7843,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held=false;});
 window.addEventListener('keydown',e=>{
  if(!S||e.target.tagName==='INPUT')return;if(e.key==='Enter'){if(NET.room){e.preventDefault();chatOpen();}return;}const k=e.key.toLowerCase();keys[k]=true;
- if(e.code==='Space'){e.preventDefault();if(!P.dead){const n=nearestMonster(CLASSES[S.cls].range+3);if(n){selectMonster(n);P.atkTarget=n;}else toast('Nenhum inimigo por perto');}return;}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)flyKey(true,e.timeStamp);return;}   /* v4.8.2: espaço = pular; duplo toque e segurar = voar (com asas, no Arquipélago Celeste) */
  {const dm=/^Digit([1-8])$/.exec(e.code);if(dm){e.preventDefault();const bar=S.bar||RULES.defBar(),si=bar[(+dm[1]-1)+(e.shiftKey?8:0)];if(si>=100){const d=DANCAS[si-100];if(d)doEmote(d[0]);}else if(si>=0){autoArm(+dm[1]-1+(e.shiftKey?8:0));castSkill(si);}return;}}
  if(k==='z'){e.preventDefault();cycleTarget();return;}   /* v2.3.8: trocar de alvo */
  if(k==='9'){usePot('hp');return;}if(k==='0'){usePot('mp');return;}
@@ -7852,7 +7855,19 @@ window.addEventListener('keydown',e=>{
  if(k==='i')toggleWin('inv');else if(k==='c')toggleWin('char');else if(k==='g')toggleWin('party');else if(k==='q')toggleWin('quest');else if(k==='k')toggleWin('skill');else if(k==='t')toggleWin('titles');else if(k==='r')toggleWin('rank');else if(k==='p')toggleWin('pets');else if(k==='j')toggleWin('fz');else if(k==='f')toggleWin('friends');else if(k==='y'&&S&&S.gm)toggleWin('gm');else if(k==='h')toggleWin('help');else if(k==='u')guToggle();
  else if(k==='escape'){AUDUI.panel(false);closeDialog();guClose();['inv','char','quest','skill','party','friends','gm','titles','help','pets','fz','insp'].forEach(w=>setWin(w,false));$('pmenu').style.display='none';}
 });
-window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space'&&S)flyKey(false,e.timeStamp);});
+/* =================== v4.8.2: PULO E VOO ===================
+   Espaço = pula. Dois toques rápidos e segurar o segundo = voa (só com asas equipadas, a pé e no Arquipélago Celeste):
+   meia altura, +50% de velocidade, passa por cima do vazio entre as ilhas. Soltou em cima do vazio = cai, morre e renasce na ilha mais perto. */
+const FLY={last:0};
+function flyCan(quiet){const why=!S.wg?'-':(NET.inst||!inCE(P.pos))?'🪽 Só dá para voar no Arquipélago Celeste.':P.mnt?'🪽 Desça da montaria para voar.':P.dead||P.fall?'-':'';if(why&&!quiet&&why!=='-')toast(why);return !why;}
+function flyKey(down,ts){const now=performance.now(),tk=ts||now;   /* tk = hora do toque (do evento, não de quando foi processado) */
+ if(!down){if(P.fly)flyStop();return;}
+ if(P.dead||P.fall)return;
+ if(tk-FLY.last<350&&!P.fly&&S.wg){FLY.last=0;if(flyCan()){P.jumpAt=0;P.fly=true;P.moveTo=P.moveTo;if(NET.room)NET.room.send('fly',{on:1});}return;}
+ FLY.last=tk;if(!P.fly&&!P.mnt&&!(P.jumpAt&&now-P.jumpAt<650))P.jumpAt=now;}
+function flyStop(){if(!P.fly)return;P.fly=false;if(NET.room)NET.room.send('fly',{on:0});if(!NET.inst&&inCE(P.pos)&&!WD.walk(P.pos.x,P.pos.z))fallStart();}
+function fallStart(){if(P.fall||P.dead)return;P.fly=false;P.fall={t0:performance.now(),y0:P.pos.y};P.moveTo=null;P.atkTarget=null;AUD.sfx('playerHurt');toast('☁️ Você caiu das nuvens!');}
 /* =================== v2.1.4: MODO CELULAR (controles de toque) =================== */
 const MOBUI=(()=>{
  if(!MOB)return null;
@@ -9716,6 +9731,8 @@ async function netJoin(){
   room.onMessage('dgenter',m=>enterDungeonLocal(m));
   room.onMessage('dgleave',m=>leaveDungeonLocal(m));
   room.onMessage('dgmsg',m=>dgMsg(m));
+  room.onMessage('fall',()=>{if(!P.dead)fallStart();});   /* v4.8.2 */
+  room.onMessage('fly',m=>{if(!m.on&&P.fly){P.fly=false;toast('🪽 Não dá para voar agora.');}});
   room.onMessage('dg',m=>{const pv=DG.st;DG.st=m;if(S)try{renderTracker();}catch(e){}setPaused(!!m.paused);P.dgMaxZ=m.maxZ;if(DG.cur&&DG.cur.rooms)dgApplyStage(m,pv);else DG.gates.forEach((g,i)=>g.setEnabled(!m.done&&i>=m.stage));if(DG.exit2){const was=DG.exit2.root.isEnabled(false);DG.exit2.root.setEnabled(!!m.done);if(m.done&&!was){ring(DG.exit2.pos.x,DG.exit2.pos.z,3.2,'#d4a62a',900);AUD.sfx('teleport');}}updDgHud();});
   room.onMessage('party',m=>{PARTY=m;NET.hpL=null;renderParty();chatTag();});
   NETM.clear();room.onMessage('mo',netMo);
@@ -9838,7 +9855,7 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
   const pos=o.root.position,dx=p.x-pos.x,dz=p.z-pos.z,dd=Math.hypot(dx,dz);
   if(dd>25){pos.x=p.x;pos.z=p.z;}else{const k=Math.min(1,dt*10);pos.x+=dx*k;pos.z+=dz*k;}
   if(dd>.05)o.root.rotation.y=Math.atan2(dx,dz);
-  pos.y=dd>.15?Math.abs(Math.sin(now*.012))*.07:0;
+  pos.y=p.fy?RULES.FLY.h+Math.sin(now*.003+o.d)*.15:dd>.15?Math.abs(Math.sin(now*.012))*.07:0;o.fly=!!p.fy;   /* v4.8.2: voando */
   mtRemote(o,p,pos,dt,now);   /* v2.2.9: montado? */
   if(o.rig){animEnt(o,pos.x,pos.z,now,o.swingAt,MELEE.has(o.cls));gmFx(o,!!p.gb,now);}
   o.root.rotation.z=p.dead&&!(o.limbs&&o.limbs.AG&&o.limbs.AG.Death)?Math.PI/2:0;   /* v2.1.7: com a animação de morte não precisa tombar */
@@ -10405,7 +10422,7 @@ const RIDE={tp:-.5,tr:.9,sp:.5,sr:-.7,hy:-.02};   /* pernas abertas (coxa para f
 document.body.insertAdjacentHTML('beforeend','<div id="mtBar" style="display:none;position:absolute;left:50%;bottom:170px;transform:translateX(-50%);width:240px;z-index:6;text-align:center;font-size:12px;color:#ffe2b0;pointer-events:none">Chamando a montaria…<div style="height:8px;margin-top:4px;border-radius:5px;background:rgba(0,0,0,.55);border:1px solid rgba(255,226,176,.5);overflow:hidden"><div id="mtFill" style="height:100%;width:0;background:linear-gradient(90deg,#c98a3a,#ffe2b0)"></div></div></div>');
 const MT_CAST=4000;
 function mtCan(){if(!S||P.dead)return 'x';if(performance.now()<(P.noMntUntil||0))return '🧰 Maldição do baú: sem montaria por mais '+Math.ceil((P.noMntUntil-performance.now())/1000)+'s';if(NET.inst)return 'Montarias não entram em calabouços.';if(PKS.mode==='arena'||PKS.mode==='duel')return 'Sem montaria na arena e em duelos.';if(!S.mtq||!MTDEF[S.mtq.id])return 'Equipe uma montaria na janela 💎 (aba 🐎 Montaria).';if((RULES.MTS[S.mtq.id]||{}).off)return 'Essa montaria está sendo refeita e volta em breve.';return '';}
-function mountBtn(){
+function mountBtn(){if(P.fly){toast('🪽 Pouse antes de montar.');return;}
  if(P.mnt){dismount(false);return;}
  if(MNT.cast){mtCancel('Chamada cancelada.');return;}
  const why=mtCan();if(why){if(why!=='x')toast(why);return;}
