@@ -51,10 +51,60 @@ def push_out(o, tree, margin, cutFace=True):
             if cutFace and loc.y < FACE['y'] and loc.z < FACE['z'] and abs(loc.x) < FACE['x']: kill.add(v.index); continue
             v.co = loc + nor * margin; n += 1
     me.update()
+    for it_ in range(4):   # v4.6.1: o centro de cada face também precisa ficar fora da cabeça
+        moved = 0; best = {}
+        for p in me.polygons:
+            if any(i in kill for i in p.vertices): continue
+            c = mathutils.Vector(p.center); loc, nor, idx, dist = tree.find_nearest(c)
+            if loc is None: continue
+            d = (c - loc).dot(nor)
+            if d < margin * .8 and d > -.08:   # só o que está pouco para dentro (pedaço muito fundo não é puxado)
+                push = nor * min(margin - d, .03)
+                for i in p.vertices:
+                    if i not in best or push.length > best[i].length: best[i] = push   # o maior empurrão de cada vértice, uma vez só
+                moved += 1
+        for i, v in best.items(): me.vertices[i].co += v
+        me.update()
+        if not moved: break
     if kill:
         bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.verts[i] for i in kill], context='VERTS'); bm.to_mesh(me); bm.free(); me.update()
     return n, len(kill)
+CAPALL = False
+def scalp_cap(o, V, F, off):
+    """v4.6.1: copia as faces da cabeça que ficam por baixo do cabelo, afastadas 'off' da pele, e junta ao cabelo"""
+    me = o.data; hv = [tuple(v.co) for v in me.vertices]; hf = [tuple(p.vertices) for p in me.polygons]
+    ht = BVHTree.FromPolygons(hv, hf); Vh = np.array(V); Fh = np.array(F)
+    # normal de cada vértice da cabeça (média das faces)
+    N = np.zeros_like(Vh); a = Vh[Fh[:, 1]] - Vh[Fh[:, 0]]; b = Vh[Fh[:, 2]] - Vh[Fh[:, 0]]; fn = np.cross(a, b)
+    for k in range(3): np.add.at(N, Fh[:, k], fn)
+    N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
+    keep = []
+    for t in Fh:
+        c = Vh[t].mean(0); n = N[t].mean(0); n /= np.linalg.norm(n) + 1e-9
+        hit = ht.ray_cast(mathutils.Vector(c + n * .002), mathutils.Vector(n), .09)
+        if CAPALL: ok = c[2] > 1.99 or (c[2] > 1.86 and c[1] > -.12) or (c[2] > 1.74 and c[1] > .08)   # couro cabeludo inteiro (linha do cabelo)
+        else: ok = hit[0] is not None and c[2] > 1.80
+        if ok: keep.append(t)
+    if not keep: return 0
+    keep = np.array(keep); used = np.unique(keep); mp = -np.ones(len(Vh), int); mp[used] = np.arange(len(used))
+    CV = Vh[used] + N[used] * off; base = len(me.vertices)
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    nv = [bm.verts.new(tuple(v)) for v in CV]
+    for t in keep:
+        try: bm.faces.new([nv[mp[i]] for i in t])
+        except ValueError: pass
+    bm.to_mesh(me); bm.free(); me.update()
+    print('   touca: vértices novos', len(CV), 'faixa', CV.min(0).round(2), CV.max(0).round(2), 'base', base, 'total', len(me.vertices))
+    return len(keep)
+def face_clean(V, F):
+    """v4.6.1: pedaços soltos pequenos na frente do rosto (abaixo da linha do cabelo) saem"""
+    roots = loose_parts(V, F); ids, cnt = np.unique(roots, return_counts=True); bad = set()
+    for r, c in zip(ids, cnt):
+        P = V[roots == r]; m = P.mean(0)
+        if m[1] < -.12 and m[2] < 1.99 and abs(m[0]) < .26 and P[:, 2].max() < 2.03: bad.add(r)
+    keep = ~np.isin(roots, list(bad)); mp = -np.ones(len(V), int); mp[keep] = np.arange(keep.sum())
+    return V[keep], [[mp[i] for i in f] for f in F if all(keep[i] for i in f)], len(bad)
 def decimate(o, maxv):
     nv = len(o.data.vertices)
     if nv <= maxv: return
@@ -135,12 +185,23 @@ for it in ITEMS:
         keep = ~np.isin(roots, list(bad)); mp = -np.ones(len(V), int); mp[keep] = np.arange(keep.sum()); V = V[keep]
         F = [[mp[i] for i in f] for f in F if all(keep[i] for i in f)]
     o = mkobj('src', V, F); decimate(o, it.get('maxv', 12000))
+    if it.get('maxarea'):   # v4.6.1: placas enormes (tampas lisas do modelo) saem
+        bm = bmesh.new(); bm.from_mesh(o.data); big = [f for f in bm.faces if f.calc_area() > it['maxarea']]
+        print('  placas grandes tiradas', len(big)); bmesh.ops.delete(bm, geom=big, context='FACES_ONLY'); bm.to_mesh(o.data); bm.free(); o.data.update()
     Vm = np.array([tuple(v.co) for v in o.data.vertices]); Fm = [list(p.vertices) for p in o.data.polygons]
+    if it.get('fclean'): Vm, Fm, nb = face_clean(Vm, Fm); print('  pedaços no rosto tirados', nb)
     om = mkobj('m', Vm, Fm); pm = push_out(om, BM, it.get('margin', .012))
+    CAPALL = bool(it.get('capall'))
+    if it.get('scalp'): print('  touca m', scalp_cap(om, H['Vm'], H['Fm'], it['scalp']))
     # feminino: leva do crânio masculino para o feminino e encosta na cabeça feminina
     sf = (GF['w'] / GM['w'] + GF['d'] / GM['d']) / 2
     Vf = (Vm - np.array([GM['cx'], GM['cy'], GM['top']])) * sf + np.array([GF['cx'], GF['cy'], GF['top']])
     of = mkobj('f', Vf, Fm); pf = push_out(of, BF, it.get('margin', .012))
+    if it.get('scalp'): print('  touca f', scalp_cap(of, H['Vf'], H['Ff'], it['scalp']))
+    if it.get('maxarea'):
+        for x in (om, of):
+            bm = bmesh.new(); bm.from_mesh(x.data); big = [f for f in bm.faces if f.calc_area() > it['maxarea']]
+            print('  placas grandes tiradas (depois)', len(big)); bmesh.ops.delete(bm, geom=big, context='FACES_ONLY'); bm.to_mesh(x.data); bm.free(); x.data.update()
     for x in (om, of): smooth(x)
     gv = lambda o: np.array([tuple(v.co) for v in o.data.vertices]); gf = lambda o: [list(p.vertices) for p in o.data.polygons]
     res.append(dict(id=it['id'], name=it['name'], Vm=gv(om), Fm=gf(om), Vf=gv(of), Ff=gf(of)))

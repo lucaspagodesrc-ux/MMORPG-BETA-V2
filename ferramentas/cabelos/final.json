@@ -254,56 +254,74 @@
 "hair": "^Object_8$",
 "name": "Feminino 2",
 "id": 50,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02
 },
 {
 "file": "female_hairs.glb",
 "hair": "^Object_4$",
 "name": "Feminino 3",
 "id": 51,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02
 },
 {
 "file": "female_hairs.glb",
 "hair": "^Object_10$",
 "name": "Feminino 4",
 "id": 52,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02
 },
 {
 "file": "female_hairs.glb",
 "hair": "^Object_12$",
 "name": "Feminino 5",
 "id": 53,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02
 },
 {
 "file": "female_hairs.glb",
-"hair": "^Object_(14|16)$",
+"hair": "^Object_14$",
 "name": "Feminino 6",
 "id": 54,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02,
+"maxarea": 0.012,
+"scalp": 0.006,
+"capall": 1
 },
 {
 "file": "female_hairs.glb",
 "hair": "^Object_18$",
 "name": "Feminino 7",
 "id": 55,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02
 },
 {
 "file": "female_hairs.glb",
 "hair": "^Object_20$",
 "name": "Feminino 8",
 "id": 56,
-"k": 0.8
+"k": 0.8,
+"s": 1.05,
+"margin": 0.02
 },
 {
 "file": "highpoly_anime_style_hairs.glb",
 "name": "Anime volumoso",
 "maxv": 14000,
 "id": 57,
-"k": 0.72
+"k": 0.72,
+"scalp": 0.006
 },
 {
 "file": "hair.glb",
@@ -325,7 +343,8 @@
 "hair": "Model_mesh",
 "head": "^Sphere",
 "name": "Longo liso",
-"id": 60
+"id": 60,
+"scalp": 0.006
 },
 {
 "file": "hair_style_-_oriental_1.glb",
@@ -345,7 +364,10 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 1"
+"name": "Mechas 1",
+"margin": 0.016,
+"capall": 1,
+"scalp": 0.008
 },
 {
 "id": 63,
@@ -373,7 +395,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 3"
+"name": "Mechas 3",
+"margin": 0.02
 },
 {
 "id": 65,
@@ -387,7 +410,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 4"
+"name": "Mechas 4",
+"margin": 0.02
 },
 {
 "id": 66,
@@ -415,7 +439,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 6"
+"name": "Mechas 6",
+"fclean": 1
 },
 {
 "id": 68,
@@ -429,7 +454,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 7"
+"name": "Mechas 7",
+"fclean": 1
 },
 {
 "id": 69,
@@ -443,7 +469,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 8"
+"name": "Mechas 8",
+"fclean": 1
 },
 {
 "id": 70,
@@ -457,7 +484,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 9"
+"name": "Mechas 9",
+"fclean": 1
 },
 {
 "id": 71,
@@ -471,7 +499,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 10"
+"name": "Mechas 10",
+"fclean": 1
 },
 {
 "id": 72,
@@ -485,7 +514,8 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 11"
+"name": "Mechas 11",
+"fclean": 1
 },
 {
 "id": 73,
@@ -499,6 +529,7 @@
 "R": 17,
 "below": 30
 },
-"name": "Mechas 12"
+"name": "Mechas 12",
+"fclean": 1
 }
 ]

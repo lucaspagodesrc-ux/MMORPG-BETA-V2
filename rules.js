@@ -2356,7 +2356,7 @@ LOOK.x = { eyesM: 35, eyesF: 20, mouthsM: 23, mouthsF: 8,
   hairs: ["Franja + rabo (anime)", "Cacheado volumoso", "Curto bagunçado", "Curto ondulado", "Topete curto", "Repicado lateral", "Raspado nas laterais", "Despenteado", "Longo com rabo", "Repartido médio", "Tigela", "Penteado para trás", "Ondulado com volume", "Franja cheia", "Espetado bagunçado", "Coque com cabelo longo", "Anime topete", "Anime folhas", "Anime rabo alto", "Anime chanel", "Anime repicado", "Anime espetado", "Anime coque", "Anime cuia", "Anime meio preso", "Longo para trás", "Feminino 1", "Feminino 2", "Feminino 3", "Feminino 4", "Feminino 5", "Feminino 6", "Feminino 7", "Anime volumoso", "Juba selvagem", "Chanel liso", "Longo liso", "Oriental", "Mechas 1", "Mechas 2", "Mechas 3", "Mechas 4", "Mechas 5", "Mechas 6", "Mechas 7", "Mechas 8", "Mechas 9", "Mechas 10", "Mechas 11", "Mechas 12"],
   hairGM: true,
   beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada'],   // v3.6.1: barbas 9 a 13 tiradas
-  off: { e: [9 + 22], b: [9 + 27, 9 + 29] } };   // v3.6.1: tirados da escolha — olho novo 23, sobrancelhas novas 28 e 30
+  off: { e: [9 + 22], b: [9 + 27, 9 + 29], h: [58, 61] } };   // v4.6.1: cabelos 58 e 61 tirados (avaliação do dono)   // v3.6.1: tirados da escolha — olho novo 23, sobrancelhas novas 28 e 30
 const LKX = { e: 9, b: 9, m: 6, h: 24, bd: 8 };   // onde começam os itens novos
 const lkMax = () => ({ e: LKX.e + LOOK.x.eyesM - 1, b: LKX.b + LOOK.x.eyesM - 1, m: LKX.m + LOOK.x.mouthsM - 1, h: LKX.h + LOOK.x.hairs.length - 1, bd: LKX.bd + LOOK.x.beards.length - 1 });
 /** visual usa algum item novo (código longo 'x') */

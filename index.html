@@ -5102,7 +5102,7 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',bm2:'barbas2_m.glb'},XC={},XFV='460';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',bm2:'barbas2_m.glb'},XC={},XFV='461';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
@@ -9368,7 +9368,7 @@ function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="${v.h===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
  /* v4.6.0: cabelos em teste (só GM), numerados a partir de 24 */
- const hx=X.hairs.map((x,i)=>`<button data-lk="h:${KX.h+i}" class="${v.h===KX.h+i?'on':''}" title="🧪 ${esc(x)} (em teste)" style="border-style:dashed">${KX.h+i}</button>`).join('');
+ const hx=X.hairs.map((x,i)=>(OF.h||[]).includes(KX.h+i)?'':`<button data-lk="h:${KX.h+i}" class="${v.h===KX.h+i?'on':''}" title="🧪 ${esc(x)} (em teste)" style="border-style:dashed">${KX.h+i}</button>`).join('');
  const beards=L.beards.map((x,i)=>`<button data-lk="bd:${i}" class="${v.bd===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
  return `<div id="lkBox"><div class="lkTop"><b style="color:#ffe28a">🎨 Visual do personagem</b><span><button data-lkrand="1" title="Sortear tudo">🎲 Sortear</button> <button data-pvz="1" title="Aproximar/afastar a câmera">${PV.face?'🧍 Corpo':'🔍 Rosto'}</button></span></div>
   <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}${gx('e',KX.e,fem?X.eyesF:X.eyesM)}</div>
