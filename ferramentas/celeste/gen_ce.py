@@ -211,6 +211,7 @@ for r in range(720, 1025):
         for c in range(GNX):
             j = c - 60
             if 0 <= j < IW and walkable[i, j]: row[c] = 72
+            elif 0 <= j < IW and blocked[i, j] and walk[i, j]: row[c] = 64 | 128   # casa/moinho: quem voa também não passa
     rows.append(row)
 np.save(os.path.join(OUT, 'grid_ce.npy'), np.array(rows))
 json.dump(place, open(os.path.join(OUT, 'place_ce.json'), 'w'), ensure_ascii=False, indent=1)

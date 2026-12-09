@@ -3384,7 +3384,8 @@ function obGrid(){const now=performance.now();if(OBG.g&&OBG.n===obstacles.length
  OBG.g=G;OBG.n=obstacles.length;OBG.a=obstacles;OBG.t=now;return G;}
 function collide(p,rad){if(rad>2.4){for(const o of obstacles)col1(p,rad,o);return;}const c=obGrid().get(Math.floor(p.x/8)*65536+Math.floor(p.z/8));if(c)for(const o of c)col1(p,rad,o);}
 function col1(p,rad,o){const dx=p.x-o.x,dz=p.z-o.z,min=o.r+rad;if(Math.abs(dx)>min||Math.abs(dz)>min)return;const d=Math.hypot(dx,dz);if(d<min&&d>1e-4){p.x=o.x+dx/d*min;p.z=o.z+dz/d*min;}}
-const clampMap=p=>{if(p.x>1650){const dx=p.x-1800,l=Math.hypot(dx,p.z);if(l>35){p.x=1800+dx/l*35;p.z=p.z/l*35;}if(RULES.arenaWallAt(p.x,p.z,.4)){const q=RULES.arenaPush(p.x,p.z,.45);p.x=q.x;p.z=q.z;}return;}if(p.x>450){if(NET.inst&&DG.cur&&DG.cur.rooms){dgClamp(p);return;}p.x=Math.max(588,Math.min(612,p.x));p.z=Math.max(-78,Math.min(79,p.z));if(NET.inst&&p===P.pos&&P.dgMaxZ!==undefined&&p.z>P.dgMaxZ-.5)p.z=P.dgMaxZ-.5;return;}if(p===P.pos&&(P.fly||P.fall)&&inCE(p)){p.x=Math.max(-335,Math.min(335,p.x));p.z=Math.max(-1675,Math.min(-1100,p.z));return;}wClamp(p);};   /* v4.8.2: voando passa por cima do vazio */   /* v3.0.0: mundo único — grade de 2 m (rios, morros, muros e objetos sólidos) */
+const clampMap=p=>{if(p.x>1650){const dx=p.x-1800,l=Math.hypot(dx,p.z);if(l>35){p.x=1800+dx/l*35;p.z=p.z/l*35;}if(RULES.arenaWallAt(p.x,p.z,.4)){const q=RULES.arenaPush(p.x,p.z,.45);p.x=q.x;p.z=q.z;}return;}if(p.x>450){if(NET.inst&&DG.cur&&DG.cur.rooms){dgClamp(p);return;}p.x=Math.max(588,Math.min(612,p.x));p.z=Math.max(-78,Math.min(79,p.z));if(NET.inst&&p===P.pos&&P.dgMaxZ!==undefined&&p.z>P.dgMaxZ-.5)p.z=P.dgMaxZ-.5;return;}if(p===P.pos&&P.fall)return;if(p===P.pos&&P.fly){p.x=Math.max(WD.X0+1,Math.min(WD.X1-1,p.x));p.z=Math.max(WD.Z0+1,Math.min(WD.Z1-1,p.z));const f=P._fp||{x:p.x,z:p.z};
+ if(!RULES.flyOk(f.x,f.z,p.x,p.z,P.flyReg)){p.x=f.x;p.z=f.z;}else{if(WD.walk(p.x,p.z)){P.flyReg=RULES.regAt(p.x,p.z);p.__wx=p.x;p.__wz=p.z;}P._fp={x:p.x,z:p.z};}return;}wClamp(p);};   /* v4.8.3: voando passa por cima de rio, lava, cerca e vazio; casas, muralhas e morros barram */   /* v3.0.0: mundo único — grade de 2 m (rios, morros, muros e objetos sólidos) */
 
 /* =================== HAND-PAINTED: texturas "absolutas" de roupas e brasões (cor própria, sem multiplicar) =================== */
 {const {P,SZ,RGB,TAU}=PAINT;
@@ -6821,7 +6822,8 @@ function rollRemote(o,dur){
 
 
 /* =================== GUERREIRO: Metamorfose (bárbaro) =================== */
-function animEnt(o,px,pz,now,sa,melee){animLimbs(o,px,pz,now,sa,melee);}       /* escudo: no meio das costas */
+function animEnt(o,px,pz,now,sa,melee){if(o.fly){const q=o._fq||(o._fq={x:px,z:pz,lx:px,lz:pz,t:0}),mv=Math.hypot(px-q.lx,pz-q.lz)>.01;q.lx=px;q.lz=pz;q.t+=((mv?.62:.12)-q.t)*.12;o.root.rotation.x=q.t;o._ftl=1;animLimbs(o,q.x,q.z,now,sa,melee);return;}   /* v4.8.3: voando — pernas paradas e corpo projetado para a frente */
+ if(o._ftl){o._ftl=0;o._fq=null;o.root.rotation.x=0;}animLimbs(o,px,pz,now,sa,melee);}       /* escudo: no meio das costas */
 
 function swordFire(o,on){
  try{
@@ -7739,7 +7741,7 @@ function updatePlayer(dt,now){
  if(now<(P.lock||0)){P.moving=false;return;}
  if(now<PKS.cc.stun){P.moving=false;P.moveTo=null;return;}
  if(P.fall){const t=(now-P.fall.t0)/1000;P.pos.y=P.fall.y0-14*t*t;if(t>.95){P.fall=null;P.pos.y=0;die();}if(P.limbs&&P.limbs.glb)animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,false);return;}   /* v4.8.2: caindo do céu */
- if(P.fly&&(NET.inst||!inCE(P.pos)||!S.wg||P.mnt))flyStop();
+ if(P.fly&&(NET.inst||P.pos.x>450||!S.wg||P.mnt))flyStop();
  const spd=6*(1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(P.mnt?1+P.mnt.spd:1)*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;   /* v2.2.9: montado anda mais rápido */
  const f=camera.target.subtract(camera.position);f.y=0;f.normalize();const rt=new V3(f.z,0,-f.x);
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(JOY.x||JOY.y){ix=JOY.x;iy=JOY.y;}
@@ -7860,13 +7862,14 @@ window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code===
    Espaço = pula. Dois toques rápidos e segurar o segundo = voa (só com asas equipadas, a pé e no Arquipélago Celeste):
    meia altura, +50% de velocidade, passa por cima do vazio entre as ilhas. Soltou em cima do vazio = cai, morre e renasce na ilha mais perto. */
 const FLY={last:0};
-function flyCan(quiet){const why=!S.wg?'-':(NET.inst||!inCE(P.pos))?'🪽 Só dá para voar no Arquipélago Celeste.':P.mnt?'🪽 Desça da montaria para voar.':P.dead||P.fall?'-':'';if(why&&!quiet&&why!=='-')toast(why);return !why;}
+function flyCan(quiet){const why=!S.wg?'-':(NET.inst||P.pos.x>450)?'🪽 Não dá para voar aqui.':P.mnt?'🪽 Desça da montaria para voar.':P.dead||P.fall?'-':'';if(why&&!quiet&&why!=='-')toast(why);return !why;}
 function flyKey(down,ts){const now=performance.now(),tk=ts||now;   /* tk = hora do toque (do evento, não de quando foi processado) */
  if(!down){if(P.fly)flyStop();return;}
  if(P.dead||P.fall)return;
- if(tk-FLY.last<350&&!P.fly&&S.wg){FLY.last=0;if(flyCan()){P.jumpAt=0;P.fly=true;P.moveTo=P.moveTo;if(NET.room)NET.room.send('fly',{on:1});}return;}
+ if(tk-FLY.last<350&&!P.fly&&S.wg){FLY.last=0;if(flyCan()){P.jumpAt=0;P.fly=true;P.flyReg=RULES.regAt(P.pos.x,P.pos.z);P._fp={x:P.pos.x,z:P.pos.z};if(NET.room)NET.room.send('fly',{on:1});}return;}
  FLY.last=tk;if(!P.fly&&!P.mnt&&!(P.jumpAt&&now-P.jumpAt<650))P.jumpAt=now;}
-function flyStop(){if(!P.fly)return;P.fly=false;if(NET.room)NET.room.send('fly',{on:0});if(!NET.inst&&inCE(P.pos)&&!WD.walk(P.pos.x,P.pos.z))fallStart();}
+function flyStop(){if(!P.fly)return;P.fly=false;if(NET.room)NET.room.send('fly',{on:0});if(NET.inst||P.pos.x>450||WD.walk(P.pos.x,P.pos.z))return;
+ if(inCE(P.pos)){fallStart();return;}const q=RULES.nearWalk(P.pos.x,P.pos.z,1)||nearestTown();P.pos.x=q.x;P.pos.z=q.z;P.pos.__wx=q.x;P.pos.__wz=q.z;}   /* v4.8.3: fora do Arquipélago pousa no chão mais perto (rio, lava, cerca) */
 function fallStart(){if(P.fall||P.dead)return;P.fly=false;P.fall={t0:performance.now(),y0:P.pos.y};P.moveTo=null;P.atkTarget=null;AUD.sfx('playerHurt');toast('☁️ Você caiu das nuvens!');}
 /* =================== v2.1.4: MODO CELULAR (controles de toque) =================== */
 const MOBUI=(()=>{
