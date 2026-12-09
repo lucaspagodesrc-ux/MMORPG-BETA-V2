@@ -127,7 +127,7 @@ export class MonsterSim {
     this.hooks.slam(x, z, r, s.inst, delay, color);
     setTimeout(() => {
       if (!s.m.alive) return;
-      this.state.players.forEach((p, id) => { if (!p.dead && p.inst === s.inst && !safe(p.x, p.z) && cxOf(p.x) === cxOf(x) && Math.hypot(p.x - x, p.z - z) < r) this.hooks.hit(id, s.atk * mult, s.m.id); });
+      this.state.players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !safe(p.x, p.z) && cxOf(p.x) === cxOf(x) && Math.hypot(p.x - x, p.z - z) < r) this.hooks.hit(id, s.atk * mult, s.m.id); });
     }, delay);
   }
 
@@ -206,8 +206,8 @@ export class MonsterSim {
     for (const [k, d] of this.decoys) if (now >= d.until) this.decoys.delete(k);
     /* v3.2.6: retrato dos jogadores UMA vez por ciclo (objetos comuns). Antes cada monstro acordado percorria todos os jogadores lendo
        os campos sincronizados (p.x, p.inst, p.dead…) e calculando safe() — com 70 bots eram ~70 mil leituras pesadas por ciclo. */
-    const near: { id: string; x: number; z: number; i: number; dead: boolean; sf: boolean; cx: number }[] = [], pm = new Map<string, any>();
-    players.forEach((p, id) => { const o = { id, x: p.x, z: p.z, i: p.inst || 0, dead: !!p.dead, sf: safe(p.x, p.z), cx: cxOf(p.x) }; near.push(o); pm.set(id, o); });
+    const near: { id: string; x: number; z: number; i: number; dead: boolean; sf: boolean; cx: number; fy: boolean }[] = [], pm = new Map<string, any>();
+    players.forEach((p, id) => { const o = { id, x: p.x, z: p.z, i: p.inst || 0, dead: !!p.dead, sf: safe(p.x, p.z), cx: cxOf(p.x), fy: !!(p as any).fy }; /* v4.8.5: fy = voando */ near.push(o); pm.set(id, o); });
     const awake = (m: Monster, inst: number) => { for (const q of near) if (q.i === inst && Math.abs(q.x - m.x) < ACTIVE_R && Math.abs(q.z - m.z) < ACTIVE_R) return true; return false; };
     for (const s of this.list) {
       const { m, T } = s;
@@ -238,15 +238,16 @@ export class MonsterSim {
       if (stunned) continue;                    // atordoado/levantado: não anda nem ataca
       if (!s.aggro && !s.returning && !awake(m, s.inst)) continue;   // ninguém por perto: parado
       let tgt: { id: string; x: number; z: number } | null = null, best = Infinity;
+      const far = !!T.shot || T.rng >= 4.5;   // v4.8.5: ataca de longe (magia, flecha, sopro): o único que alcança quem está voando
       { const mcx = cxOf(m.x), si = s.inst || 0, AG = T.aggro + 1;
         for (const p of near) {
-          if (p.dead || p.i !== si || p.cx !== mcx || Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.sf) continue;   // só quem está perto o bastante para chamar a atenção
+          if (p.dead || p.i !== si || p.cx !== mcx || Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.sf || (p.fy && !far)) continue;   // só quem está perto o bastante para chamar a atenção
           const id = p.id; if ((this.hidden.get(id) || 0) > now || this.noAggro.has(id)) continue;
           const d = Math.hypot(p.x - m.x, p.z - m.z);
           if (d < best) { best = d; tgt = { id, x: p.x, z: p.z }; }
         } }
       let cur: { id: string; x: number; z: number } | null = null;
-      if (s.aggro) { const p = pm.get(s.aggro); if (p && !p.dead && p.i === (s.inst || 0) && !p.sf && p.cx === cxOf(m.x) && !((this.hidden.get(s.aggro) || 0) > now) && !this.noAggro.has(s.aggro)) cur = { id: s.aggro, x: p.x, z: p.z }; }
+      if (s.aggro) { const p = pm.get(s.aggro); if (p && !p.dead && p.i === (s.inst || 0) && !p.sf && p.cx === cxOf(m.x) && !((this.hidden.get(s.aggro) || 0) > now) && !this.noAggro.has(s.aggro) && !(p.fy && !far)) cur = { id: s.aggro, x: p.x, z: p.z }; }   // corpo a corpo larga quem levantou voo
       const dS = Math.hypot(m.x - s.sx, m.z - s.sz);
       if (!s.aggro && !s.returning && tgt && best < T.aggro) { s.aggro = (tgt as any).id; cur = tgt; }
       if (s.aggro && (!cur || dS > T.leash)) { s.aggro = null; s.returning = true; cur = null; }
@@ -265,7 +266,7 @@ export class MonsterSim {
         const dv = s.dive, dP = Math.hypot(dv.x - m.x, dv.z - m.z);
         tx = dv.x; tz = dv.z; sp = rooted ? 0 : Math.max(T.spd * 3.2, dP / 0.35); stop = 0.3;
         if (!dv.hit && (dP < 1.2 || now - dv.t0 > 650)) { dv.hit = true; dv.until = Math.min(dv.until, now + 260); s.back = { x: dv.sx, z: dv.sz, until: now + 1400 }; const sid0 = s.aggro, mult = T.dive.mult;
-          players.forEach((p, id) => { if (!p.dead && p.inst === s.inst && !safe(p.x, p.z) && !this.noAggro.has(id) && cxOf(p.x) === cxOf(m.x) && Math.hypot(p.x - dv.x, p.z - dv.z) < 2.1) this.hooks.hit(id, s.atk * mult * rnd(0.9, 1.1), m.id); });
+          players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !safe(p.x, p.z) && !this.noAggro.has(id) && cxOf(p.x) === cxOf(m.x) && Math.hypot(p.x - dv.x, p.z - dv.z) < 2.1) this.hooks.hit(id, s.atk * mult * rnd(0.9, 1.1), m.id); });
           void sid0; }
       } else if (s.aggro && cur && s.back && now < s.back.until) {   // depois do rasante: volta a subir/recuar para o ponto de onde mergulhou
         tx = s.back.x; tz = s.back.z; sp = rooted ? 0 : T.spd * 1.6; stop = 0.4;
@@ -282,15 +283,15 @@ export class MonsterSim {
           s.atkAt = now; const aid = s.aggro;
           if (T.burst > 1) {                                             // voador: rajada de N disparos (o dano total é ~1,35× um golpe normal)
             const n = T.burst, per = 1.35 / n; this.hooks.attack(m.id, { k: "b", t: aid, n });
-            for (let i = 0; i < n; i++) setTimeout(() => { const p = players.get(aid); if (!m.alive || !p || p.dead || p.inst !== s.inst || safe(p.x, p.z) || Math.hypot(p.x - m.x, p.z - m.z) > RNG + 3) return; this.hooks.hit(aid, s.atk * per * rnd(0.85, 1.15), m.id); }, 140 + i * 170);
-          } else { this.hooks.attack(m.id, T.shot ? { k: "s", t: aid, s: T.shot } : undefined); this.hooks.hit(aid, s.atk * rnd(0.85, 1.15), m.id); }   // v3.4: T.shot = disparo visível (flecha, magia)
+            for (let i = 0; i < n; i++) setTimeout(() => { const p = players.get(aid); if (!m.alive || !p || p.dead || p.inst !== s.inst || safe(p.x, p.z) || ((p as any).fy && !far) || Math.hypot(p.x - m.x, p.z - m.z) > RNG + 3) return; this.hooks.hit(aid, s.atk * per * rnd(0.85, 1.15), m.id); }, 140 + i * 170);
+          } else { const tp: any = players.get(aid); this.hooks.attack(m.id, T.shot ? { k: "s", t: aid, s: T.shot } : undefined); if (!(tp && tp.fy && !far)) this.hooks.hit(aid, s.atk * rnd(0.85, 1.15), m.id); }   // v3.4: T.shot = disparo visível (flecha, magia)
         }
         if (s.boss && dP < 12 && now > s.slamAt) {
           s.slamAt = now + 9000; const cx = m.x, cz = m.z;
           this.hooks.slam(cx, cz, 5, s.inst);
           setTimeout(() => {
             if (!m.alive) return;
-            players.forEach((p, id) => { if (!p.dead && p.inst === s.inst && !safe(p.x, p.z) && !this.noAggro.has(id) && Math.hypot(p.x - cx, p.z - cz) < 5) this.hooks.hit(id, s.atk * 1.8, m.id); });
+            players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !safe(p.x, p.z) && !this.noAggro.has(id) && Math.hypot(p.x - cx, p.z - cz) < 5) this.hooks.hit(id, s.atk * 1.8, m.id); });   // pisão no chão: quem voa escapa
           }, 1000);
         }
       } else if (s.returning) {
