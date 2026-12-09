@@ -15,7 +15,8 @@ const LAZY_MAX = 189;                                                   // slots
 export type Inst = {
   id: number; def: any; endsAt: number; stage: number; cnt: number; talked: boolean; done: boolean; closed: boolean;
   members: Set<string>; emptySince: number; chests: Map<number, Sim>; grp: boolean; paused: number; pausedTotal: number;
-  slot: number; lazy: Sim[]; ss: any;                                 // slot livre p/ monstros criados na luta • lista deles • estado da etapa atual
+  slot: number; lazy: Sim[]; ss: any; lv?: number;   // v4.7.0: lv = dificuldade (1..10)
+                                 // slot livre p/ monstros criados na luta • lista deles • estado da etapa atual
 };
 
 export class Dungeons {
@@ -43,15 +44,15 @@ export class Dungeons {
   }
   private homeOf(def: any, x: number, z: number) { return def.rooms ? Math.max(0, R.dgCell(def, x - def.cx, z) - 1) : 0; }
 
-  create(def: any): Inst {
-    const id = ++this.seq, inst: Inst = { id, def, endsAt: Date.now() + (Number(process.env.DG_TIME) || def.time) * 1000, stage: 0, cnt: 0, talked: false, done: false, closed: false, members: new Set(), emptySince: Date.now(), chests: new Map(), grp: false, paused: 0, pausedTotal: 0, slot: 0, lazy: [], ss: {} };
+  create(def: any, lv = 1): Inst {
+    const id = ++this.seq, inst: Inst = { lv, id, def, endsAt: Date.now() + (Number(process.env.DG_TIME) || def.time) * 1000, stage: 0, cnt: 0, talked: false, done: false, closed: false, members: new Set(), emptySince: Date.now(), chests: new Map(), grp: false, paused: 0, pausedTotal: 0, slot: 0, lazy: [], ss: {} };
     let slot = 0;
     for (const st of def.stages) {
       const sp = this.spawnOf(def, st);
       if (sp) for (let i = 0; i < sp.n; i++) {
         let [x, z] = this.spot(def, sp);
         if (def.rooms) for (let tr = 0; tr < 10 && !R.dgWalk(def, 99, x, z, 0.9); tr++) [x, z] = this.spot(def, sp);          // longe das paredes
-        const s = this.h.sim.addDynamic(sp.t, x, z, id, slot++);
+        const s = this.h.sim.addDynamic(sp.t, x, z, id, slot++); this.hard(inst, s);
         if (def.rooms) s.home = this.homeOf(def, x, z);
       }
       if (st.chest) {
@@ -73,10 +74,13 @@ export class Dungeons {
     const slot = inst.slot < LAZY_MAX ? inst.slot++ : this.recycle(inst);   // v2.5.4: acabaram os slots → reaproveita o de um monstro morto
     if (slot < 0) return null;
     const s = this.h.sim.addDynamic(type, x, z, inst.id, slot);
-    s.lazy = true; s.home = this.homeOf(def, x, z); inst.lazy.push(s);
+    s.lazy = true; s.home = this.homeOf(def, x, z); inst.lazy.push(s); this.hard(inst, s);
     if (aggro) { const who = this.alive(inst); if (who.length) s.aggro = pick(who)[0]; }
     return s;
   }
+  /** v4.7.0: dificuldade — defesa e dano dos monstros × nível (1..10) */
+  private hard(inst: Inst, s: Sim) { const k = inst.lv || 1; if (k > 1 && !s.T.chest) { s.atk *= k; s.def *= k; } }
+  diffOf(instId: number): number { const i = this.insts.get(instId); return (i && i.lv) || 1; }
   /** v2.5.4: slot de um monstro morto há mais de 3 s (o mais antigo). Antes os slots nunca voltavam e as etapas finais ficavam sem monstros. */
   private recycle(inst: Inst): number {
     const now = Date.now(), base = R.DG_ID0 + inst.id * 200, chest = new Set(inst.chests.values()); let best: Sim | null = null;
@@ -130,7 +134,7 @@ export class Dungeons {
   }
   private fx(inst: Inst, msg: any) { for (const sid of inst.members) this.h.sess.get(sid)?.client.send("dgmsg", msg); }
   private env(inst: Inst, atk: number): any { return { inst: inst.id, atk, m: { alive: true, id: 0 } }; }   // "atacante" fantasma dos perigos do ambiente
-  private refAtk(inst: Inst, st: any) { const T = R.MT[st.t || st.guards?.t || (st.list && st.list[0].t) || (st.waves && st.waves.t[0]) || (st.spawn && st.spawn.t && st.spawn.t[0]) || st.ct]; return (T && T.atk) || 600; }
+  private refAtk(inst: Inst, st: any) { const T = R.MT[st.t || st.guards?.t || (st.list && st.list[0].t) || (st.waves && st.waves.t[0]) || (st.spawn && st.spawn.t && st.spawn.t[0]) || st.ct]; return ((T && T.atk) || 600) * (inst.lv || 1); }
 
   /* ---------- etapas ---------- */
   private enterStage(inst: Inst) {
@@ -176,7 +180,7 @@ export class Dungeons {
       else if (st.k === "escort" && ss.cart) { cur = Math.round((ss.prog || 0) * 100); need = 100; text += ` — núcleo ${Math.max(0, Math.round(ss.hp))}%`; fx = { cart: { x: Math.round(ss.cart.x * 10) / 10, z: Math.round(ss.cart.z * 10) / 10, hp: Math.max(0, Math.round(ss.hp)), mv: ss.moving ? 1 : 0 } }; }
       else if (st.k === "boss" && ss.boss && ss.boss.immune) { if (ss.ovEnd) text += ` — ⚡ SOBRECARGA: ${Math.max(0, Math.ceil((ss.ovEnd - Date.now()) / 1000))}s`; else text += " — 🛡️ escudo ativo!"; fx = { sh: 1 }; }
     }
-    return { id: def.id, name: def.name, stage: inst.stage, total: def.stages.length, text, cur, need, maxZ: this.maxZ(inst), endsAt: inst.endsAt, done: inst.done, paused: inst.paused, canPause: !inst.grp && inst.members.size === 1, fx };
+    return { id: def.id, name: def.name, stage: inst.stage, total: def.stages.length, text, cur, need, maxZ: this.maxZ(inst), endsAt: inst.endsAt, done: inst.done, paused: inst.paused, canPause: !inst.grp && inst.members.size === 1, lv: inst.lv || 1, fx };
   }
   sendState(inst: Inst, only?: string) {
     const msg = this.info(inst);
@@ -231,7 +235,7 @@ export class Dungeons {
       const fin = sid === sim.lastHitBy && (sim as any).lhSk && s.c.cls === "pierrot" ? R.FINISH_LUCK : 0;      // v1.69: golpe final do Pierrot com habilidade: mais sorte no baú
       const items = R.dgChestLoot(inst.def, sim.tier, s.c.cls, R.luckOf(s.c, ((s.buffs.luck && s.buffs.luck.until > Date.now()) ? s.buffs.luck.val : 0) + fin));
       if (fin) s.client.send("res", { ok: true, out: [{ log: `<span style="color:#6fdc7f">🍀 Golpe final do Pierrot: +${Math.round(fin * 100)}% de sorte neste baú!</span>` }] });
-      for (const it of items) this.h.addDrop(s, it, sim.m.x, sim.m.z, 0);
+      for (const it of items) { if ((inst.lv || 1) > 1 && it.k === "eq") R.dgDiffBoost(it, inst.lv, s.c.cls); this.h.addDrop(s, it, sim.m.x, sim.m.z, 0); }
       s.client.send("res", { ok: true, out: [{ toast: "🎁 O baú se abriu!" }, { sfx: "rare" }] });
     }
   }
@@ -358,7 +362,7 @@ export class Dungeons {
       for (const [sid, p] of mem) {
         if (room && !(p.x - def.cx >= room[0] - 2 && p.x - def.cx <= room[2] + 2 && p.z >= room[1] - 2 && p.z <= room[3] + 2)) continue;
         if (plats.some(([x, z, r]) => Math.hypot(p.x - (def.cx + x), p.z - z) <= r)) continue;
-        this.h.sess.get(sid)?.client.send("mhit", { raw: atk * t.mult, id: 0 });
+        this.h.sess.get(sid)?.client.send("mhit", { raw: atk * t.mult * 5, id: 0 });   // v4.7.0: fora da plataforma = dano ×5
       }
       this.fx(inst, { k: "tidehit" }); return true;
     }
@@ -618,7 +622,7 @@ export class Dungeons {
   }
 
   /** Entrar na dungeon (a partir da entrada na região). Devolve uma mensagem de erro ou null. */
-  enter(s: any, id: string): string | null {
+  enter(s: any, id: string, lvIn = 1): string | null {
     const def = R.DUNGEONS.find((d: any) => d.id === id); if (!def) return "Dungeon inválida.";
     const sid = s.client.sessionId, p = this.h.state.players.get(sid), c = s.c;
     if (!p || p.inst) return "Você já está em uma dungeon.";
@@ -651,7 +655,11 @@ export class Dungeons {
         }
       }
       if (inst && inst.members.size >= 6) return "A dungeon do seu grupo está cheia (6 jogadores).";
-      if (!inst) inst = this.create(def);
+      if (inst && inst.paused) return "A dungeon está pausada.";
+      const lv = inst ? (inst.lv || 1) : Math.max(1, Math.min(R.DG_DIFF.max, Math.floor(Number(lvIn)) || 1)), extra = R.dgDiffGold(lv);   // v4.7.0: quem entra no calabouço do grupo usa (e paga) a dificuldade do líder
+      if (extra > 0 && !c.gm && c.gold < extra) return `A dificuldade ${lv} custa o ingresso + ${extra.toLocaleString("pt-BR")} 💰. Você não tem esse ouro.`;
+      if (!inst) inst = this.create(def, lv);
+      if (extra > 0 && !c.gm) { c.gold -= extra; this.h.res(s, [{ log: `<span style="color:#ffe28a">⚔️ Dificuldade ${lv}: ${extra.toLocaleString("pt-BR")} 💰 pagos.</span>` }]); }
     }
     if (inst.paused) return "A dungeon está pausada.";
     if (!free) R.tixTake(c, id);   // v1.79: o ingresso sai da mochila
@@ -666,7 +674,7 @@ export class Dungeons {
     p.x = back.x; p.z = def.rooms ? back.z : Math.min(back.z, this.maxZ(inst) - 0.5); s.budget = 40; s.t = now;
     s.client.send("dgenter", { id, inst: inst.id, cx: def.cx, x: p.x, z: p.z });
     this.sendState(inst, sid);
-    this.say(inst, `<span style="color:#ffe28a">${def.icon} <b>${p.name}</b> entrou na dungeon.</span>`);
+    this.say(inst, `<span style="color:#ffe28a">${def.icon} <b>${p.name}</b> entrou na dungeon${(inst.lv || 1) > 1 ? " (dificuldade " + inst.lv + ")" : ""}.</span>`);
     return null;
   }
 

@@ -502,7 +502,7 @@ export class WorldRoom extends Room<WorldState> {
       const gf = this.stats(s).gf || 0;                               // bônus de conjunto: mais ouro dos monstros
       const fin = T.boss && sid === sim.lastHitBy && (sim as any).lhSk && c.cls === "pierrot" ? R.FINISH_LUCK : 0;   // v1.69: golpe final do Pierrot com habilidade em chefe: mais sorte no drop
       if (fin) this.res(s, [{ log: `<span style="color:#6fdc7f">🍀 Golpe final do Pierrot: +${Math.round(fin * 100)}% de sorte neste drop!</span>` }], false);
-      if (!sim.lazy || Math.random() < 0.5) for (const it of R.rollLoot(T, mlvl, c.cls, R.luckOf(c, this.buff(s, "luck") + fin))) { if (it.k === "gold" && gf) it.n = Math.round(it.n * (1 + gf)); this.addDrop(s, it, mx, mz, 0); }
+      if (!sim.lazy || Math.random() < 0.5) for (const it of R.rollLoot(T, mlvl, c.cls, R.luckOf(c, this.buff(s, "luck") + fin))) { if (it.k === "gold" && gf) it.n = Math.round(it.n * (1 + gf)); if (it.k === "eq" && sim.inst) { const dk = this.dg.diffOf(sim.inst); if (dk > 1) R.dgDiffBoost(it, dk, c.cls); } this.addDrop(s, it, mx, mz, 0); }
       if (!sim.inst) {                                                  // ingresso de dungeon — v1.78: monstro comum do mapa 1% (fixo, a sorte não aumenta) / chefe 4% (com sorte)
         const reg = R.regAt(mx, mz), cand = R.DUNGEONS.filter((d: any) => (d.reg || 300) === reg && mlvl >= d.minLevel - 8);
         const dg = cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;   // v1.91: chance própria de cada calabouço (Solara menor; Cidade das Máquinas mínima)
@@ -994,7 +994,7 @@ export class WorldRoom extends Room<WorldState> {
       const p = this.playerOf(s); if (!p || p.dead) return;
       if (s.pv && s.pv.mode && s.pv.mode !== "war") return void this.res(s, [{ toast: "Termine o duelo (ou saia da Arena PK) antes de entrar em um calabouço." }], false);
       if (s.pv && s.pv.mode === "war" && Date.now() - (s.pv.at || 0) < 8000) return void this.res(s, [{ toast: "Você está em combate com outro jogador: espere alguns segundos." }], false);
-      const err = this.dg.enter(s, String(m?.id));
+      const err = this.dg.enter(s, String(m?.id), Number(m?.lv) || 1);
       if (err) this.res(s, [{ toast: err }], false); else { this.touch(s); this.sync(s); const pt = this.partyOf(s); if (pt) this.sendParty(pt); }
     });
     /* v4.0.0: ouro guardado no Baú do Aventureiro — é da CONTA (qualquer personagem deposita e retira). Tudo atômico no banco. */
