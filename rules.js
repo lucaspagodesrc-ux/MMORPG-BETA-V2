@@ -982,7 +982,8 @@ const MAINQ = QUESTS.filter(q => q.main);
 /** Cadeia da missão: principais seguem a ordem da história; secundárias, a ordem de cada NPC. */
 const qChain = q => q.main ? MAINQ : QUESTS.filter(x => x.npc === q.npc && !x.main);
 /** A missão está liberada (a anterior da mesma cadeia foi entregue)? */
-function qOpen(c, q) { const l = qChain(q), i = l.indexOf(q); if (i <= 0) return true; const p = c.quests && c.quests[l[i - 1].id]; return !!(p && p.done); }
+function qOpen(c, q) { if (c.quests && c.quests[q.id]) return true;   /* v4.6.3: missão já aceita continua liberada mesmo se a ordem da fila mudar */
+  const l = qChain(q), i = l.indexOf(q); if (i <= 0) return true; const p = c.quests && c.quests[l[i - 1].id]; return !!(p && p.done); }
 /** Próxima missão da história ainda não entregue (ou null se terminou). */
 const storyNext = c => MAINQ.find(q => !(c.quests && c.quests[q.id] && c.quests[q.id].done)) || null;
 
@@ -1526,7 +1527,7 @@ NPCS.push(
     UQ('um4', 'um_morwen', 'Tripulação de Ossos', 'Caveiras piratas saqueiam o que sobrou da praia. Elimine 30.', 'um_pir', 30, 211, E('armor', 212, 3)),
     UQ('um5', 'um_morwen', 'O Senhor do Pântano', 'Tudo que apodrece aqui obedece a uma coisa só, nas raízes ao norte da floresta. Derrube o Senhor do Pântano.', 'um_b1', 1, 246, { ...E('weapon', 247, 3), sp: 3 }),
     UQ('um6', 'um_morwen', 'O Corcel da Morte', 'Um cavalo sem cavaleiro galopa perto do lago. Quem ouve os cascos não volta. Derrube-o.', 'um_b2', 1, 268, { ...E('helmet', 269, 3), sp: 3 }),
-    UQ('um7', 'um_morwen', 'O Rei Caveira', 'O mausoléu da ilha é o coração disto tudo. Atravesse o fosso e derrube o Rei Caveira.', 'um_b3', 1, 296, { ...E('weapon', 298, 4), sp: 4 }),
+    UQ('um7', 'um_morwen', 'O Rei Caveira', 'O mausoléu da ilha é o coração disto tudo. Atravesse o fosso e derrube o Rei Caveira.', 'um_b3', 1, 296, { ...E('weapon', 298, 3), sp: 4 }),
     UQ('up1', 'um_padre', 'Almas Sem Descanso', 'Os fantasmas choram no campo ao sul do cemitério. Liberte 30 deles.', 'um_fant', 30, 226, { sp: 1 }),
     UQ('up2', 'um_padre', 'Mais Lamento', 'Eles não param de chegar. Liberte mais 45 fantasmas lamentosos.', 'um_fant', 45, 230, E('ring', 231, 3)),
     UQ('up3', 'um_padre', 'Cinzas de Necromante', 'Os necromantes na clareira da floresta erguem os mortos. Elimine 30.', 'um_mago', 30, 244, E('helmet', 245, 3)),
@@ -1547,9 +1548,9 @@ NPCS.push(
     UQ('ul3', 'um_ermitao', 'O Solar Abandonado', 'Os mordomos do solar ainda servem um senhor que morreu há séculos. Elimine 30.', 'um_mord', 30, 272, { sp: 2 }),
     UQ('ul4', 'um_ermitao', 'Ferro e Osso', 'Mais cavaleiros pesados. Elimine 45.', 'um_pes', 45, 274, E('ring', 275, 3)),
     UQ('ua1', 'um_paladino', 'Ceifadores do Jardim', 'Os ceifadores colhem quem cruza a ponte do fosso. Elimine 30 caveiras ceifadoras.', 'um_cei', 30, 282, E('weapon', 283, 3)),
-    UQ('ua2', 'um_paladino', 'Meus Antigos Irmãos', 'Os lordes de osso eram cavaleiros da minha ordem. Dê descanso a 30 deles.', 'um_lord', 30, 290, E('armor', 291, 4)),
-    UQ('ua3', 'um_paladino', 'A Última Guarda', 'Antes do Rei, a guarda dele. Elimine mais 45 caveiras lorde.', 'um_lord', 45, 294, { ...E('helmet', 295, 4), sp: 3 }),
-    UQ('ua4', 'um_paladino', 'Coroa de Ossos', 'Agora o Rei. Que a coroa dele vire pó.', 'um_b3', 1, 298, { ...E('ring', 299, 4), sp: 4 })); }
+    UQ('ua2', 'um_paladino', 'Meus Antigos Irmãos', 'Os lordes de osso eram cavaleiros da minha ordem. Dê descanso a 30 deles.', 'um_lord', 30, 290, E('armor', 291, 3)),
+    UQ('ua3', 'um_paladino', 'A Última Guarda', 'Antes do Rei, a guarda dele. Elimine mais 45 caveiras lorde.', 'um_lord', 45, 294, { ...E('helmet', 295, 3), sp: 3 }),
+    UQ('ua4', 'um_paladino', 'Coroa de Ossos', 'Agora o Rei. Que a coroa dele vire pó.', 'um_b3', 1, 298, { ...E('ring', 299, 3), sp: 4 })); }
 /* ===== fim TERRAS MORTAS ===== */
 /* ===== v3.4: CALABOUÇOS DAS TERRAS MORTAS (Nv 200, 220, 240, 260, 280) =====
    Cada um usa a planta e as mecânicas de um calabouço antigo diferente (ondas+estátua+teleporte / cristais+runas+fenda /
@@ -1636,12 +1637,16 @@ NPCS.push(
   { id: 'dg_mausoleu', name: '👑 Mausoléu do Rei Caveira (Nv 280+)', icon: '👑', x: 224.0, z: -948.0, col: '#ff4a6a', tabs: [], greet: '', dungeon: 'mausoleu' });
 { const UQ = (id, npc, t, d, tg, qty, rec, x) => { const q = Q(id, npc, t, d, tg, qty, rec, 0, Math.round(rec * rec * 25), x); q.need = rec - 2; q.rw.xp = Math.max(20, Math.round(q.rw.xp * .6)); return q; };
   QUESTS.push(
-    UQ('ud1', 'um_morwen', 'As Catacumbas', 'Embaixo do cemitério há corredores de ossos. Desça e derrote o Senhor das Catacumbas.', 'u1_nboss', 1, 206, { ...E('armor', 207, 3), sp: 2 }),
-    UQ('ud2', 'um_brasa', 'O Fogo Debaixo da Terra', 'O fogo da floresta vem de baixo. No Bosque das Cinzas Vivas, derrote o Arauto das Cinzas.', 'u2_vboss', 1, 226, { ...E('weapon', 227, 3), sp: 2 }),
-    UQ('ud3', 'um_estudiosa', 'O Coração da Cratera', 'Sob a cratera grande algo pulsa. Desça e destrua O Coração Podre.', 'u3_xboss', 1, 246, { ...E('helmet', 247, 3), sp: 3 }),
-    UQ('ud4', 'um_ermitao', 'O Fundo do Lago', 'Eu avisei para não pescar no lago. Agora desça até o fundo e derrote o Corcel Abissal.', 'u4_wboss', 1, 266, { ...E('ring', 267, 4), sp: 3 }),
-    UQ('ud5', 'um_paladino', 'A Corte dos Mortos', 'Entre no mausoléu e derrote o Rei Caveira Eterno no próprio trono.', 'u5_gboss', 1, 286, { ...E('weapon', 288, 4), sp: 4 })); }
+    UQ('ud1', 'um_morwen', 'As Catacumbas', 'Embaixo do cemitério há corredores de ossos. Desça e derrote o Senhor das Catacumbas.', 'u1_boss', 1, 206, { ...E('armor', 207, 3), sp: 2 }),
+    UQ('ud2', 'um_brasa', 'O Fogo Debaixo da Terra', 'O fogo da floresta vem de baixo. No Bosque das Cinzas Vivas, derrote o Arauto das Cinzas.', 'u2_boss', 1, 226, { ...E('weapon', 227, 3), sp: 2 }),
+    UQ('ud3', 'um_estudiosa', 'O Coração da Cratera', 'Sob a cratera grande algo pulsa. Desça e destrua O Coração Podre.', 'u3_boss', 1, 246, { ...E('helmet', 247, 3), sp: 3 }),
+    UQ('ud4', 'um_ermitao', 'O Fundo do Lago', 'Eu avisei para não pescar no lago. Agora desça até o fundo e derrote o Corcel Abissal.', 'u4_boss', 1, 266, { ...E('ring', 267, 3), sp: 3 }),
+    UQ('ud5', 'um_paladino', 'A Corte dos Mortos', 'Entre no mausoléu e derrote o Rei Caveira Eterno no próprio trono.', 'u5_boss', 1, 286, { ...E('weapon', 288, 3), sp: 4 })); }
 /* ===== fim CALABOUÇOS TM ===== */
+{ /* v4.6.3: missões das Terras Mortas na ordem de nível de cada NPC (as dos calabouços entravam no fim da fila e ficavam presas) */
+  const ix = [], L = [];
+  QUESTS.forEach((q, i) => { if (!q.main && /^um_/.test(q.npc)) { ix.push(i); L.push(q); } });
+  L.sort((a, b) => a.rec - b.rec); ix.forEach((i, k) => { QUESTS[i] = L[k]; }); }
 NPCS.push({ id: 'asas', name: 'Seraphine, a Vendedora de Asas', icon: '🪽', x: 40, z: -34, col: '#9ab8ff', tabs: ['asas'], greet: 'Asas não se compram com ouro... só com ouro E lendas. Derrote todos os grandes chefes dos campos do mundo e eu vendo as minhas.', hat: '#e8f0ff' });
 for (const n of NPCS) if (n.tabs && n.tabs.includes('engastar') && !n.tabs.includes('gemasa')) n.tabs.push('gemasa');   // v3.4: aba de gemas de asa
 /* ====================== FUNÇÕES DE REGRA ====================== */
@@ -1685,6 +1690,7 @@ function rarRoll(b) { b = b || 0; const r = Math.random(), k = 1 + b; if (r < .0
    ataque de arma + metade da defesa/vida que um escudo do mesmo nível daria. Escudos antigos somem (cleanItem). */
 const KS_SH = .5;
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
+  rar = Math.max(0, Math.min(RAR.length - 1, rar | 0));   /* v4.6.3: raridade fora da tabela (ex.: 4) travava a entrega da missão */
   ilvl = Math.max(1, Math.min(MAX_LEVEL, Math.floor(ilvl) || 1));   // v4.4.4: nenhum item passa do nível máximo (caixas somavam até +2 ao seu nível)
   if (mo === true) mo = originFor(ilvl);
   let ax = null;   // v1.93: Astral — até 3 atributos aleatórios fora do engaste; quanto melhores, mais rara a peça
