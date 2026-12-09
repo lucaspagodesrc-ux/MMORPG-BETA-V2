@@ -53,8 +53,8 @@ const STAT: Record<string, Record<string, number>> = {     // como cada classe d
   assassino: { agi: 2, str: 1, vit: 1 }, mago: { int: 3, vit: 1 }, pierrot: { int: 2, agi: 1, vit: 1 },
 };
 /* portais (iguais aos do servidor) */
-const PORT: Record<string, { x: number; z: number; from: number; to: number; nat?: boolean }> = {};   // v3.0.0: vem dos NPCs (Aurora ↔ cada cidade)
-for (const n of R.NPCS) if (n.portal) PORT[n.id] = { x: n.x, z: n.z, from: R.regAt(n.x, n.z), to: R.regAt(n.portal.to.x, n.portal.to.z), nat: !!n.portal.nat };
+const PORT: Record<string, { x: number; z: number; from: number; to: number; nat?: boolean; lvl?: number }> = {};   // v3.0.0: vem dos NPCs (Aurora ↔ cada cidade)
+for (const n of R.NPCS) if (n.portal) PORT[n.id] = { x: n.x, z: n.z, from: R.regAt(n.x, n.z), to: R.regAt(n.portal.to.x, n.portal.to.z), nat: !!n.portal.nat, lvl: n.portal.lvl || 0 };
 const regOf = (x: number, z = 0) => R.regAt(x, z);   // v3.0.0: região pelo lugar no mapa único
 const hyp = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z);
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -211,9 +211,15 @@ class Bot {
   power(c: any) { const d = R.stats(c); return (d.dmg || d.atk || 1) * (1 + Math.min(d.crit || 0, 60) / 100 * ((d.critMul || 1.5) - 1)) * (d.atkSpd || 1) + (d.def || 0) * 1.4 + (d.maxHp || 0) * 0.07; }
   usable(it: any) { const c = this.c; return it && it.k === "eq" && c.level >= (it.req || 0) && (!it.cls || it.cls === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)); }
   /** índice do item da mochila que deixa o personagem mais forte (ou -1) — "sabe" o que é item bom ou ruim */
+  /** v4.9.1: raro (roxo+) ou perfeito da própria classe: o bot guarda para usar/aprimorar em vez de vender */
+  keepRare(it: any) { const c = this.c; return !!it && it.k === "eq" && !it.bd && (R.axPerfect(it) || (it.rar | 0) >= 3) && (!it.cls || it.cls === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)) && (it.req || 0) <= c.level + 25; }
   bestUpgrade() {
     const c = this.c, base = this.power(c); let bi = -1, bg = base * 1.01;
-    (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it) || R.axPerfect(it)) return; const k = R.eqKey(c, it), eq = { ...c.eq, [k]: it }, p = this.power({ ...c, eq }); if (p > bg) { bg = p; bi = i; } });
+    (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it)) return; const k = R.eqKey(c, it), cur = c.eq && c.eq[k], p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
+      let sc = p;
+      if (this.keepRare(it) && cur && (cur.plus || 0) > (it.plus || 0) && p > base * 0.8) {   // raro/perfeito: vale pelo que fica depois de aprimorado ao nível do atual
+        const pot = this.power({ ...c, eq: { ...c.eq, [k]: { ...it, plus: cur.plus } } }); if (pot > base * 1.05) sc = Math.max(sc, pot * 0.99); }
+      if (sc > bg) { bg = sc; bi = i; } });
     return bi;
   }
   /** itens que não servem: todo equipamento que não melhora o personagem é vendido na loja normal */
@@ -221,7 +227,7 @@ class Bot {
     const c = this.c, sell: number[] = [], base = this.power(c); let kept = 0;
     (c.inv || []).forEach((it: any, i: number) => {
       if (!it || (it.bd && it.k !== "eq")) return;
-      if (this.ahWorthy(it) && (R.axPerfect(it) || ++kept <= 6)) return;   // v4.0.0: vai para o leilão, não para a loja (no máx. 6 comuns guardados esperando vaga)
+      if (this.keepRare(it) && !this.usable(it) && ++kept <= 4) return;   // v4.9.1: raro/perfeito de nível um pouco acima: guarda (até 4) para usar quando chegar no nível
       if (it.k === "eq") {
         if (this.usable(it)) {
           const k = R.eqKey(c, it), p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
@@ -311,14 +317,22 @@ class Bot {
   travel(to: number, now: number) {
     const cur = regOf(this.pos.x, this.pos.z); if (cur === to || cur === 600 || cur === 1800) return true;
     // v3.0.0: Aurora tem um portal para cada cidade; das outras, o portal volta para Aurora (Máquinas: só com nação)
-    const ks = Object.keys(PORT).filter((k) => PORT[k].from === cur && (cur === 0 ? PORT[k].to === to && (!PORT[k].nat || this.c.nat) : PORT[k].to === 0));
-    const pid = ks.sort((a, b) => hyp(PORT[a], this.pos) - hyp(PORT[b], this.pos))[0] || "";
+    const pid = this.nextHop(cur, to);   // v4.9.1: caminho de portais (Aurora → Maré → Terras Mortas, Aurora → Nevasca → Arquipélago Celeste...)
     const P = PORT[pid]; if (!P) return true;
     if (this.go(P.x, P.z, 3) && now - this.recallAt > 2500) { this.recallAt = now; this.send("portal", { id: pid }); }
     return false;
   }
+  /** v4.9.1: próximo portal (busca em largura no grafo de portais, respeitando nível e nação); o mais perto quando há empate */
+  nextHop(cur: number, to: number): string {
+    const ok = (k: string) => (!PORT[k].nat || !!this.c.nat) && (PORT[k].lvl || 0) <= this.c.level;
+    const prev = new Map<number, string>(); prev.set(cur, ""); const q = [cur];
+    while (q.length) { const r = q.shift() as number; if (r === to) break;
+      const ks = Object.keys(PORT).filter((k) => PORT[k].from === r && ok(k) && !prev.has(PORT[k].to)).sort((a, b) => (r === cur ? hyp(PORT[a], this.pos) - hyp(PORT[b], this.pos) : 0));
+      for (const k of ks) { if (prev.has(PORT[k].to)) continue; prev.set(PORT[k].to, k); q.push(PORT[k].to); } }
+    if (!prev.has(to)) return ""; let r = to, k = prev.get(r) as string; while (k && PORT[k].from !== cur) { r = PORT[k].from; k = prev.get(r) as string; } return k || "";
+  }
   bestReg() {
-    const lv = this.c.level, ok = (r: number) => r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && this.c.nat);
+    const lv = this.c.level, ok = (r: number) => this.regOk(r);
     const zs = HUNT().filter((z) => ok(z.reg) && z.lo <= lv + 2); if (!zs.length) return 0;
     const top = zs.reduce((a, b) => (b.lo > a.lo ? b : a)); return top.reg;
   }
@@ -344,11 +358,11 @@ class Bot {
         if (n && this.freeSlots() >= 10) { this.task(n, () => this.act({ t: "evclaim", lv: L, npc: n.id }), "pacote do Noel Nv " + L); return; }
         if (n) { this.planTown(now); if (this.tasks.length) return; } } }
     // 3) Arena PK quando um jogador de verdade estiver lá
-    if (c.level >= BOT_ARENA_LV && c.nat && now > this.nextArena && this.hp > d.maxHp * 0.6 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena • v3.1.3: Nv 50, vai na hora, de qualquer mapa (Mestre da Arena mais perto ou o de Aurora) */ const n = this.nearestNpc("arena", reg) || this.nearestNpc("arena", 0); if (n) { this.nextArena = now + 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
+    if (c.level >= BOT_ARENA_LV && c.nat && now > this.nextArena && this.hp > d.maxHp * 0.6 && this.humanInArena()) { /* v3.0.1: só vai se houver jogador de verdade na arena • v3.1.3: Nv 50, vai na hora, de qualquer mapa (Mestre da Arena mais perto ou o de Aurora) */ const n = this.nearestNpc("arena", reg) || this.nearestNpc("arena", 0); if (n) { this.nextArena = now + rnd(25, 40) * 60_000; this.task(n, () => this.send("arena", { op: "enter" }), "arena"); return; } }
     // 3b) v4.0.0: de vez em quando entra num calabouço (compra o ingresso no Guardião e vai ao portal)
     if (now > this.dgNext && this.planDungeon(now)) return;
     // 4) Cidade das Máquinas (guerra) para quem tem nação e Nv 130
-    if (c.nat && c.level >= R.WAR.minLv) { if (now > this.nextWar) { this.nextWar = now + rnd(20, 40) * 60_000; this.mode = Math.random() < 0.55 ? "war" : "hunt"; }
+    if (c.nat && c.level >= R.WAR.minLv) { if (now > this.nextWar) { this.nextWar = now + rnd(20, 40) * 60_000; this.mode = c.level <= R.WAR.minLv + 40 && Math.random() < 0.12 ? "war" : "hunt"; }   // v4.9.1: guerra de vez em quando (antes 55% do tempo) — o foco é missão e nível
       if (this.mode === "war") { if (!this.travel(-900, now)) { this.zone = null; return; } if (!this.zone || this.zone.reg !== -900) this.zone = this.pickZone(-900); this.prefT = ""; this.hunt(now); return; } }
     // 5) v2.6.2: missões — entrega as prontas, aceita novas (de qualquer mapa liberado), caça o alvo da missão
     if (this.questWork(now)) return;
@@ -362,7 +376,9 @@ class Bot {
     this.hunt(now);
   }
   /* ---------- v2.6.2: missões ---------- */
-  regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat) || (r === 1200 && lv >= 170); }   // o mapa é livre; o bot só vai onde aguenta
+  /* v4.9.1: Terras Mortas (200+) e Arquipélago Celeste (300+) entram na lista — antes o bot parava de evoluir perto do 200.
+     A Cidade das Máquinas (mapa PK) só no modo guerra: caçar e fazer missão lá deixava o bot preso brigando com jogadores. */
+  regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat && this.mode === "war") || (r === 1200 && lv >= 170) || (r === 1500 && lv >= 200) || (r === 2100 && lv >= 300); }   // o mapa é livre; o bot só vai onde aguenta
   qZones(q: any) { return HUNT().filter((z) => z.t === q.tg && this.regOk(z.reg)); }
   doable(q: any) { const T = R.MT[q.tg], lv = this.c.level; if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv + 3 || T.lv[1] < lv - 22) return false; return this.qZones(q).length > 0; }
   /** quantos OUTROS estão no spot: bots pelo spot escolhido (mesmo viajando) + jogadores de verdade pela posição */
@@ -443,11 +459,12 @@ class Bot {
   }
   /** v4.0.0: anuncia no leilão (até 3 por vez, um a cada 2,5 s; o servidor dá o preço: perfeitos com Taxa/Dano Crítico/Amp. de 700 mi a 5 bi) */
   sellGear() {
+    return;   // v4.9.1: equipamento raro/perfeito não vai mais para o leilão — o bot usa e aprimora
     const keys = (this.c.inv || []).filter((it: any) => this.ahWorthy(it)).slice(0, 3).map((it: any) => JSON.stringify(it)); let dl = 6000;
     for (const k of keys) { setTimeout(() => { const i = (this.c.inv || []).findIndex((s: any) => s && JSON.stringify(s) === k); if (i >= 0) this.send("ah", { op: "sell", i, qty: 1, auto: 1 }); }, dl); dl += 2500; }
   }
   sellMats() {
-    const inv = this.c.inv || [], KEEP: Record<string, number> = { ferro: 30, essencia: 20 };
+    const inv = this.c.inv || [], KEEP: Record<string, number> = { ferro: 160, essencia: 90 };   // v4.9.1: guarda mais material para aprimorar o equipamento todo
     let dl = 0;
     for (const id of Object.keys(KEEP)) {
       let have = 0, i0 = -1; inv.forEach((s: any, i: number) => { if (s && s.k === "mat" && s.id === id && !s.bd) { have += s.n || 1; if (i0 < 0) i0 = i; } });
@@ -475,9 +492,19 @@ class Bot {
     // v3.9.2: mascotes, montaria e gemas (escolhe a gema que mais aumenta a força e cabe no bolso)
     this.budget = (c.gold || 0) - this.reserve(); this.planPet(reg); this.planMount(); this.planGems(reg);   // um orçamento só para as três compras
     // aprimorar a arma (até +4) quando há material
-    const fe = this.nearestNpc("aprimorar", reg), w = c.eq && c.eq.weapon;
-    if (fe && w && (w.plus || 0) < 4) { try { const k = R.upCost(w), have = (id: string) => (c.inv || []).reduce((a: number, s: any) => a + (s && s.k === "mat" && s.id === id ? s.n || 1 : 0), 0); if (have("ferro") >= k.ferro && have("essencia") >= (k.essencia || 0) && c.gold > k.gold * 3) this.task(fe, () => this.send("a", { t: "up", npc: fe.id, ref: "eq:weapon" }), "aprimorar"); } catch {} }
+    // v4.9.1: aprimora o equipamento todo (arma primeiro, depois o de menor +), só com material e ouro sobrando — até 6 tentativas por visita
+    const fe = this.nearestNpc("aprimorar", reg);
+    if (fe) for (let k = 0; k < 6; k++) this.task(fe, () => { const s = this.upPick(); if (s) this.send("a", { t: "up", npc: fe.id, ref: "eq:" + s }); }, "aprimorar");
     this.log("cidade:", this.tasks.map((t) => t.why).join(", "));
+  }
+  /** v4.9.1: qual peça equipada aprimorar agora (ou "" se faltar material/ouro) */
+  upPick(): string {
+    const c = this.c; if (!c || !c.eq) return "";
+    const have = (id: string) => (c.inv || []).reduce((a: number, s: any) => a + (s && s.k === "mat" && s.id === id ? s.n || 1 : 0), 0), fe = have("ferro"), es = have("essencia");
+    const L = Object.keys(c.eq).filter((k) => { const it = c.eq[k]; return it && it.k === "eq" && it.slot !== "cape" && (it.plus || 0) < R.MAXPLUS; })
+      .sort((a, b) => ((c.eq[a].plus || 0) + (a === "weapon" ? -1.5 : 0)) - ((c.eq[b].plus || 0) + (b === "weapon" ? -1.5 : 0)));
+    for (const k of L) { const u = R.upCost(c.eq[k]); if (fe >= u.ferro && es >= (u.essencia || 0) && (c.gold || 0) >= u.gold * 2 + 50_000) return k; }
+    return "";
   }
   /** ouro que o bot nunca gasta em gemas, mascotes e montaria (poções e reparos) */
   reserve() { return 200_000 + (this.c.level || 1) * 25_000; }

@@ -126,9 +126,12 @@ export class WorldRoom extends Room<WorldState> {
   private addDrop(s: Sess, item: any, x: number, z: number, life: number) {
     const id = ++this.wdSeq, now = Date.now(), p = this.playerOf(s);
     this.wd.set(id, { id, item, x, z, exp: now + (life ? life : 600_000) + 3000, life, inst: p?.inst || 0, owner: s.client.sessionId, party: s.partyId, free: now + 20_000 });
+    { const own = s.client.sessionId; let n = 0; for (const d of this.wd.values()) if (d.owner === own) n++;   // v4.9.1: no máximo 80 itens no chão por jogador (some o mais antigo)
+      if (n > 80) for (const [k, d] of this.wd) { if (d.owner === own) { this.wd.delete(k); if (--n <= 80) break; } } }
     this.pushDrops();
   }
-  private canPick(d: WDrop, s: Sess) { return d.owner === s.client.sessionId || Date.now() >= d.free || (d.party > 0 && s.partyId === d.party); }
+  /** v4.9.1: o drop é só de quem derrubou e do grupo dele (os outros nem veem — muitos itens no chão de todo mundo travavam o jogo) */
+  private canPick(d: WDrop, s: Sess) { return d.owner === s.client.sessionId || (d.party > 0 && s.partyId === d.party); }
   /** Mostra a cada jogador os drops da sua instância/perto dele (e remove os que sumiram). */
   private pushDrops() {
     const now = Date.now();
@@ -136,9 +139,9 @@ export class WorldRoom extends Room<WorldState> {
       const p = this.playerOf(s); if (!p) continue;
       const vis = new Set<number>();
       for (const d of this.wd.values()) {
-        if (d.inst !== (p.inst || 0) || cx(d.x) !== cx(p.x) || Math.hypot(d.x - p.x, d.z - p.z) > 90) continue;
+        if (d.inst !== (p.inst || 0) || cx(d.x) !== cx(p.x) || Math.hypot(d.x - p.x, d.z - p.z) > 90 || !this.canPick(d, s)) continue;
         vis.add(d.id);
-        if (!s.seen.has(d.id)) { s.seen.add(d.id); s.client.send("drop", { id: d.id, item: d.item, x: d.x, z: d.z, life: d.life ? Math.max(1000, d.exp - 3000 - now) : 0, lock: this.canPick(d, s) ? 0 : Math.max(0, d.free - now) }); }
+        if (!s.seen.has(d.id)) { s.seen.add(d.id); s.client.send("drop", { id: d.id, item: d.item, x: d.x, z: d.z, life: d.life ? Math.max(1000, d.exp - 3000 - now) : 0, lock: 0 }); }
       }
       for (const id of [...s.seen]) if (!vis.has(id)) { s.seen.delete(id); s.client.send("drm", { id }); }
     }
@@ -936,7 +939,7 @@ export class WorldRoom extends Room<WorldState> {
       if (this.isPaused(p)) return;
       const d = this.wd.get(Number(m?.id)); if (!d || d.inst !== (p.inst || 0) || cx(d.x) !== cx(p.x)) return;
       if (Math.hypot(d.x - p.x, d.z - p.z) > PICK_REACH) return;
-      if (!this.canPick(d, s)) return this.res(s, [{ toast: `🔒 Item de outro jogador — libera em ${Math.ceil((d.free - Date.now()) / 1000)}s` }], false);
+      if (!this.canPick(d, s)) return this.res(s, [{ toast: '🔒 Item de outro jogador.' }], false);
       const c = s.c, it = d.item, id = Number(m.id);
       let out: any[];
       if (it.k === "gold") { c.gold += it.n; out = [{ sfx: "coin" }, { float: { t: "+" + it.n + " 💰", c: "#ffe28a" } }]; }

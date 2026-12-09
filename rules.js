@@ -1863,6 +1863,12 @@ const CE_REG = 2100, CEP = {};   /* CEP = pontos do mapa (ilhas, ilhotas…) par
 /* ===== fim ARQUIPÉLAGO CELESTE ===== */
 /* ===== v4.9: SISTEMAS DO CÉU (Arquipélago Celeste) — corrida aérea, baús das ilhotas, mensageiro alado =====
    Tudo passa pelo act() (funciona online e no modo offline). O chefe de mundo celeste (wb_c) fica em WBOSS. */
+/* v4.9.1: no Arquipélago Celeste a XP é a metade — missões, monstros do mapa e dos 5 calabouços (o chefe de mundo não muda) */
+{ const ce = (x, z) => x < 450 && z < -1095, ks = new Set();
+  for (const z of ZONES) if (!z.wb && ce(z.x, z.z)) ks.add(z.t);
+  for (const d of DUNGEONS) if (d.reg === CE_REG) { for (const k of [...(d.cm || []), ...(d.mm || [])]) ks.add(k); for (const m of JSON.stringify(d.stages || []).matchAll(/"t":"(\w+)"/g)) ks.add(m[1]); }
+  for (const k of ks) if (MT[k] && !MT[k].wb && MT[k].xp) MT[k].xp = Math.max(1, Math.round(MT[k].xp * .5));
+  for (const q of QUESTS) { const n = NPCS.find(x => x.id === q.npc); if (n && ce(n.x, n.z) && q.rw && q.rw.xp) q.rw.xp = Math.max(1, Math.round(q.rw.xp * .5)); } }
 const SKY = (() => {
   const I = CEP.isl || {}, ord = ['town', 'i6', 'i7', 'i8', 'i9', 'i11', 'i10', 'i12', 'i4', 'i3', 'i2', 'i1', 'town'], rings = [];
   const ok = (x, z) => R.flyAt ? R.flyAt(x, z) : true;
