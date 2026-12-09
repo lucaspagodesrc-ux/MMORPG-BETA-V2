@@ -7345,7 +7345,8 @@ function die(){
 function revive(){
  P.dead=false;AUD.sfx('revive');P.root.rotation.z=0;{const t=NET.inst?(DG.cur&&DG.cur.rooms?DG.cur.start:{x:600,z:-72}):(regionOf(P.pos)===6&&S.nat&&WARD.base[S.nat])?{x:WARD.base[S.nat].x,z:WARD.base[S.nat].z}:(inCE(P.pos)&&!WD.walk(P.pos.x,P.pos.z)&&RULES.nearWalk(P.pos.x,P.pos.z))||nearestTown();   /* v4.8.2: caiu do céu = ilha mais perto */P.pos.set(t.x,0,t.z);if(NET.inst){DG.lx=t.x;DG.lz=t.z;}camera.target.copyFromFloats(t.x,.6,t.z);}P.hp=D().maxHp*.7;P.mp=D().maxMp*.5;$('death').style.display='none';if(NET.room)NET.room.send('revive');
 }
-function basicAttack(m,now){
+const flyNoAtk=()=>{P.atkTarget=null;const t=performance.now();if(t-(P._fna||0)>1500){P._fna=t;toast('🪽 Não dá para atacar voando. Solte o espaço para pousar.');}};   /* v4.8.6 */
+function basicAttack(m,now){if(P.fly){flyNoAtk();return;}
  if(PAUSED||(S.cls!=='assassino'&&now<(P.actUntil||0))||(PKS.mode&&pkNoAtk(m,now)))return;
  if(TOKEN&&!NET.room){toast('Sem conexão com o servidor.');P.atkTarget=null;return;}
  const C=CLASSES[S.cls];if(NET.room)NET.room.send('atk',m.isFoe?{pid:m.sid}:{tid:m.id});P.nextAtk=now+900/(D().atkSpd*(1+getBuff('aspd')));P.actUntil=now+260;P.swingAt=now;P.lastCombat=now;AUD.basic(S.cls);VFX.swing();
@@ -7393,6 +7394,7 @@ function castSkill(i){const c0=FXCTX;try{return slowed(S&&S.cls,()=>castSkill0(i
 function castSkill0(i){
  TUT.cast=performance.now();
  if(!S||P.dead)return;const C=CLASSES[S.cls];if(!C.skills[i])return;
+ if(P.fly){flyNoAtk();return;}   /* v4.8.6: voando não usa habilidade */
  if(P.mnt){dismount(true);return;}if(P.flip)return;   /* v2.2.9: apertar habilidade montado = desce da montaria (a habilidade não sai nem entra em recarga) */
  if(!rk(i)){toast(S.level>=C.skills[i].lv?'Aprenda esta habilidade em K':'Habilidade disponível no nível '+C.skills[i].lv);return;}
  if(P.barbUntil&&performance.now()<P.barbUntil){toast('😡 Metamorfose: só o ataque básico funciona');return;}
