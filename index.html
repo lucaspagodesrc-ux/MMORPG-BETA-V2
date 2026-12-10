@@ -3102,7 +3102,8 @@ WLD.kit=()=>{if(WLD.kp)return WLD.kp;return WLD.kp=GLB.loader().then(()=>BABYLON
 /* ---- objetos parados em imagem (impostores virados para a câmera fixa) + sombra deitada no chão ---- */
 /* v4.9.2: árvores maiores (antes ficavam quase do tamanho do personagem) */
 const PTREE=/^(d?birch|burnt|ddead|dwillow|spine|ctree|willow|palm|sbirch|stree|vdead|mkpine|vwillow|mkdead)\d*$/,PTREE_K=1.6;
-const propSc=(id,s)=>PTREE.test(id)?s*PTREE_K:s;
+const PTOMB=/^tomb\d*$/,PTOMB_K=1.6;   /* v4.9.3: lápides do cemitério das Terras Mortas maiores */
+const propSc=(id,s)=>PTREE.test(id)?s*PTREE_K:PTOMB.test(id)?s*PTOMB_K:s;
 function wProps(D){
  const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
  const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
