@@ -2514,7 +2514,96 @@ var SFX2=(function(){
  const has=(cls,i)=>!!(PK.cls&&PK.cls[cls]&&PK.cls[cls].sk[i]);
  return{play,pre,gen,stop,hit,sup,has,status,get live(){return live.length;},PK};
 })();
-if(/^\?dbg/.test(location.search))window.SFX2=SFX2;
+/* v4.9.5: Corte d'Água (Cavaleiro Pesado) — efeito 3D próprio, sem imagens externas:
+   arco de água (malha em crescente + shader com ruído deslizando, borda rasgada, núcleo branco e espuma),
+   ondas no chão (disco com anéis, cáusticas e espuma), gotas (partículas com gravidade) e névoa.
+   Texturas geradas por código (ruído periódico em R/G/B, gota). Inspirado no estilo dos VFX de jogos (Niagara), feito para o Babylon. */
+var WSL=(function(){
+ let ok=false,NZ=null,DROP=null,MIST=null;const live=[];let tickOn=false;
+ const LOWD=()=>(typeof IOS!=='undefined'&&IOS)||(typeof PERF!=='undefined'&&PERF&&PERF.low);
+ function noiseTex(){const N=256,G=32,dt=new BABYLON.DynamicTexture('wslNz',{width:N,height:N},scene,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
+  const ctx=dt.getContext(),img=ctx.createImageData(N,N),d=img.data;
+  const grid=(seed,g)=>{const a=new Float32Array(g*g);let s=seed;for(let i=0;i<a.length;i++){s=(s*16807)%2147483647;a[i]=s/2147483647;}return a;};
+  const sm=t=>t*t*(3-2*t);
+  const vn=(A,g,x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi),x0=((xi%g)+g)%g,y0=((yi%g)+g)%g,x1=(x0+1)%g,y1=(y0+1)%g;
+   const a=A[y0*g+x0],b=A[y0*g+x1],c=A[y1*g+x0],e=A[y1*g+x1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy;};
+  /* pré-gera as grades (mais rápido que recriar por pixel) */
+  const cache={};const fb=(seed,x,y)=>{let v=0,amp=.5,tot=0;for(let o=0;o<4;o++){const g=4<<o,k=seed+':'+o;const A=cache[k]||(cache[k]=grid(seed+o*101,g));v+=vn(A,g,x*g,y*g)*amp;tot+=amp;amp*=.5;}return v/tot;};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,i=(y*N+x)*4;
+   const r=fb(7,u,v),g=fb(31,u,v),rid=1-Math.abs(2*fb(53,u,v)-1);
+   d[i]=Math.min(255,Math.max(0,(r-.15)*1.45*255));d[i+1]=Math.min(255,Math.max(0,(g-.15)*1.45*255));d[i+2]=Math.pow(rid,3)*255;d[i+3]=255;}
+  ctx.putImageData(img,0,0);dt.update(false);dt.wrapU=dt.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;return dt;}
+ function dotTex(name,hard){const N=64,dt=new BABYLON.DynamicTexture(name,{width:N,height:N},scene,false);const c=dt.getContext();
+  const g=c.createRadialGradient(N/2,N/2,0,N/2,N/2,N/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(hard?.35:.15,'rgba(255,255,255,'+(hard?.95:.6)+')');g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;c.fillRect(0,0,N,N);dt.update(false);dt.hasAlpha=true;return dt;}
+ function init(){if(ok)return true;if(typeof BABYLON==='undefined'||typeof scene==='undefined'||!scene)return false;
+  const S=BABYLON.Effect.ShadersStore;
+  S.wslVertexShader='precision highp float;attribute vec3 position;attribute vec2 uv;uniform mat4 worldViewProjection;varying vec2 vUV;void main(){gl_Position=worldViewProjection*vec4(position,1.0);vUV=uv;}';
+  /* arco: u = ao longo do arco (0 = início do golpe), v = atravessado (0 = dentro, 1 = fora) */
+  S.wslArcFragmentShader='precision highp float;varying vec2 vUV;uniform sampler2D nz;uniform float rev;uniform float tl;uniform float fade;uniform float scr;uniform float hi;uniform vec3 deep;uniform vec3 lite;'+
+   'void main(){float u=vUV.x,v=vUV.y;float head=smoothstep(rev,rev-.1,u);float tail=smoothstep(rev-tl-.3,rev-tl,u);'+
+   'float n1=texture2D(nz,vec2(u*2.5-scr,v*.8)).r;float n2=texture2D(nz,vec2(u*4.-scr*1.7,v*1.3+.37)).g;'+
+   'float body=smoothstep(0.,.22+.25*n1,v)*smoothstep(1.,.78-.3*n2,v);float core=exp(-pow((v-.62)/.07,2.))*smoothstep(.2,.5,u+.3*n1);'+
+   'float foam=smoothstep(.58,.78,n2)*body;float a=clamp(body*(.55+.7*n1)+core*.9+foam*.6,0.,1.)*head*tail*fade;if(a<.02)discard;'+
+   'vec3 c=mix(deep,lite,clamp(v*.8+n1*.45,0.,1.))+vec3(1.)*(core*hi+foam*.75);gl_FragColor=vec4(c,a);}';
+  /* onda no chão: anéis que abrem, espuma e cáusticas */
+  S.wslRipFragmentShader='precision highp float;varying vec2 vUV;uniform sampler2D nz;uniform float p;uniform float fade;uniform float t;'+
+   'void main(){vec2 q=vUV-.5;float r=length(q)*2.;float n=texture2D(nz,vUV*1.7+vec2(t*.15,t*.1)).r;float rr=r+(n-.5)*.16;'+
+   'float r1=exp(-pow((rr-p)/.055,2.));float r2=exp(-pow((rr-p*.68)/.045,2.))*.55;float r3=exp(-pow((rr-p*.4)/.04,2.))*.3;'+
+   'float ca=smoothstep(.5,.85,texture2D(nz,vUV*2.6-vec2(t*.25,0.)).b)*smoothstep(p,p*.25,rr)*.45;'+
+   'float fo=smoothstep(.6,.8,texture2D(nz,vUV*3.3+vec2(0.,t*.2)).g)*r1;'+
+   'float a=(r1*.85+r2+r3+ca+fo*.6)*(1.-smoothstep(.92,1.,r))*fade;if(a<.02)discard;'+
+   'vec3 c=mix(vec3(.35,.72,1.),vec3(1.),clamp(r1*.8+fo,0.,1.));gl_FragColor=vec4(c,min(a,1.));}';
+  NZ=noiseTex();DROP=dotTex('wslDrop',1);MIST=dotTex('wslMist',0);ok=true;return true;}
+ function shMat(kind){const m=new BABYLON.ShaderMaterial('wsl'+kind,scene,{vertex:'wsl',fragment:'wsl'+kind},{attributes:['position','uv'],uniforms:['worldViewProjection','rev','tl','fade','scr','hi','deep','lite','p','t'],samplers:['nz'],needAlphaBlending:true});
+  m.setTexture('nz',NZ);m.backFaceCulling=false;m.disableDepthWrite=true;m.alphaMode=BABYLON.Engine.ALPHA_COMBINE;return m;}
+ /* malha do crescente no plano XZ local, meio do arco para a frente (+Z); a ponta u=0 começa à direita */
+ function arcMesh(R,TH,span){const N=34,pos=[],uv=[],ind=[];
+  for(let i=0;i<=N;i++){const u=i/N,a=span*(.5-u),th=TH*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.08)),.75)+.02,ri=R-th*.5,ro=R+th*.5;
+   pos.push(Math.sin(a)*ri,0,Math.cos(a)*ri,Math.sin(a)*ro,0,Math.cos(a)*ro);uv.push(u,0,u,1);
+   if(i<N){const b=i*2;ind.push(b,b+1,b+2,b+1,b+3,b+2);}}
+  const m=new BABYLON.Mesh('wslArc',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m);
+  m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.renderingGroupId=1;return m;}
+ function ripple(x,y,z,rad,dur,delay){const m=BABYLON.MeshBuilder.CreateGround('wslRip',{width:1,height:1},scene);m.isPickable=false;m.alwaysSelectAsActiveMesh=true;
+  m.position.set(x,y+.06,z);m.scaling.set(rad*2,1,rad*2);m.rotation.y=Math.random()*6.28;const mt=shMat('Rip');mt.zOffset=-2;m.material=mt;m.setEnabled(false);
+  live.push({t0:performance.now()+(delay||0),dur,upd(k){m.setEnabled(true);const e=1-Math.pow(1-k,3);mt.setFloat('p',.15+.85*e);mt.setFloat('fade',1-k*k);mt.setFloat('t',k*dur/1000);},end(){m.dispose();mt.dispose();}});}
+ function drops(n,emit,o){const ps=new BABYLON.ParticleSystem('wslDrops',n,scene);ps.particleTexture=DROP;ps.emitter=emit;
+  ps.minEmitBox=new BABYLON.Vector3(-(o.bx||.5),-.1,-(o.bz||.5));ps.maxEmitBox=new BABYLON.Vector3(o.bx||.5,.25,o.bz||.5);
+  ps.color1=new BABYLON.Color4(.92,.98,1,1);ps.color2=new BABYLON.Color4(.55,.85,1,.95);ps.colorDead=new BABYLON.Color4(.4,.7,1,0);
+  ps.minSize=o.s0||.1;ps.maxSize=o.s1||.28;ps.minLifeTime=.35;ps.maxLifeTime=o.life||.75;ps.emitRate=o.rate||0;ps.manualEmitCount=o.burst||-1;
+  ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_STANDARD;ps.gravity=new BABYLON.Vector3(0,-13,0);
+  ps.direction1=new BABYLON.Vector3(-1.2,2.2,-1.2);ps.direction2=new BABYLON.Vector3(1.2,4.2,1.2);ps.minEmitPower=o.p0||1.5;ps.maxEmitPower=o.p1||3.5;ps.updateSpeed=.016;
+  ps.renderingGroupId=1;ps.disposeOnStop=true;ps.start();return ps;}
+ function mist(n,emit){const ps=new BABYLON.ParticleSystem('wslMist',n,scene);ps.particleTexture=MIST;ps.emitter=emit;
+  ps.minEmitBox=new BABYLON.Vector3(-1,0,-1);ps.maxEmitBox=new BABYLON.Vector3(1,.6,1);ps.color1=new BABYLON.Color4(.75,.9,1,.28);ps.color2=new BABYLON.Color4(.6,.82,1,.2);ps.colorDead=new BABYLON.Color4(.6,.8,1,0);
+  ps.minSize=.7;ps.maxSize=1.6;ps.minLifeTime=.7;ps.maxLifeTime=1.2;ps.manualEmitCount=n;ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_STANDARD;ps.gravity=new BABYLON.Vector3(0,.6,0);
+  ps.direction1=new BABYLON.Vector3(-.6,.3,-.6);ps.direction2=new BABYLON.Vector3(.6,.9,.6);ps.minEmitPower=.4;ps.maxEmitPower=1.1;ps.minAngularSpeed=-1;ps.maxAngularSpeed=1;ps.renderingGroupId=1;ps.disposeOnStop=true;ps.start();
+  setTimeout(()=>{try{ps.stop();}catch(e){}},200);return ps;}
+ function tick(){const now=performance.now();for(let i=live.length-1;i>=0;i--){const L=live[i];if(now<L.t0)continue;const k=Math.min(1,(now-L.t0)/L.dur);try{L.upd(k,now);}catch(e){}if(k>=1){try{L.end();}catch(e){}live.splice(i,1);}}}
+ function play(o,dirx,dirz,s){if(!init()||!o||!o.root)return false;if(!tickOn){tickOn=true;scene.onBeforeRenderObservable.add(tick);}
+  const low=LOWD(),p0=o.root.position.clone();let dx=dirx,dz=dirz,dl=Math.hypot(dx||0,dz||0);if(!dl){const ry=o.root.rotation.y||0;dx=Math.sin(ry);dz=Math.cos(ry);dl=1;}dx/=dl;dz/=dl;
+  const rng=s.range||10,yaw=Math.atan2(dx,dz),gy=p0.y;
+  const node=new BABYLON.TransformNode('wslNode',scene);node.position.set(p0.x+dx*.4,gy+1.15,p0.z+dz*.4);node.rotation.y=yaw;
+  const tilt=new BABYLON.TransformNode('wslTilt',scene);tilt.parent=node;tilt.rotation.z=-.32;
+  const L=[{R:2.1,TH:1.8,hi:.9,lag:0,a:1,deep:[.05,.28,.7],lite:[.42,.84,1]},{R:2.75,TH:.75,hi:.6,lag:.14,a:.75,deep:[.15,.45,.88],lite:[.7,.95,1]},{R:1.75,TH:.55,hi:1.3,lag:.07,a:.9,deep:[.5,.8,1],lite:[.95,1,1]}].slice(0,low?2:3);
+  const arcs=L.map(c=>{const m=arcMesh(c.R,c.TH,2.6);m.parent=tilt;const mt=shMat('Arc');mt.setColor3('deep',new BABYLON.Color3(...c.deep));mt.setColor3('lite',new BABYLON.Color3(...c.lite));mt.setFloat('hi',c.hi);mt.setFloat('tl',.55);m.material=mt;return{m,mt,c};});
+  const emit=new BABYLON.Vector3(node.position.x+dx*1.9,gy+.9,node.position.z+dz*1.9);
+  const dps=drops(low?60:160,emit,{rate:low?90:240,bx:.9,bz:.9});
+  ripple(p0.x+dx*1.2,gy,p0.z+dz*1.2,2.6,700,90);
+  const T0=180,TT=480,step=2.6,trv=Math.max(2,rng-2.4);let nextRip=step;
+  live.push({t0:performance.now(),dur:T0+TT+160,upd(k){const ms=k*(T0+TT+160);
+    const rv=Math.min(1,ms/T0);const tr=ms<T0?0:Math.min(1,(ms-T0)/TT),e=1-Math.pow(1-tr,2.2),d=e*trv;
+    node.position.set(p0.x+dx*(.4+d),gy+1.15-tr*.35,p0.z+dz*(.4+d));const sc=1+e*.55;node.scaling.set(sc,1+e*.2,sc);
+    const fade=ms<T0+TT?1:Math.max(0,1-(ms-T0-TT)/160);
+    for(const A of arcs){A.mt.setFloat('rev',Math.min(1.35,rv*1.25+tr*.4-A.c.lag));A.mt.setFloat('scr',ms/420);A.mt.setFloat('fade',fade*A.c.a*(rv<1?Math.min(1,rv*3):1));}
+    emit.set(node.position.x+dx*1.9*sc,gy+.7,node.position.z+dz*1.9*sc);
+    if(d>=nextRip&&nextRip<trv-.5){ripple(p0.x+dx*(.4+nextRip+1.6),gy,p0.z+dz*(.4+nextRip+1.6),1.7,520,0);nextRip+=step;}},
+   end(){try{dps.stop();}catch(e){}const ex=p0.x+dx*(rng-.6),ez=p0.z+dz*(rng-.6),ep=new BABYLON.Vector3(ex,gy+.2,ez);
+    ripple(ex,gy,ez,3.4,850,0);drops(low?50:140,ep,{burst:low?50:140,bx:1.4,bz:1.4,p0:3,p1:7,s1:.32,life:.95});if(!low)mist(14,ep);
+    for(const A of arcs){A.m.dispose();A.mt.dispose();}tilt.dispose();node.dispose();}});
+  return true;}
+ return{play,ok:()=>init()};})();
+if(/^\?dbg/.test(location.search))window.SFX2=SFX2;if(/^\?dbg/.test(location.search))window.WSL=WSL;
 
 /* Cada modelo é um .glb leve (malha reduzida + esqueleto + animações com nome padrão), baixado só quando aparece a primeira criatura dele.
    Monstros: aranha, cobras, ratazana, sapo, vespa, morcego, esqueleto, robôs (região mecânica). Animais das vilas (fazenda). Baú animado.
@@ -5139,7 +5228,7 @@ const GLB=(()=>{
   arqueiro:{1:'Cast',2:'Roll',3:'Focus',4:'Taunt',8:'Jump',10:'Focus',11:'Crouch'},
   mago:{0:'Throw2',1:'Jump',2:'Focus',3:'Cast',5:'Focus',6:'Cast',7:'SpellBig',9:'Jump',10:'ShieldUp'},
   assassino:{2:'Throw2',4:'SwA',5:'Crouch',6:'Roll',7:'Throw2',9:'DashA',10:'Cast',11:'Focus'},
-  cavaleiro:{5:'Taunt',11:'Cast'},
+  cavaleiro:{5:'Taunt',11:'Cast',12:'Swing'},
   tanque:{0:'Throw2',2:'Taunt',3:'Throw',4:'Uppercut',5:'ShieldUp',6:'Heavy',8:'Combo'},
   pierrot:{0:'SwA',2:'Roll',3:'Taunt',4:'Combo',5:'Cast',9:'Jump'}};
  const pick2=(AG,k)=>{const l=KA2[k];if(l)for(const n of l)if(AG[n])return n;return null;};
@@ -7535,7 +7624,7 @@ function castSkill0(i){
   if(s.mark&&tgt){tgt.markUntil=now+s.mark*1000;floatText('🎯 Marcado',tgt.pos,'#ff7ad9');}
  }
  P.lastSkill=i;P.lastSkillAt=now;AUD.skill(S.cls,i,{hits:s.hits});const sxDir=['wave','shieldThrow','shieldBeam','daggerFan','roll','stab3','foilThrow','xslash','foilStep'].includes(s.type);   /* habilidades que saem na direção (não num alvo) */
- let sxT=hc?{pos:new V3(hc.x,0,hc.z)}:tgt||ft;if(!sxT&&!sxDir){const q=curTgt()||nearestMonster(s.range||3);if(q&&hyp(P.pos,q.pos)<=(s.range||3)+2)sxT=q;}const sxOn=SFX2.play(P,S.cls,i,sxT,true,dirx,dirz,s);if(sxOn)FXCTX={mine:true,sx:1};   /* v2.4.3 efeitos em spritesheet; sem as marcações antigas */
+ let sxT=hc?{pos:new V3(hc.x,0,hc.z)}:tgt||ft;if(!sxT&&!sxDir){const q=curTgt()||nearestMonster(s.range||3);if(q&&hyp(P.pos,q.pos)<=(s.range||3)+2)sxT=q;}const sxOn=s.wslash?WSL.play(P,dirx,dirz,s):SFX2.play(P,S.cls,i,sxT,true,dirx,dirz,s);   /* v4.9.5: Corte d'Água */if(sxOn)FXCTX={mine:true,sx:1};   /* v2.4.3 efeitos em spritesheet; sem as marcações antigas */
  if(!sxOn)VFX.launch(s,P.pos);if(!(s.type==='aoeSelf'&&(s.delay||s.fxMon))&&!sxOn)skillFx(s,P.pos,tgt?tgt.pos:null);
  const pr=s.proj||(C.ranged?C.proj:null),so={slow:s.slow,defMult:s.defMult,exec:s.exec,forceCrit:s.forceCrit};
  switch(s.type){
@@ -9948,7 +10037,7 @@ function remoteSkill0(m){
  if(m.pid){const tg=NET.room&&m.pid===NET.room.sessionId?P:remoteOf(m.pid),tp=tg===P?P.pos:(tg&&tg.root.position);if(tp)ring(tp.x,tp.z,2.6,s.color,700);return;}
  const mo=m.tid?monsters.find(x=>x.id===m.tid):(m.ptid?ptOf(m.ptid):null),now=performance.now(),from=o.root.position;o.swingAt=now;if(!o.rig&&(RIGFX.has(s.type)||(s.type==='single'&&(s.proj||(C.ranged?C.proj:null))==='hook'))){AUD.skill(o.cls,m.i,{hits:s.hits},spat(from,28));if(fxLvl()!=='m'&&hyp(P.pos,from)<34)VFX.launch(s,from,1);skillFx(s,from,mo?mo.pos:null);return;}o.swKind=s.anim||(s.type==='dash'?'dash':s.type==='buff'?'buff':null);o.swKA=now;o.swSk=m.i;o.swSkA=now;if(m.dx||m.dz)o.root.rotation.y=Math.atan2(m.dx,m.dz);
  if(mo)o.root.rotation.y=Math.atan2(mo.pos.x-from.x,mo.pos.z-from.z);
- AUD.skill(o.cls,m.i,{hits:s.hits},spat(from,28));const sxOn=SFX2.play(o,o.cls,m.i,Number.isFinite(m.cx)?{pos:new V3(m.cx,0,m.cz)}:mo,false,m.dx||0,m.dz||0,s);if(sxOn&&FXCTX)FXCTX.sx=1;   /* v2.4.3 */
+ AUD.skill(o.cls,m.i,{hits:s.hits},spat(from,28));const sxOn=s.wslash?WSL.play(o,m.dx||0,m.dz||0,s):SFX2.play(o,o.cls,m.i,Number.isFinite(m.cx)?{pos:new V3(m.cx,0,m.cz)}:mo,false,m.dx||0,m.dz||0,s);if(sxOn&&FXCTX)FXCTX.sx=1;   /* v2.4.3 */
  if(fxLvl()!=='m'&&hyp(P.pos,from)<34&&!sxOn)VFX.launch(s,from,1);if(!(s.type==='aoeSelf'&&(s.delay||s.fxMon))&&!sxOn)skillFx(s,from,mo?mo.pos:null);
  const pr=s.proj||(C.ranged?C.proj:null);
  switch(s.type){

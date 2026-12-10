@@ -183,7 +183,8 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
     cavaleiro: [
       {n:'Queda da Fortaleza',i:'🏰',lv:30,cd:26,mp:60,type:'nuke',mult:1,defMult:2.5,hits:1,delay:700,radius:5,range:10,slow:3000,anim:'jump',color:'#ffd27a',d:'Salta e cai com o escudo sobre o alvo: dano em área baseado na DEFESA e lentidão.'},
       {n:'Onda do Bastião',i:'🌊',lv:35,cd:20,mp:55,type:'wave',mult:.8,defMult:2.2,range:12,w:3,delay:300,anim:'shield',color:'#9fd0ff',d:'Bate o escudo no chão e solta uma onda de choque em linha por 12 m, baseada na DEFESA.'},
-      {n:'Muralha Sagrada',i:'🛡️',lv:18,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pshd:.25},fixBuff:1,dur:30,fixDur:1,radius:20,color:'#7fd8ff',d:'Escudo sagrado por 30s em você e no grupo por perto: -25% de dano recebido.'}],
+      {n:'Muralha Sagrada',i:'🛡️',lv:18,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pshd:.25},fixBuff:1,dur:30,fixDur:1,radius:20,color:'#7fd8ff',d:'Escudo sagrado por 30s em você e no grupo por perto: -25% de dano recebido.'},
+      {n:'Corte d\'Água',i:'🌊',lv:40,cd:14,mp:55,type:'wave',mult:1.1,defMult:2.0,range:10,w:3.4,delay:220,anim:'stab',wslash:1,color:'#7fd8ff',d:'Gira a espada num arco de água que avança 10 m à frente, cortando tudo no caminho (dano baseado na DEFESA). Espirra água e deixa ondas no chão.'}],
     tanque: [
       {n:'Martelo do Titã',i:'🔨',lv:30,cd:24,mp:60,type:'aoeMulti',hits:2,fixHits:1,gap:600,mult:1.2,radius:5.5,stun:1500,fixStun:1,anim:'stomp',color:'#c9a56b',d:'Bate o martelo no chão 2 vezes: dano em área e atordoa por 1,5s.'},
       {n:'Avalanche de Correntes',i:'⛓️',lv:35,cd:26,mp:60,type:'wave',mult:1.4,range:11,w:3,delay:300,stun:1200,fixStun:1,color:'#8fb0d0',d:'Lança uma avalanche de correntes em linha por 11 m: fere e atordoa por 1,2s tudo no caminho.'}],
@@ -191,7 +192,7 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
       {n:'Grande Final',i:'🎆',lv:30,cd:22,mp:60,type:'aoeMulti',hits:4,fixHits:1,gap:350,mult:1.6,radius:5,anim:'spin3',color:'#ff7ad9',d:'O espetáculo termina com 4 explosões de fogos em volta do Pierrot, ferindo todos ao redor.'},
       {n:'Chuva de Facas',i:'🔪',lv:35,cd:20,mp:55,type:'nuke',mult:1.3,hits:5,gap:200,delay:400,radius:4.5,range:10,color:'#ffd27a',d:'Joga facas de circo para o alto: 5 chuvas de facas caem na área do alvo.'}]
   };
-  const FX = { guerreiro: ['fire', 'earth'], arqueiro: ['lightning', 'lightning', 'nature', 'wind'], mago: ['lightning', 'fire', 'arcane'], assassino: ['shadow', 'shadow', 'shadow', 'blood'], cavaleiro: ['holy', 'holy', 'holy'], tanque: ['earth', 'steel'], pierrot: ['circus', 'circus'] };
+  const FX = { guerreiro: ['fire', 'earth'], arqueiro: ['lightning', 'lightning', 'nature', 'wind'], mago: ['lightning', 'fire', 'arcane'], assassino: ['shadow', 'shadow', 'shadow', 'blood'], cavaleiro: ['holy', 'holy', 'holy', 'water'], tanque: ['earth', 'steel'], pierrot: ['circus', 'circus'] };
   for (const k in ADD) { const n = CLASSES[k].skills.length; SKFX[k].length = Math.min(SKFX[k].length, n); while (SKFX[k].length < n) SKFX[k].push('holy'); CLASSES[k].skills.push(...ADD[k]); SKFX[k].push(...FX[k]); }
 }
 for(const k in SKFX)CLASSES[k].skills.forEach((s,i)=>{s.fx=SKFX[k][i];});

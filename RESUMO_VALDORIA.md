@@ -656,6 +656,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.9.2 — escala do cenário e dos monstros:** árvores do mapa (imagens dos atlas props_1/props_2: `PTREE`, `propSc`) 60% maiores no mundo, nas Terras Mortas e no Arquipélago; monstros comuns das Terras Mortas (`um_`) e do Arquipélago Celeste (`ce_`), inclusive nos calabouços de lá, 40% maiores (`mBase` no navegador e o mesmo cálculo de `bs` no `monsters.ts`, para o alcance dos golpes bater). Chefes sem mudança.
 - **v4.9.3 — lápides:** lápides do cemitério das Terras Mortas (`tomb1`–`tomb7` do props_2) 60% maiores (`PTOMB` em `propSc`).
 - **v4.9.4 — sem asinhas na armadura do Vento:** `WINDW` desligado (`wd=false`); o traje do Vento não mostra mais asas — asas só aparecem quando equipadas (`WGR`). Quem já estava com as asinhas perde na próxima troca de visual.
+- **v4.9.5 — Corte d'Água (Cavaleiro Pesado):** habilidade nova nº 12 (Nv 40, recarga 14s, 55 MP, tipo `wave`: linha de 10 m × 3,4 m, ×1,1 + 2,0× DEFESA, `fx` water, clipe `Swing`). Efeito 3D próprio `WSL` (sem imagens): 3 crescentes de água (malha em arco + shader com ruído periódico gerado por código, borda rasgada, núcleo branco e espuma) que cortam ao lado do personagem e avançam; ondas no chão (anéis, cáusticas e espuma) a cada 2,6 m e no fim; gotas com gravidade e névoa no impacto. `s.wslash` faz o `WSL.play` substituir o `SFX2.play` (o próprio e o dos outros jogadores); modo leve no iOS/PERF.low.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
