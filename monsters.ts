@@ -50,7 +50,7 @@ export class MonsterSim {
       const T = MT[zone.t];
       const m = new Monster();
       m.id = ++id; m.type = zone.t;
-      const s: Sim = { m, T, zone, atk: 0, def: 0, bs: (T.boss ? 1.6 : 1) * (T.sc || 1), sx: 0, sz: 0, aggro: null, returning: false, atkAt: 0, slowUntil: 0, stunUntil: 0, rootUntil: 0, liftUntil: 0, tauntUntil: 0, slamAt: 0, wanderAt: 0, wx: 0, wz: 0, deadAt: 0, markUntil: 0, contrib: new Map(), boss: !!T.boss, lastHitBy: '', inst: 0, noResp: false, tier: 0 };
+      const s: Sim = { m, T, zone, atk: 0, def: 0, bs: (T.boss ? 1.6 : 1) * (T.sc || 1) * (!T.boss && /^(um|ce)_/.test(zone.t) ? 1.4 : 1) /* v4.9.2: igual ao navegador */, sx: 0, sz: 0, aggro: null, returning: false, atkAt: 0, slowUntil: 0, stunUntil: 0, rootUntil: 0, liftUntil: 0, tauntUntil: 0, slamAt: 0, wanderAt: 0, wx: 0, wz: 0, deadAt: 0, markUntil: 0, contrib: new Map(), boss: !!T.boss, lastHitBy: '', inst: 0, noResp: false, tier: 0 };
       s.slot = i;
       this.respawn(s, Date.now());
       if (T.wb) { s.noResp = true; m.alive = false; }                  // chefe de mundo: só nasce no horário (worldboss.ts)

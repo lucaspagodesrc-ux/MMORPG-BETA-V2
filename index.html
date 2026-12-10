@@ -3100,6 +3100,9 @@ WLD.kit=()=>{if(WLD.kp)return WLD.kp;return WLD.kp=GLB.loader().then(()=>BABYLON
  if(P_.castle){const c=WLDD.castle;if(c){P_.castle.setEnabled(true);P_.castle.isVisible=false;inst(P_.castle,c[0],c[1],0,c[2],c[2],c[2]);}else P_.castle.dispose();}   /* v3.0.2: Aurora sem castelo */
  WLD.ready|=4;}).catch(e=>console.warn('castelo',e));};
 /* ---- objetos parados em imagem (impostores virados para a câmera fixa) + sombra deitada no chão ---- */
+/* v4.9.2: árvores maiores (antes ficavam quase do tamanho do personagem) */
+const PTREE=/^(d?birch|burnt|ddead|dwillow|spine|ctree|willow|palm|sbirch|stree|vdead|mkpine|vwillow|mkdead)\d*$/,PTREE_K=1.6;
+const propSc=(id,s)=>PTREE.test(id)?s*PTREE_K:s;
 function wProps(D){
  const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
  const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
@@ -3107,7 +3110,7 @@ function wProps(D){
  const sm=new BABYLON.StandardMaterial('wPropS',scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.34;sm.backFaceCulling=false;sm.zOffset=-2;
  WLD.pm=pm;WLD.sm=sm;
  const CK={};
- for(const p of D.props){const id=D.types[p[0]],I=PROPIMG.n[id];if(!I)continue;const x=p[1],z=p[2],y=p[3],s=p[4];
+ for(const p of D.props){const id=D.types[p[0]],I=PROPIMG.n[id];if(!I)continue;const x=p[1],z=p[2],y=p[3],s=propSc(id,p[4]);
   if(thin&&I[5]<3&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;   /* aparelho fraco: menos pedrinhas e arbustos */
   const key=Math.floor(x/64)+','+Math.floor(z/64),c=CK[key]||(CK[key]={p:[],u:[],i:[],sp:[],su:[],si:[]});
   const [ax,ay,aw,ah,ww0,hh0,fx,fy]=I,ww=ww0*s,hh=hh0*s,b=c.p.length/3;
@@ -3222,7 +3225,7 @@ function umProps(D){
  const sm2=new BABYLON.StandardMaterial('umPropS',scene);sm2.diffuseColor=C3.Black();sm2.emissiveColor=C3.Black();sm2.specularColor=C3.Black();sm2.disableLighting=true;sm2.opacityTexture=tex;sm2.alpha=.3;sm2.backFaceCulling=false;sm2.zOffset=-2;
  const CK={};
  for(const p of D.props){const id=D.types[p[0]];let I=PROPIMG2.n[id],atl=2;if(!I){I=PROPIMG.n[id];atl=1;}if(!I||(atl===1&&!pm1))continue;const AW=atl===2?PROPIMG2.w:PROPIMG.w,AH=atl===2?PROPIMG2.h:PROPIMG.h;
-  const x=p[1],z=p[2],y=p[3],s=p[4];if(thin&&I[5]<2.5&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
+  const x=p[1],z=p[2],y=p[3],s=propSc(id,p[4]);if(thin&&I[5]<2.5&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
   const key=atl+':'+Math.floor(x/64)+','+Math.floor(z/64),c=CK[key]||(CK[key]={a:atl,p:[],u:[],i:[],sp:[],su:[],si:[]});
   const [ax,ay,aw,ah,ww0,hh0,fx,fy]=I,ww=ww0*s,hh=hh0*s,b=c.p.length/3;
   for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
@@ -3334,7 +3337,7 @@ function ceProps(D){
   const pm=new BABYLON.StandardMaterial('cePropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;CER.pm2=pm;return pm;})();
  const sm=WLD.sm,CK={};
  for(const p of D.props){const id=D.types[p[0]];let I=PROPIMG.n[id],atl=1;if(!I){I=PROPIMG2.n[id];atl=2;}if(!I)continue;const AW=atl===2?PROPIMG2.w:PROPIMG.w,AH=atl===2?PROPIMG2.h:PROPIMG.h;
-  const x=p[1],z=p[2],y=p[3],s=p[4],fl=y<-.5||y>.5;if((IOS||PERF.low)&&I[5]<2.5&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
+  const x=p[1],z=p[2],y=p[3],s=propSc(id,p[4]),fl=y<-.5||y>.5;if((IOS||PERF.low)&&I[5]<2.5&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
   const key=atl+':'+Math.floor(x/64)+','+Math.floor(z/64),c=CK[key]||(CK[key]={a:atl,p:[],u:[],i:[],sp:[],su:[],si:[]});
   const [ax,ay,aw,ah,ww0,hh0,fx,fy]=I,ww=ww0*s,hh=hh0*s,b=c.p.length/3;
   for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=!fl&&v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
@@ -4970,9 +4973,11 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
   n.setEnabled(false);console.warn('[fantasma] boneco solto no centro do mapa, removido:',desc,n);
   if(S&&S.gm&&!window.__ghMsg){window.__ghMsg=1;logMsg('<span style="color:#ff9a6a">🔧 [GM] Boneco solto no centro do mapa removido: <b>'+esc(desc)+'</b>. Se puder, mande um print desta linha.</span>');}}
 }catch(e){}},2000);
+/* v4.9.2: monstros das Terras Mortas (um_) e do Arquipélago Celeste (ce_) 40% maiores — estavam pequenos perto do personagem (chefes ficam como estavam) */
+const mBase=(T,k)=>(T.boss?1.6:1)*(T.sc||1)*(!T.boss&&/^(um|ce)_/.test(k||'')?1.4:1);
 function spawnMonster(zone,slot){
  const T=MT[zone.t];const id=++mid,lazy=true;   /* v3.0.3: mapa grande — o modelo do monstro só é montado quando ele chega a 70 m (antes só no iPhone) */const root=lazy?new BABYLON.TransformNode('m'+id,scene):buildMonster(T.model||zone.t,id,zone.t);if(!lazy&&T.tint)tintModel(root,T.tint,zone.t);
- const m={id,type:zone.t,T,zone,slot,root,pos:root.position,bs:(T.boss?1.6:1)*(T.sc||1),alive:false,plate:null};
+ const m={id,type:zone.t,T,zone,slot,root,pos:root.position,bs:mBase(T,zone.t),alive:false,plate:null};
  if(!lazy)root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  m.plate=mkLabel('<div class="pn"></div><div class="pb"><i></i></div>','plate');m.pn=m.plate.querySelector('.pn');m.pf=m.plate.querySelector('i');
  if(lazy){m.lazy=1;MLAZY.push(m);}else lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});respawn(m);monsters.push(m);
@@ -7729,7 +7734,7 @@ const DGV=new Map();
 function spawnDg(type,slot,key){
  const T=MT[type],model=T.model||type;
  const root=buildMonster(model,'dg'+slot,type);if(T.tint)tintModel(root,T.tint,type);
- const m={id:0,type:model,T,zone:null,root,pos:root.position,bs:(T.boss?1.6:1)*(T.sc||1),alive:false,plate:null,dg:true,slot};
+ const m={id:0,type:model,T,zone:null,root,pos:root.position,bs:mBase(T,type),alive:false,plate:null,dg:true,slot};
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  m.plate=mkLabel('<div class="pn"></div><div class="pb"><i></i></div>','plate');m.pn=m.plate.querySelector('.pn');m.pf=m.plate.querySelector('i');
  root.setEnabled(false);m.plate.style.display='none';monsters.push(m);DGV.set(key,m);return m;
