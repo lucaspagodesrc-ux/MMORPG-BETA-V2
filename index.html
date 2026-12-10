@@ -2618,7 +2618,8 @@ const WGR={L:new Set(),
   const st=(o.mnt||o.fly||sp>5.5)?'run':sp>.6?'walk':'idle';if(st!==w.st){w.st=st;CR.play(w.C,st,true);}}}};
 setInterval(()=>{try{WGR.tick();}catch(e){}},220);
 /* v4.8: ARMADURA DO VENTO — asinhas brancas e turquesa nas costas (só quando não há asas equipadas/visíveis) */
-const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=!!(ar&&ar.mo&&OG[ar.mo]&&OG[ar.mo].wd),ch=o.glbChest,par=ch&&ch.n&&!ch.n.isDisposed()?ch.n:null,want=wd&&par&&!(ap.wg&&ap.wg.mo);
+/* v4.9.4: desligado — a armadura do Vento não mostra mais asinhas; asas só aparecem quando equipadas (WGR) */
+const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]&&OG[ar.mo].wd),ch=o.glbChest,par=ch&&ch.n&&!ch.n.isDisposed()?ch.n:null,want=wd&&par&&!(ap.wg&&ap.wg.mo);
  if(o._ww&&(!want||o._ww.par!==par)){try{o._ww.g.dispose();}catch(e){}o._ww=null;}
  if(!want||o._ww)return;const n='wg_a1c';
  const mk=()=>{if(o._ww||!o.glbChest||o.glbChest.n!==par||par.isDisposed())return;
