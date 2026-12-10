@@ -76,7 +76,9 @@ const ALL = new Set<any>();
 let LAG = 0; { let last = Date.now(); const t: any = setInterval(() => { const n = Date.now(); LAG = Math.max(0, n - last - 500); last = n; }, 500); if (t.unref) t.unref(); }
 /* verba de pathfinding: no máximo ~40 ms de A* por segundo somando todos os bots (rotas longas custam até 45 ms cada) */
 let PBT = 0, PBS = 0; const pathOk = (now: number) => { if (now - PBT >= 1000) { PBT = now; PBS = 0; } return PBS < 40; };
-const SPOT_UP = 3, SPOT_DOWN = 20;   // spot reserva (quando o da missão está cheio): monstros de até 20 níveis abaixo e até +3 acima do nível do bot
+const SPOT_UP = 3, SPOT_DOWN = 20;
+/* v4.9.7: buraco de conteúdo 150–169 (Máquinas acaba no 150, Pântano começa no 170): nessa faixa o bot aceita monstros até 22 níveis acima */
+const UPL = (lv: number) => (lv >= 150 && lv < 170 ? 22 : 0);   // spot reserva (quando o da missão está cheio): monstros de até 20 níveis abaixo e até +3 acima do nível do bot
 
 class Bot {
   room: any = null; c: any = null; sid = ""; timer: any = null; alive = true;
@@ -333,11 +335,11 @@ class Bot {
   }
   bestReg() {
     const lv = this.c.level, ok = (r: number) => this.regOk(r);
-    const zs = HUNT().filter((z) => ok(z.reg) && z.lo <= lv + 2); if (!zs.length) return 0;
+    const zs = HUNT().filter((z) => ok(z.reg) && z.lo <= lv + 2 + UPL(lv)); if (!zs.length) return 0;
     const top = zs.reduce((a, b) => (b.lo > a.lo ? b : a)); return top.reg;
   }
   pickZone(reg: number) {
-    const lv = this.c.level, zs = HUNT().filter((z) => z.reg === reg && z.lo <= lv + 2).sort((a, b) => b.lo - a.lo);
+    const lv = this.c.level, zs = HUNT().filter((z) => z.reg === reg && z.lo <= lv + 2 + UPL(lv)).sort((a, b) => b.lo - a.lo);
     return zs.length ? pick(zs.slice(0, Math.min(2, zs.length))) : null;
   }
   npcs(tab: string, reg: number) { return R.NPCS.filter((n: any) => n.tabs && n.tabs.includes(tab) && regOf(n.x, n.z) === reg); }
@@ -378,9 +380,11 @@ class Bot {
   /* ---------- v2.6.2: missões ---------- */
   /* v4.9.1: Terras Mortas (200+) e Arquipélago Celeste (300+) entram na lista — antes o bot parava de evoluir perto do 200.
      A Cidade das Máquinas (mapa PK) só no modo guerra: caçar e fazer missão lá deixava o bot preso brigando com jogadores. */
-  regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat && this.mode === "war") || (r === 1200 && lv >= 170) || (r === 1500 && lv >= 200) || (r === 2100 && lv >= 300); }   // o mapa é livre; o bot só vai onde aguenta
+  /* v4.9.7: do 130 ao 171 a Cidade das Máquinas é o ÚNICO mapa com monstros do nível (Vulcão acaba no 129, Pântano começa no 170).
+     Sem ela (v4.9.1) o bot caía num spot de XP quase zero, ficava trocando de mapa pelos portais e parava no ~140–150. */
+  regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat && (this.mode === "war" || lv < 172)) || (r === 1200 && lv >= 150) || (r === 1500 && lv >= 200) || (r === 2100 && lv >= 300); }   // o mapa é livre; o bot só vai onde aguenta
   qZones(q: any) { return HUNT().filter((z) => z.t === q.tg && this.regOk(z.reg)); }
-  doable(q: any) { const T = R.MT[q.tg], lv = this.c.level; if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv + 3 || T.lv[1] < lv - 22) return false; return this.qZones(q).length > 0; }
+  doable(q: any) { const T = R.MT[q.tg], lv = this.c.level; if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv + 3 + UPL(lv) || T.lv[1] < lv - 22) return false; return this.qZones(q).length > 0; }
   /** quantos OUTROS estão no spot: bots pelo spot escolhido (mesmo viajando) + jogadores de verdade pela posição */
   crowd(z: any) { let n = 0; const bs = new Set<string>(); for (const b of ALL) { if (b.sid) bs.add(b.sid); if (b !== this && b.alive && b.room && b.zone === z) n++; }
     const P = this.room && this.room.state && this.room.state.players; if (P) P.forEach((p: any, sid: string) => { if (sid !== this.sid && !bs.has(sid) && hyp(p, z) < z.r + 6) n++; }); return n; }
@@ -389,7 +393,7 @@ class Bot {
   /** spot reserva: dentro da janela de nível (−20/+3), com vaga; prefere o mapa atual (sem portal), depois mais XP; sem vaga em lugar nenhum → o menos cheio */
   fallbackZone() {
     const cur = regOf(this.pos.x, this.pos.z), lv = this.c.level;
-    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= lv + SPOT_UP && z.hi >= lv - SPOT_DOWN); if (!zs.length) return null;
+    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= lv + SPOT_UP + UPL(lv) && z.hi >= lv - SPOT_DOWN); if (!zs.length) return null;
     const fr = zs.filter((z) => this.free(z));
     if (fr.length) return fr.sort((a, b) => ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
     return zs.sort((a, b) => (this.crowd(a) - this.crowd(b)) || ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
@@ -428,7 +432,7 @@ class Bot {
     // todos os spots das missões ativas estão cheios: fica em outro spot disponível (−20/+3 níveis) em vez de brigar por vaga; volta quando abrir (reavalia a cada 4-7 min)
     if (blocked) { this.fb = true; return this.fallbackZone(); }
     // sem missão: o spot de mais XP com vaga; sem vaga em nenhum, o reserva
-    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= c.level + 2).sort((a, b) => this.zoneXp(b) - this.zoneXp(a));
+    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= c.level + 2 + UPL(c.level)).sort((a, b) => this.zoneXp(b) - this.zoneXp(a));
     for (const z of zs) if (this.free(z)) return z;
     this.fb = true; return this.fallbackZone() || (this.zone && zs.includes(this.zone) ? this.zone : (zs[0] || null));
   }
