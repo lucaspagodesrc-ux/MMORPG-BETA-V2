@@ -10858,7 +10858,7 @@ const DKM=(()=>{
   if(!torch){torch=new BABYLON.PointLight('dkTorch',new V3(0,3,0),scene);torch.diffuse=new C3(1,.7,.42);torch.specular=new C3(.9,.62,.36);torch.range=22;torch.shadowMinZ=.3;torch.shadowMaxZ=30;
    fire=new BABYLON.PointLight('dkFire',new V3(0,2,0),scene);fire.diffuse=new C3(1,.62,.3);fire.specular=new C3(.6,.4,.2);fire.range=13;}
   torch.setEnabled(true);fire.setEnabled(false);
-  if(!sg&&!PERF.low){sg=new BABYLON.ShadowGenerator(512,torch);sg.usePoissonSampling=true;sg.bias=.004;sg.normalBias=.02;sg.darkness=0;sg.transparencyShadow=false;sg.getShadowMap().refreshRate=2;}   /* v4.10.5: 512 e a cada 2 quadros (6 faces de 1024 por quadro pesava) */
+  if(false&&!sg&&!PERF.low){sg=new BABYLON.ShadowGenerator(512,torch);   /* v4.10.7: sombra realista da tocha retirada (pedido) — volta a sombra simples de sempre */sg.usePoissonSampling=true;sg.bias=.004;sg.normalBias=.02;sg.darkness=0;sg.transparencyShadow=false;sg.getShadowMap().refreshRate=2;}   /* v4.10.5: 512 e a cada 2 quadros (6 faces de 1024 por quadro pesava) */
   stat=null;statRoot=null;castAt=0;
   if(k==='night')propsLit(true);
   if(k==='um'){propsLit(true);try{if(UMR.tm&&!UMR.tm.__dk){UMR.tm.__dk=1;const b=bumpOf(UMR.tm.diffuseTexture);if(b)UMR.tm.bumpTexture=b;}}catch(e){}
