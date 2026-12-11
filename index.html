@@ -956,7 +956,7 @@
   <div class="arow osep"><span>✨ Efeitos de outros jogadores</span><button id="oFxo" class="amute" style="min-width:86px" title="Auto: reduzidos em Guerra, Arena e duelo · Todos · Reduzidos · Mínimos">Auto</button></div>
   <div class="muted ohint" id="oFxoH"></div>
   <div class="arow osep" id="oDarkRow"><span>🕯️ Luz de masmorra <small class="muted">(PC: calabouços e Terras Mortas)</small></span><button id="oDark" class="amute" title="Escuro com tocha, sombras, visão limitada e relevo nas pedras. Desligue se o PC ficar lento.">✔</button></div>
- <div class="arow osep" id="oPixRow" style="display:none"><span>🟫 Modo Pixel <small class="muted">(teste GM)</small></span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Médio · Grande">Desligado</button></div>
+ <div class="arow osep" id="oPixRow" style="display:none"><span>🟫 Modo Pixel <small class="muted">(teste GM)</small></span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Sutil · Fino · Médio · Grande">Desligado</button></div>
  <div class="arow" id="oFpsRow"><span>🎞️ FPS no celular</span><button id="oFps" class="amute" title="30 FPS esquenta menos e não oscila; 60 FPS é mais suave">30</button></div>
   <div class="arow osep"><span>🌐 Idioma / Language</span><span class="olang" data-notr><button class="alang" data-lang="pt">🇧🇷 PT</button><button class="alang" data-lang="en">🇺🇸 EN</button></span></div>
   <div class="arow" style="margin-top:8px;display:none"><span>✒️ Contorno de tinta</span><button id="gInk" class="amute" title="Liga/desliga o contorno desenhado à mão (desligar melhora o desempenho)">✔</button></div>
@@ -8161,8 +8161,8 @@ const MOBUI=(()=>{
    a saturação sobe um pouco e as bordas de personagens/objetos ganham contorno de 1 bloco (tom escuro da própria cor), pela profundidade.
    Opções ⚙️: Desligado · Médio (blocos de 3 px) · Grande (5 px). Fica salvo neste navegador (mmo_pix). */
 const PIXM=(()=>{
- let lvl=0,pp=null,dr=null,cam=null;try{lvl=+(localStorage.getItem('mmo_pix')||0)||0;}catch(e){}
- const NAMES=['Desligado','Médio','Grande'],SZ=[0,3,5];
+ let lvl=0,pp=null,dr=null,cam=null;try{lvl=+(localStorage.getItem('mmo_pix2')||0)||0;if(!localStorage.getItem('mmo_pix2')){const o=+(localStorage.getItem('mmo_pix')||0)||0;lvl=o===1?3:o===2?4:0;}}catch(e){}
+ const NAMES=['Desligado','Sutil','Fino','Médio','Grande'],SZ=[0,1.5,2,3,5],LV=[0,16,14,12,9];   /* v4.9.9: + Sutil (1,5 px) e Fino (2 px) */
  function shader(){const S=BABYLON.Effect.ShadersStore;if(S.pixmFragmentShader)return;
   S.pixmFragmentShader='precision highp float;varying vec2 vUV;uniform sampler2D textureSampler;uniform sampler2D depthSampler;uniform vec2 res;uniform float px;uniform float far;uniform float lv;'+
    'float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}float b4(vec2 a){return b2(.5*a)*.25+b2(a);}'+
@@ -8177,12 +8177,12 @@ const PIXM=(()=>{
   dr=scene.enableDepthRenderer(cam,false);
   pp=new BABYLON.PostProcess('pixm','pixm',['res','px','far','lv'],['depthSampler'],1,cam,BABYLON.Texture.NEAREST_SAMPLINGMODE,engine);
   pp.onApply=ef=>{const w=engine.getRenderWidth(),h=engine.getRenderHeight(),cw=(engine.getRenderingCanvas()||{}).clientWidth||w,k=w/cw;
-   ef.setFloat2('res',w,h);ef.setFloat('px',Math.max(1,Math.round(SZ[lvl]*k)));ef.setFloat('far',cam.maxZ||1000);ef.setFloat('lv',lvl===2?9:12);ef.setTexture('depthSampler',dr.getDepthMap());};}
+   ef.setFloat2('res',w,h);ef.setFloat('px',Math.max(1,SZ[lvl]>=3?Math.round(SZ[lvl]*k):SZ[lvl]*k));ef.setFloat('far',cam.maxZ||1000);ef.setFloat('lv',LV[lvl]);ef.setTexture('depthSampler',dr.getDepthMap());};}
  function off(){if(pp){try{pp.dispose(cam);}catch(e){}pp=null;}if(dr&&cam){try{scene.disableDepthRenderer(cam);}catch(e){}}dr=null;cam=null;}
  function sync(){const gm=!!(typeof S!=='undefined'&&S&&S.gm),row=$('oPixRow');if(row)row.style.display=gm?'':'none';
   const want=gm&&lvl>0;if(want&&pp&&scene.activeCamera!==cam)off();if(want&&!pp)on();else if(!want&&pp)off();
   const b=$('oPix');if(b){b.textContent=NAMES[lvl];b.classList.toggle('off',!lvl);}}
- const b=$('oPix');if(b)b.addEventListener('click',()=>{lvl=(lvl+1)%3;try{localStorage.setItem('mmo_pix',String(lvl));}catch(e){}sync();});
+ const b=$('oPix');if(b)b.addEventListener('click',()=>{lvl=(lvl+1)%NAMES.length;try{localStorage.setItem('mmo_pix2',String(lvl));}catch(e){}sync();});
  setInterval(sync,1500);
  return{sync,get lvl(){return lvl;}};})();
 /* =================== v2.1.4: PAINEL DE MISSÕES ARRASTÁVEL (PC e celular) =================== */
