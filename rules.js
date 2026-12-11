@@ -3746,5 +3746,13 @@ const MON_SZ = { esqueleto: 1.5, orc: 1.5, demonio: 1.5, au_gra: 1.5, vc_gol: 1.
   barbaro: 2.25, b_sac: 2.25 };   // Bárbaro das Neves, Sacerdotisa Abissal
 for (const k in MON_SZ) { const m = MT[k]; m.h = Math.round(m.h * MON_SZ[k] * 10) / 10; m.sc = Math.round((m.sc || 1) * MON_SZ[k] * 100) / 100; }
 
+/* v4.10.1: DIA E NOITE pelo relógio (igual para todos, cliente e servidor): ciclo de 48 min = 30 de dia, 3 anoitecendo, 12 de noite, 3 amanhecendo.
+   nightF(t) = 0 (dia) … 1 (noite cheia). À noite, nos mapas abertos (não nos calabouços), os monstros ficam mais agressivos (NIGHT_AGGRO). */
+const DAYN = { cyc: 48, day: 30, dusk: 3, night: 12, dawn: 3 };
+const nightF = (t) => { const m = (((t || Date.now()) / 60000) % DAYN.cyc + DAYN.cyc) % DAYN.cyc, a = DAYN.day, b = a + DAYN.dusk, c = b + DAYN.night;
+  return m < a ? 0 : m < b ? (m - a) / DAYN.dusk : m < c ? 1 : 1 - (m - c) / DAYN.dawn; };
+const NIGHT_AGGRO = { range: 1.6, leash: 1.4, atkSpd: 1.18 };   // à noite: percebe de 60% mais longe, persegue 40% mais longe, ataca 18% mais rápido
+Object.assign(R, { DAYN, nightF, NIGHT_AGGRO });
+
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

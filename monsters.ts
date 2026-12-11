@@ -201,7 +201,7 @@ export class MonsterSim {
   }
 
   update(dt: number) {
-    const now = Date.now(), players = this.state.players;
+    const now = Date.now(), players = this.state.players, NF = R.nightF(now);
     /* v1.68: monstro sem nenhum jogador por perto (fora do que dá para ver na tela, mesmo com o zoom todo aberto) fica parado: não anda nem gasta tráfego */
     for (const [k, d] of this.decoys) if (now >= d.until) this.decoys.delete(k);
     /* v3.2.6: retrato dos jogadores UMA vez por ciclo (objetos comuns). Antes cada monstro acordado percorria todos os jogadores lendo
@@ -239,7 +239,8 @@ export class MonsterSim {
       if (!s.aggro && !s.returning && !awake(m, s.inst)) continue;   // ninguém por perto: parado
       let tgt: { id: string; x: number; z: number } | null = null, best = Infinity;
       const far = !!T.shot || T.rng >= 4.5;   // v4.8.5: ataca de longe (magia, flecha, sopro): o único que alcança quem está voando
-      { const mcx = cxOf(m.x), si = s.inst || 0, AG = T.aggro + 1;
+      const nite = !s.inst && NF > 0.5 && m.z > -480, AGR = nite ? T.aggro * R.NIGHT_AGGRO.range : T.aggro, LSH = nite ? T.leash * R.NIGHT_AGGRO.leash : T.leash, AINT = nite ? T.atkInt / R.NIGHT_AGGRO.atkSpd : T.atkInt;   // v4.10.1: noite nos mapas abertos (as Terras Mortas e o Céu ficam como estão)
+      { const mcx = cxOf(m.x), si = s.inst || 0, AG = AGR + 1;
         for (const p of near) {
           if (p.dead || p.i !== si || p.cx !== mcx || Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.sf || (p.fy && !far)) continue;   // só quem está perto o bastante para chamar a atenção
           const id = p.id; if ((this.hidden.get(id) || 0) > now || this.noAggro.has(id)) continue;
@@ -249,8 +250,8 @@ export class MonsterSim {
       let cur: { id: string; x: number; z: number } | null = null;
       if (s.aggro) { const p = pm.get(s.aggro); if (p && !p.dead && p.i === (s.inst || 0) && !p.sf && p.cx === cxOf(m.x) && !((this.hidden.get(s.aggro) || 0) > now) && !this.noAggro.has(s.aggro) && !(p.fy && !far)) cur = { id: s.aggro, x: p.x, z: p.z }; }   // corpo a corpo larga quem levantou voo
       const dS = Math.hypot(m.x - s.sx, m.z - s.sz);
-      if (!s.aggro && !s.returning && tgt && best < T.aggro) { s.aggro = (tgt as any).id; cur = tgt; }
-      if (s.aggro && (!cur || dS > T.leash)) { s.aggro = null; s.returning = true; cur = null; }
+      if (!s.aggro && !s.returning && tgt && best < AGR) { s.aggro = (tgt as any).id; cur = tgt; }
+      if (s.aggro && (!cur || dS > LSH)) { s.aggro = null; s.returning = true; cur = null; }
 
       let tx: number | null = null, tz: number | null = null, sp = 0, stop = 0.2;
       const bR = T.br ? T.br * s.bs : (s.bs > 2 ? s.bs : 0);            // v1.78: corpo dos chefes enormes — param do lado de fora do jogador (não o "engolem")
@@ -279,7 +280,7 @@ export class MonsterSim {
           this.hooks.attack(m.id, { k: "d", x: Math.round(cur.x * 10) / 10, z: Math.round(cur.z * 10) / 10 }); this.hooks.slam(cur.x, cur.z, 2.1, s.inst, 600, "#ff3a3a");
           continue;
         }
-        if (dP <= RNG && now - s.atkAt > T.atkInt) {
+        if (dP <= RNG && now - s.atkAt > AINT) {
           s.atkAt = now; const aid = s.aggro;
           if (T.burst > 1) {                                             // voador: rajada de N disparos (o dano total é ~1,35× um golpe normal)
             const n = T.burst, per = 1.35 / n; this.hooks.attack(m.id, { k: "b", t: aid, n });
