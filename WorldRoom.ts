@@ -77,6 +77,7 @@ export class WorldRoom extends Room<WorldState> {
   private deadParty = new Map<string, number>();   // grupos desfeitos (key → quando), para não serem recriados por quem volta
   private invites = new Map<string, { from: string; until: number }>();
   private wd = new Map<number, WDrop>();            // drops do mundo (visíveis a todos)
+  private wdBy = new Map<string, Set<number>>();    // v4.10.5: índice dos drops por dono ("o:sid") e por grupo ("p:id") — antes cada drop novo varria TODOS os drops × TODOS os jogadores
   private wdSeq = 0;
 
   /* ---------- utilidades ---------- */
@@ -125,20 +126,28 @@ export class WorldRoom extends Room<WorldState> {
   private res(s: Sess, out: any[], ok = true) { gpFromOut(s, out); s.client.send("res", { ok, out }); }
   private addDrop(s: Sess, item: any, x: number, z: number, life: number) {
     const id = ++this.wdSeq, now = Date.now(), p = this.playerOf(s);
-    this.wd.set(id, { id, item, x, z, exp: now + (life ? life : 600_000) + 3000, life, inst: p?.inst || 0, owner: s.client.sessionId, party: s.partyId, free: now + 20_000 });
-    { const own = s.client.sessionId; let n = 0; for (const d of this.wd.values()) if (d.owner === own) n++;   // v4.9.1: no máximo 80 itens no chão por jogador (some o mais antigo)
-      if (n > 80) for (const [k, d] of this.wd) { if (d.owner === own) { this.wd.delete(k); if (--n <= 80) break; } } }
-    this.pushDrops();
+    const d0: WDrop = { id, item, x, z, exp: now + (life ? life : 600_000) + 3000, life, inst: p?.inst || 0, owner: s.client.sessionId, party: s.partyId, free: now + 20_000 };
+    this.wd.set(id, d0); this.wdIdx(d0, true);
+    { const mine = this.wdBy.get("o:" + s.client.sessionId);   // v4.9.1: no máximo 80 itens no chão por jogador (some o mais antigo)
+      if (mine && mine.size > 80) for (const k of mine) { if (mine.size <= 80) break; this.delDrop(k); } }
+    this.pushRel(d0);
   }
+  private wdIdx(d: WDrop, add: boolean) {
+    for (const k of [d.owner ? "o:" + d.owner : "", d.party > 0 ? "p:" + d.party : ""]) { if (!k) continue; let set = this.wdBy.get(k);
+      if (add) { if (!set) this.wdBy.set(k, (set = new Set())); set.add(d.id); } else if (set) { set.delete(d.id); if (!set.size) this.wdBy.delete(k); } }
+  }
+  private delDrop(id: number) { const d = this.wd.get(id); if (!d) return; this.wdIdx(d, false); this.wd.delete(id); }
+  /** atualiza só quem pode ver este drop (o dono e o grupo dele) */
+  private pushRel(d: WDrop) { for (const s of this.sess.values()) if (s.client.sessionId === d.owner || (d.party > 0 && s.partyId === d.party)) this.pushDropsFor(s, Date.now()); }
   /** v4.9.1: o drop é só de quem derrubou e do grupo dele (os outros nem veem — muitos itens no chão de todo mundo travavam o jogo) */
   private canPick(d: WDrop, s: Sess) { return d.owner === s.client.sessionId || (d.party > 0 && s.partyId === d.party); }
   /** Mostra a cada jogador os drops da sua instância/perto dele (e remove os que sumiram). */
-  private pushDrops() {
-    const now = Date.now();
-    for (const s of this.sess.values()) {
-      const p = this.playerOf(s); if (!p) continue;
-      const vis = new Set<number>();
-      for (const d of this.wd.values()) {
+  private pushDrops() { const now = Date.now(); for (const s of this.sess.values()) this.pushDropsFor(s, now); }
+  private pushDropsFor(s: Sess, now: number) {
+    {
+      const p = this.playerOf(s); if (!p) return;
+      const vis = new Set<number>(), A = this.wdBy.get("o:" + s.client.sessionId), B = s.partyId > 0 ? this.wdBy.get("p:" + s.partyId) : undefined;
+      for (const L of [A, B]) if (L) for (const did of L) { const d = this.wd.get(did); if (!d || vis.has(did)) continue;
         if (d.inst !== (p.inst || 0) || cx(d.x) !== cx(p.x) || Math.hypot(d.x - p.x, d.z - p.z) > 90 || !this.canPick(d, s)) continue;
         vis.add(d.id);
         if (!s.seen.has(d.id)) { s.seen.add(d.id); s.client.send("drop", { id: d.id, item: d.item, x: d.x, z: d.z, life: d.life ? Math.max(1000, d.exp - 3000 - now) : 0, lock: 0 }); }
@@ -850,7 +859,7 @@ export class WorldRoom extends Room<WorldState> {
       if (now > sweepAt) {
         sweepAt = now + 2000;
         let ch = false;
-        for (const [id, d] of this.wd) if (now > d.exp || (d.inst && !this.dg.insts.has(d.inst))) { this.wd.delete(id); ch = true; }
+        for (const [id, d] of this.wd) if (now > d.exp || (d.inst && !this.dg.insts.has(d.inst))) { this.delDrop(id); ch = true; }
         if (ch || this.sess.size) this.pushDrops();
       }
       if (now > gmAt) { gmAt = now + 1000; for (const s of this.sess.values()) if (s.c.gmu && s.c.gmu <= now) { s.c.gmu = 0; this.touch(s); this.sync(s); s.client.send("gmb", { on: 0 }); } }
@@ -949,7 +958,7 @@ export class WorldRoom extends Room<WorldState> {
         R.addItem(c.inv, it);
         out = [{ sfx: it.k === "tix" || it.k === "pet" ? "rare" : "pickup" }, { log: `${it.k === "tix" ? "🎟️ " : it.k === "pet" ? "🐾 " : ""}Você obteve <b style="color:${it.k === "eq" ? R.RAR[it.rar].c : it.k === "pet" ? R.PRAR[R.PETS[it.id].rar].c : it.k === "tix" ? "#ffd24a" : "#fff"}">${label}</b>` }];
       }
-      this.wd.delete(id); this.pushDrops();
+      this.delDrop(id); this.pushRel(d);
       this.touch(s); this.sync(s); this.res(s, out);
     });
 
@@ -1286,7 +1295,7 @@ export class WorldRoom extends Room<WorldState> {
     { const so = this.sess.get(client.sessionId); if (so) guildLeave(this, so); }
     const p = this.state.players.get(client.sessionId), s = this.sess.get(client.sessionId);
     if (p) this.broadcast("chat", { kind: "sys", text: `${p.name} saiu do mundo.` }, { except: client });
-    if (s) { this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) dd.owner = ""; this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
+    if (s) { this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) { this.wdIdx(dd, false); dd.owner = ""; this.wdIdx(dd, true); } this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
     this.state.players.delete(client.sessionId);
     this.sess.delete(client.sessionId);
     for (const sim of this.sim.list) sim.contrib.delete(client.sessionId);

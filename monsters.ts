@@ -208,7 +208,13 @@ export class MonsterSim {
        os campos sincronizados (p.x, p.inst, p.dead…) e calculando safe() — com 70 bots eram ~70 mil leituras pesadas por ciclo. */
     const near: { id: string; x: number; z: number; i: number; dead: boolean; sf: boolean; cx: number; fy: boolean }[] = [], pm = new Map<string, any>();
     players.forEach((p, id) => { const o = { id, x: p.x, z: p.z, i: p.inst || 0, dead: !!p.dead, sf: safe(p.x, p.z), cx: cxOf(p.x), fy: !!(p as any).fy }; /* v4.8.5: fy = voando */ near.push(o); pm.set(id, o); });
-    const awake = (m: Monster, inst: number) => { for (const q of near) if (q.i === inst && Math.abs(q.x - m.x) < ACTIVE_R && Math.abs(q.z - m.z) < ACTIVE_R) return true; return false; };
+    /* v4.10.5: grade de jogadores (célula = ACTIVE_R): cada monstro só olha as 9 células em volta, não os ~70 jogadores/bots */
+    const GR = new Map<string, typeof near>(), gk = (i: number, gx: number, gz: number) => i + ":" + gx + ":" + gz;
+    for (const q of near) { const k = gk(q.i, Math.floor(q.x / ACTIVE_R), Math.floor(q.z / ACTIVE_R)); let L = GR.get(k); if (!L) GR.set(k, (L = [])); L.push(q); }
+    const around = (x: number, z: number, inst: number) => { const gx = Math.floor(x / ACTIVE_R), gz = Math.floor(z / ACTIVE_R), out: typeof near = [];
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = GR.get(gk(inst, gx + a, gz + b)); if (L) for (const q of L) out.push(q); } return out; };
+    const awake = (m: Monster, inst: number) => { const gx = Math.floor(m.x / ACTIVE_R), gz = Math.floor(m.z / ACTIVE_R);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = GR.get(gk(inst, gx + a, gz + b)); if (L) for (const q of L) if (Math.abs(q.x - m.x) < ACTIVE_R && Math.abs(q.z - m.z) < ACTIVE_R) return true; } return false; };
     for (const s of this.list) {
       const { m, T } = s;
       if (s.inst && this.frozen.has(s.inst)) continue;
@@ -241,7 +247,7 @@ export class MonsterSim {
       const far = !!T.shot || T.rng >= 4.5;   // v4.8.5: ataca de longe (magia, flecha, sopro): o único que alcança quem está voando
       const nite = !s.inst && NF > 0.5 && m.z > -480, AGR = nite ? T.aggro * R.NIGHT_AGGRO.range : T.aggro, LSH = nite ? T.leash * R.NIGHT_AGGRO.leash : T.leash, AINT = nite ? T.atkInt / R.NIGHT_AGGRO.atkSpd : T.atkInt;   // v4.10.1: noite nos mapas abertos (as Terras Mortas e o Céu ficam como estão)
       { const mcx = cxOf(m.x), si = s.inst || 0, AG = AGR + 1;
-        for (const p of near) {
+        for (const p of (AG <= ACTIVE_R ? around(m.x, m.z, si) : near)) {
           if (p.dead || p.i !== si || p.cx !== mcx || Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.sf || (p.fy && !far)) continue;   // só quem está perto o bastante para chamar a atenção
           const id = p.id; if ((this.hidden.get(id) || 0) > now || this.noAggro.has(id)) continue;
           const d = Math.hypot(p.x - m.x, p.z - m.z);

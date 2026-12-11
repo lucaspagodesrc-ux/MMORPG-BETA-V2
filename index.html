@@ -10842,8 +10842,9 @@ const DKM=(()=>{
  function recv(m){if(!RECV.has(m)){RECV.add(m);m.receiveShadows=true;}}
  function liveCasters(){const p=P.root.position,R=22,out=[];
   const add=r=>{if(!r||!r.isEnabled())return;for(const m of r.getChildMeshes(false))if(m.isEnabled()&&m.isVisible&&!m.__isHull&&m.material&&!m.material.disableLighting&&!(m.material.alpha<1))out.push(m);};
-  add(P.root);for(const m of monsters)if(m.alive&&m.root&&Math.hypot(m.pos.x-p.x,m.pos.z-p.z)<R)add(m.root);
-  try{for(const o of NET.others.values())if(o&&o.root&&Math.hypot(o.root.position.x-p.x,o.root.position.z-p.z)<R)add(o.root);}catch(e){}
+  add(P.root);const ents=[];for(const m of monsters)if(m.alive&&m.root){const d=Math.hypot(m.pos.x-p.x,m.pos.z-p.z);if(d<R)ents.push([d,m.root]);}
+  try{for(const o of NET.others.values())if(o&&o.root&&o.tier===0){const d=Math.hypot(o.root.position.x-p.x,o.root.position.z-p.z);if(d<R)ents.push([d,o.root]);}}catch(e){}
+  ents.sort((a,b)=>a[0]-b[0]);for(let i=0;i<Math.min(10,ents.length);i++)add(ents[i][1]);   /* v4.10.5: só os 10 mais perto projetam sombra */
   if(stat)for(const m of stat){const c=m.getBoundingInfo().boundingSphere;if(Math.hypot(c.centerWorld.x-p.x,c.centerWorld.z-p.z)-c.radiusWorld<R)out.push(m);}
   return out;}
  function propsLit(lit){for(const mt of [WLD.pm,UMR.pm]){if(!mt)continue;
@@ -10857,7 +10858,7 @@ const DKM=(()=>{
   if(!torch){torch=new BABYLON.PointLight('dkTorch',new V3(0,3,0),scene);torch.diffuse=new C3(1,.7,.42);torch.specular=new C3(.9,.62,.36);torch.range=22;torch.shadowMinZ=.3;torch.shadowMaxZ=30;
    fire=new BABYLON.PointLight('dkFire',new V3(0,2,0),scene);fire.diffuse=new C3(1,.62,.3);fire.specular=new C3(.6,.4,.2);fire.range=13;}
   torch.setEnabled(true);fire.setEnabled(false);
-  if(!sg&&!PERF.low){sg=new BABYLON.ShadowGenerator(1024,torch);sg.usePoissonSampling=true;sg.bias=.004;sg.normalBias=.02;sg.darkness=0;sg.transparencyShadow=false;}
+  if(!sg&&!PERF.low){sg=new BABYLON.ShadowGenerator(512,torch);sg.usePoissonSampling=true;sg.bias=.004;sg.normalBias=.02;sg.darkness=0;sg.transparencyShadow=false;sg.getShadowMap().refreshRate=2;}   /* v4.10.5: 512 e a cada 2 quadros (6 faces de 1024 por quadro pesava) */
   stat=null;statRoot=null;castAt=0;
   if(k==='night')propsLit(true);
   if(k==='um'){propsLit(true);try{if(UMR.tm&&!UMR.tm.__dk){UMR.tm.__dk=1;const b=bumpOf(UMR.tm.diffuseTexture);if(b)UMR.tm.bumpTexture=b;}}catch(e){}
@@ -10888,7 +10889,8 @@ const DKM=(()=>{
   const cv=engine.getRenderingCanvas(),cw=cv.clientWidth,ch=cv.clientHeight;
   const sp=BABYLON.Vector3.Project(new V3(p.x,(p.y||0)+1,p.z),BABYLON.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(cw,ch));
   const ppu=ch/(camera.orthoTop*2),rx=(dg?16:nk?21:18)*ppu,ry=rx*Math.cos(camera.beta);
-  vig.style.background=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${(.55*nf).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.72:.93)*nf).toFixed(2)}) 100%)`;}
+  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${(.55*nf).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.72:.93)*nf).toFixed(2)}) 100%)`;if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
+  if(sg&&PERF.low){sg.dispose();sg=null;}}   /* PC ficou lento: tira a sombra da tocha */
  scene.onBeforeRenderObservable.add(()=>{try{frame();}catch(e){console.warn('modo masmorra',e);}});
  const b=$('oDark');if(b){const pb=()=>{b.textContent=pref?'✔':'✖';b.classList.toggle('off',!pref);};pb();b.addEventListener('click',()=>{pref=pref?0:1;try{localStorage.setItem('mmo_dark',pref?'1':'0');}catch(e){}pb();});}
  if(MOB){const r=$('oDarkRow');if(r)r.style.display='none';}
