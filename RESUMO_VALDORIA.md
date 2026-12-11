@@ -676,6 +676,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.10.12 — luminárias sempre acesas e sem pontinho:** a tocha e a 2ª luz (`dkTorch`/`dkFire`) sem especular (o reflexo fazia um pontinho de luz atrás do poste); poça de luz no chão maior (13 m) e somando luz (`ALPHA_ADD`) — todas as luminárias iluminam a estrada à noite, não só a mais perto; vinheta da noite bem mais fraca para ver as luminárias ao longe.
 - **v4.10.13 — portais e entradas de calabouço iluminam:** poça de luz azulada (14 m) em volta de cada portal de cidade e lilás (12 m) em volta de cada entrada de calabouço (NPCs `dg_*`), somando luz no chão; acende à noite e fica sempre acesa nas Terras Mortas (o Céu não escurece).
 - **v4.10.14 — sem ponto claro fora do poste:** à noite a 2ª luz do PC (`dkFire`) não vai mais para a luminária mais perto (no terreno ela fazia um ponto claro deslocado do poste); as luminárias iluminam só pela poça de luz no chão, que fica exatamente embaixo da lanterna. A 2ª luz continua nas chamas dos calabouços, braseiros e fogueiras das Terras Mortas.
+- **v4.10.15 — poça de luz acompanha o chão:** testado no jogo rodando local (servidor + navegador): a poça era um quadrado plano na altura do pé do poste e, onde o terreno era mais alto, ficava enterrada — só aparecia um pedaço onde o chão afundava, a uns 8 m do poste. Agora `NITE.drape` monta a poça como malha 12×12 que segue o relevo (`WLD.hAt`/`UMR.hAt` + 9 cm, mínimo do piso das cidades) para luminárias, portais e entradas de calabouço.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

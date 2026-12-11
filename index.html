@@ -10799,18 +10799,23 @@ const NITE=(()=>{
   const cv=document.createElement('canvas');cv.width=cv.height=128;{const g=cv.getContext('2d'),gg=g.createRadialGradient(64,64,2,64,64,62);gg.addColorStop(0,'rgba(255,200,120,.75)');gg.addColorStop(.45,'rgba(255,160,70,.32)');gg.addColorStop(1,'rgba(255,140,50,0)');g.fillStyle=gg;g.fillRect(0,0,128,128);}
   const tx=new BABYLON.DynamicTexture('lampPoolT',{width:128,height:128},scene,true);tx.getContext().drawImage(cv,0,0);tx.hasAlpha=true;tx.update(false);
   poolM=new BABYLON.StandardMaterial('lampPool',scene);poolM.diffuseTexture=tx;poolM.useAlphaFromDiffuseTexture=true;poolM.emissiveColor=new C3(1,1,1);poolM.disableLighting=true;poolM.specularColor=C3.Black();poolM.zOffset=-3;poolM.alpha=0;poolM.backFaceCulling=false;
-  const pool=B.CreateGround('lampPoolM',{width:13,height:13},scene);poolM.alphaMode=BABYLON.Engine.ALPHA_ADD;   /* v4.10.12: maior e somando luz no chão — todas acesas, não só a mais perto */pool.material=poolM;pool.isPickable=false;
-  const M=[],Q=[];for(const [x,z,y,lx,lz,ry,ly,mx] of lamps){M.push(mx);
-   Q.push(BABYLON.Matrix.Translation(lx,ly+.12,lz));}   /* poça bem embaixo da lanterna, na altura do chão ali */
-  lamp.thinInstanceAdd(M);pool.thinInstanceAdd(Q);lamp.alwaysSelectAsActiveMesh=true;pool.alwaysSelectAsActiveMesh=true;
+  poolM.alphaMode=BABYLON.Engine.ALPHA_ADD;
+  /* v4.10.15: a poça de luz é uma malha que ACOMPANHA o relevo (antes era um quadrado plano: onde o chão era mais alto ele ficava enterrado
+     e só aparecia um pedaço onde o chão afundava — o "ponto de luz fora do poste") */
+  const drape=(nm,pts,sz,hAt,mt,floor)=>{const N=12,pos=[],uv=[],ind=[];let base=0;
+   for(const [cx,cz] of pts){for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const u=j/N,v=i/N,x=cx+(u-.5)*sz,z=cz+(v-.5)*sz;pos.push(x,Math.max(hAt(x,z),floor)+.09,z);uv.push(u,v);}
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a0=base+i*(N+1)+j,b0=a0+1,c0=a0+N+1,d0=c0+1;ind.push(a0,c0,b0,b0,c0,d0);}base+=(N+1)*(N+1);}
+   const m=new BABYLON.Mesh(nm,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m);m.material=mt;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;return m;};
+  NITE.drape=drape;
+  drape('lampPoolM',lamps.map(f=>[f[3],f[4]]),13,WLD.hAt,poolM,.03);   /* centro bem embaixo da lanterna */
+  const M=[];for(const f of lamps)M.push(f[7]);lamp.thinInstanceAdd(M);lamp.alwaysSelectAsActiveMesh=true;
   /* v4.10.13: portais (cidades) e entradas de calabouço também iluminam o chão em volta — à noite e nas Terras Mortas (sempre escuras) */
   const glow=(nm,c0,c1)=>{const g=document.createElement('canvas');g.width=g.height=128;const x=g.getContext('2d'),gr=x.createRadialGradient(64,64,2,64,64,62);gr.addColorStop(0,c0);gr.addColorStop(.5,c1);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
    const t=new BABYLON.DynamicTexture(nm+'T',{width:128,height:128},scene,true);t.getContext().drawImage(g,0,0);t.hasAlpha=true;t.update(false);
    const m=new BABYLON.StandardMaterial(nm,scene);m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new C3(1,1,1);m.disableLighting=true;m.specularColor=C3.Black();m.zOffset=-3;m.alpha=0;m.backFaceCulling=false;m.alphaMode=BABYLON.Engine.ALPHA_ADD;return m;};
   NITE.glowSet=(um)=>{const hAt=um?UMR.hAt:WLD.hAt;   /* mapa antigo agora; Terras Mortas quando o relevo delas existir */
    for(const [nm,test,c0,c1,sz] of [['portGlow',n=>!!n.portal,'rgba(150,210,255,.85)','rgba(110,150,255,.35)',14],['dgGlow',n=>/^dg_/.test(n.id),'rgba(220,150,255,.8)','rgba(170,90,255,.32)',12]]){
-    const L=RULES.NPCS.filter(n=>test(n)&&(um?(n.z<=-480&&n.z>-1100):(n.z>-480&&n.x<=450)));if(!L.length)continue;const m=glow(nm+(um?'U':''),c0,c1),g=B.CreateGround(nm+(um?'U':'')+'M',{width:sz,height:sz},scene);g.material=m;g.isPickable=false;g.alwaysSelectAsActiveMesh=true;
-    g.thinInstanceAdd(L.map(n=>BABYLON.Matrix.Translation(n.x,hAt(n.x,n.z)+.14,n.z)));glows.push(m);}lastG=-1;};
+    const L=RULES.NPCS.filter(n=>test(n)&&(um?(n.z<=-480&&n.z>-1100):(n.z>-480&&n.x<=450)));if(!L.length)continue;const m=glow(nm+(um?'U':''),c0,c1);drape(nm+(um?'U':'')+'M',L.map(n=>[n.x,n.z]),sz,hAt,m,um?-99:.03);glows.push(m);}lastG=-1;};
   NITE.glowSet(false);
   try{if(typeof ink==='function')ink(lamp,.03);}catch(e){}}
  function tick(){const n=typeof RULES!=='undefined'&&RULES.nightF?RULES.nightF(Date.now()):0;NITE.f=n;
