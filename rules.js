@@ -81,7 +81,7 @@ const CLASSES={
   skills:[
    {n:'Golpe Poderoso',i:'💥',lv:1,cd:5,cdMin:5,mp:8,type:'stab3',mult:1.2,range:3.6,anim:'stab',color:'#ffcf6b',d:'Três estocadas rápidas para a frente (o dano total continua o mesmo, dividido nas 3 estocadas).'},
    {n:'Giro de Lâmina',i:'🌀',lv:3,cd:10,cdMin:10,mp:14,type:'aoeSelf',mult:2.4,radius:3.6,anim:'spin',color:'#ffd27a',d:'O personagem gira com a lâmina golpeando todos ao redor.'},
-   {n:'Investida',i:'⚡',lv:5,cd:8,mp:12,type:'dash',mult:2.88,range:10,color:'#8fd3ff',d:'Avança até o alvo e ataca.'},
+   {n:'Investida',i:'🐗',lv:5,cd:8,mp:12,type:'dash',mult:2.88,range:10,color:'#8fd3ff',d:'Avança até o alvo e ataca.'},
    {n:'Grito de Guerra',i:'📣',lv:8,cd:60,cdMin:60,mp:20,type:'buff',buffs:{dmg:.35,shield:.15},dur:12,color:'#ff9f5a',d:'+35% dano e -15% dano recebido. Recarga: 60s.'},
    {n:'Terremoto',i:'🌋',lv:12,cd:10,cdMin:10,mp:28,type:'aoeSelf',mult:3.52,radius:5,slow:3000,color:'#c9a56b',d:'Finca a espada no chão: dano em área e lentidão.'},
    {n:'Sangue de Guerra',i:'🩸',lv:15,cd:60,cdMin:60,mp:25,type:'heal',pct:.35,buffs:{dmg:.1},fixBuff:1,dur:20,fixDur:1,color:'#ff6b6b',d:'Auto buff: recupera 35% da vida máxima e dá +10% de dano base por 20s.'},
@@ -91,31 +91,31 @@ const CLASSES={
   skills:[
    {n:'Tiro Preciso',i:'🎯',lv:1,cd:3,mp:8,type:'single',mult:2.3,range:11,proj:'arrow',color:'#fff2a8',d:'Disparo certeiro em um alvo.'},
    {n:'Chuva de Flechas',i:'🌧️',lv:3,cd:7,mp:16,type:'aoeTarget',arr:1,mult:1.3,radius:3.4,range:11,color:'#e8e0b0',d:'Chuva de flechas na área do alvo.'},
-   {n:'Tiro Explosivo Evasivo',i:'💥',lv:5,cd:8,mp:10,type:'dashBack',blast:1,anim:'blast',dist:7,buffs:{haste:.5},dur:4,color:'#9fe7b0',d:'Crava uma flecha explosiva no chão e é lançado para trás pela explosão, ganhando rapidez.',fx:'wind'},
+   {n:'Tiro Explosivo Evasivo',i:'🎇',lv:5,cd:8,mp:10,type:'dashBack',blast:1,anim:'blast',dist:7,buffs:{haste:.5},dur:4,color:'#9fe7b0',d:'Crava uma flecha explosiva no chão e é lançado para trás pela explosão, ganhando rapidez.',fx:'wind'},
    {n:'Foco Mortal',i:'👁️',lv:8,cd:22,mp:18,type:'buff',spirit:1,buffs:{crit:.35,dmg:.2},dur:10,color:'#ff7a7a',d:'+35% crítico e +20% dano.'},
    {n:'Vontade do Vento',i:'🍃',lv:12,cd:9,mp:24,type:'multi',fan:1,hits:3,mult:1.2,range:11,proj:'arrow',color:'#bff5c8',d:'Um leque de flechas de vento atinge o alvo de uma vez (mais flechas a cada poucos ranks).',fx:'wind'},
-   {n:'Rajada Reunidora',i:'🌪️',lv:15,cd:10,mp:22,type:'chainPull',gust:1,mult:1.4,range:11,radius:5,cnt:5,stun:1500,pvpStun:700,color:'#9fe7d0',d:'Uma flecha de vento abre um redemoinho que junta até 5 monstros no centro e os atordoa por 1,5s.',fx:'wind'},
-   {n:'Flecha Trovejante',i:'⚡',lv:20,cd:18,mp:40,type:'aoeTarget',bolt:1,mult:2.3,radius:5.2,range:11,color:'#9fd8ff',d:'Dispara uma flecha carregada de raios que explode em grande área.'},
-   {n:'Flecha Dilacerante',i:'🗡️',lv:25,cd:22,mp:45,type:'single',charge:1,pre:300,anim:'charge',mult:6.5,range:13,proj:'arrow',color:'#ff7a7a',d:'Concentra energia no arco e solta uma flecha perfurante de altíssimo dano.',fx:'shadow'}]},
+   {n:'Rajada Reunidora',i:'🎐',lv:15,cd:10,mp:22,type:'chainPull',gust:1,mult:1.4,range:11,radius:5,cnt:5,stun:1500,pvpStun:700,color:'#9fe7d0',d:'Uma flecha de vento abre um redemoinho que junta até 5 monstros no centro e os atordoa por 1,5s.',fx:'wind'},
+   {n:'Flecha Trovejante',i:'⛈️',lv:20,cd:18,mp:40,type:'aoeTarget',bolt:1,mult:2.3,radius:5.2,range:11,color:'#9fd8ff',d:'Dispara uma flecha carregada de raios que explode em grande área.'},
+   {n:'Flecha Dilacerante',i:'🏹',lv:25,cd:22,mp:45,type:'single',charge:1,pre:300,anim:'charge',mult:6.5,range:13,proj:'arrow',color:'#ff7a7a',d:'Concentra energia no arco e solta uma flecha perfurante de altíssimo dano.',fx:'shadow'}]},
  mago:{n:'Mago',i:'🪄',wi:'🪄',main:'int',base:{str:2,agi:4,int:11,vit:5},range:9,ranged:true,proj:'orb',pcol:'#9fc4ff',
   d:'Magia devastadora. Frágil, mas com enorme dano.',
   skills:[
    {n:'Bola de Fogo',i:'🔥',lv:1,cd:3,mp:10,type:'single',mult:2.4,range:10.5,proj:'big',color:'#ff8a3d',d:'Esfera flamejante em um alvo.'},
    {n:'Nova Gélida',i:'❄️',lv:3,cd:8,mp:18,type:'aoeSelf',mult:1.4,radius:4.2,slow:3500,fxMon:1,color:'#8fe3ff',d:'Explosão de gelo lançada sobre os monstros ao redor, que retarda os inimigos.'},
-   {n:'Escudo Arcano',i:'🔮',lv:5,cd:45,cdMin:45,mp:20,type:'buff',buffs:{shield:.35,dmg:.2},fixBuff:1,dur:10,fixDur:1,color:'#c79bff',d:'Por 10s: reduz 35% do dano recebido e aumenta em 20% o seu dano.'},
+   {n:'Escudo Arcano',i:'💠',lv:5,cd:45,cdMin:45,mp:20,type:'buff',buffs:{shield:.35,dmg:.2},fixBuff:1,dur:10,fixDur:1,color:'#c79bff',d:'Por 10s: reduz 35% do dano recebido e aumenta em 20% o seu dano.'},
    {n:'Meteoro',i:'☄️',lv:8,cd:18,mp:45,type:'aoeTarget',meteor:true,mult:3.4,radius:4,range:11,color:'#ff6a2a',d:'Um meteoro devastador na área.'},
    {n:'Raio Arcano',i:'⚡',lv:12,cd:8,mp:26,type:'arcRay',mult:3,range:10.5,radius:3.5,dot:200,dotDur:4,slow:3000,color:'#9fc4ff',d:'Um raio arcano vai até os monstros: dano em área, 200 de dano por segundo durante 4s e lentidão.'},
    {n:'Cura Arcana',i:'💚',lv:15,cd:28,mp:30,type:'heal',pct:.6,fixPct:1,hot:50,hotDur:5,color:'#6fdc7f',d:'Recupera 60% da vida máxima e depois cura 50 de vida por segundo durante 5s.'},
    {n:'Tempestade de Gelo',i:'🌨️',lv:20,cd:16,mp:50,type:'aoeTarget',mult:2.4,radius:5.5,range:11,slow:3500,stun:1500,fixStun:1,ice:1,color:'#8fe3ff',d:'Nevasca em grande área: pedras de gelo prendem os monstros atingidos, petrificando-os por 1,5s.'},
-   {n:'Apocalipse',i:'🌠',lv:25,cd:40,mp:90,type:'aoeTarget',meteor:true,balls:3,gap:420,mult:7,radius:6.5,range:12,color:'#ff3a2a',d:'Três bolas de fogo caem em sequência, pela diagonal, na área (dano total mantido).'}]},
+   {n:'Apocalipse',i:'🌌',lv:25,cd:40,mp:90,type:'aoeTarget',meteor:true,balls:3,gap:420,mult:7,radius:6.5,range:12,color:'#ff3a2a',d:'Três bolas de fogo caem em sequência, pela diagonal, na área (dano total mantido).'}]},
  assassino:{n:'Assassino',i:'🥷',wi:'🔪',main:'agi',base:{str:4,agi:12,int:4,vit:5},range:2.4,ranged:false,combo:true,
   d:'Lâminas e sombras. +20% vel. de ataque, +3% crítico, -10% vida e -20% de dano base (habilidades com +40% de dano). Encadeie habilidades em COMBOS: bônus de dano, mana de volta e recargas reiniciadas.',
   skills:[
    {n:'Corte Rápido',i:'🔪',lv:1,cd:2.5,mp:6,type:'xslash',mult:4.0,range:3.4,color:'#c79bff',anim:'both',after:[1,3],cbonus:.4,d:'Cruza os braços e solta um corte em "X" com as duas lâminas: o corte avança 1 m à frente e fere todos os monstros no caminho. COMBO após Passo Sombrio ou Dança das Lâminas.'},
    {n:'Passo Sombrio',i:'💨',lv:3,cd:7,mp:12,type:'dash',mult:1.2,range:6,knee:1,aoeR:1.6,maxT:3,anim:'stomp',color:'#8f7aff',d:'Avança até o alvo (alcance curto) com uma joelhada: ao acertar solta fumaça e fere até 3 monstros bem próximos uns dos outros. Abertura de combo.'},
    {n:'Chuva de Adagas',i:'🗡️',lv:5,cd:8,mp:16,type:'daggerFan',mult:6.05,range:8,dagMin:1,dagMax:5,color:'#e0c4ff',after:[1,0],cbonus:.5,d:'Lança adagas em leque (1 no nível 1, até 5 no nível máximo), com dano em área. Elas ficam presas no chão por 2s e voltam ao personagem causando dano de novo. Use a habilidade de novo enquanto estiverem presas para chamá-las de volta na hora. COMBO após Passo Sombrio ou Corte Rápido.'},
-   {n:'Dança das Lâminas',i:'🌪️',lv:8,cd:9,mp:18,type:'aoeSelf',mult:1.6,radius:3.8,color:'#ff7ad9',anim:'spin',after:[0,1,2],cbonus:.6,reset:[1],blades:1,d:'O personagem gira com as lâminas, lançando lâminas que acompanham o giro e ferem todos em volta. COMBO reinicia o Passo Sombrio.'},
-   {n:'Marca da Morte',i:'🎯',lv:12,cd:14,mp:20,type:'mark',mult:.6,range:9,mark:6,recall:20,color:'#ff4a6a',after:[3],cbonus:.3,d:'Lança uma faca no alvo: causa um pouco de dano e o marca por 6s (alvo marcado recebe +35% de dano). Use de novo enquanto a marca durar para voar até o alvo (até 20 m).'},
+   {n:'Dança das Lâminas',i:'🌬️',lv:8,cd:9,mp:18,type:'aoeSelf',mult:1.6,radius:3.8,color:'#ff7ad9',anim:'spin',after:[0,1,2],cbonus:.6,reset:[1],blades:1,d:'O personagem gira com as lâminas, lançando lâminas que acompanham o giro e ferem todos em volta. COMBO reinicia o Passo Sombrio.'},
+   {n:'Marca da Morte',i:'☠️',lv:12,cd:14,mp:20,type:'mark',mult:.6,range:9,mark:6,recall:20,color:'#ff4a6a',after:[3],cbonus:.3,d:'Lança uma faca no alvo: causa um pouco de dano e o marca por 6s (alvo marcado recebe +35% de dano). Use de novo enquanto a marca durar para voar até o alvo (até 20 m).'},
    {n:'Véu Sombrio',i:'🌑',lv:15,cd:40,cdMin:40,mp:25,type:'buff',buffs:{evade:.35,crit:.3,haste:.3},dur:20,fixDur:1,color:'#7a6aff',d:'+35% esquiva, +30% crítico e +30% velocidade por 20s.'},
    {n:'Manto Fumaça',i:'🌫️',lv:20,cd:30,mp:30,type:'cloak',buffs:{haste:.4},fixBuff:1,dur:10,fixDur:1,jmult:.9,jrange:12,color:'#e8eef5',d:'O personagem some e só o manto, meio transparente, anda pelo mapa: +40% de velocidade e invisível para os monstros por 10s. Use de novo para saltar no monstro mais próximo com um golpe (o efeito do manto acaba).'},
    {n:'Estrela Sombria',i:'⭐',lv:25,cd:20,cdMin:20,mp:60,type:'hexStar',mult:8.3,range:12,starR:4.6,color:'#9a7bff',d:'Marca no chão uma estrela de 6 pontas dentro de um círculo e voa em linha reta de ponta a ponta (fumaça em cada ponta). Ao terminar, causa dano em todos os monstros dentro da estrela.'}]},
@@ -124,9 +124,9 @@ const CLASSES={
   skills:[
    {n:'Golpe de Escudo',i:'🛡️',lv:1,cd:3,mp:8,type:'single',mult:1.2,defMult:1.0,range:3.2,anim:'shield',color:'#9fc4ff',d:'Golpe com o escudo: o braço do escudo bate no alvo. Dano + parte da sua DEFESA.'},
    {n:'Investida do Escudo',i:'🐂',lv:3,cd:8,mp:12,type:'dash',mult:1.2,defMult:.8,range:10,color:'#8fd3ff',d:'Avança com o escudo e converte defesa em dano.'},
-   {n:'Postura Defensiva',i:'🏰',lv:5,cd:60,cdMin:35,mp:18,type:'buff',buffs:{shield:.35},dur:60,fixDur:1,color:'#7fa6d9',d:'Auto-buff (só em você) por 1 minuto: -35% de dano recebido. Recarga: 60s no rank 1 até 35s no rank máximo.'},
+   {n:'Postura Defensiva',i:'🏯',lv:5,cd:60,cdMin:35,mp:18,type:'buff',buffs:{shield:.35},dur:60,fixDur:1,color:'#7fa6d9',d:'Auto-buff (só em você) por 1 minuto: -35% de dano recebido. Recarga: 60s no rank 1 até 35s no rank máximo.'},
    {n:'Bastião',i:'⚙️',lv:8,cd:120,cdMin:90,mp:25,type:'buff',buffs:{defdmg:.6,defloss:.6},fixBuff:1,dur:60,fixDur:1,color:'#ffd27a',d:'Auto-buff por 1 minuto: converte 60% da sua DEFESA em força (a defesa cai 60% e todo ataque ganha esse valor como dano). Recarga: 120s no rank 1 até 90s no máximo.'},
-   {n:'Hell Crasher',i:'🛡️',lv:12,cd:12,mp:28,type:'aoeSelf',mult:.8,defMult:1.5,radius:4.5,slow:3000,anim:'jump',delay:650,crest:1,color:'#ffb347',d:'Salta bem alto e crava o escudo no chão, marcando um enorme brasão de escudo em chamas: dano em área baseado na DEFESA e lentidão.'},
+   {n:'Hell Crasher',i:'💢',lv:12,cd:12,mp:28,type:'aoeSelf',mult:.8,defMult:1.5,radius:4.5,slow:3000,anim:'jump',delay:650,crest:1,color:'#ffb347',d:'Salta bem alto e crava o escudo no chão, marcando um enorme brasão de escudo em chamas: dano em área baseado na DEFESA e lentidão.'},
    {n:'Vontade de Ferro',i:'🩹',lv:15,cd:60,cdMin:60,mp:25,type:'heal',pct:.3,color:'#6fdc7f',d:'Recupera 30% da vida máxima.'},
    {n:'Escudo Voador',i:'🥏',lv:20,cd:24,mp:40,type:'shieldThrow',mult:1.3,defMult:1.0,range:8,fspd:24,spin:.8,pierce:.5,anim:'throw',color:'#9fd0ff',d:'Arremessa o escudo para frente, ferindo (perfurante) todos que acertar. No alcance máximo ele gira por um instante causando dano em área e volta rápido para você. Sem escudo enquanto ele voa.'},
    {n:'Raio do Escudo',i:'🔆',lv:25,cd:22,mp:45,type:'shieldBeam',mult:.9,defMult:1.6,range:15,pierce:.5,dur:1.5,beam:1.5,anim:'beam',color:'#fff2a8',d:'Bate a espada no escudo e solta um raio concentrado por 1,5s à frente, causando dano perfurante em tudo que ele atravessa.'},
@@ -134,7 +134,7 @@ const CLASSES={
  tanque:{n:'Tanque',i:'⛓️',wi:'🔨',main:'vit',base:{str:6,agi:2,int:2,vit:14},range:2.8,ranged:false,
   d:'O mais resistente: DEFESA +75%, vida +30%. Puxa, atordoa, imobiliza, levanta e PROVOCA os monstros para levar o dano.',
   skills:[
-   {n:'Gancho de Corrente',i:'⛓️',lv:1,cd:7,mp:10,type:'single',mult:.9,range:10,proj:'hook',pull:true,stun:1200,color:'#9fb4c8',d:'Arremessa o gancho, PUXA o alvo até você e o atordoa.'},
+   {n:'Gancho de Corrente',i:'🎣',lv:1,cd:7,mp:10,type:'single',mult:.9,range:10,proj:'hook',pull:true,stun:1200,color:'#9fb4c8',d:'Arremessa o gancho, PUXA o alvo até você e o atordoa.'},
    {n:'Pisão Sísmico',i:'🦶',lv:3,cd:9,mp:14,type:'aoeSelf',mult:.5,radius:4,stun:1000,anim:'stomp',color:'#c9a56b',d:'Pisa com força: pedras sobem do chão e o chão racha (efeito de 2s). Dano em área e ATORDOA os inimigos.'},
    {n:'Provocar',i:'📢',lv:5,cd:16,mp:16,type:'taunt',radius:9,buffs:{shield:.35},dur:8,color:'#ff7a5a',d:'Provoca todos ao redor: eles passam a te focar. -35% de dano recebido.'},
    {n:'Correntes de Aço',i:'🔗',lv:8,cd:13,mp:22,type:'chainPull',mult:.4,range:10,radius:6,cnt:5,stun:3000,pvpStun:1000,color:'#8fb0d0',d:'Lança correntes que prendem até 5 monstros e os juntam no centro, atordoando-os por 3s (1s em jogadores, quando o PvP existir).'},
@@ -145,7 +145,7 @@ const CLASSES={
   skills:[
    /* v1.69 — Pierrot refeito: recargas fixas (cdMin = cd), clones que atacam sozinhos, Grand Finale removido (7 habilidades) */
    {n:'Estocada',i:'🤺',lv:1,cd:4,cdMin:4,mp:6,type:'single',mult:2.1,range:3.4,color:'#ff6b9a',echo:1,d:'Estocada veloz de florete. Os clones ativos repetem a estocada.'},
-   {n:'Florete Voador',i:'🗡️',lv:3,cd:10,cdMin:10,mp:14,type:'foilThrow',anim:'throw',mult:.9,range:9,dur:5,fixDur:1,cloneN:1,cloneMult:1,color:'#ff9ad0',d:'Parado, arremessa o florete (fere quem estiver no caminho). No fim do alcance surge um CLONE seu que ataca o alvo por 5s — os monstros passam a focar o clone. Uma marca mostra quem é o clone e quem é você.'},
+   {n:'Florete Voador',i:'🎭',lv:3,cd:10,cdMin:10,mp:14,type:'foilThrow',anim:'throw',mult:.9,range:9,dur:5,fixDur:1,cloneN:1,cloneMult:1,color:'#ff9ad0',d:'Parado, arremessa o florete (fere quem estiver no caminho). No fim do alcance surge um CLONE seu que ataca o alvo por 5s — os monstros passam a focar o clone. Uma marca mostra quem é o clone e quem é você.'},
    {n:'Passo de Bailarino',i:'💃',lv:5,cd:10,cdMin:10,mp:12,type:'foilStep',range:7,dur:3,fixDur:1,buffs:{haste:.2},fixBuff:1,color:'#ffd27a',d:'Crava o florete no chão e salta para a frente (+20% de velocidade por 3s). Use de novo em até 3s para TROCAR de lugar com o florete. Depois de 3s o florete some.'},
    {n:'Truque da Sorte',i:'🍀',lv:8,cd:30,mp:20,type:'buff',buffs:{crit:.3,luck:.6},dur:15,color:'#6fdc7f',d:'+30% crítico e +60% de SORTE nos drops por 15s.'},
    {n:'Estocada Tripla',i:'⚔️',lv:12,cd:6,cdMin:6,mp:22,type:'multi',hits:3,fixHits:1,mult:1.15,range:3.6,color:'#ff6b9a',echo:1,d:'Três estocadas seguidas no alvo (sempre 3 golpes). Os clones ativos repetem as estocadas.'},
@@ -165,32 +165,32 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
   const ADD = {
     guerreiro: [
       {n:'Lâmina do Dragão',i:'🐉',lv:30,cd:18,mp:60,type:'wave',mult:7.5,range:11,w:2.6,delay:300,anim:'stab',color:'#ff9a4a',d:'Concentra força na espada e solta uma onda de corte em forma de dragão: atravessa tudo em linha reta por 11 m.'},
-      {n:'Cataclismo',i:'☄️',lv:35,cd:40,mp:90,type:'aoeMulti',hits:3,fixHits:1,gap:450,mult:4.2,radius:6,stun:800,fixStun:1,anim:'sky',color:'#ffcf6b',d:'Ergue a espada e golpeia o chão 3 vezes: cada impacto racha o chão em volta, causa dano em grande área e atordoa por 0,8s.'}],
+      {n:'Cataclismo',i:'🏔️',lv:35,cd:40,mp:90,type:'aoeMulti',hits:3,fixHits:1,gap:450,mult:4.2,radius:6,stun:800,fixStun:1,anim:'sky',color:'#ffcf6b',d:'Ergue a espada e golpeia o chão 3 vezes: cada impacto racha o chão em volta, causa dano em grande área e atordoa por 0,8s.'}],
     arqueiro: [
       {n:'Chuva Celestial',i:'🌠',lv:30,cd:24,mp:55,type:'nuke',mult:2.2,hits:5,gap:220,delay:500,radius:5,range:12,color:'#bfe3ff',d:'Atira para o céu e faz cair 5 rajadas de flechas de luz na área do alvo.'},
       {n:'Disparo do Cometa',i:'💫',lv:35,cd:30,mp:70,type:'wave',mult:9,range:16,w:2.2,delay:350,anim:'charge',color:'#9fd8ff',d:'Carrega o arco e solta uma flecha-cometa que atravessa tudo em linha reta por 16 m.'},
       {n:'Bênção da Natureza',i:'🌿',lv:18,cd:30,cdMin:30,mp:40,type:'pbuff',heal:1000,radius:20,color:'#6fdc7f',d:'Recupera 1000 de vida em você e nos membros do grupo por perto (até 20 m).'},
       {n:'Olho do Falcão',i:'🦅',lv:22,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pev:.2,pcrit:.05,pdmg:.2},fixBuff:1,dur:20,fixDur:1,radius:20,color:'#ffd27a',d:'Por 20s, em você e no grupo por perto: +20% de evasão, +5% de taxa crítica e +20% de ataque (mágico ou de espada, conforme a classe de quem recebe).'}],
     mago: [
-      {n:'Julgamento Trovejante',i:'⚡',lv:30,cd:26,mp:70,type:'nuke',mult:2.6,hits:4,gap:300,delay:450,radius:5,range:12,stun:600,fixStun:1,color:'#bfe3ff',d:'Um círculo arcano se abre sobre o alvo e 4 raios caem em sequência: dano em área e atordoamento curto.'},
+      {n:'Julgamento Trovejante',i:'🔱',lv:30,cd:26,mp:70,type:'nuke',mult:2.6,hits:4,gap:300,delay:450,radius:5,range:12,stun:600,fixStun:1,color:'#bfe3ff',d:'Um círculo arcano se abre sobre o alvo e 4 raios caem em sequência: dano em área e atordoamento curto.'},
       {n:'Supernova',i:'🌟',lv:35,cd:45,mp:120,type:'nuke',mult:10,hits:1,delay:1200,radius:7,range:12,slow:3000,color:'#ff7a3d',d:'Concentra uma estrela no alvo que explode depois de 1,2s em área enorme, deixando os sobreviventes lentos.'},
       {n:'Poder Arcano',i:'🔮',lv:20,cd:90,cdMin:90,mp:60,type:'pbuff',buffs:{pdmg:.2,hpf:1000},fixBuff:1,dur:60,fixDur:1,radius:20,color:'#c79bff',d:'Por 60s, em você e no grupo por perto: +20% de ataque (mágico ou de espada, conforme a classe de quem recebe) e +1000 de vida.'}],
     assassino: [
       {n:'Tempestade de Lâminas',i:'🌪️',lv:30,cd:18,mp:55,type:'aoeMulti',hits:5,fixHits:1,gap:220,mult:1.3,radius:4.5,anim:'spin',after:[0,2,3],cbonus:.4,color:'#c79bff',d:'Gira 5 vezes envolto em lâminas de sombra, ferindo todos ao redor. COMBO após Corte Rápido, Chuva de Adagas ou Dança das Lâminas.'},
       {n:'Corte Fantasma',i:'👻',lv:35,cd:22,mp:60,type:'wave',mult:4.5,range:9,w:2.4,delay:200,after:[8,6],cbonus:.5,color:'#9a7bff',d:'Um corte de sombra avança 9 m à frente e fere tudo no caminho. COMBO após Tempestade de Lâminas ou Manto Fumaça.'},
-      {n:'Correntes Sombrias',i:'⛓️',lv:18,cd:30,cdMin:30,mp:30,type:'debuff',mult:.4,range:10,root:10000,fixRoot:1,rootCap:10000,color:'#7a6aff',d:'Debuff: correntes de sombra prendem o alvo (monstro ou jogador) no chão por 10s — ele não anda, mas ainda ataca. Chefes resistem (ficam presos menos tempo).'},
+      {n:'Correntes Sombrias',i:'🕸️',lv:18,cd:30,cdMin:30,mp:30,type:'debuff',mult:.4,range:10,root:10000,fixRoot:1,rootCap:10000,color:'#7a6aff',d:'Debuff: correntes de sombra prendem o alvo (monstro ou jogador) no chão por 10s — ele não anda, mas ainda ataca. Chefes resistem (ficam presos menos tempo).'},
       {n:'Maldição Sombria',i:'💀',lv:22,cd:25,cdMin:25,mp:30,type:'debuff',mult:.4,range:10,mpDrain:1000,ddown:.3,ddur:5,color:'#ff4a6a',d:'Debuff: amaldiçoa o alvo — tira 1000 de mana (jogador) e 30% da defesa por 5s (jogador ou monstro).'}],
     cavaleiro: [
       {n:'Queda da Fortaleza',i:'🏰',lv:30,cd:26,mp:60,type:'nuke',mult:1,defMult:2.5,hits:1,delay:700,radius:5,range:10,slow:3000,anim:'jump',color:'#ffd27a',d:'Salta e cai com o escudo sobre o alvo: dano em área baseado na DEFESA e lentidão.'},
       {n:'Onda do Bastião',i:'🌊',lv:35,cd:20,mp:55,type:'wave',mult:.8,defMult:2.2,range:12,w:3,delay:300,anim:'shield',color:'#9fd0ff',d:'Bate o escudo no chão e solta uma onda de choque em linha por 12 m, baseada na DEFESA.'},
-      {n:'Muralha Sagrada',i:'🛡️',lv:18,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pshd:.25},fixBuff:1,dur:30,fixDur:1,radius:20,color:'#7fd8ff',d:'Escudo sagrado por 30s em você e no grupo por perto: -25% de dano recebido.'},
-      {n:'Corte d\'Água',i:'🌊',lv:40,cd:14,mp:55,type:'wave',mult:1.1,defMult:2.0,range:10,w:3.4,delay:220,anim:'stab',wslash:1,color:'#7fd8ff',d:'Gira a espada num arco de água que avança 10 m à frente, cortando tudo no caminho (dano baseado na DEFESA). Espirra água e deixa ondas no chão.'}],
+      {n:'Muralha Sagrada',i:'⛪',lv:18,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pshd:.25},fixBuff:1,dur:30,fixDur:1,radius:20,color:'#7fd8ff',d:'Escudo sagrado por 30s em você e no grupo por perto: -25% de dano recebido.'},
+      {n:'Corte d\'Água',i:'💧',lv:40,cd:14,mp:55,type:'wave',mult:1.1,defMult:2.0,range:10,w:3.4,delay:220,anim:'stab',wslash:1,color:'#7fd8ff',d:'Gira a espada num arco de água que avança 10 m à frente, cortando tudo no caminho (dano baseado na DEFESA). Espirra água e deixa ondas no chão.'}],
     tanque: [
       {n:'Martelo do Titã',i:'🔨',lv:30,cd:24,mp:60,type:'aoeMulti',hits:2,fixHits:1,gap:600,mult:1.2,radius:5.5,stun:1500,fixStun:1,anim:'stomp',color:'#c9a56b',d:'Bate o martelo no chão 2 vezes: dano em área e atordoa por 1,5s.'},
       {n:'Avalanche de Correntes',i:'⛓️',lv:35,cd:26,mp:60,type:'wave',mult:1.4,range:11,w:3,delay:300,stun:1200,fixStun:1,color:'#8fb0d0',d:'Lança uma avalanche de correntes em linha por 11 m: fere e atordoa por 1,2s tudo no caminho.'}],
     pierrot: [
       {n:'Grande Final',i:'🎆',lv:30,cd:22,mp:60,type:'aoeMulti',hits:4,fixHits:1,gap:350,mult:1.6,radius:5,anim:'spin3',color:'#ff7ad9',d:'O espetáculo termina com 4 explosões de fogos em volta do Pierrot, ferindo todos ao redor.'},
-      {n:'Chuva de Facas',i:'🔪',lv:35,cd:20,mp:55,type:'nuke',mult:1.3,hits:5,gap:200,delay:400,radius:4.5,range:10,color:'#ffd27a',d:'Joga facas de circo para o alto: 5 chuvas de facas caem na área do alvo.'}]
+      {n:'Chuva de Facas',i:'🃏',lv:35,cd:20,mp:55,type:'nuke',mult:1.3,hits:5,gap:200,delay:400,radius:4.5,range:10,color:'#ffd27a',d:'Joga facas de circo para o alto: 5 chuvas de facas caem na área do alvo.'}]
   };
   const FX = { guerreiro: ['fire', 'earth'], arqueiro: ['lightning', 'lightning', 'nature', 'wind'], mago: ['lightning', 'fire', 'arcane'], assassino: ['shadow', 'shadow', 'shadow', 'blood'], cavaleiro: ['holy', 'holy', 'holy', 'water'], tanque: ['earth', 'steel'], pierrot: ['circus', 'circus'] };
   for (const k in ADD) { const n = CLASSES[k].skills.length; SKFX[k].length = Math.min(SKFX[k].length, n); while (SKFX[k].length < n) SKFX[k].push('holy'); CLASSES[k].skills.push(...ADD[k]); SKFX[k].push(...FX[k]); }
