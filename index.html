@@ -1699,7 +1699,7 @@ function evtTabHtml(){
  h+=RULES.EVT.lvs.map((L,i)=>{const g=got[L],ok=S.level>=L;return `<div class="row2"><div class="ri" style="border-color:${g?'#6fdc7f':ok?'#ffd27a':'#556'}">${g?'✅':'🎁'}</div><div class="rt"><b>Pacote ${i+1} — nível ${L}+</b><small>${packLine(L)}: arma, armadura, elmo, botas, 2 anéis, 2 braceletes, 2 brincos${S.cls==='cavaleiro'?', escudo':''}</small></div><div class="rb">${g?'<span class="ok">✔ Coletado</span>':ok?`<button data-act="evclaim" data-id="${L}">🎁 Pegar</button>`:`<span class="muted">Nível ${L} necessário</span>`}</div></div>`;}).join('');
  return h;
 }
-function tipOf(it){
+function tipOf(it,who){
  if(it.k==='wg'){const W=RULES.WINGS[it.id]||{},r=PRAR[W.rar||0];return `<b style="color:${r.c}">🪽 ${W.n}</b><br><span style="color:${r.c}">Asas ${r.n}</span><br>${W.d||''}<br>Engastes: ${socksH(it)||'nenhum'} (${it.sl||0}/${RULES.WG_MAXSL}) — só Gemas de Asa<br><span class="muted">Clique para equipar • esconder: botão 🪽 nas opções</span>`;}
  if(it.k==='mt'){const Z=RULES.MTS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🐎'} ${Z.n}</b><br><span style="color:${r.c}">Montaria ${r.n}</span> • +${Math.round(RULES.mtSpd(it.id)*100)}% de velocidade<br>${Z.d||''}<br><span class="muted">Vinculada (não vende nem troca)<br>Clique para equipar • chame com o botão 🐎 (tecla V)</span>`;}
  if(it.k==='fz'){const Z=FZS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🎭'} ${Z.n}</b><br><span style="color:${r.c}">Fantasia ${r.n}</span><br>♂ ${Z.m} • ♀ ${Z.f}<br><span class="muted">Muda só a aparência (a arma da classe continua na mão) e esconde a capa.<br>Veste a versão do sexo do personagem • ocupa 1 espaço • negociável na troca e no leilão • pode ir para o baú</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
@@ -1722,7 +1722,7 @@ function tipOf(it){
   if(it.cls&&it.cls!==S.cls)h+='<span class="no">Classe incompatível</span><br>';
   if(it.slot==='cape'){h+='<span style="color:#ffd27a">✨ Brilha junto com a sua armadura</span><br>';if(it.cs!==RULES.capeKind(S.cls))h+=`<span class="no">Só para: ${RULES.CAPEWHO[it.cs]}</span><br>`;}
   if(it.bd){const ex=it.bx||RULES.EVT.end,ms=ex-Date.now(),dd=new Date(ex),lf=ms<=0?'vencido':ms>=864e5?`restam ${Math.floor(ms/864e5)}d ${Math.floor(ms%864e5/36e5)}h`:`restam ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}min`;   /* v3.8.0: validade de cada item */
-   h+=`<span style="color:#ff9a6a">${it.bx?'🧰':'🎄'} Item de evento • vinculado a <b>${esc(S.name)}</b></span><br><span style="color:#ffb35a">⏳ Vence em <b>${it.bx?dd.toLocaleDateString('pt-BR')+' às '+dd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):evtEndTxt()}</b> (${lf})</span><br>`;}if(it.bd)h+=`<span class="muted" style="font-size:11px">Não pode ser quebrado, derrubado, guardado no baú, leiloado ou negociado.</span><br>`;
+   h+=`<span style="color:#ff9a6a">${it.bx?'🧰':'🎄'} Item de evento • vinculado a <b>${esc(who||S.name)}</b></span><br><span style="color:#ffb35a">⏳ Vence em <b>${it.bx?dd.toLocaleDateString('pt-BR')+' às '+dd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):evtEndTxt()}</b> (${lf})</span><br>`;}if(it.bd)h+=`<span class="muted" style="font-size:11px">Não pode ser quebrado, derrubado, guardado no baú, leiloado ou negociado.</span><br>`;
   return h+`<span class="muted">Venda: ${fmt(sellPrice(it))} 💰</span>`;}
  if(it.k==='mat'&&MATS[it.id].gem){const g=GEMD[MATS[it.id].gem],gr=GRADES[g.g],sch=RULES.schoolOf(S.cls),bad=((g.k==='ampE'||g.k==='atkE')&&sch==='M')||((g.k==='ampM'||g.k==='atkM')&&sch==='E');
   const cap=RULES.GCAP[g.k]?`Limite total de todas as gemas: ${RULES.GCAP[g.k]}${g.u==='%/s'?'%/s':'%'}`:RULES.GCAPL[g.k]?`Limite total: ${RULES.GCAPL[g.k]} × seu nível`:'';
@@ -9641,7 +9641,7 @@ function tipPlace(x,y){
 }
 function tipDraw(){
  const c=tipCtx;if(!c)return;
- tip.innerHTML=tipOf(c.it)+histLine(c.it);tip.style.display='block';
+ tip.innerHTML=tipOf(c.it,c.who)+histLine(c.it);tip.style.display='block';
  const cm=c.own?'':cmpPanel(c.it);
  if(cm){tip2.innerHTML=cm;tip2.style.display='block';}else tip2.style.display='none';
  tipPlace(c.x,c.y);
@@ -9656,7 +9656,7 @@ function tipMove(e){
  if(!it){if(tipCtx)tipHide();return;}
  const own=t.dataset.eq!==undefined,js=JSON.stringify(it),hk=hkOf(it);
  if(tipCtx&&tipCtx.js===js&&tipCtx.own===own&&tipCtx.ep===tipEp){tipCtx.x=e.clientX;tipCtx.y=e.clientY;tipPlace(e.clientX,e.clientY);return;}
- tipCtx={it,own,js,hk,ep:tipEp,x:e.clientX,y:e.clientY};tipDraw();
+ tipCtx={it,own,js,hk,ep:tipEp,x:e.clientX,y:e.clientY,who:t.dataset.iq!==undefined&&INSP.d?INSP.d.name:''};tipDraw();   /* v4.10.8: na janela de inspecionar, o item é vinculado ao DONO dele (antes mostrava o seu nome) */
 }
 /* v2.3.3 CELULAR: na mochila / baú, 1 toque mostra o item e a comparação com o equipado; 2º toque no mesmo item faz a ação (equipar/trocar).
    Nos equipados, 1 toque mostra as propriedades; 2º toque desequipa. (No PC continua igual: passar o mouse mostra, clicar faz.) */
