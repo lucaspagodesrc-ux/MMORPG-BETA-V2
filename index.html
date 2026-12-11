@@ -10783,7 +10783,9 @@ let MOODK='';function updRegionMood(){const k=NET.inst?'dg':PKS.mode==='arena'?'
 const NITE=(()=>{
  const LP=[[181,259],[205,263],[229,255],[149,247],[245,237],[129,231],[261,217],[111,213],[93,195],[-313,173],[-245,173],[69,171],[151,167],[-223,161],[175,161],[127,159],[51,153],[213,153],[-325,151],[241,151],[-203,145],[13,143],[187,139],[111,141],[35,133],[261,137],[329,137],[-341,133],[-5,127],[351,127],[97,121],[-199,119],[-175,117],[-147,113],[-331,111],[-43,109],[-15,103],[81,103],[345,103],[-353,101],[-129,97],[-55,87],[-369,83],[-111,79],[73,79],[345,79],[-87,71],[-53,63],[-357,61],[55,61],[359,59],[-369,39],[375,37],[161,29],[191,33],[215,31],[239,25],[-353,21],[391,19],[143,11],[233,1],[-361,-3],[385,-5],[133,-11],[251,-17],[-347,-23],[369,-25],[125,-35],[267,-35],[97,-39],[-361,-43],[75,-49],[361,-49],[-57,-51],[47,-51],[285,-55],[-347,-63],[61,-71],[-371,-73],[-69,-73],[-47,-85],[-389,-91],[-411,-101],[-315,-101],[-29,-103],[-59,-107],[-387,-115],[-331,-119],[-11,-119],[111,-121],[135,-117],[-301,-123],[-45,-127],[159,-127],[87,-131],[187,-131],[275,-133],[-1,-141],[211,-137],[-315,-143],[237,-143],[-59,-147],[67,-147],[43,-153],[257,-157],[-17,-161],[-301,-165],[-49,-169],[25,-171],[-1,-185],[-331,-183],[-69,-185],[-25,-185],[-299,-189],[-43,-203],[-283,-209],[-79,-209],[-259,-209],[-235,-215],[-211,-221],[-151,-221],[-127,-221],[-103,-221],[-53,-227],[-181,-229],[-81,-237],[-67,-257],[-107,-265],[-77,-279]];let built=false,glass=null,poolM=null,lastN=-1,said=-1;const lamps=[];
  function build(){if(built||!WLD.hAt||!WLD.H||typeof S==='undefined'||!S)return;built=true;   /* v4.10.4: espera o relevo do mapa (antes podia montar com altura 0 e a poça de luz ficava fora do poste) */
-  for(const [x,z] of LP){const ry=Math.atan2(-x,-z),lx=x+Math.sin(ry)*.78,lz=z+Math.cos(ry)*.78;lamps.push([x,z,WLD.hAt(x,z),lx,lz,ry,WLD.hAt(lx,lz)]);}
+  for(const [x,z] of LP){const ry=Math.atan2(-x,-z),y=WLD.hAt(x,z);   /* v4.10.10: posição da lanterna tirada da MESMA matriz do poste (antes a conta do seno/cosseno saía do lado oposto: a luz ficava atrás do poste) */
+   const mx=BABYLON.Matrix.Compose(new V3(1,1,1),BABYLON.Quaternion.RotationYawPitchRoll(ry,0,0),new V3(x,y,z)),lp=BABYLON.Vector3.TransformCoordinates(new V3(0,3.3,.78),mx);
+   lamps.push([x,z,y,lp.x,lp.z,ry,WLD.hAt(lp.x,lp.z),mx]);}
   const iron=new BABYLON.StandardMaterial('lampIron',scene);iron.diffuseColor=C3.FromHexString('#2b2a2c');iron.specularColor=new C3(.25,.22,.2);
   glass=new BABYLON.StandardMaterial('lampGlass',scene);glass.diffuseColor=C3.FromHexString('#5a4a30');glass.emissiveColor=new C3(.08,.06,.03);glass.specularColor=new C3(.6,.5,.3);
   const pt=[];const add=(m,mt)=>{m.material=mt;pt.push(m);};
@@ -10798,7 +10800,7 @@ const NITE=(()=>{
   const tx=new BABYLON.DynamicTexture('lampPoolT',{width:128,height:128},scene,true);tx.getContext().drawImage(cv,0,0);tx.hasAlpha=true;tx.update(false);
   poolM=new BABYLON.StandardMaterial('lampPool',scene);poolM.diffuseTexture=tx;poolM.useAlphaFromDiffuseTexture=true;poolM.emissiveColor=new C3(1,1,1);poolM.disableLighting=true;poolM.specularColor=C3.Black();poolM.zOffset=-3;poolM.alpha=0;poolM.backFaceCulling=false;
   const pool=B.CreateGround('lampPoolM',{width:9,height:9},scene);pool.material=poolM;pool.isPickable=false;
-  const M=[],Q=[];for(const [x,z,y,lx,lz,ry,ly] of lamps){M.push(BABYLON.Matrix.Compose(new V3(1,1,1),BABYLON.Quaternion.RotationYawPitchRoll(ry,0,0),new V3(x,y,z)));
+  const M=[],Q=[];for(const [x,z,y,lx,lz,ry,ly,mx] of lamps){M.push(mx);
    Q.push(BABYLON.Matrix.Translation(lx,ly+.12,lz));}   /* poça bem embaixo da lanterna, na altura do chão ali */
   lamp.thinInstanceAdd(M);pool.thinInstanceAdd(Q);lamp.alwaysSelectAsActiveMesh=true;pool.alwaysSelectAsActiveMesh=true;
   try{if(typeof ink==='function')ink(lamp,.03);}catch(e){}}
