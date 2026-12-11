@@ -10799,14 +10799,14 @@ const NITE=(()=>{
   const cv=document.createElement('canvas');cv.width=cv.height=128;{const g=cv.getContext('2d'),gg=g.createRadialGradient(64,64,2,64,64,62);gg.addColorStop(0,'rgba(255,200,120,.75)');gg.addColorStop(.45,'rgba(255,160,70,.32)');gg.addColorStop(1,'rgba(255,140,50,0)');g.fillStyle=gg;g.fillRect(0,0,128,128);}
   const tx=new BABYLON.DynamicTexture('lampPoolT',{width:128,height:128},scene,true);tx.getContext().drawImage(cv,0,0);tx.hasAlpha=true;tx.update(false);
   poolM=new BABYLON.StandardMaterial('lampPool',scene);poolM.diffuseTexture=tx;poolM.useAlphaFromDiffuseTexture=true;poolM.emissiveColor=new C3(1,1,1);poolM.disableLighting=true;poolM.specularColor=C3.Black();poolM.zOffset=-3;poolM.alpha=0;poolM.backFaceCulling=false;
-  const pool=B.CreateGround('lampPoolM',{width:9,height:9},scene);pool.material=poolM;pool.isPickable=false;
+  const pool=B.CreateGround('lampPoolM',{width:13,height:13},scene);poolM.alphaMode=BABYLON.Engine.ALPHA_ADD;   /* v4.10.12: maior e somando luz no chão — todas acesas, não só a mais perto */pool.material=poolM;pool.isPickable=false;
   const M=[],Q=[];for(const [x,z,y,lx,lz,ry,ly,mx] of lamps){M.push(mx);
    Q.push(BABYLON.Matrix.Translation(lx,ly+.12,lz));}   /* poça bem embaixo da lanterna, na altura do chão ali */
   lamp.thinInstanceAdd(M);pool.thinInstanceAdd(Q);lamp.alwaysSelectAsActiveMesh=true;pool.alwaysSelectAsActiveMesh=true;
   try{if(typeof ink==='function')ink(lamp,.03);}catch(e){}}
  function tick(){const n=typeof RULES!=='undefined'&&RULES.nightF?RULES.nightF(Date.now()):0;NITE.f=n;
   if(typeof S==='undefined'||!S||!P||!P.root)return;build();
-  if(glass&&Math.abs(n-lastN)>.004){lastN=n;glass.emissiveColor=new C3(.08+.92*n,.06+.66*n,.03+.33*n);poolM.alpha=.9*n;}
+  if(glass&&Math.abs(n-lastN)>.004){lastN=n;glass.emissiveColor=new C3(.08+.92*n,.06+.66*n,.03+.33*n);poolM.alpha=Math.min(1,1.15*n);}
   const open=MOODK==='n'||MOODK==='mc';
   /* celular / sem 'Luz de masmorra': escurece só a luz do mundo (o PC usa o Modo Masmorra) */
   if(open&&!DKM.on&&n>0){const bh=MOODK==='mc'?.62:.85,bs=MOODK==='mc'?.72:.9;hemi.intensity=bh*(1-.62*n);sun.intensity=bs*(1-.8*n);hemi.diffuse.set(1-.35*n,1-.3*n,1-.08*n);
@@ -10857,8 +10857,8 @@ const DKM=(()=>{
  function vigEl(){if(vig)return vig;vig=document.createElement('div');vig.id='darkVig';vig.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1;display:none';
   const cv=document.getElementById('renderCanvas');cv.parentNode.insertBefore(vig,cv.nextSibling);return vig;}
  function start(k){kind=k;on=true;
-  if(!torch){torch=new BABYLON.PointLight('dkTorch',new V3(0,3,0),scene);torch.diffuse=new C3(1,.7,.42);torch.specular=new C3(.9,.62,.36);torch.range=22;torch.shadowMinZ=.3;torch.shadowMaxZ=30;
-   fire=new BABYLON.PointLight('dkFire',new V3(0,2,0),scene);fire.diffuse=new C3(1,.62,.3);fire.specular=new C3(.6,.4,.2);fire.range=13;}
+  if(!torch){torch=new BABYLON.PointLight('dkTorch',new V3(0,3,0),scene);torch.diffuse=new C3(1,.7,.42);torch.specular=C3.Black();   /* v4.10.12: sem reflexo (mancha de luz no chão) */torch.range=22;torch.shadowMinZ=.3;torch.shadowMaxZ=30;
+   fire=new BABYLON.PointLight('dkFire',new V3(0,2,0),scene);fire.diffuse=new C3(1,.62,.3);fire.specular=C3.Black();fire.range=13;   /* v4.10.12: sem brilho especular (fazia um pontinho de luz atrás do poste) */}
   torch.setEnabled(true);fire.setEnabled(false);
   if(false&&!sg&&!PERF.low){sg=new BABYLON.ShadowGenerator(512,torch);   /* v4.10.7: sombra realista da tocha retirada (pedido) — volta a sombra simples de sempre */sg.usePoissonSampling=true;sg.bias=.004;sg.normalBias=.02;sg.darkness=0;sg.transparencyShadow=false;sg.getShadowMap().refreshRate=2;}   /* v4.10.5: 512 e a cada 2 quadros (6 faces de 1024 por quadro pesava) */
   stat=null;statRoot=null;castAt=0;
@@ -10921,7 +10921,7 @@ const DKM=(()=>{
   const cv=engine.getRenderingCanvas(),cw=cv.clientWidth,ch=cv.clientHeight;
   const sp=BABYLON.Vector3.Project(new V3(p.x,(p.y||0)+1,p.z),BABYLON.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(cw,ch));
   const ppu=ch/(camera.orthoTop*2),rx=(dg?16:nk?21:18)*ppu,ry=rx*Math.cos(camera.beta);
-  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${(.55*nf*(1-.9*lz)).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.72:.93)*nf*(1-.9*lz)).toFixed(2)}) 100%)`;if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
+  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${((nk?.18:.55)*nf*(1-.9*lz)).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.32:.93)*nf*(1-.9*lz)).toFixed(2)}) 100%)`;   /* v4.10.12: à noite a vinheta é bem fraca — dá para ver as luminárias acesas ao longe */if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
   if(sg&&PERF.low){sg.dispose();sg=null;}}   /* PC ficou lento: tira a sombra da tocha */
  scene.onBeforeRenderObservable.add(()=>{try{frame();}catch(e){console.warn('modo masmorra',e);}});
  const b=$('oDark');if(b){const pb=()=>{b.textContent=pref?'✔':'✖';b.classList.toggle('off',!pref);};pb();b.addEventListener('click',()=>{pref=pref?0:1;try{localStorage.setItem('mmo_dark',pref?'1':'0');}catch(e){}pb();});}
