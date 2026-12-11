@@ -674,6 +674,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.10.10 — luz do poste embaixo da lanterna:** a posição da lanterna (poça de luz no chão e 2ª luz do PC) agora sai da mesma matriz do poste (`Vector3.TransformCoordinates` do ponto local da lanterna); a conta antiga com seno/cosseno ficava do lado oposto, atrás do poste.
 - **v4.10.11 — ícone único por habilidade:** 19 habilidades trocaram de emoji para nenhuma repetir (nem entre classes): Tiro Explosivo Evasivo 🎇, Investida 🐗, Flecha Trovejante ⛈️, Julgamento Trovejante 🔱, Cataclismo 🏔️, Marca da Morte ☠️, Rajada Reunidora 🎐, Dança das Lâminas 🌬️, Flecha Dilacerante 🏹, Florete Voador 🎭, Apocalipse 🌌, Escudo Arcano 💠, Chuva de Facas 🃏, Correntes Sombrias 🕸️, Gancho de Corrente 🎣, Hell Crasher 💢, Muralha Sagrada ⛪, Postura Defensiva 🏯, Corte d'Água 💧.
 - **v4.10.12 — luminárias sempre acesas e sem pontinho:** a tocha e a 2ª luz (`dkTorch`/`dkFire`) sem especular (o reflexo fazia um pontinho de luz atrás do poste); poça de luz no chão maior (13 m) e somando luz (`ALPHA_ADD`) — todas as luminárias iluminam a estrada à noite, não só a mais perto; vinheta da noite bem mais fraca para ver as luminárias ao longe.
+- **v4.10.13 — portais e entradas de calabouço iluminam:** poça de luz azulada (14 m) em volta de cada portal de cidade e lilás (12 m) em volta de cada entrada de calabouço (NPCs `dg_*`), somando luz no chão; acende à noite e fica sempre acesa nas Terras Mortas (o Céu não escurece).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
