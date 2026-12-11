@@ -955,7 +955,8 @@
   <div class="arow osep"><span>📱 Controles de toque</span><button id="oMob" class="amute" title="Joystick e botões grandes para celular/tablet (recarrega o jogo)">✔</button></div>
   <div class="arow osep"><span>✨ Efeitos de outros jogadores</span><button id="oFxo" class="amute" style="min-width:86px" title="Auto: reduzidos em Guerra, Arena e duelo · Todos · Reduzidos · Mínimos">Auto</button></div>
   <div class="muted ohint" id="oFxoH"></div>
-  <div class="arow osep" id="oPixRow" style="display:none"><span>🟫 Modo Pixel <small class="muted">(teste GM)</small></span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Médio · Grande">Desligado</button></div>
+  <div class="arow osep" id="oDarkRow"><span>🕯️ Luz de masmorra <small class="muted">(PC: calabouços e Terras Mortas)</small></span><button id="oDark" class="amute" title="Escuro com tocha, sombras, visão limitada e relevo nas pedras. Desligue se o PC ficar lento.">✔</button></div>
+ <div class="arow osep" id="oPixRow" style="display:none"><span>🟫 Modo Pixel <small class="muted">(teste GM)</small></span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Médio · Grande">Desligado</button></div>
  <div class="arow" id="oFpsRow"><span>🎞️ FPS no celular</span><button id="oFps" class="amute" title="30 FPS esquenta menos e não oscila; 60 FPS é mais suave">30</button></div>
   <div class="arow osep"><span>🌐 Idioma / Language</span><span class="olang" data-notr><button class="alang" data-lang="pt">🇧🇷 PT</button><button class="alang" data-lang="en">🇺🇸 EN</button></span></div>
   <div class="arow" style="margin-top:8px;display:none"><span>✒️ Contorno de tinta</span><button id="gInk" class="amute" title="Liga/desliga o contorno desenhado à mão (desligar melhora o desempenho)">✔</button></div>
@@ -10772,6 +10773,82 @@ let MOODK='';function updRegionMood(){const k=NET.inst?'dg':PKS.mode==='arena'?'
  if(k==='mc'){hemi.intensity=.62;hemi.diffuse=new C3(.85,.86,1);hemi.groundColor=new C3(.16,.12,.14);sun.intensity=.72;sun.diffuse=new C3(1,.78,.7);scene.clearColor=new BABYLON.Color4(.07,.06,.07,1);}
  else if(was==='mc'&&k==='n'){setMood(false);scene.clearColor=new BABYLON.Color4(NORMAL_CLEAR[0],NORMAL_CLEAR[1],NORMAL_CLEAR[2],1);}}
 
+/* =================== v4.9.8: MODO MASMORRA (só PC) — calabouços e Terras Mortas =================== */
+/* Inspirado no Exanima: o ambiente quase apaga e a luz vem de uma tocha que o personagem carrega (luz quente que tremula e cai com a distância),
+   com SOMBRAS dessa luz (paredes, colunas, monstros e jogadores projetam sombra — o que está atrás da parede fica no escuro),
+   VISÃO LIMITADA (escurece a tela em volta do personagem, em elipse no chão) e MATERIAIS com relevo (mapa de normal gerado da textura
+   pintada: pedra, tijolo e madeira brilham quando a tocha passa). Fogueiras/chamas próximas acendem uma segunda luz.
+   Liga sozinho ao entrar num calabouço ou nas Terras Mortas; ⚙️ Opções → '🕯️ Luz de masmorra' desliga (mmo_dark=0). Celular: desligado. */
+const DKM=(()=>{
+ let pref=1;try{pref=localStorage.getItem('mmo_dark')==='0'?0:1;}catch(e){}
+ let on=false,kind='',torch=null,fire=null,sg=null,cast=[],castAt=0,stat=null,statRoot=null,vig=null;const BUMP=new Map(),RECV=new WeakSet();
+ const ok=()=>!MOB&&pref&&typeof S!=='undefined'&&S&&P&&P.root;
+ function bumpOf(t){if(!t||!t.getContext)return null;if(BUMP.has(t.uid))return BUMP.get(t.uid);let nt=null;
+  try{const sz=t.getSize(),w=sz.width,h=sz.height;if(!w||!h||w>1024||h>1024){BUMP.set(t.uid,null);return null;}
+   const src=t.getContext().getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=(src[i*4]*.3+src[i*4+1]*.59+src[i*4+2]*.11)/255;
+   nt=new BABYLON.DynamicTexture('bump'+t.uid,{width:w,height:h},scene,true);const c=nt.getContext(),img=c.createImageData(w,h),d=img.data,K=3.2;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=(xx,yy)=>L[((yy+h)%h)*w+((xx+w)%w)];
+    const dx=(l(x+1,y-1)+2*l(x+1,y)+l(x+1,y+1))-(l(x-1,y-1)+2*l(x-1,y)+l(x-1,y+1)),dy=(l(x-1,y+1)+2*l(x,y+1)+l(x+1,y+1))-(l(x-1,y-1)+2*l(x,y-1)+l(x+1,y-1));
+    let nx=-dx*K,ny=-dy*K,nz=1;const n=Math.hypot(nx,ny,nz);nx/=n;ny/=n;nz/=n;const i=(y*w+x)*4;d[i]=(nx*.5+.5)*255;d[i+1]=(ny*.5+.5)*255;d[i+2]=(nz*.5+.5)*255;d[i+3]=255;}
+   c.putImageData(img,0,0);nt.update(false);nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.uScale=t.uScale;nt.vScale=t.vScale;nt.level=.85;}catch(e){nt=null;}
+  BUMP.set(t.uid,nt);return nt;}
+ function dressMats(meshes){const seen=new Set();for(const m of meshes){const mt=m.material;if(!mt||seen.has(mt)||mt.__dk)continue;seen.add(mt);
+  if(!(mt instanceof BABYLON.StandardMaterial)||mt.disableLighting||mt.alpha<1)continue;mt.__dk=1;const b=bumpOf(mt.diffuseTexture);if(b&&!mt.bumpTexture){mt.bumpTexture=b;mt.specularColor=new C3(.2,.17,.14);mt.specularPower=28;}}}
+ /* sombra: só malhas paradas do calabouço que ficam de pé (paredes, colunas, portões, sarcófagos); chão, tapete, poças de luz e chamas não */
+ const NOCAST=/ground|carpet|pool|dgrn|dgfl|flame|fire|rune|tide|light|lamp|glow/i;
+ function staticOf(root){const L=[];for(const m of root.getChildMeshes(false)){if(!m.isEnabled()||!m.material||m.material.disableLighting||NOCAST.test(m.name)||NOCAST.test(m.material.name))continue;
+   const bi=m.getBoundingInfo&&m.getBoundingInfo();if(!bi)continue;const e=bi.boundingBox.extendSizeWorld;if(e.y<.35)continue;L.push(m);}return L;}
+ function recv(m){if(!RECV.has(m)){RECV.add(m);m.receiveShadows=true;}}
+ function liveCasters(){const p=P.root.position,R=22,out=[];
+  const add=r=>{if(!r||!r.isEnabled())return;for(const m of r.getChildMeshes(false))if(m.isEnabled()&&m.isVisible&&!m.__isHull&&m.material&&!m.material.disableLighting&&!(m.material.alpha<1))out.push(m);};
+  add(P.root);for(const m of monsters)if(m.alive&&m.root&&Math.hypot(m.pos.x-p.x,m.pos.z-p.z)<R)add(m.root);
+  try{for(const o of NET.others.values())if(o&&o.root&&Math.hypot(o.root.position.x-p.x,o.root.position.z-p.z)<R)add(o.root);}catch(e){}
+  if(stat)for(const m of stat){const c=m.getBoundingInfo().boundingSphere;if(Math.hypot(c.centerWorld.x-p.x,c.centerWorld.z-p.z)-c.radiusWorld<R)out.push(m);}
+  return out;}
+ function propsLit(lit){for(const mt of [WLD.pm,UMR.pm]){if(!mt)continue;
+   if(lit){if(!mt.__dkN){mt.__dkN=1;const cd=camera.position.subtract(camera.target).normalize(),n=new BABYLON.Vector3(cd.x,cd.y+.35,cd.z).normalize();
+     for(const m of scene.meshes)if(m.material===mt&&!m.isVerticesDataPresent(BABYLON.VertexBuffer.NormalKind)){const k=m.getTotalVertices(),a=new Float32Array(k*3);for(let i=0;i<k;i++){a[i*3]=n.x;a[i*3+1]=n.y;a[i*3+2]=n.z;}m.setVerticesData(BABYLON.VertexBuffer.NormalKind,a,false);}}
+    mt.disableLighting=false;mt.diffuseColor=new C3(1,1,1);mt.emissiveColor=new C3(.05,.05,.07);}
+   else{mt.disableLighting=true;mt.diffuseColor=C3.Black();mt.emissiveColor=C3.White();}}}
+ function vigEl(){if(vig)return vig;vig=document.createElement('div');vig.id='darkVig';vig.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1;display:none';
+  const cv=document.getElementById('renderCanvas');cv.parentNode.insertBefore(vig,cv.nextSibling);return vig;}
+ function start(k){kind=k;on=true;
+  if(!torch){torch=new BABYLON.PointLight('dkTorch',new V3(0,3,0),scene);torch.diffuse=new C3(1,.7,.42);torch.specular=new C3(.9,.62,.36);torch.range=22;torch.shadowMinZ=.3;torch.shadowMaxZ=30;
+   fire=new BABYLON.PointLight('dkFire',new V3(0,2,0),scene);fire.diffuse=new C3(1,.62,.3);fire.specular=new C3(.6,.4,.2);fire.range=13;}
+  torch.setEnabled(true);fire.setEnabled(false);
+  if(!sg&&!PERF.low){sg=new BABYLON.ShadowGenerator(1024,torch);sg.usePoissonSampling=true;sg.bias=.004;sg.normalBias=.02;sg.darkness=0;sg.transparencyShadow=false;}
+  stat=null;statRoot=null;castAt=0;
+  if(k==='um'){propsLit(true);try{if(UMR.tm&&!UMR.tm.__dk){UMR.tm.__dk=1;const b=bumpOf(UMR.tm.diffuseTexture);if(b)UMR.tm.bumpTexture=b;}}catch(e){}
+   for(const m of scene.meshes)if(m.material===UMR.tm)recv(m);}
+  vigEl().style.display='';}
+ function stop(){on=false;kind='';if(torch)torch.setEnabled(false);if(fire)fire.setEnabled(false);if(sg)sg.getShadowMap().renderList=[];propsLit(false);if(vig)vig.style.display='none';
+  MOODK='';try{updRegionMood();}catch(e){}if(NET.inst)try{setMood(true);}catch(e){}}
+ function frame(){const want=ok()&&(MOODK==='dg'||MOODK==='um')&&!(PKS&&PKS.mode==='arena')?MOODK:'';
+  if(want!==kind){if(on)stop();if(want)start(want);}if(!on)return;
+  const dg=kind==='dg',now=performance.now(),p=P.root.position;
+  /* ambiente quase apagado (luar azul fraco nas Terras Mortas); repõe a cada quadro porque outras rotinas mexem nas luzes */
+  hemi.intensity=dg?.09:.14;hemi.diffuse.set(.55,.62,.85);hemi.groundColor.set(.03,.03,.04);sun.intensity=dg?.02:.09;
+  const fl=Math.sin(now*.013)*.5+Math.sin(now*.031+1.3)*.3+Math.sin(now*.071+.4)*.2;
+  torch.position.set(p.x+Math.sin(now*.002)*.08,(p.y||0)+3.1,p.z+Math.cos(now*.0023)*.08);torch.intensity=(dg?1.7:1.5)+fl*.09;
+  /* segunda luz: a chama/fogueira mais perto (até 24 m) */
+  let fx=null,fd=24;
+  if(dg&&DG.flames)for(const f of DG.flames){if(!f.isEnabled())continue;const w=f.getAbsolutePosition(),d=Math.hypot(w.x-p.x,w.z-p.z);if(d<fd){fd=d;fx=[w.x,w.y-.4,w.z];}}
+  if(!dg&&UMR.D&&UMR.D.fires)for(const f of UMR.D.fires){const d=Math.hypot(f[0]-p.x,f[1]-p.z);if(d<fd){fd=d;fx=[f[0],(WLD.hAt?WLD.hAt(f[0],f[1]):0)+1.6,f[1]];}}
+  if(fx){fire.setEnabled(true);fire.position.set(fx[0],fx[1],fx[2]);fire.intensity=1.1+Math.sin(now*.017+2)*.12;}else fire.setEnabled(false);
+  /* sombras: lista de quem projeta (refeita 4x por segundo) */
+  if(sg&&now>castAt){castAt=now+250;
+   if(dg&&DG.rec&&statRoot!==DG.rec.root){statRoot=DG.rec.root;stat=staticOf(statRoot);const all=statRoot.getChildMeshes(false);for(const m of all)recv(m);dressMats(all);}
+   cast=liveCasters();sg.getShadowMap().renderList=cast;for(const m of cast)recv(m);}
+  /* visão limitada: escurece em volta, elipse do chão vista pela câmera */
+  const cv=engine.getRenderingCanvas(),cw=cv.clientWidth,ch=cv.clientHeight;
+  const sp=BABYLON.Vector3.Project(new V3(p.x,(p.y||0)+1,p.z),BABYLON.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(cw,ch));
+  const ppu=ch/(camera.orthoTop*2),rx=(dg?16:18)*ppu,ry=rx*Math.cos(camera.beta);
+  vig.style.background=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 80%,rgba(0,0,0,.93) 100%)`;}
+ scene.onBeforeRenderObservable.add(()=>{try{frame();}catch(e){console.warn('modo masmorra',e);}});
+ const b=$('oDark');if(b){const pb=()=>{b.textContent=pref?'✔':'✖';b.classList.toggle('off',!pref);};pb();b.addEventListener('click',()=>{pref=pref?0:1;try{localStorage.setItem('mmo_dark',pref?'1':'0');}catch(e){}pb();});}
+ if(MOB){const r=$('oDarkRow');if(r)r.style.display='none';}
+ if(PERF.dbg)window.__DKM=()=>({on,kind,cast:cast.length,stat:stat&&stat.length});
+ return{get on(){return on;}};})();
 /* =================== LOOP =================== */
 let last=performance.now();
 const PROF=/dbg/.test(location.search)?{t:0,n:0}:null;   // perfil por etapa do quadro (só no modo de teste ?dbg)

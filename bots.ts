@@ -652,7 +652,7 @@ class Bot {
     if (bd <= 5) this.send("pick", { id: best.id }); else { this.tgt = null; this.go(best.x, best.z, 2); }
   }
   foeOk(m: Mon) { if (this.dg) return m.alive && m.inst === this.dg.inst;   // v4.0.0: no calabouço vale tudo da instância (chefes também)
-    return m.alive && (m.inst || 0) === 0 && !(R.MT[m.type] && R.MT[m.type].boss) && m.lvl <= this.c.level + 4; }
+    return m.alive && (m.inst || 0) === 0 && !(R.MT[m.type] && R.MT[m.type].boss) && m.lvl <= this.c.level + 8 + UPL(this.c.level); }   /* v4.9.8: era +4 — spots e missões liberam monstros até +3 no nível mínimo (eles nascem até +4 acima disso) e, no 150–169, até +22: o bot ia ao spot e não batia em nada */
   hunt(now: number) {
     const z = this.zone; if (!z) { const t = R.WORLD.CITY[0].sp; this.go(t[0], t[1], 3); return; }
     if (this.tgt && (!this.tgt.alive || !this.mons.has(this.tgt.id) || hyp(this.tgt, z) > z.r + 18)) this.tgt = null;
