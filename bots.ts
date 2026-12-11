@@ -53,8 +53,8 @@ const STAT: Record<string, Record<string, number>> = {     // como cada classe d
   assassino: { agi: 2, str: 1, vit: 1 }, mago: { int: 3, vit: 1 }, pierrot: { int: 2, agi: 1, vit: 1 },
 };
 /* portais (iguais aos do servidor) */
-const PORT: Record<string, { x: number; z: number; from: number; to: number; nat?: boolean; lvl?: number }> = {};   // v3.0.0: vem dos NPCs (Aurora ↔ cada cidade)
-for (const n of R.NPCS) if (n.portal) PORT[n.id] = { x: n.x, z: n.z, from: R.regAt(n.x, n.z), to: R.regAt(n.portal.to.x, n.portal.to.z), nat: !!n.portal.nat, lvl: n.portal.lvl || 0 };
+const PORT: Record<string, { x: number; z: number; from: number; to: number; nat?: boolean; lvl?: number; tx: number; tz: number }> = {};   // v3.0.0: vem dos NPCs (Aurora ↔ cada cidade)
+for (const n of R.NPCS) if (n.portal) PORT[n.id] = { x: n.x, z: n.z, from: R.regAt(n.x, n.z), to: R.regAt(n.portal.to.x, n.portal.to.z), nat: !!n.portal.nat, lvl: n.portal.lvl || 0, tx: n.portal.to.x, tz: n.portal.to.z };
 const regOf = (x: number, z = 0) => R.regAt(x, z);   // v3.0.0: região pelo lugar no mapa único
 const hyp = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z);
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -317,8 +317,16 @@ class Bot {
     this.send("move", { x: this.pos.x, z: this.pos.z }); return false;
   }
   /* chegar em outra região: pelos portais (sempre passando por Aurora) */
-  travel(to: number, now: number) {
+  travel(to: number, now: number, gx?: number, gz?: number) {
     const cur = regOf(this.pos.x, this.pos.z); if (cur === to || cur === 600 || cur === 1800) return true;
+    /* v4.10.9: o mapa antigo é um continente só (todas as cidades ligadas por terra). Se ir andando até o destino é mais curto que pelo portal, anda.
+       Antes: o bot saía do portal na cidade certa, o caminho até o spot passava por um trecho que o regAt chama de outra região,
+       e ele voltava andando para o portal — vai e vem sem fim. */
+    if (gx !== undefined && gz !== undefined && gx <= 450 && gz > -480 && this.pos.x <= 450 && this.pos.z > -480) {
+      const hop = this.nextHop(cur, to), P = PORT[hop]; if (!P) return true;
+      const walk = Math.hypot(gx - this.pos.x, gz - this.pos.z), via = Math.hypot(P.x - this.pos.x, P.z - this.pos.z) + Math.hypot(gx - P.tx, gz - P.tz);
+      if (walk <= via * 1.15 + 20) return true;
+    }
     // v3.0.0: Aurora tem um portal para cada cidade; das outras, o portal volta para Aurora (Máquinas: só com nação)
     const pid = this.nextHop(cur, to);   // v4.9.1: caminho de portais (Aurora → Maré → Terras Mortas, Aurora → Nevasca → Arquipélago Celeste...)
     const P = PORT[pid]; if (!P) return true;
@@ -375,7 +383,7 @@ class Bot {
     if (!this.zone) { const t = R.WORLD.CITY[0].sp; this.go(t[0], t[1], 3); return; }
     // perto do spot não pega portal: a borda do spot pode cruzar o bioma de outra região (regAt) e mandava o bot de volta pelo portal
     const atZone = hyp(this.pos, this.zone) < this.zone.r + 30;
-    if (!atZone && !this.travel(this.zone.reg, now)) return;
+    if (!atZone && !this.travel(this.zone.reg, now, this.zone.x, this.zone.z)) return;
     this.hunt(now);
   }
   /* ---------- v2.6.2: missões ---------- */
@@ -445,7 +453,7 @@ class Bot {
   task(n: any, fn: () => void, why: string) { this.tasks.push({ x: n.x, z: n.z, r: 4.5, reg: regOf(n.x, n.z), fn, why, best: 1e9, prog: 0 }); }
   runTasks(now: number) {
     const t = this.tasks[0];
-    if (!this.travel(t.reg, now)) return;
+    if (!this.travel(t.reg, now, t.x, t.z)) return;
     const dn = Math.hypot(t.x - this.pos.x, t.z - this.pos.z);
     if (t.best === undefined) t.best = 1e9;
     if (dn < t.best - 0.5) { t.best = dn; t.prog = now; } else if (!t.prog) t.prog = now;
