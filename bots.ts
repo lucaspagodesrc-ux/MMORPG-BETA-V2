@@ -85,7 +85,7 @@ class Bot {
   pos = { x: 0, z: 5 }; hp = 1; mp = 1; dead = false; deadAt = 0; lastT = Date.now(); rg = 0; lastCombat = 0;
   mons = new Map<number, Mon>(); drops = new Map<number, any>();
   cd: number[] = Array(16).fill(0); actUntil = 0; skUntil = 0; nextAtk = 0; potAt = 0; buffUntil: number[] = Array(16).fill(0);
-  mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
+  mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; lvSeen = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
@@ -189,6 +189,7 @@ class Bot {
   /* ---------- depois de cada atualização do personagem: atributos, habilidades, equipamento, nação ---------- */
   afterSync() {
     const c = this.c; if (!c || this.dead) return;
+    if (c.level !== this.lvSeen) { if (this.lvSeen) { this.stayUntil = 0; this.zoneAt = 0; this.qAt = 0; } this.lvSeen = c.level; }   /* v4.10.2: subiu de nível: olha missões e spot na hora */
     if (c.pts > 0) { const w = STAT[c.cls] || { str: 1, vit: 1 }, a = c.alloc || {}, tot = Object.values(w).reduce((x: number, y: number) => x + y, 0) as number, sum = Object.keys(w).reduce((x, k) => x + (a[k] || 0), 0) + 1;
       let best = "", bd = -1e9; for (const k in w) { const d = w[k] / tot - (a[k] || 0) / sum; if (d > bd) { bd = d; best = k; } }
       if (best && this.act({ t: "stat", k: best })) return; }
@@ -370,7 +371,7 @@ class Bot {
     if (this.questWork(now)) return;
     // 6) caçar: o alvo da missão ativa ou o spot que dá mais XP sem estar lotado (2+ jogadores → próximo spot)
     // anti-vai-e-vem: só reavalia o spot depois do tempo mínimo (stayUntil) e com intervalo sorteado, para o esquadrão não trocar de spot todo junto
-    if (!this.zone || (now > this.zoneAt && now > this.stayUntil)) { const z = this.chooseZone(); if (z !== this.zone) { this.zone = z; this.wander = null; this.tgt = null; this.stayUntil = now + (this.fb ? rnd(4, 7) : rnd(8, 15)) * 60_000; if (z) this.log("spot:", z.t, "reg", z.reg, this.prefT ? "(missão)" : this.fb ? "(reserva: spot da missão cheio)" : "(XP)"); } this.zoneAt = now + rnd(15, 30) * 1000; }
+    if (!this.zone || (now > this.zoneAt && now > this.stayUntil)) { const z = this.chooseZone(); if (z !== this.zone) { this.zone = z; this.wander = null; this.tgt = null; this.stayUntil = now + (this.fb ? rnd(3, 5) : rnd(5, 9)) * 60_000; if (z) this.log("spot:", z.t, "reg", z.reg, this.prefT ? "(missão)" : this.fb ? "(reserva: spot da missão cheio)" : "(XP)"); } this.zoneAt = now + rnd(15, 30) * 1000; }
     if (!this.zone) { const t = R.WORLD.CITY[0].sp; this.go(t[0], t[1], 3); return; }
     // perto do spot não pega portal: a borda do spot pode cruzar o bioma de outra região (regAt) e mandava o bot de volta pelo portal
     const atZone = hyp(this.pos, this.zone) < this.zone.r + 30;
@@ -382,6 +383,8 @@ class Bot {
      A Cidade das Máquinas (mapa PK) só no modo guerra: caçar e fazer missão lá deixava o bot preso brigando com jogadores. */
   /* v4.9.7: do 130 ao 171 a Cidade das Máquinas é o ÚNICO mapa com monstros do nível (Vulcão acaba no 129, Pântano começa no 170).
      Sem ela (v4.9.1) o bot caía num spot de XP quase zero, ficava trocando de mapa pelos portais e parava no ~140–150. */
+  /** v4.10.2: mapa alcançável pelos portais (nível/nação), independente de caçar lá */
+  canGo(r: number) { const cur = regOf(this.pos.x, this.pos.z); return r === cur || !!this.nextHop(cur, r); }
   regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat && (this.mode === "war" || lv < 172)) || (r === 1200 && lv >= 150) || (r === 1500 && lv >= 200) || (r === 2100 && lv >= 300); }   // o mapa é livre; o bot só vai onde aguenta
   qZones(q: any) { return HUNT().filter((z) => z.t === q.tg && this.regOk(z.reg)); }
   doable(q: any) { const T = R.MT[q.tg], lv = this.c.level; if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv + 3 + UPL(lv) || T.lv[1] < lv - 22) return false; return this.qZones(q).length > 0; }
@@ -400,10 +403,11 @@ class Bot {
   }
   questWork(now: number): boolean {
     if (now < this.qAt) return false; this.qAt = now + 4000;
+    if (now > (this.qTryReset || 0)) { this.qTryReset = now + 10 * 60_000; this.qTry = {}; }   /* v4.10.2: zera as tentativas a cada 10 min (antes só zerava ao aceitar missão nova — uma entrega que falhou 4 vezes nunca mais era tentada) */
     const c = this.c, st = c.quests || {}, cur = regOf(this.pos.x, this.pos.z);
     // 1) entregar as concluídas
     for (const id of Object.keys(st)) { const s0 = st[id], q = R.QUESTS.find((x: any) => x.id === id); if (!q || s0.done || s0.n < q.qty) continue;
-      const n = R.NPCS.find((x: any) => x.id === q.npc); if (!n || !this.regOk(regOf(n.x, n.z))) continue;
+      const n = R.NPCS.find((x: any) => x.id === q.npc); if (!n || !this.canGo(regOf(n.x, n.z))) continue;   /* v4.10.2: entregar pode em qualquer mapa que o bot alcança (antes: só onde ele caça — missão da Cidade das Máquinas ficava sem entregar)*/
       if ((this.qTry[id] = (this.qTry[id] || 0) + 1) > 4) continue;   // não conseguiu entregar 4 vezes: deixa para depois
       this.task(n, () => this.send("a", { t: "qt", id }), "entregar missão " + q.t); this.zoneAt = 0; this.stayUntil = 0; return true; }
     // 2) já tem missão em andamento que dá para fazer: vai caçar
@@ -448,7 +452,8 @@ class Bot {
     if (dn > t.r && now - t.prog > 8000) {   // empacou: perto o bastante já resolve; senão contorna por um ponto livre ao lado
       if (dn <= 6.5) { this.path = null; this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {} return; }
       t.prog = now; }
-    if (!this.go(t.x, t.z, t.r)) { if (now - this.taskAt > 90_000) { this.tasks.shift(); this.taskAt = now; } return; }
+    if (!(t as any).t0) (t as any).t0 = now;   /* v4.10.2: o prazo de 2,5 min conta da chegada no mapa do NPC (antes contava da última tarefa: depois de caçar 10 min a entrega era descartada no primeiro passo) */
+    if (!this.go(t.x, t.z, t.r)) { if (now - (t as any).t0 > 150_000) { this.tasks.shift(); this.taskAt = now; } return; }
     if (now - this.taskAt < 900) return;
     this.taskAt = now; this.tasks.shift(); try { t.fn(); } catch {}
   }
