@@ -956,7 +956,7 @@
   <div class="arow osep"><span>✨ Efeitos de outros jogadores</span><button id="oFxo" class="amute" style="min-width:86px" title="Auto: reduzidos em Guerra, Arena e duelo · Todos · Reduzidos · Mínimos">Auto</button></div>
   <div class="muted ohint" id="oFxoH"></div>
   <div class="arow osep" id="oDarkRow"><span>🕯️ Luz de masmorra <small class="muted">(PC: calabouços e Terras Mortas)</small></span><button id="oDark" class="amute" title="Escuro com tocha, sombras, visão limitada e relevo nas pedras. Desligue se o PC ficar lento.">✔</button></div>
- <div class="arow osep" id="oPixRow"><span>🟫 Modo Pixel</span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Sutil · Fino · Médio · Grande">Desligado</button></div>
+ <div class="arow osep" id="oPixRow"><span>🟫 Modo Pixel</span><button id="oPix" class="amute" style="min-width:86px" title="Visual levemente pixelado, com contorno. Liga/desliga">Desligado</button></div>
  <div class="arow" id="oFpsRow"><span>🎞️ FPS no celular</span><button id="oFps" class="amute" title="30 FPS esquenta menos e não oscila; 60 FPS é mais suave">30</button></div>
   <div class="arow osep"><span>🌐 Idioma / Language</span><span class="olang" data-notr><button class="alang" data-lang="pt">🇧🇷 PT</button><button class="alang" data-lang="en">🇺🇸 EN</button></span></div>
   <div class="arow" style="margin-top:8px;display:none"><span>✒️ Contorno de tinta</span><button id="gInk" class="amute" title="Liga/desliga o contorno desenhado à mão (desligar melhora o desempenho)">✔</button></div>
@@ -8162,8 +8162,8 @@ const MOBUI=(()=>{
    a saturação sobe um pouco e as bordas de personagens/objetos ganham contorno de 1 bloco (tom escuro da própria cor), pela profundidade.
    Opções ⚙️: Desligado · Médio (blocos de 3 px) · Grande (5 px). Fica salvo neste navegador (mmo_pix). */
 const PIXM=(()=>{
- let lvl=0,pp=null,dr=null,cam=null;try{lvl=+(localStorage.getItem('mmo_pix2')||0)||0;if(!localStorage.getItem('mmo_pix2')){const o=+(localStorage.getItem('mmo_pix')||0)||0;lvl=o===1?3:o===2?4:0;}}catch(e){}
- const NAMES=['Desligado','Sutil','Fino','Médio','Grande'],SZ=[0,1.5,2,3,5],LV=[0,16,14,12,9];   /* v4.9.9: + Sutil (1,5 px) e Fino (2 px) */
+ let lvl=0,pp=null,dr=null,cam=null;try{lvl=(+(localStorage.getItem('mmo_pix2')||0)||0)>0?1:0;}catch(e){}   /* quem estava em outro tamanho vira Sutil */
+ const NAMES=['Desligado','Sutil'],SZ=[0,1.5],LV=[0,16];   /* v4.10.6: só o Sutil (1,5 px) */
  function shader(){const S=BABYLON.Effect.ShadersStore;if(S.pixmFragmentShader)return;
   S.pixmFragmentShader='precision highp float;varying vec2 vUV;uniform sampler2D textureSampler;uniform sampler2D depthSampler;uniform vec2 res;uniform float px;uniform float far;uniform float lv;'+
    'float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}float b4(vec2 a){return b2(.5*a)*.25+b2(a);}'+
@@ -10866,17 +10866,47 @@ const DKM=(()=>{
   vigEl().style.display='';}
  function stop(){on=false;kind='';if(torch)torch.setEnabled(false);if(fire)fire.setEnabled(false);if(sg)sg.getShadowMap().renderList=[];propsLit(false);if(vig)vig.style.display='none';
   MOODK='';try{updRegionMood();}catch(e){}if(NET.inst)try{setMood(true);}catch(e){}else if(MOODK==='n')try{setMood(false);}catch(e){}}   /* updRegionMood não repõe o 'n' sozinho */
+ /* v4.10.6: SALAS DE ENIGMA ILUMINADAS — memória (conchas/sinos), espelhos, placas, runas, cristais, alavancas, geradores, lasers e estátuas
+    precisam ver a sala inteira: braseiros de fogo nos cantos de cada uma e, com o personagem dentro, o escuro sai aos poucos (luz ambiente sobe, sem vinheta). */
+ const PZK=new Set(['memory','mirrors','bells','plates','runes','crystals','levers','power','lasers','statue']);let zones=[],braz=[],zRec=null,lz=0,lastT=0;
+ function zonesOf(def){const out=[];const ob=id=>(def.objs||[]).find(o=>o.id===id);
+  for(const st of def.stages||[]){if(!PZK.has(st.k))continue;let r=null;
+   if(st.room)r=[st.room[0]-1,st.room[1]-1,st.room[2]+1,st.room[3]+1];
+   else{const pts=[];for(const id of [...(st.objs||[]),...(st.stele?[st.stele]:[])]){const o=ob(id);if(o&&o.at)pts.push(o.at);}
+    if(Array.isArray(st.at)){if(Array.isArray(st.at[0]))pts.push(...st.at);else pts.push(st.at);}if(st.z!==undefined)pts.push([0,st.z]);
+    if(pts.length){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);r=[Math.min(...xs)-7,Math.min(...zs)-7,Math.max(...xs)+7,Math.max(...zs)+7];}}
+   if(r)out.push([def.cx+r[0],r[1],def.cx+r[2],r[3]]);}
+  return out;}
+ function brazBuild(rec,def){zones=zonesOf(def);braz=[];if(!zones.length)return;
+  const iron=new BABYLON.StandardMaterial('brzI',scene);iron.diffuseColor=C3.FromHexString('#2e2a28');iron.specularColor=new C3(.3,.25,.2);
+  const fm=new BABYLON.StandardMaterial('brzF',scene);fm.emissiveColor=C3.FromHexString('#ff8a2a');fm.disableLighting=true;
+  const fi=new BABYLON.StandardMaterial('brzF2',scene);fi.emissiveColor=C3.FromHexString('#ffe28a');fi.disableLighting=true;
+  const parts=[];{const a=B.CreateCylinder('bz1',{height:1.1,diameterTop:.16,diameterBottom:.5,tessellation:6},scene);a.position.y=.55;a.material=iron;parts.push(a);
+   const b=B.CreateCylinder('bz2',{height:.4,diameterTop:1.1,diameterBottom:.55,tessellation:10},scene);b.position.y=1.25;b.material=iron;parts.push(b);}
+  const base=BABYLON.Mesh.MergeMeshes(parts,true,true,undefined,false,true);base.name='brazBase';base.parent=rec.root;base.isPickable=false;
+  const f1=B.CreateSphere('brzFire',{diameter:.9,segments:6},scene);f1.scaling.set(.9,1.6,.9);f1.material=fm;f1.parent=rec.root;f1.isPickable=false;
+  const f2=B.CreateSphere('brzFire2',{diameter:.5,segments:6},scene);f2.scaling.set(.8,1.5,.8);f2.material=fi;f2.parent=rec.root;f2.isPickable=false;
+  let k=0;const put=(x,z)=>{const b=k?base.createInstance('bz'+k):base;b.position.set(x,0,z);const a=k?f1.createInstance('bf'+k):f1,c=k?f2.createInstance('bg'+k):f2;a.position.set(x,1.75,z);c.position.set(x,1.65,z);
+    for(const q of [b,a,c]){q.parent=rec.root;q.isPickable=false;}braz.push({x,z,a,c,ph:k*1.3});k++;};
+  for(const [x0,z0,x1,z1] of zones){const ins=1.6;put(x0+ins,z0+ins);put(x1-ins,z0+ins);put(x0+ins,z1-ins);put(x1-ins,z1-ins);
+   if(x1-x0>34){put((x0+x1)/2,z0+ins);put((x0+x1)/2,z1-ins);}if(z1-z0>34){put(x0+ins,(z0+z1)/2);put(x1-ins,(z0+z1)/2);}}}
+ const inZone=(x,z)=>zones.some(r=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]);
  function frame(){const NF=NITE.f,want=!ok()||(PKS&&PKS.mode==='arena')?'':(MOODK==='dg'||MOODK==='um')?MOODK:(NF>0&&(MOODK==='n'||MOODK==='mc'))?'night':'';   /* v4.10.1: + noite nos mapas abertos */
   if(want!==kind){if(on)stop();if(want)start(want);}if(!on)return;
-  const dg=kind==='dg',now=performance.now(),p=P.root.position;
+  const dg=kind==='dg',now=performance.now(),p=P.root.position,dtz=Math.min(.1,(now-(lastT||now))/1000);lastT=now;
+  if(dg&&DG.rec&&DG.cur&&zRec!==DG.rec){zRec=DG.rec;if(!DG.rec.__brz){DG.rec.__brz=1;try{brazBuild(DG.rec,DG.cur);DG.rec.__zones=zones;DG.rec.__braz=braz;}catch(e){console.warn('braseiros',e);}}else{zones=DG.rec.__zones||[];braz=DG.rec.__braz||[];}}
+  if(!dg){zones=[];braz=[];zRec=null;}
+  lz+=(((dg&&inZone(p.x,p.z))?1:0)-lz)*Math.min(1,dtz*1.6);if(lz<.002)lz=0;
+  for(const b of braz){const k=Math.sin(now*.012+b.ph)*.5+Math.sin(now*.029+b.ph*1.7)*.5;b.a.scaling.set(.9+k*.08,1.6+k*.25,.9+k*.08);b.c.scaling.set(.8+k*.06,1.5+k*.2,.8+k*.06);}
   /* ambiente quase apagado (luar azul fraco nas Terras Mortas); repõe a cada quadro porque outras rotinas mexem nas luzes */
   const nk=kind==='night',nf=nk?NF:1,lp=(a,b)=>a+(b-a)*nf;   /* noite: tudo entra aos poucos (anoitecer/amanhecer) */
   if(nk){const bh=MOODK==='mc'?.62:.85,bs=MOODK==='mc'?.72:.9;hemi.intensity=lp(bh,.2);hemi.diffuse.set(lp(1,.55),lp(1,.63),lp(1,.9));hemi.groundColor.set(lp(.25,.03),lp(.28,.035),lp(.32,.05));sun.intensity=lp(bs,.08);}
-  else{hemi.intensity=dg?.09:.14;hemi.diffuse.set(.55,.62,.85);hemi.groundColor.set(.03,.03,.04);sun.intensity=dg?.02:.09;}
+  else{hemi.intensity=dg?.09+.43*lz:.14;hemi.diffuse.set(.55+.4*lz,.62+.3*lz,.85+.1*lz);hemi.groundColor.set(.03+.1*lz,.03+.09*lz,.04+.08*lz);sun.intensity=dg?.02+.38*lz:.09;}   /* sala de enigma: luz sobe */
   const fl=Math.sin(now*.013)*.5+Math.sin(now*.031+1.3)*.3+Math.sin(now*.071+.4)*.2;
   torch.position.set(p.x+Math.sin(now*.002)*.08,(p.y||0)+3.1,p.z+Math.cos(now*.0023)*.08);torch.intensity=((dg?1.7:1.5)+fl*.09)*(nk?Math.max(0,NF*1.15-.15):1);
   /* segunda luz: a chama/fogueira mais perto (até 24 m) */
   let fx=null,fd=24;
+  if(dg)for(const b of braz){const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<fd){fd=d;fx=[b.x,2.4,b.z];}}
   if(dg&&DG.flames)for(const f of DG.flames){if(!f.isEnabled())continue;const w=f.getAbsolutePosition(),d=Math.hypot(w.x-p.x,w.z-p.z);if(d<fd){fd=d;fx=[w.x,w.y-.4,w.z];}}
   if(nk)for(const f of NITE.lamps){const d=Math.hypot(f[3]-p.x,f[4]-p.z);if(d<fd){fd=d;fx=[f[3],f[2]+3.2,f[4]];}}   /* luz na lanterna */
   else if(!dg&&UMR.D&&UMR.D.fires)for(const f of UMR.D.fires){const d=Math.hypot(f[0]-p.x,f[1]-p.z);if(d<fd){fd=d;fx=[f[0],(WLD.hAt?WLD.hAt(f[0],f[1]):0)+1.6,f[1]];}}
@@ -10889,7 +10919,7 @@ const DKM=(()=>{
   const cv=engine.getRenderingCanvas(),cw=cv.clientWidth,ch=cv.clientHeight;
   const sp=BABYLON.Vector3.Project(new V3(p.x,(p.y||0)+1,p.z),BABYLON.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(cw,ch));
   const ppu=ch/(camera.orthoTop*2),rx=(dg?16:nk?21:18)*ppu,ry=rx*Math.cos(camera.beta);
-  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${(.55*nf).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.72:.93)*nf).toFixed(2)}) 100%)`;if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
+  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${(.55*nf*(1-.9*lz)).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.72:.93)*nf*(1-.9*lz)).toFixed(2)}) 100%)`;if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
   if(sg&&PERF.low){sg.dispose();sg=null;}}   /* PC ficou lento: tira a sombra da tocha */
  scene.onBeforeRenderObservable.add(()=>{try{frame();}catch(e){console.warn('modo masmorra',e);}});
  const b=$('oDark');if(b){const pb=()=>{b.textContent=pref?'✔':'✖';b.classList.toggle('off',!pref);};pb();b.addEventListener('click',()=>{pref=pref?0:1;try{localStorage.setItem('mmo_dark',pref?'1':'0');}catch(e){}pb();});}
