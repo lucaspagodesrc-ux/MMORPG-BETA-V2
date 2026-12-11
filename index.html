@@ -10921,7 +10921,8 @@ const DKM=(()=>{
   let fx=null,fd=24;
   if(dg)for(const b of braz){const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<fd){fd=d;fx=[b.x,2.4,b.z];}}
   if(dg&&DG.flames)for(const f of DG.flames){if(!f.isEnabled())continue;const w=f.getAbsolutePosition(),d=Math.hypot(w.x-p.x,w.z-p.z);if(d<fd){fd=d;fx=[w.x,w.y-.4,w.z];}}
-  if(nk)for(const f of NITE.lamps){const d=Math.hypot(f[3]-p.x,f[4]-p.z);if(d<fd){fd=d;fx=[f[3],f[2]+3.2,f[4]];}}   /* luz na lanterna */
+  /* v4.10.14: à noite as luminárias iluminam só pela poça de luz no chão (exata, embaixo da lanterna); a luz pontual fazia um ponto claro fora do poste */
+  if(nk){}
   else if(!dg&&UMR.D&&UMR.D.fires)for(const f of UMR.D.fires){const d=Math.hypot(f[0]-p.x,f[1]-p.z);if(d<fd){fd=d;fx=[f[0],(WLD.hAt?WLD.hAt(f[0],f[1]):0)+1.6,f[1]];}}
   if(fx){fire.setEnabled(true);fire.position.set(fx[0],fx[1],fx[2]);fire.intensity=(1.1+Math.sin(now*.017+2)*.12)*(nk?NF:1);}else fire.setEnabled(false);
   /* sombras: lista de quem projeta (refeita 4x por segundo) */
