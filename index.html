@@ -3829,7 +3829,8 @@ function nimpAnim(now){
    const dy=(br*lift+nod*hd)*hh,dx=sw*hd*hh;const o=vi*3;
    C[o]=B[o]+R.x*dx+U.x*dy;C[o+1]=B[o+1]+R.y*dx+U.y*dy;C[o+2]=B[o+2]+R.z*dx+U.z*dy;}}
  if(ch)N.mesh.updateVerticesData(BABYLON.VertexBuffer.PositionKind,C,false,false);
- const k_=Math.min(1.15,(hemi.intensity*(hemi.diffuse.r+hemi.diffuse.g+hemi.diffuse.b)/3+sun.intensity*(sun.diffuse.r+sun.diffuse.g+sun.diffuse.b)/3)/1.75);
+ let k_=Math.min(1.15,(hemi.intensity*(hemi.diffuse.r+hemi.diffuse.g+hemi.diffuse.b)/3+sun.intensity*(sun.diffuse.r+sun.diffuse.g+sun.diffuse.b)/3)/1.75);
+ const dk=(typeof DKM!=='undefined'&&DKM.on)?1:(typeof NITE!=='undefined'?NITE.f:0);if(dk>0)k_=Math.max(k_,.72*dk+k_*(1-dk));   /* v4.10.3: à noite / no escuro o NPC (imagem, sem luz própria) não fica preto: as cidades têm luz */
  N.mat.emissiveColor.set(k_*(.5+.5*hemi.diffuse.r),k_*(.5+.5*hemi.diffuse.g),k_*(.5+.5*hemi.diffuse.b));
 }
 function buildNpc(d){
