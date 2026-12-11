@@ -956,7 +956,7 @@
   <div class="arow osep"><span>✨ Efeitos de outros jogadores</span><button id="oFxo" class="amute" style="min-width:86px" title="Auto: reduzidos em Guerra, Arena e duelo · Todos · Reduzidos · Mínimos">Auto</button></div>
   <div class="muted ohint" id="oFxoH"></div>
   <div class="arow osep" id="oDarkRow"><span>🕯️ Luz de masmorra <small class="muted">(PC: calabouços e Terras Mortas)</small></span><button id="oDark" class="amute" title="Escuro com tocha, sombras, visão limitada e relevo nas pedras. Desligue se o PC ficar lento.">✔</button></div>
- <div class="arow osep" id="oPixRow" style="display:none"><span>🟫 Modo Pixel <small class="muted">(teste GM)</small></span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Sutil · Fino · Médio · Grande">Desligado</button></div>
+ <div class="arow osep" id="oPixRow"><span>🟫 Modo Pixel</span><button id="oPix" class="amute" style="min-width:86px" title="Desenha o jogo em blocos de pixel, com paleta reduzida e contorno. Desligado · Sutil · Fino · Médio · Grande">Desligado</button></div>
  <div class="arow" id="oFpsRow"><span>🎞️ FPS no celular</span><button id="oFps" class="amute" title="30 FPS esquenta menos e não oscila; 60 FPS é mais suave">30</button></div>
   <div class="arow osep"><span>🌐 Idioma / Language</span><span class="olang" data-notr><button class="alang" data-lang="pt">🇧🇷 PT</button><button class="alang" data-lang="en">🇺🇸 EN</button></span></div>
   <div class="arow" style="margin-top:8px;display:none"><span>✒️ Contorno de tinta</span><button id="gInk" class="amute" title="Liga/desliga o contorno desenhado à mão (desligar melhora o desempenho)">✔</button></div>
@@ -8156,7 +8156,7 @@ const MOBUI=(()=>{
 {const b=$('oMob'),f=$('oFps');
  if(b){b.textContent=MOB?'✔':'✖';b.classList.toggle('off',!MOB);b.addEventListener('click',()=>{try{localStorage.setItem('mmo_mob',MOB?'0':'1');}catch(e){}if(confirm('O jogo vai recarregar para trocar os controles. Continuar?')){save();location.reload();}});}
  if(f){if(!MOB)$('oFpsRow').style.display='none';const pf_=()=>{f.textContent=FPS30?'30':'60';};pf_();f.addEventListener('click',()=>{FPS30=!FPS30;try{localStorage.setItem('mmo_fps',FPS30?'30':'60');}catch(e){}pf_();});}}
-/* v4.9.6: MODO PIXEL (teste — só conta GM). O jogo continua 3D por baixo; um pós-processamento desenha a tela em blocos de pixel:
+/* v4.9.6: MODO PIXEL (v4.10.0: para todos os jogadores). O jogo continua 3D por baixo; um pós-processamento desenha a tela em blocos de pixel:
    cada bloco pega a cor do centro (sem suavizar), as cores são reduzidas em degraus com pontilhado (Bayer 4×4, como pixel art),
    a saturação sobe um pouco e as bordas de personagens/objetos ganham contorno de 1 bloco (tom escuro da própria cor), pela profundidade.
    Opções ⚙️: Desligado · Médio (blocos de 3 px) · Grande (5 px). Fica salvo neste navegador (mmo_pix). */
@@ -8179,7 +8179,7 @@ const PIXM=(()=>{
   pp.onApply=ef=>{const w=engine.getRenderWidth(),h=engine.getRenderHeight(),cw=(engine.getRenderingCanvas()||{}).clientWidth||w,k=w/cw;
    ef.setFloat2('res',w,h);ef.setFloat('px',Math.max(1,SZ[lvl]>=3?Math.round(SZ[lvl]*k):SZ[lvl]*k));ef.setFloat('far',cam.maxZ||1000);ef.setFloat('lv',LV[lvl]);ef.setTexture('depthSampler',dr.getDepthMap());};}
  function off(){if(pp){try{pp.dispose(cam);}catch(e){}pp=null;}if(dr&&cam){try{scene.disableDepthRenderer(cam);}catch(e){}}dr=null;cam=null;}
- function sync(){const gm=!!(typeof S!=='undefined'&&S&&S.gm),row=$('oPixRow');if(row)row.style.display=gm?'':'none';
+ function sync(){const gm=!!(typeof S!=='undefined'&&S),row=$('oPixRow');if(row)row.style.display='';   /* v4.10.0: liberado para todos os jogadores */
   const want=gm&&lvl>0;if(want&&pp&&scene.activeCamera!==cam)off();if(want&&!pp)on();else if(!want&&pp)off();
   const b=$('oPix');if(b){b.textContent=NAMES[lvl];b.classList.toggle('off',!lvl);}}
  const b=$('oPix');if(b)b.addEventListener('click',()=>{lvl=(lvl+1)%NAMES.length;try{localStorage.setItem('mmo_pix2',String(lvl));}catch(e){}sync();});
