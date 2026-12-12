@@ -10684,11 +10684,12 @@ NWC.build=()=>{
  NWC.gateM=[];for(const g of NWL.GATES){const dx=g.a[2]-g.a[0],dz=g.a[3]-g.a[1],L=Math.hypot(dx,dz);const p=B.CreatePlane('nwgate',{width:L,height:5.2},scene);p.parent=root;p.position.set(g.x,2.6,g.z);p.rotation.y=Math.atan2(dx,dz)+Math.PI/2;
   const m=new BABYLON.StandardMaterial('nwgm'+g.id,scene);m.emissiveColor=C3.FromHexString(RULES.NATIONS[g.nat].col);m.diffuseColor=m.emissiveColor;m.disableLighting=true;m.alpha=.42;m.backFaceCulling=false;p.material=m;p.isPickable=false;
   const ln=[];for(let k=0;k<4;k++){const b=B.CreateBox('nwgl',{width:L,height:.08,depth:.08},scene);b.parent=p;b.position.y=-2.2+k*1.45;b.material=fxMat('#ffffff');b.isPickable=false;ln.push(b);}NWC.gateM.push({p,m,ln,g});}
- fx.push({t0:performance.now(),dur:1e12,upd:()=>{if(!NWC.on||!root.isEnabled())return;const t=performance.now()*.004;
+ fx.push({t0:performance.now(),dur:1e12,upd:()=>{if(!NWC.on||!root.isEnabled()||(NWC.fq=(NWC.fq||0)+1)&1)return;const t=performance.now()*.004;
   NWC.fl.forEach((f,i)=>{const s=1+.2*Math.sin(t*3+i*1.7);f.scaling.set(s,f.name==='nwspt'?s:1.4*s,s);});
   M_.lava.emissiveColor.set(1,.33+.12*Math.sin(t*1.3),.06);
   NWC.gateM.forEach((G,i)=>{G.m.alpha=.32+.12*Math.sin(t*2+i);G.ln.forEach((b,k)=>{b.position.y=-2.4+((t*.6+k/4)%1)*4.8;});});
   NWC.bx.forEach(o=>{if(o&&o.rp&&o.rp.isEnabled())o.rpT.rotation.x=t;if(o&&o.ch&&o.ch.isEnabled()){o.ch.rotation.y=t*2;}});},done:()=>{}});
+ for(const k in M_)if(k!=='lava')try{M_[k].freeze();}catch(e){}   /* materiais parados: a Babylon não recalcula o shader a cada quadro */
  root.setEnabled(false);return root;};
 /* imagens paradas (mesmo atlas e material do mapa do mundo): junta tudo em poucas malhas por quadrado de 64 m */
 NWC.sprites=list=>{const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
@@ -10725,8 +10726,9 @@ NWC.mons=MS=>{const id0=NWL.id0;
  for(const [id,m] of NWC.V){const sm=MS.get(String(id));if(sm&&(sm.alive||performance.now()<(m.goneAt||(m.goneAt=performance.now()+3000))))continue;
   NWC.V.delete(id);const i=monsters.indexOf(m);if(i>=0)monsters.splice(i,1);if(P.sel===m)selectMonster(null);if(P.atkTarget===m)P.atkTarget=null;try{m.root.dispose();}catch(e){}try{m.plate.remove();}catch(e){}}};
 /* ---------- cores das armaduras pela nação (só dentro da guerra) ---------- */
-NWC.tintRoot=(root,c)=>{if(!root)return;const col=c?C3.FromHexString(c):null;root.getChildMeshes(false).forEach(q=>{if(q.getClassName&&q.getClassName()==='InstancedMesh')return;if(!col){if(q.renderOverlay){q.renderOverlay=false;}return;}if(!q.renderOverlay||q._nwc!==c){q.renderOverlay=true;q.overlayColor=col;q.overlayAlpha=.42;q._nwc=c;}});};
-NWC.tint=on=>{const me=on&&S?natCol(S.nat):'';NWC.tintRoot(P.root,me);for(const o of NET.others.values()){const c=on&&o.nt&&o.pos&&o.pos.x>2600?natCol(o.nt):'';NWC.tintRoot(o.root,c);}};
+NWC.tintRoot=(root,c)=>{if(!root)return;const nk=root.getChildMeshes(false).length;if(root._nwc===c&&root._nwn===nk)return;root._nwc=c;root._nwn=nk;   /* só refaz quando muda a cor ou as peças (troca de equipamento) */
+ const col=c?C3.FromHexString(c):null;root.getChildMeshes(false).forEach(q=>{if(q.getClassName&&q.getClassName()==='InstancedMesh')return;if(!col){if(q.renderOverlay){q.renderOverlay=false;}return;}if(!q.renderOverlay||q._nwc!==c){q.renderOverlay=true;q.overlayColor=col;q.overlayAlpha=.42;q._nwc=c;}});};
+NWC.tint=on=>{const me=on&&S?natCol(S.nat):'';NWC.tintRoot(P.root,me);for(const o of NET.others.values()){const c=on&&o.nt&&o.root&&o.root.position.x>2600?natCol(o.nt):'';NWC.tintRoot(o.root,c);}};   /* v4.11.6: aliados e inimigos também (antes lia o.pos, que não existe) */
 /* ---------- interface ---------- */
 NWC.mkUi=()=>{if(NWC.ui)return NWC.ui;const st=document.createElement('style');st.textContent=`
 #nwBan{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,#3a0c06e8,#1a1a2ae8,#06203ae8);border:1px solid #ffcf6a;color:#ffe7a8;font:600 14px sans-serif;box-shadow:0 4px 18px #000a}
@@ -10795,7 +10797,8 @@ NWC.hud=()=>{const S=NWC.S,I=NWC.info;if(!NWC.on||!S||!I)return;const t=NWC.sNow
  $('nwActT').innerHTML=tx;const pr=$('nwPr');if(chN){pr.style.display='';const mp_=act.b[8]&&act.b[8][nat]>0?act.b[8][nat]:chP,mc_=act.b[8]&&act.b[8][nat]>0?nat:chN;pr.firstChild.style.width=Math.round(mp_*100)+'%';pr.firstChild.style.background=`linear-gradient(90deg,${NWC.col(mc_)},#fff)`;}else pr.style.display='none';
  const AB=$('nwActB');if(AB._h!==bt){AB._h=bt;AB.innerHTML=bt;AB.querySelectorAll('[data-nwa]').forEach(b=>b.onclick=()=>NET.room&&NET.room.send('nw',{op:b.dataset.nwa,b:act.i}));}
  if(AB._i!==act.i){AB._i=act.i;AB._h='';}A.style.display='flex';};
-NWC.enter=m=>{NWC.mkUi();NWC.build();NWC.root.setEnabled(true);if(typeof ARN!=='undefined'&&ARN)ARN.root.setEnabled(false);NWC.on=true;NWC.dead=false;NWC.info={dt:Date.now()-(m.now||Date.now())};NWC.S=Object.assign({b:[],g:[]},m);NWC.me=m.me;NWC.shopUntil=performance.now()+(m.shop||0);
+NWC.enter=m=>{NWC.mkUi();const fresh=!NWC.root;NWC.build();if(fresh&&OCT.o){OCT.o=null;OCT.at=0;}   /* v4.11.6: peças do mapa entram na árvore de seleção como paradas (só o que a câmera vê é avaliado) */
+ NWC.root.setEnabled(true);if(typeof ARN!=='undefined'&&ARN)ARN.root.setEnabled(false);NWC.on=true;NWC.dead=false;NWC.info={dt:Date.now()-(m.now||Date.now())};NWC.S=Object.assign({b:[],g:[]},m);NWC.me=m.me;NWC.shopUntil=performance.now()+(m.shop||0);
  cancelRecall();closeDialog();$('pmenu').style.display='none';P.dead=false;P.root.rotation.z=0;P.pos.set(m.x,0,m.z);P._lp={x:m.x,z:m.z};P.moveTo=null;P.atkTarget=null;P.interact=null;selectMonster(null);camera.target.copyFromFloats(m.x,.6,m.z);
   for(const id of['nwHud','nwBtns'])$(id).style.display='flex';$('nwBan').style.display='none';
  ring(m.x,m.z,3.2,natCol(S.nat)||'#9fe7ff',900);AUD.sfx('teleport');wbBanner('⚔️ GUERRA DAS NAÇÕES','#ffcf6a',2600);
@@ -11324,6 +11327,7 @@ scene.getActiveMeshCandidates=function(){
   for(let i=0;i<dc.length;i++){const m=dc[i];if(!m.isEnabled())continue;
    let top=m.__top;if(top===undefined||m.__tp!==m.parent){top=m;while(top.parent)top=top.parent;m.__top=top;m.__tp=m.parent;}
    if(ents.has(top)){const p=top.position;if(Math.abs(p.x-t.x)>R||Math.abs(p.z-t.z)>R)continue;}
+   if(NWC.on&&!m.infiniteDistance){const tp=top.position,bi=m._boundingInfo;if(tp&&tp.x<2500&&bi&&bi.boundingBox.maximumWorld.x<2500)continue;}   /* v4.11.6: na Guerra das Nações, nada do mundo (NPCs, portais) entra no quadro */
    a[n++]=m;}}
  else{const ms=scene.meshes;for(let i=0;i<ms.length;i++){const m=ms[i];if(m.isEnabled())a[n++]=m;}}
  if(a.length>n*2+256)a.length=n;CAND.length=n;if(PERF.dbg)window.__CN=n;return CAND;};
