@@ -787,6 +787,7 @@ class Bot {
     if (this.riding) this.ride(false);
     if (S.ph === "wait") { if (!this.nwBuy && (this.c.gold || 0) > 15e6) { this.nwBuy = 1; this.send("nw", { op: "buy", k: "atk" }); setTimeout(() => this.send("nw", { op: "buy", k: "def" }), 1500); } return; }
     if (S.ph !== "play" || !S.b) return;
+    if (now - this.nwAct > 4000) for (const [id, f] of [["nwba", "a"], ["nwbd", "d"]]) { if ((this.c.inv || []).some((q: any) => q && q.k === "mat" && q.id === id) && !((this.c.nwb && this.c.nwb[f]) > Date.now())) { this.nwAct = now; this.send("nw", { op: "use", id }); break; } }   // usa as bênçãos compradas
     const P = this.room && this.room.state && this.room.state.players; if (!P) return;
     const enemy = (x: number, z: number, r: number) => { let b: any = null, bd = r; P.forEach((p: any, sid: string) => { if (sid === this.sid || p.dead || !p.nt || p.nt === nat || !R.nwIn(p.x)) return; const dd = Math.hypot(p.x - x, p.z - z); if (dd < bd) { bd = dd; b = { x: p.x, z: p.z, id: 0, pid: sid }; } }); return b; };
     /* pouca vida: foge para o ponto seguro mais perto e espera recuperar */
@@ -810,7 +811,7 @@ class Bot {
     if (t.k === "atk") { const o = this.mons.get(t.id); if (!o || hyp(q, this.pos) > 24) { this.nwGo(q.x, q.z, 6); return; } this.fight(now, { x: o.x, z: o.z, id: t.id, pid: "" }); return; }
     if (!this.nwGo(q.x + 2, q.z + 2, 1.5)) return;
     if (now - this.nwAct < 2500) return; this.nwAct = now;
-    const b = S.b[t.i]; if (t.k === "cap" && b[3] && b[3] !== nat) return;
+    const b = S.b[t.i]; if (t.k === "cap" && b[8] && b[8][nat] > 0 && b[3] === nat && hyp(this.pos, q) > 4) return;   // alguém da nação já está conquistando
     this.send("nw", { op: t.k, b: t.i }); void B;
   }
 

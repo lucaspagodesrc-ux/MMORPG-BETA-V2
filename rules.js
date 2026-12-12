@@ -3761,7 +3761,7 @@ Object.assign(R, { DAYN, nightF, NIGHT_AGGRO });
    Base inicial de cada nação num canto, com muros e 3 portas de energia; 7 bases neutras com guardião + cristal.
    Coordenadas das listas abaixo são relativas ao centro do mapa. A nação 2 é o espelho (−x, −z) da nação 1. */
 const NW = { x: 3000, z: 0, H: 126, minLv: 100, id0: 3000000, buyP: 5e6, rpP: 1e6, team: 15, every: 4 * 3600e3, off: 3600e3, join: 10 * 60e3, wait: 60e3, fill: 20e3, gateMin: 7 * 60e3, len: 60 * 60e3,
-  resp: 20e3, cap: 15e3, capR: 7, actR: 8, wall: 1.1, xpBonus: 0.2, prize: [50e6, 35e6, 20e6, 15e6, 10e6], buffMs: 5 * 60e3,
+  resp: 20e3, cap: 15e3, capR: 9, actR: 10, wall: 1.1, xpBonus: 0.2, prize: [50e6, 35e6, 20e6, 15e6, 10e6], buffMs: 5 * 60e3,
   pts: { gdmg: 20000, pdmg: 3000, pkill: 2, gkill: 5, cap: 2 } };
 NW.HOME = { 1: { x: -104, z: -104 }, 2: { x: 104, z: 104 } };
 /* bases: k = guardião (chefe do bioma), r = raio da plataforma, lane = rota, m = força (vida/ataque) */
@@ -3774,7 +3774,9 @@ NW.BASES = [
   { id: 5, n: 'Forja das Cinzas', lane: 'bot', x: 0, z: -104, r: 10, k: 'vc_ifrit', m: 1 },
   { id: 6, n: 'Caldeira Rubra', lane: 'bot', x: 104, z: 0, r: 10, k: 'vc_ifrit', m: 1 },
   { id: 7, n: 'Fortaleza de Kharzun', lane: 'home', x: -106, z: -106, r: 8, k: 'au_tita', m: 1.5, home: 1 },
-  { id: 8, n: 'Fortaleza de Azurath', lane: 'home', x: 106, z: 106, r: 8, k: 'au_tita', m: 1.5, home: 2 }];
+  { id: 8, n: 'Fortaleza de Azurath', lane: 'home', x: 106, z: 106, r: 8, k: 'au_tita', m: 1.5, home: 2 },
+  { id: 9, n: 'Cidadela do Gelo Eterno', lane: 'top', x: -104, z: 104, r: 11, k: 'golem_gelo', m: 1.3 },   /* v4.11.2: quinas do topo e de baixo (3 bases por rota) */
+  { id: 10, n: 'Forte do Magma', lane: 'bot', x: 104, z: -104, r: 11, k: 'vc_colosso', m: 1.3 }];
 /* guardiões de cada base (posição relativa ao cristal) — a base inicial tem 2 */
 NW.GPOS = { 7: [[7, 2], [2, 7]], 8: [[-7, -2], [-2, -7]] };
 NW.GOFF = [0, -5];   /* bases neutras: guardião um pouco à frente do cristal */
@@ -3788,7 +3790,7 @@ NW.WALLS = []; NW.GATES = [];
   let id = 0; for (const nat of [1, 2]) for (const g of G1) { const f = nat === 1 ? 1 : -1; NW.GATES.push({ id: id++, nat, lane: g.lane, a: g.a.map((v) => v * f), out: g.out.map((v) => v * f), in: g.in.map((v) => v * f), x: (g.a[0] + g.a[2]) / 2 * f, z: (g.a[1] + g.a[3]) / 2 * f }); } })();
 /* rotas (para o desenho do chão e para os bots): pontos em ordem, da base 1 para a base 2 */
 NW.LANES = { top: [[-104, -84], [-104, 104], [84, 104]], mid: [[-86, -86], [86, 86]], bot: [[-84, -104], [104, -104], [104, 84]] };
-NW.LANE_BASES = { top: [0, 1], mid: [2, 3, 4], bot: [5, 6] };
+NW.LANE_BASES = { top: [0, 9, 1], mid: [2, 3, 4], bot: [5, 10, 6] };
 const nwIn = (x) => x > 2600;
 const nwHomeIn = (lx, lz) => { for (const n of [1, 2]) { const h = NW.HOME[n]; if (Math.abs(lx - h.x) < 20 && Math.abs(lz - h.z) < 20) return n; } return 0; };
 /* distância de um ponto a um segmento */
@@ -3821,14 +3823,17 @@ const nwStats = (kind, m, L) => { let B = NW_BOSS[0]; for (const T of NW_BOSS) i
   if (kind === 'gate') return { hp: Math.round(B.hp * 1.2), atk: 0, def: Math.round(B.def * 1.5), lv };
   return { hp: Math.round(B.hp * 1.3 * m), atk: Math.round(B.atk * 1.25 * Math.sqrt(m)), def: Math.round(B.def * 1.4), lv }; };
 for (const o of [0, 1, 2]) {
-  for (const k of ['yeti_rei', 'colosso', 'farao', 'vc_ifrit', 'au_tita']) { const B = MT[k]; if (!B) continue;
-    MT[nwType(k, o)] = Object.assign({}, B, { id: nwType(k, o), n: (o ? NATIONS[o].i + ' ' : '') + 'Guardião: ' + B.n, tint: NW_TINT[o] || B.tint, xp: 0, gold: [0, 0], mats: {}, matMax: 0, eq: 0, pot: 0, rb: 0, resp: 999999, nw: 'g', fac: o, aggro: 11, leash: k === 'au_tita' ? 16 : 18, rise: 0, ck: 0 }); }
-  MT[nwType('crys', o)] = Object.assign({}, MT.dg_vcrys || {}, { id: nwType('crys', o), n: (o ? NATIONS[o].i + ' Cristal de ' + NATIONS[o].n : 'Cristal Neutro'), model: 'crystal', tint: NW_TINT[o] || '#e8f4ff', node: true, rng: 0, atkInt: 999999, spd: 0, aggro: 0, h: 4.2, sc: 1.5, boss: false, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, resp: 999999, nw: 'c', fac: o, ck: 0 });
-  MT[nwType('gate', o)] = Object.assign({}, MT.dg_xcond || {}, { id: nwType('gate', o), n: (o ? NATIONS[o].i + ' ' : '') + 'Porta de Energia', model: 'mcond', tint: NW_TINT[o] || '#9fe7ff', node: true, rng: 0, atkInt: 999999, spd: 0, aggro: 0, h: 4, fly: 0, burst: 0, dive: 0, boss: false, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, resp: 999999, nw: 'd', fac: o, ck: 0 }); }
+  for (const k of ['yeti_rei', 'colosso', 'farao', 'vc_ifrit', 'au_tita', 'golem_gelo', 'vc_colosso']) { const B = MT[k]; if (!B) continue;
+    MT[nwType(k, o)] = Object.assign({}, B, { id: nwType(k, o), n: (o ? NATIONS[o].i + ' ' : '') + 'Guardião: ' + B.n, tint: NW_TINT[o] || B.tint, xp: 0, gold: [0, 0], mats: {}, matMax: 0, eq: 0, pot: 0, rb: 0, resp: 999999, nw: 'g', fac: o, aggro: 11, leash: k === 'au_tita' ? 16 : 18, rise: 0 }); }
+  MT[nwType('crys', o)] = Object.assign({}, MT.dg_vcrys || {}, { id: nwType('crys', o), n: (o ? NATIONS[o].i + ' Cristal de ' + NATIONS[o].n : 'Cristal Neutro'), model: 'crystal', tint: NW_TINT[o] || '#e8f4ff', node: true, rng: 0, atkInt: 999999, spd: 0, aggro: 0, h: 4.2, sc: 1.5, boss: false, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, resp: 999999, nw: 'c', fac: o });
+  MT[nwType('gate', o)] = Object.assign({}, MT.dg_xcond || {}, { id: nwType('gate', o), n: (o ? NATIONS[o].i + ' ' : '') + 'Porta de Energia', model: 'mcond', tint: NW_TINT[o] || '#9fe7ff', node: true, rng: 0, atkInt: 999999, spd: 0, aggro: 0, h: 4, fly: 0, burst: 0, dive: 0, boss: false, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, resp: 999999, nw: 'd', fac: o }); }
 /** horário da próxima guerra (e da atual): começa a cada 4 h (22h, 2h, 6h, 10h, 14h e 18h de Brasília) */
 const nwStartOf = (t) => Math.floor(((t || Date.now()) - NW.off) / NW.every) * NW.every + NW.off;
 /** fim de semana (sábado 04:00 até segunda 04:00, horário de Brasília)? e a chave da semana */
 const nwWeekend = (t) => ((dayKey(t) + 3) % 7 + 7) % 7 >= 5;
+/* bênçãos do Mercador de Guerra: vão para a mochila e só funcionam dentro da Guerra das Nações (clique para usar) */
+MATS.nwba = { n: 'Bênção de Guerra: Ataque', i: '⚔️', v: 0, nwb: 'a', d: '+200 de ataque por 5 minutos. Só funciona dentro da Guerra das Nações.' };
+MATS.nwbd = { n: 'Bênção de Guerra: Defesa', i: '🛡️', v: 0, nwb: 'd', d: '+200 de defesa por 5 minutos. Só funciona dentro da Guerra das Nações.' };
 Object.assign(R, { NW, nwIn, nwHomeIn, nwMove, nwNext, nwSegs, nwType, nwStats, nwStartOf, nwWeekend, segD });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;

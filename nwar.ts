@@ -14,7 +14,8 @@ const now = () => Date.now();
 const ID0 = NW.id0;
 const MINLV = Number(process.env.NW_MINLV) || NW.minLv, HPX = Number(process.env.NW_HPX) || 1, LEN = Number(process.env.NW_LEN) || NW.len;   // NW_MINLV / NW_HPX / NW_LEN: só para testes locais
 
-type Base = { id: number; own: number; crys: any; gds: any[]; rp: boolean; ch: { sid: string; nat: number; t0: number; k: string; ms: number } | null };
+type Ch = { sid: string; nat: number; t0: number; k: string; ms: number };
+type Base = { id: number; own: number; crys: any; gds: any[]; rp: boolean; chs: Record<number, Ch | null> };   /* v4.11.2: uma conquista por nação ao mesmo tempo (as duas podem disputar) */
 type Part = { sid: string; cid: string; acc: number; name: string; cls: string; lv: number; nat: number; bot: boolean; home: { x: number; z: number };
   gd: number; pd: number; pts: number; k: number; d: number; gk: number; caps: number; rs: number; pick: number; left: boolean; at: number; lane?: string };
 
@@ -74,7 +75,7 @@ export class NWar {
     lv.sort((a, b) => b - a); const top = lv.slice(0, NW.team * 2);
     this.L = Math.max(MINLV, Math.round(top.length ? top.reduce((a, b) => a + b, 0) / top.length : 60));
     this.ph = "wait"; this.t0 = t; this.openAt = t + NW.wait; this.endAt = this.openAt + LEN; this.filled = false; this.win = 0; this.why = ""; this.force = forced;
-    for (const B of NW.BASES) { const b: Base = { id: B.id, own: B.home || 0, crys: null, gds: [], rp: false, ch: null }; this.bases.push(b); this.spawnCrys(b); this.spawnGuards(b); }
+    for (const B of NW.BASES) { const b: Base = { id: B.id, own: B.home || 0, crys: null, gds: [], rp: false, chs: {} }; this.bases.push(b); this.spawnCrys(b); this.spawnGuards(b); }
     for (const g of NW.GATES) this.gates.push(this.mk(R.nwType("gate", g.nat), NW.x + g.x, NW.z + g.z, R.nwStats("gate", 1, this.L), { nwg: g.id, nwk: "d" }));
     this.all(`⚔️ A GUERRA DAS NAÇÕES começou! Até ${NW.team} jogadores de cada nação (nível ${NW.minLv}+). As inscrições ficam abertas por ${Math.round(NW.join / 60000)} minutos — clique no aviso no alto da tela para entrar.`);
     this.room.broadcast("nw", { st: "open", left: NW.join });
@@ -89,7 +90,7 @@ export class NWar {
   private finish(win: number, why: string) {
     if (this.ph !== "play" && this.ph !== "wait") return;
     this.ph = "end"; this.win = win; this.why = why; this.endedAt = now();
-    for (const b of this.bases) b.ch = null;
+    for (const b of this.bases) b.chs = {};
     const rank = [...this.parts.values()].map((p) => ({ n: p.name, c: p.cls, l: p.lv, nt: p.nat, p: Math.floor(p.pts), k: p.k, d: p.d, gk: p.gk, cp: p.caps, gd: Math.round(p.gd), pd: Math.round(p.pd), b: p.bot ? 1 : 0, me: p.sid, acc: p.acc, pr: 0 }))
       .sort((a, b) => b.p - a.p || b.k - a.k);
     /* prêmio em ouro para os 5 primeiros (pelo Correio; precisa ter feito pontos). Partida encerrada pelo GM não premia. */
@@ -103,6 +104,7 @@ export class NWar {
     { const top = rank.filter((r: any) => r.pr).map((r: any, i: number) => `${i + 1}º ${R.NATIONS[r.nt].i} ${r.n} (${(r.pr / 1e6).toLocaleString("pt-BR")} mi)`); if (top.length) this.all("🏆 Prêmios da guerra (pelo Correio): " + top.join(" • ")); }
     if (win && R.nwWeekend(now())) pool.query("insert into nw_wins(wk,nat,wins) values($1,$2,1) on conflict (wk,nat) do update set wins=nw_wins.wins+1", [R.weekKey(now()), win]).catch((e: any) => console.error("[nw] vitória", e));
     console.log(`[nw] fim: ${win ? this.natName(win) : "empate"} (${why})`);
+    this.close();   /* v4.11.2: acabou = todos saem na hora (o ranking continua aberto na tela) */
   }
   private close() {
     for (const p of [...this.parts.values()]) if (!p.left) this.out(p, true);
@@ -147,7 +149,7 @@ export class NWar {
   /** sai da partida (desistiu, acabou ou foi trocado por um jogador): volta para onde estava */
   out(pt: Part, quiet = false) {
     const s = this.S(pt.sid), p = this.P(pt.sid); pt.left = true; this.dirty = true;
-    for (const b of this.bases) if (b.ch && b.ch.sid === pt.sid) b.ch = null;
+    for (const b of this.bases) for (const n in b.chs) if (b.chs[n] && b.chs[n]!.sid === pt.sid) b.chs[n] = null;
     if (!s || !p) return;
     const h = pt.home && pt.home.x <= 2600 ? pt.home : { x: 6, z: -15 };
     p.dead = false; p.x = h.x; p.z = h.z; s.budget = 20; s.t = s.tpAt = now();
@@ -180,7 +182,8 @@ export class NWar {
   snap() {
     const t = now();
     return { st: "s", ...this.info(),
-      b: this.bases.map((b) => { const st = this.state(b); return [b.own, st, b.rp ? 1 : 0, b.ch ? b.ch.nat : 0, b.ch ? Math.min(1, (t - b.ch.t0) / b.ch.ms) : 0, b.ch ? b.ch.k : "", b.gds.filter((g) => this.alive(g)).map((g) => g.m.id), this.alive(b.crys) ? b.crys.m.id : 0]; }),
+      b: this.bases.map((b) => { const st = this.state(b), pr = (c: Ch | null | undefined) => (c ? Math.min(1, (t - c.t0) / c.ms) : 0), c1 = b.chs[1], c2 = b.chs[2], ch = pr(c1) >= pr(c2) ? c1 || c2 : c2;
+        return [b.own, st, b.rp ? 1 : 0, ch ? ch.nat : 0, pr(ch), ch ? ch.k : "", b.gds.filter((g) => this.alive(g)).map((g) => g.m.id), this.alive(b.crys) ? b.crys.m.id : 0, { 1: pr(c1), 2: pr(c2) }]; }),
       g: this.gates.map((g) => (this.alive(g) ? g.m.id : 0)),
       n: { 1: this.team(1), 2: this.team(2) }, sc: { 1: this.score(1), 2: this.score(2) } };
   }
@@ -213,7 +216,7 @@ export class NWar {
         this.feed(`💥 ${s ? s.c.name : "Alguém"} derrotou o guardião de ${NW.BASES[b.id].n}!`); }
     } else if (sim.nwk === "c") {
       const b = this.bases[sim.nwb]; this.room.sim.removeOne(sim);
-      if (b) { b.crys = null; b.rp = false; b.ch = null; this.feed(`🔮 O cristal de ${NW.BASES[b.id].n} foi destruído! Fique ao lado dele para conquistá-lo.`); }
+      if (b) { b.crys = null; b.rp = false; b.chs = {}; this.feed(`🔮 O cristal de ${NW.BASES[b.id].n} foi destruído! Fique ao lado dele para conquistá-lo.`); }
     } else if (sim.nwk === "d") {
       this.room.sim.removeOne(sim); const g = NW.GATES[sim.nwg];
       if (g) this.feed(`⚡ A porta de energia (${g.lane === "top" ? "topo" : g.lane === "mid" ? "meio" : "baixo"}) de ${this.natName(g.nat)} caiu!`);
@@ -227,7 +230,7 @@ export class NWar {
     const sid = s.client.sessionId, pt = this.parts.get(sid), p = this.P(sid), t = now(); if (!pt || !p || pt.rs) return;
     p.dead = true; pt.rs = t + NW.resp; pt.pick = 0; pt.d++;
     if (s.pv) { s.pv.rs = pt.rs; s.pv.zero = 0; }
-    for (const b of this.bases) if (b.ch && b.ch.sid === sid) b.ch = null;
+    for (const b of this.bases) for (const n in b.chs) if (b.chs[n] && b.chs[n]!.sid === sid) b.chs[n] = null;
     const kp = killer && killer !== sid ? this.parts.get(killer) : null, ks = kp ? this.S(killer) : null;
     if (kp && ks && kp.nat !== pt.nat) { kp.k++; kp.pts += NW.pts.pkill; ks.client.send("nw", { st: "kill", v: s.c.name, me: this.mine(kp) }); }
     this.toParts("pkfeed", { k: ks ? `${R.NATIONS[kp!.nat].i} ${ks.c.name}` : "🛡️ Guardião", v: `${R.NATIONS[pt.nat].i} ${s.c.name}`, pts: 0, war: 1 });
@@ -254,6 +257,7 @@ export class NWar {
     if (!pt || pt.left) return;
     if (op === "leave") { this.out(pt); return; }
     if (op === "buy") return this.buy(s, pt, String(m.k || ""));
+    if (op === "use") return this.use(s, pt, String(m.id || ""));
     if (op === "relane") { this.relane(s, String(m.from || "")); return; }
     if (op === "rs") { const i = Math.trunc(Number(m.i)); if (this.spawns(pt.nat).some((o) => o.i === i)) pt.pick = i; return; }
     if (this.ph !== "play") return;
@@ -262,14 +266,15 @@ export class NWar {
     if (d > NW.actR + (B.big ? 4 : 0)) return this.sys(s, "⚔️ Chegue mais perto do cristal.");
     if (op === "cap") {
       if (st !== "b") return this.sys(s, "⚔️ O cristal ainda não foi destruído.");
-      if (b.ch && b.ch.sid === sid) return;   // já está conquistando
-      if (b.ch && b.ch.sid !== sid && this.S(b.ch.sid)) return this.sys(s, "⚔️ Alguém já está conquistando este cristal.");
-      b.ch = { sid, nat: pt.nat, t0: now(), k: "cap", ms: NW.cap }; this.dirty = true;
+      const cur = b.chs[pt.nat];
+      if (cur && cur.sid === sid) return;   // já está conquistando
+      if (cur && this.S(cur.sid)) return this.sys(s, "⚔️ Alguém da sua nação já está conquistando este cristal.");
+      b.chs[pt.nat] = { sid, nat: pt.nat, t0: now(), k: "cap", ms: NW.cap }; this.dirty = true;   // qualquer nação pode conquistar, não importa quem destruiu
       this.feed(`🔮 ${R.NATIONS[pt.nat].i} ${s.c.name} está conquistando ${B.n}...`);
     } else if (op === "guard") {
       if (b.own !== pt.nat || st !== "c") return;
-      if (b.ch) return;
-      b.ch = { sid, nat: pt.nat, t0: now(), k: "guard", ms: 5000 }; this.dirty = true;
+      if (b.chs[pt.nat]) return;
+      b.chs[pt.nat] = { sid, nat: pt.nat, t0: now(), k: "guard", ms: 5000 }; this.dirty = true;
     } else if (op === "rp") {
       if (b.own !== pt.nat || st === "b" || b.rp || B.home) return;
       const cost = s.c.gm ? 0 : NW.rpP; if (s.c.gold < cost) return this.sys(s, `⚔️ Criar um ponto de renascimento custa ${(NW.rpP / 1e6).toLocaleString("pt-BR")} milhão de ouro.`);
@@ -278,14 +283,14 @@ export class NWar {
     }
   }
   private chTick(t: number) {
-    for (const b of this.bases) {
-      const c = b.ch; if (!c) continue;
+    for (const b of this.bases) for (const nk of [1, 2]) {
+      const c = b.chs[nk]; if (!c) continue;
       const s = this.S(c.sid), p = this.P(c.sid), pt = this.parts.get(c.sid), B = NW.BASES[b.id];
       const far = !p || Math.hypot(p.x - (NW.x + B.x), p.z - (NW.z + B.z)) > NW.capR + (B.big ? 4 : 0);
       const hurt = s && s.pv && s.pv.byAt > c.t0 && c.k === "cap";
-      if (!s || !p || !pt || pt.left || p.dead || far || hurt || (c.k === "cap" && this.state(b) !== "b")) { b.ch = null; this.dirty = true; if (s && hurt) this.sys(s, "⚔️ A conquista foi interrompida (você levou dano)."); continue; }
+      if (!s || !p || !pt || pt.left || p.dead || far || hurt || (c.k === "cap" && this.state(b) !== "b")) { b.chs[nk] = null; this.dirty = true; if (s && hurt) this.sys(s, "⚔️ A conquista foi interrompida (você levou dano)."); continue; }
       if (t - c.t0 < c.ms) continue;
-      b.ch = null; this.dirty = true;
+      b.chs = {}; this.dirty = true;   // terminou: a conquista da outra nação (se houver) é cancelada
       if (c.k === "cap") {
         const prev = b.own; b.own = pt.nat; b.rp = false; pt.caps++; pt.pts += NW.pts.cap; this.spawnCrys(b); b.crys.immune = false;
         this.feed(`🏳️ ${R.NATIONS[pt.nat].i} ${s.c.name} conquistou ${B.n} para ${this.natName(pt.nat)}!`);
@@ -307,13 +312,24 @@ export class NWar {
       if (!R.canAdd(c.inv, it)) return this.sys(s, "⚔️ Mochila cheia!"); c.gold -= cost; R.addItem(c.inv, it);
       this.room.touch(s); this.room.sync(s); this.room.res(s, [{ toast: `🧪 +10 ${R.POTS[k + "2"].n}` }, { sfx: "coin" }]); return;
     }
-    if (k === "atk" || k === "def") {
-      const f = k === "atk" ? "a" : "d"; c.nwb = c.nwb || {}; if ((c.nwb[f] || 0) > now()) return this.sys(s, "⚔️ Você já tem essa bênção ativa.");
-      const cost = free ? 0 : NW.buyP; if (c.gold < cost) return this.sys(s, `⚔️ A bênção custa ${NW.buyP / 1e6} milhões de ouro.`);
-      c.gold -= cost; c.nwb[f] = Math.max(now(), this.openAt) + NW.buffMs; s.d = null; this.room.touch(s); this.room.sync(s);   // os 5 min contam a partir da abertura das portas
-      this.room.res(s, [{ toast: (k === "atk" ? "⚔️ Bênção de Guerra: +200 de ataque" : "🛡️ Bênção de Guerra: +200 de defesa") + " por 5 minutos (contando da abertura das portas)" }, { sfx: "levelUp" }]);
-      s.client.send("nw", { st: "buff", k: f, until: c.nwb[f] });
+    if (k === "atk" || k === "def") {   /* v4.11.2: a bênção vai para a mochila; usa clicando nela (só dentro da guerra) */
+      const it = { k: "mat", id: k === "atk" ? "nwba" : "nwbd", n: 1 }, cost = free ? 0 : NW.buyP;
+      if (c.gold < cost) return this.sys(s, `⚔️ A bênção custa ${NW.buyP / 1e6} milhões de ouro.`);
+      if (!R.canAdd(c.inv, it)) return this.sys(s, "⚔️ Mochila cheia!");
+      c.gold -= cost; R.addItem(c.inv, it); this.room.touch(s); this.room.sync(s);
+      this.room.res(s, [{ toast: `${R.MATS[it.id].i} ${R.MATS[it.id].n} foi para a mochila — clique nela para usar (5 min)` }, { sfx: "coin" }]);
     }
+  }
+  /** usa uma bênção da mochila: +200 por 5 min, só dentro da Guerra das Nações */
+  private use(s: any, pt: Part, id: string) {
+    const M = R.MATS[id], c = s.c, p = this.P(pt.sid); if (!M || !M.nwb || !p || p.dead) return;
+    if (!R.nwIn(p.x)) return this.sys(s, "⚔️ As bênçãos de guerra só funcionam dentro da Guerra das Nações.");
+    const f = M.nwb; c.nwb = c.nwb || {}; if ((c.nwb[f] || 0) > now()) return this.sys(s, "⚔️ Essa bênção já está ativa.");
+    const i = c.inv.findIndex((q: any) => q && q.k === "mat" && q.id === id); if (i < 0) return;
+    const q = c.inv[i]; q.n = (q.n || 1) - 1; if (q.n <= 0) c.inv[i] = null;
+    c.nwb[f] = Math.max(now(), this.openAt) + NW.buffMs; s.d = null; this.room.touch(s); this.room.sync(s);
+    this.room.res(s, [{ toast: `${M.i} ${M.n}: ativa por 5 minutos` }, { sfx: "levelUp" }]);
+    s.client.send("nw", { st: "buff", k: f, until: c.nwb[f] });
   }
 
   /* ---------- bots completam as equipes ---------- */

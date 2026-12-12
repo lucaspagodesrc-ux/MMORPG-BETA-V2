@@ -1700,6 +1700,7 @@ function evtTabHtml(){
  return h;
 }
 function tipOf(it,who){
+ if(it.k==='mat'&&MATS[it.id]&&MATS[it.id].nwb){const M=MATS[it.id];return `<b style="color:#ffcf6a">${M.i} ${M.n}</b>${it.n>1?' ×'+it.n:''}<br>${M.d}<br><span class="muted">Clique para usar (dentro da guerra)</span>`;}
  if(it.k==='wg'){const W=RULES.WINGS[it.id]||{},r=PRAR[W.rar||0];return `<b style="color:${r.c}">🪽 ${W.n}</b><br><span style="color:${r.c}">Asas ${r.n}</span><br>${W.d||''}<br>Engastes: ${socksH(it)||'nenhum'} (${it.sl||0}/${RULES.WG_MAXSL}) — só Gemas de Asa<br><span class="muted">Clique para equipar • esconder: botão 🪽 nas opções</span>`;}
  if(it.k==='mt'){const Z=RULES.MTS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🐎'} ${Z.n}</b><br><span style="color:${r.c}">Montaria ${r.n}</span> • +${Math.round(RULES.mtSpd(it.id)*100)}% de velocidade<br>${Z.d||''}<br><span class="muted">Vinculada (não vende nem troca)<br>Clique para equipar • chame com o botão 🐎 (tecla V)</span>`;}
  if(it.k==='fz'){const Z=FZS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🎭'} ${Z.n}</b><br><span style="color:${r.c}">Fantasia ${r.n}</span><br>♂ ${Z.m} • ♀ ${Z.f}<br><span class="muted">Muda só a aparência (a arma da classe continua na mão) e esconde a capa.<br>Veste a versão do sexo do personagem • ocupa 1 espaço • negociável na troca e no leilão • pode ir para o baú</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
@@ -2671,6 +2672,7 @@ var CR={defs:{
 function GLBMODE_(){try{return GLBMODE;}catch(e){return !/[?&]glb=0/.test(location.search);}}
 CR.pick=(type,key)=>CR.KEY[key]||CR.TYPE[type]||null;
 try{for(const k in RULES.MT)if(RULES.MT[k].ck)CR.KEY[k]=RULES.MT[k].ck;}catch(e){}
+try{for(const k in RULES.MT){const T=RULES.MT[k];if(T.nw==='g'){const b=k.replace(/^nw_/,'').replace(/_\d$/,'');if(CR.KEY[b])CR.KEY[k]=CR.KEY[b];}}}catch(e){}   /* v4.11.2: guardiões da Guerra usam o mesmo modelo .glb do chefe original */
 /* v3.4: ASAS — modelo com esqueleto (ombro → meio → ponta) e batidas com articulação; presas no osso do peito, atrás das costas.
    Parado: respira devagar • andando: bate • correndo/montado: bate forte. Escondidas (c.wgh) = não aparecem para ninguém. */
 for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',run:'Run'}};
@@ -7982,7 +7984,7 @@ function regen(dt,now){
 
 /* =================== INPUT =================== */
 const mouse={x:0,y:0,on:false};let held=false,lastMoveSet=0;
-function pickAt(x,y){const p=scene.pick(x,y,mesh=>mesh===ground||mesh===ground2||mesh===ground3||mesh===ground4||mesh===ground5||mesh===DG.ground||(ARN&&mesh===ARN.floor)||!!mesh.metadata);if(!p||!p.hit)return null;const md=p.pickedMesh.metadata;return {md:md&&md.t?md:null,point:p.pickedPoint};}
+function pickAt(x,y){const p=scene.pick(x,y,mesh=>mesh===ground||mesh===ground2||mesh===ground3||mesh===ground4||mesh===ground5||mesh===DG.ground||(ARN&&mesh===ARN.floor)||(NWC.gnd&&mesh===NWC.gnd)||(!!mesh.metadata&&(!mesh.metadata.nw||mesh.isEnabled())));if(!p||!p.hit)return null;const md=p.pickedMesh.metadata;return {md:md&&md.t?md:null,point:p.pickedPoint};}
 function selectMonster(m){P.sel=m&&m.alive?m:null;updateTarget();}
 /* v2.3.8: alvo — Z (ou ⇆ no celular) troca para o próximo inimigo perto; a seleção some quando o alvo fica longe;
    apertar uma habilidade sem alvo foca o inimigo mais perto. Vale para monstros e para jogadores inimigos (mapas PK, Arena, Guerra e o que vier) */
@@ -8014,6 +8016,8 @@ canvas.addEventListener('pointerdown',e=>{
  if(!S||P.dead||e.button!==0)return;
  const r=pickAt(e.clientX,e.clientY);if(!r)return;
  if(r.md&&r.md.t==='p'){const po=r.md.ref;if(PKS.mode&&foeOk(po)){const f=foeOf(po);selectMonster(f);P.atkTarget=f;P.moveTo=null;P.interact=null;}else showPMenu(po,e.clientX,e.clientY);return;}
+ if(r.md&&(r.md.t==='nwb'||r.md.t==='nwshop')){NWC.click(r.md);return;}
+ if(r.md&&r.md.t==='m'&&r.md.ref.alive&&r.md.ref.nw&&r.md.ref.T.nw==='c'&&r.md.ref.T.fac===S.nat){NWC.click({t:'nwb',i:NWC.baseOf(r.md.ref)});return;}   /* v4.11.2: clicar no próprio cristal = renascer guardião / ponto de renascimento */
  if(r.md&&r.md.t==='m'&&r.md.ref.alive){selectMonster(r.md.ref);P.atkTarget=r.md.ref;P.moveTo=null;P.interact=null;}
  else if(r.md&&r.md.t==='n'){P.interact=r.md.ref;P.atkTarget=null;P.moveTo=null;}
  else if(r.md&&r.md.t==='d'){P.moveTo=new V3(r.md.ref.x,0,r.md.ref.z);P.atkTarget=null;P.interact=null;}
@@ -8361,6 +8365,7 @@ function useItem(i){
  const it=S.inv[i];if(!it||P.dead)return;
  if(DYE){if(i===DYE.i){dyeSet(null);return;}dyeTarget('inv:'+i,it);return;}
  if(it.k==='mat'&&MATS[it.id]&&MATS[it.id].dye!=null){dyeSet({i,id:it.id});toast('🎨 Agora clique no item Sombrio que quer pintar');return;}
+ if(it.k==='mat'&&MATS[it.id]&&MATS[it.id].nwb){if(!NWC.on){toast('⚔️ As bênçãos de guerra só funcionam dentro da Guerra das Nações.');return;}NET.room&&NET.room.send('nw',{op:'use',id:it.id});return;}   /* v4.11.2 */
  if(it.k==='pot'){usePot(it.id.startsWith('hp')?'hp':'mp');return;}
  if(it.k==='pet'){ACT({t:'peteq',i});return;}
  if(it.k==='fz'){ACT({t:'fzeq',i});return;}
@@ -9410,7 +9415,7 @@ function mapBlit(c,x0,z1,wm,hm,W,H){const u3=z1-hm/2<-1095,u2=!u3&&z1-hm/2<-480,
  if(sw>0&&sh>0)c.drawImage(IM,sx,sy,sw,sh,dx,dy,dw,dh);}
 /* caixa de cada região (para o mapa da região, tecla Tab) */
 const REGBOX={};function regBox(code){if(REGBOX[code])return REGBOX[code];const W_=RULES.WORLD;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let r=0;r<W_.NZ;r+=2)for(let c=0;c<W_.NX;c+=2){const g_=W_.G[r*W_.NX+c];if(!(g_&8)||W_.regOfCode(g_)!==code)continue;const x=W_.X0+c*2,z=W_.Z1-r*2;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}if(x0>x1){x0=-500;x1=440;z0=-370;z1=350;}return REGBOX[code]={x0:x0-10,x1:x1+10,z0:z0-10,z1:z1+10};}
-mmC.addEventListener('click',e=>{if(!S||!S.gm||!NET.room||P.dead||NET.inst)return;const r=mmC.getBoundingClientRect(),px=(e.clientX-r.left)*(mmC.width/r.width),py=(e.clientY-r.top)*(mmC.height/r.height);
+mmC.addEventListener('click',e=>{if(!S||!S.gm||!NET.room||P.dead||NET.inst||NWC.on)return;const r=mmC.getBoundingClientRect(),px=(e.clientX-r.left)*(mmC.width/r.width),py=(e.clientY-r.top)*(mmC.height/r.height);
  const x=P.pos.x+(px-mmC.width/2)/mmS,z=P.pos.z-(py-mmC.width/2)/mmS;NET.room.send('gmtp',{x,z});P.pos.x=x;P.pos.z=z;P.moveTo=null;P.atkTarget=null;P.interact=null;ring(x,z,3,'#ffe28a',700);toast('✨ Teleportado (GM)');e.stopPropagation();});
 mmC.addEventListener('pointerdown',e=>e.stopPropagation());
 /* ---- MAPA EXPANDIDO (clique no minimapa): pontos de interesse com informação ao passar o mouse ---- */
@@ -9455,7 +9460,7 @@ scene.onBeforeRenderObservable.add(()=>{if(!WP||!S)return;
  const ax=(WP.x-P.pos.x)/d,az=(WP.z-P.pos.z)/d,R=3.1+.15*Math.sin(t/180);WPM.arrow.position.set(P.pos.x+ax*R,.3,P.pos.z+az*R);WPM.arrow.rotation.y=Math.atan2(ax,az);WPM.arrow.setEnabled(d>4);
  WPM.lbl.textContent='📍 '+Math.round(d)+' m';place(WPM.lbl,{x:WP.x,y:0,z:WP.z},3.2);});
 document.addEventListener('keydown',e=>{if(MB.open&&e.key==='Escape'){e.stopPropagation();mbClose();}},true);
-mmC.addEventListener('click',()=>{if(MB.open)mbClose();else mbOpen('r');});
+mmC.addEventListener('click',()=>{if(NWC.on){NWC.bigMap(true);return;}if(MB.open)mbClose();else mbOpen('r');});
 mmC.title='Clique para expandir o mapa';
 function mbQuestInfo(n){
  const l=npcQuests(n.id),o=[];
@@ -10499,11 +10504,11 @@ function arenaTabHtml(){
   lab('❄️ TOPO — Nevasca',-70,118,'#dff2ff');lab('☀️ MEIO — Solara',-14,-24,'#ffe2a0');lab('🌋 BAIXO — Vulcânia',70,-118,'#ffb08a');
   lab(N[1].i+' Base de '+N[1].n,-88,-74,N[1].col);lab(N[2].i+' Base de '+N[2].n,88,74,N[2].col);lab('👑 Templo Central',0,14,'#fff');},0);
  const st=(i,t,d)=>`<div class="row2"><div class="ri" style="font-size:24px">${i}</div><div class="rt"><b>${t}</b><small>${d}</small></div></div>`;
- let h=`<p class="muted">A antiga Arena virou a <b>Guerra das Nações</b>: uma batalha de até <b>${W.team} × ${W.team}</b> entre ${N[1].i} ${N[1].n} e ${N[2].i} ${N[2].n}, num mapa próprio com 3 rotas. Eu só explico como funciona — a guerra abre sozinha a cada 4 horas e um aviso aparece no alto da tela para todos.</p>`;
+ let h=`<p class="muted">A antiga Arena virou a <b>Guerra das Nações</b>: uma batalha de até <b>${W.team} × ${W.team}</b> entre ${N[1].i} ${N[1].n} e ${N[2].i} ${N[2].n}, num mapa próprio com 3 rotas e 3 bases em cada uma. Eu só explico como funciona — a guerra abre sozinha a cada 4 horas e um aviso aparece no alto da tela para todos.</p>`;
  h+=`<div style="text-align:center;margin:8px 0"><canvas id="nwGuideC" width="420" height="420" style="width:min(420px,100%);border-radius:12px;border:2px solid #ffffff30;background:#000"></canvas><br><small class="muted">Mapa da guerra: bolinhas brancas = bases neutras (guardião + cristal); as bases nos cantos são as iniciais, com muros e portas de energia.</small></div>`;
  h+=`<div class="secH">🗓️ Quando e como entrar</div>`+st('⏰','A cada 4 horas',`Horários (Brasília): 2h, 6h, 10h, 14h, 18h e 22h. A próxima: <b>${hh(nx)}</b>. O aviso fica ativo por ${W.join/60000} minutos; depois disso ninguém mais entra.`)+
-  st('🎖️','Quem pode lutar',`Nível <b>${W.minLv}+</b> e com nação. Os primeiros ${W.team} de cada nação jogam. Se faltar gente depois de ${W.fill/1000} s, bots completam as vagas (um jogador que chega depois toma o lugar de um bot).`)+
-  st('⏳','Contagem na base',`Todos nascem na base inicial da sua nação e esperam <b>${W.wait/1000} s</b> até as portas abrirem. Nesse tempo o <b>🛒 Mercador de Guerra</b> vende poções e as bênçãos de <b>+200 de ataque</b> e <b>+200 de defesa</b> (${W.buyP/1e6} milhões cada, duram 5 minutos a partir da abertura das portas).`)+
+  st('🎖️','Quem pode lutar',`Nível <b>${W.minLv}+</b> e com nação. Os primeiros ${W.team} de cada nação jogam.`)+
+  st('⏳','Contagem na base',`Todos nascem na base inicial da sua nação e esperam <b>${W.wait/1000} s</b> até as portas abrirem. Nesse tempo o <b>🛒 Mercador de Guerra</b> vende poções e as bênçãos de <b>+200 de ataque</b> e <b>+200 de defesa</b> (${W.buyP/1e6} milhões cada). Elas vão para a mochila e você usa quando quiser, clicando nelas: duram 5 minutos e só funcionam dentro da guerra.`)+
   st('🎨','Cores das nações','Dentro da guerra a armadura de cada um fica com a cor da sua nação: vermelho para '+N[1].n+', azul para '+N[2].n+'. Todo o mapa é PK entre nações; a mesma nação nunca se fere.');
  h+=`<div class="secH">🎯 Objetivos</div>`+st('🛡️','1. Derrote o guardião','Cada base tem um guardião (um chefe do bioma da rota). Ele tem muita vida, muita defesa e bate forte. O Roubo de Vida dos itens funciona nos guardiões, mas não em jogadores.')+
   st('🔮','2. Quebre o cristal','O cristal (a torre) só leva dano depois que o guardião cai.')+
@@ -10595,7 +10600,7 @@ NWC.build=()=>{
  /* lagos (antes de pintar o chão) */
  NWC.lava=[];NWC.ice=[];for(let k=0;k<400&&(NWC.lava.length<9||NWC.ice.length<7);k++){const lx=(r()-.5)*2*H,lz=(r()-.5)*2*H,b=NWC.biome(lx,lz);if(!free(lx,lz,4))continue;if(b==='lava'&&NWC.lava.length<9)NWC.lava.push([lx,lz,3+r()*3.5]);else if(b==='snow'&&NWC.ice.length<7)NWC.ice.push([lx,lz,5+r()*5,r()*3]);}
  const gm=new BABYLON.StandardMaterial('nwgm',scene);gm.diffuseTexture=NWC.tex=NWC.paint();gm.specularColor=new C3(0,0,0);gm.emissiveColor=new C3(.16,.16,.15);
- const gnd=B.CreateGround('nwgnd',{width:260,height:260,subdivisions:2},scene);gnd.material=gm;gnd.parent=root;gnd.position.y=.012;gnd.isPickable=true;gnd.alwaysSelectAsActiveMesh=true;{const ps=gnd.getVerticesData('position'),uv=[];for(let i=0;i<ps.length;i+=3)uv.push((ps[i]+130)/260,(ps[i+2]+130)/260);gnd.setVerticesData('uv',uv);}   /* o CreateGround do jogo repete a textura (grama): aqui o desenho cobre o mapa inteiro uma vez */
+ const gnd=B.CreateGround('nwgnd',{width:260,height:260,subdivisions:2},scene);gnd.material=gm;gnd.parent=root;gnd.position.y=.012;gnd.isPickable=true;NWC.gnd=gnd;gnd.alwaysSelectAsActiveMesh=true;{const ps=gnd.getVerticesData('position'),uv=[];for(let i=0;i<ps.length;i+=3)uv.push((ps[i]+130)/260,(ps[i+2]+130)/260);gnd.setVerticesData('uv',uv);}   /* o CreateGround do jogo repete a textura (grama): aqui o desenho cobre o mapa inteiro uma vez */
  const outM=new BABYLON.StandardMaterial('nwout',scene);outM.diffuseColor=C3.FromHexString('#1c2a1a');outM.specularColor=new C3(0,0,0);
  const out=B.CreateGround('nwout',{width:900,height:900},scene);out.material=outM;out.parent=root;out.position.y=-.4;out.isPickable=false;
  const mk=(src,name,x,y,z,sx,sy,sz,ry)=>{const q=src.createInstance(name);q.parent=root;q.position.set(x,y,z);q.scaling.set(sx,sy,sz);q.rotation.y=ry||0;q.isPickable=false;return q;};
@@ -10607,28 +10612,24 @@ NWC.build=()=>{
   ice:(()=>{const m=new BABYLON.StandardMaterial('nwice',scene);m.diffuseColor=C3.FromHexString('#9fd8ff');m.emissiveColor=C3.FromHexString('#3a7ab0');m.alpha=.82;m.specularColor=new C3(.9,.9,1);m.specularPower=64;return m;})(),
   lava:(()=>{const m=new BABYLON.StandardMaterial('nwlava',scene);m.diffuseColor=C3.FromHexString('#ff6a1a');m.emissiveColor=C3.FromHexString('#ff5a10');m.disableLighting=true;return m;})(),
   gold:mat('nwgold','#e8b84a','#5a3a08'),cloth:mat('nwcloth','#7a5a3a')};
- /* ---- vegetação e pedras (instâncias, por bioma) ---- */
- const trunk=hide(B.CreateCylinder('nwtr',{height:1,diameterTop:.35,diameterBottom:.55,tessellation:7},scene));trunk.material=M_.bark;
- const crown=hide(B.CreateIcoSphere('nwcr',{radius:1,subdivisions:1,flat:true},scene));crown.material=M_.leaf;
- const crown2=hide(crown.clone('nwcr2'));crown2.material=M_.leaf2;
- const cone=hide(B.CreateCylinder('nwcone',{height:1,diameterTop:0,diameterBottom:1,tessellation:8},scene));cone.material=M_.pine;
- const snowc=hide(B.CreateCylinder('nwsc',{height:1,diameterTop:0,diameterBottom:1,tessellation:8},scene));snowc.material=M_.snow;
- const rock=hide(B.CreateIcoSphere('nwrk',{radius:1,subdivisions:1,flat:true},scene));rock.material=M_.rock;
- const ashr=hide(rock.clone('nwrk2'));ashr.material=M_.ash;const obs=hide(B.CreateCylinder('nwob',{height:1,diameterTop:0,diameterBottom:1,tessellation:5},scene));obs.material=M_.obs;
+ /* ---- peças 3D das plataformas (colunas, obsidiana, gelo) ---- */
+ const obs=hide(B.CreateCylinder('nwob',{height:1,diameterTop:0,diameterBottom:1,tessellation:5},scene));obs.material=M_.obs;
  const icec=hide(B.CreateCylinder('nwic',{height:1,diameterTop:0,diameterBottom:1,tessellation:6},scene));icec.material=M_.ice;
  const sst=hide(B.CreateBox('nwss',{size:1},scene));sst.material=M_.sand;const col=hide(B.CreateCylinder('nwcol',{height:1,diameter:1,tessellation:10},scene));col.material=M_.sand;
- const cact=hide(B.CreateCylinder('nwca',{height:1,diameter:1,tessellation:8},scene));cact.material=mat('nwcact','#4f8a3a',null,null,'leaf');
- const dead=hide(B.CreateCylinder('nwdt',{height:1,diameterTop:.15,diameterBottom:.5,tessellation:6},scene));dead.material=M_.ash;
- for(let k=0;k<2600;k++){const lx=(r()-.5)*2*(H+10),lz=(r()-.5)*2*(H+10),edge=Math.abs(lx)>H-3||Math.abs(lz)>H-3;if(edge&&Math.abs(lx)<H+2&&Math.abs(lz)<H+2)continue;if(!edge&&!free(lx,lz,0))continue;if(!edge&&r()<.35)continue;
-  const b=NWC.biome(Math.max(-H,Math.min(H,lx)),Math.max(-H,Math.min(H,lz))),s=edge?1.05+r()*.5:.8+r()*.7,ry=r()*6.28;
-  if(b==='snow'){if(r()<.75){const h=6*s;mk(trunk,'t',lx,h*.12,lz,s,h*.25,s,ry);mk(cone,'c',lx,h*.5,lz,3.2*s,h*.7,3.2*s,ry);mk(snowc,'s',lx,h*.78,lz,1.7*s,h*.32,1.7*s,ry);}else mk(icec,'i',lx,1.6*s,lz,1.1*s,3.4*s,1.1*s,ry);}
-  else if(b==='sand'){const q=r();if(q<.35){mk(cact,'k',lx,1.4*s,lz,.7*s,2.8*s,.7*s,ry);mk(cact,'k2',lx+.6*s,1.7*s,lz,.4*s,1.2*s,.4*s,ry);}else if(q<.6){const h=2+r()*3;mk(col,'cl',lx,h/2,lz,1.1,h,1.1,ry);}else if(q<.8)mk(sst,'b',lx,.6*s,lz,2.2*s,1.2*s,1.6*s,ry);else{const h=6*s;mk(trunk,'t',lx,h*.25,lz,s*.8,h*.5,s*.8,ry);mk(crown2,'c',lx,h*.62,lz,2.6*s,1.5*s,2.6*s,ry);}}
-  else if(b==='lava'){const q=r();if(q<.4)mk(obs,'o',lx,1.5*s,lz,1.4*s,3*s+r()*3,1.4*s,ry);else if(q<.7){mk(dead,'d',lx,2*s,lz,s,4*s,s,ry);}else mk(ashr,'a',lx,.6*s,lz,1.6*s,1.1*s,1.4*s,ry);}
-  else{const h=5*s;mk(trunk,'t',lx,h*.25,lz,s,h*.5,s,ry);mk(r()<.5?crown:crown2,'c',lx,h*.65,lz,2.6*s,2.1*s,2.6*s,ry);}
-  if(edge&&r()<.35&&(Math.abs(lx)>H+5||Math.abs(lz)>H+5))mk(b==='lava'?ashr:rock,'re',lx,.8*s,lz,1.8*s,1.5*s,1.6*s,ry);}
+ /* árvores, arbustos e pedras: as MESMAS imagens dos mapas (props_1.webp, material compartilhado WLD.pm) — leve no celular */
+ const PR=[],pick=a=>a[Math.floor(r()*a.length)],PK={snow:[['spine1','spine2','spine3','spine4','spine5','sbirch'],['snrock1','snrock2','snrock3','snrock4','sstump','sbush']],
+  sand:[['palm1','palm2','palm3','palm4','cact1','cact2','cact5'],['srock1','srock2','srock3','srock4','cact3','cact4','cactf2','cactf3']],
+  lava:[['vdead1','vdead2','vdead3','vdead4','vwillow1'],['vrock1','vrock2','vrock3','vrock4']],
+  home:[['birch1','birch2','ctree1','ctree3'],['bush1','bush2','mrock1','mrock2']],
+  jungle:[['birch1','birch2','birch3','willow1','ctree1','ctree2','ctree3','ctree4','ctree5','stree1','stree2'],['bush1','bush2','berry1','mrock1','mrock2','mrock3','mrock4','mrockg1','mrockg2','stump','log']]};
+ for(let k=0;k<3400;k++){const lx=(r()-.5)*2*(H+14),lz=(r()-.5)*2*(H+14),edge=Math.abs(lx)>H-3||Math.abs(lz)>H-3;if(edge&&Math.abs(lx)<H+1.5&&Math.abs(lz)<H+1.5)continue;if(!edge&&!free(lx,lz,0))continue;
+  const cx_=Math.max(-H,Math.min(H,lx)),cz_=Math.max(-H,Math.min(H,lz)),la=NWC.lane(cx_,cz_),bi0=NWC.biome(cx_,cz_),bi=(!edge&&la.d>26&&bi0!=='home'&&r()<.45)?'jungle':bi0,tree=edge||r()<.62;
+  if(!edge&&r()<.25)continue;PR.push([pick(PK[bi][tree?0:1]),X+lx,Z+lz,(tree?1.05:.95)+r()*.35]);}
+ for(const q of NWC.ice)for(let j=0;j<6;j++){const a=r()*6.28,d=q[2]*(.8+r()*.4);PR.push([pick(PK.snow[1]),X+q[0]+Math.cos(a)*d,Z+q[1]+Math.sin(a)*d*.7,1+r()*.4]);}
+ for(const q of NWC.lava)for(let j=0;j<4;j++){const a=r()*6.28,d=q[2]*1.6;PR.push([pick(PK.lava[1]),X+q[0]+Math.cos(a)*d,Z+q[1]+Math.sin(a)*d,1+r()*.4]);}
+ NWC.sprites(PR);
  /* lagos de lava (brilho animado) e lagos congelados */
  for(const q of NWC.lava){const d=B.CreateDisc('nwlv',{radius:q[2],tessellation:24},scene);d.rotation.x=Math.PI/2;d.material=M_.lava;d.parent=root;d.position.set(q[0],.05,q[1]);d.isPickable=false;}
- for(const q of NWC.ice)for(let j=0;j<5;j++){const a=r()*6.28,d=q[2]*(.7+r()*.3);mk(icec,'ic',q[0]+Math.cos(a)*d,1,q[1]+Math.sin(a)*d*.7,.8,1.8+r()*2,.8,a);}
  /* ---- braseiros ao longo das rotas (fogo; gelo azul no topo) ---- */
  const bowl=hide(B.CreateCylinder('nwbw',{height:.5,diameterTop:1.4,diameterBottom:.8,tessellation:10},scene));bowl.material=M_.stoneD;
  const post=hide(B.CreateCylinder('nwbp',{height:1,diameter:.45,tessellation:8},scene));post.material=M_.stoneD;
@@ -10646,8 +10647,9 @@ NWC.build=()=>{
     const st=B.CreateCylinder('nwst',{height:.6,diameter:(Bb.r-2)*2,tessellation:40},scene);st.material=M_.sand;st.parent=root;st.position.set(Bb.x,.05,Bb.z);st.isPickable=false;}}
   const rg=B.CreateTorus('nwrg',{diameter:(Bb.r-.5)*2,thickness:.35,tessellation:64},scene);rg.parent=root;rg.position.set(Bb.x,.18,Bb.z);rg.isPickable=false;rg.material=fxMat('#e8f4ff');o.ring=rg;
   const sh=new BABYLON.TransformNode('nwsh',scene);sh.parent=root;sh.position.set(Bb.x,0,Bb.z);
-  for(let k=0;k<7;k++){const q=B.CreateCylinder('nwshd',{height:1,diameterTop:0,diameterBottom:.6,tessellation:5},scene);q.material=M_.ice;q.parent=sh;const a=k/7*6.283;q.position.set(Math.cos(a)*1.1,.35+r()*.3,Math.sin(a)*1.1);q.scaling.set(1,1+r()*1.4,1);q.rotation.set(Math.cos(a)*1.1,a,Math.sin(a)*1.1);q.isPickable=true;q.metadata={t:'nwb',i:Bb.id};}
-  const core=B.CreateCylinder('nwshc',{height:.5,diameter:2.2,tessellation:6},scene);core.material=M_.stoneD;core.parent=sh;core.position.y=.25;core.isPickable=true;core.metadata={t:'nwb',i:Bb.id};
+  for(let k=0;k<7;k++){const q=B.CreateCylinder('nwshd',{height:1,diameterTop:0,diameterBottom:.6,tessellation:5},scene);q.material=M_.ice;q.parent=sh;const a=k/7*6.283;q.position.set(Math.cos(a)*1.1,.35+r()*.3,Math.sin(a)*1.1);q.scaling.set(1,1+r()*1.4,1);q.rotation.set(Math.cos(a)*1.1,a,Math.sin(a)*1.1);q.isPickable=true;q.metadata={t:'nwb',i:Bb.id,nw:1};}
+  const core=B.CreateCylinder('nwshc',{height:.5,diameter:2.2,tessellation:6},scene);core.material=M_.stoneD;core.parent=sh;core.position.y=.25;core.isPickable=true;core.metadata={t:'nwb',i:Bb.id,nw:1};
+  {const pk=B.CreateCylinder('nwpick',{height:4.5,diameter:7,tessellation:12},scene);pk.parent=sh;pk.position.y=2.2;pk.visibility=0;pk.isPickable=true;pk.metadata={t:'nwb',i:Bb.id,nw:1};}   /* área grande e invisível: fácil de clicar no cristal quebrado */
   sh.setEnabled(false);o.shards=sh;
   const cr=B.CreateTorus('nwch',{diameter:4,thickness:.25,tessellation:48},scene);cr.parent=root;cr.position.set(Bb.x,.25,Bb.z);cr.isPickable=false;cr.setEnabled(false);o.ch=cr;
   if(!Bb.home){const pr=new BABYLON.TransformNode('nwrp',scene);pr.parent=root;pr.position.set(Bb.x+3,0,Bb.z+3);const t=B.CreateTorus('nwrpt',{diameter:2.6,thickness:.22,tessellation:40},scene);t.parent=pr;t.position.y=1.5;t.rotation.x=Math.PI/2*0;t.rotation.z=Math.PI/2;t.isPickable=false;const d=B.CreateDisc('nwrpd',{radius:1.4,tessellation:28},scene);d.parent=pr;d.rotation.x=Math.PI/2;d.position.y=.06;d.isPickable=false;o.rpT=t;o.rpD=d;pr.setEnabled(false);o.rp=pr;}
@@ -10666,7 +10668,7 @@ NWC.build=()=>{
   for(const q of NWL.SPAWN[n]){const pr=new BABYLON.TransformNode('nwsp',scene);pr.parent=root;pr.position.set(q.x,0,q.z);const t=B.CreateTorus('nwspt',{diameter:3.4,thickness:.3,tessellation:48},scene);t.parent=pr;t.position.y=1.9;t.rotation.z=Math.PI/2;t.rotation.y=Math.atan2(-q.x,-q.z);t.material=fxMat(RULES.NATIONS[n].col);t.isPickable=false;
    const d=B.CreateDisc('nwspd',{radius:1.7,tessellation:32},scene);d.parent=pr;d.position.y=1.9;d.rotation.y=Math.atan2(-q.x,-q.z);const dm=new BABYLON.StandardMaterial('nwspm'+n,scene);dm.emissiveColor=C3.FromHexString(RULES.NATIONS[n].col);dm.disableLighting=true;dm.alpha=.35;dm.backFaceCulling=false;d.material=dm;d.isPickable=false;NWC.fl.push(t);}
   /* mercador: barraca com toldo da nação, balcão, poções e o vendedor encapuzado */
-  const mx=-118*f,mz=-93*f,st=new BABYLON.TransformNode('nwshop',scene);st.parent=root;st.position.set(mx,0,mz);st.rotation.y=n===1?Math.PI*.75:-Math.PI*.25;
+  const mx=-113*f,mz=-97*f,st=new BABYLON.TransformNode('nwshop',scene);st.parent=root;st.position.set(mx,0,mz);st.rotation.y=n===1?Math.PI*.75:-Math.PI*.25;
   const tb=B.CreateBox('nwtb',{width:3.2,height:1,depth:1.2},scene);tb.material=M_.cloth;tb.parent=st;tb.position.set(0,.5,.9);
   const aw=B.CreateBox('nwaw',{width:3.8,height:.12,depth:2.6},scene);aw.material=bm[n];aw.parent=st;aw.position.set(0,3,.4);aw.rotation.x=.18;
   for(const sx of[-1.7,1.7])for(const sz of[-.6,1.5]){const p=B.CreateCylinder('nwsp',{height:3,diameter:.15,tessellation:6},scene);p.material=M_.bark;p.parent=st;p.position.set(sx,1.5,sz);}
@@ -10676,7 +10678,7 @@ NWC.build=()=>{
   const hood=B.CreateCylinder('nwvhd',{height:.7,diameterTop:0,diameterBottom:.8,tessellation:10},scene);hood.material=M_.cloth;hood.parent=st;hood.position.set(0,2.2,-.25);
   const sg=B.CreatePlane('nwsign',{width:3.4,height:.85},scene);const dt=new BABYLON.DynamicTexture('nwsignt',{width:512,height:128},scene,true);const cx2=dt.getContext();cx2.fillStyle='rgba(20,14,8,.85)';cx2.fillRect(0,0,512,128);cx2.strokeStyle=RULES.NATIONS[n].col;cx2.lineWidth=8;cx2.strokeRect(4,4,504,120);cx2.font='bold 46px sans-serif';cx2.fillStyle='#ffe7a8';cx2.textAlign='center';cx2.textBaseline='middle';cx2.fillText('🛒 Mercador de Guerra',256,66);dt.update();
   const sm=new BABYLON.StandardMaterial('nwsignm'+n,scene);sm.diffuseTexture=dt;sm.emissiveColor=new C3(1,1,1);sm.disableLighting=true;sm.backFaceCulling=false;sg.material=sm;sg.parent=st;sg.position.set(0,3.6,.4);sg.billboardMode=BABYLON.Mesh.BILLBOARDMODE_Y;sg.isPickable=false;
-  st.getChildMeshes().forEach(q=>{q.isPickable=true;q.metadata={t:'nwshop'};});NWC['shop'+n]={x:X+mx,z:Z+mz};}
+  st.getChildMeshes().forEach(q=>{q.isPickable=true;q.metadata={t:'nwshop',nw:1};});NWC['shop'+n]={x:X+mx,z:Z+mz};}
  /* ---- portas de energia: cortina luminosa entre as torres ---- */
  NWC.gateM=[];for(const g of NWL.GATES){const dx=g.a[2]-g.a[0],dz=g.a[3]-g.a[1],L=Math.hypot(dx,dz);const p=B.CreatePlane('nwgate',{width:L,height:5.2},scene);p.parent=root;p.position.set(g.x,2.6,g.z);p.rotation.y=Math.atan2(dx,dz)+Math.PI/2;
   const m=new BABYLON.StandardMaterial('nwgm'+g.id,scene);m.emissiveColor=C3.FromHexString(RULES.NATIONS[g.nat].col);m.diffuseColor=m.emissiveColor;m.disableLighting=true;m.alpha=.42;m.backFaceCulling=false;p.material=m;p.isPickable=false;
@@ -10687,6 +10689,22 @@ NWC.build=()=>{
   NWC.gateM.forEach((G,i)=>{G.m.alpha=.32+.12*Math.sin(t*2+i);G.ln.forEach((b,k)=>{b.position.y=-2.4+((t*.6+k/4)%1)*4.8;});});
   NWC.bx.forEach(o=>{if(o&&o.rp&&o.rp.isEnabled())o.rpT.rotation.x=t;if(o&&o.ch&&o.ch.isEnabled()){o.ch.rotation.y=t*2;}});},done:()=>{}});
  root.setEnabled(false);return root;};
+/* imagens paradas (mesmo atlas e material do mapa do mundo): junta tudo em poucas malhas por quadrado de 64 m */
+NWC.sprites=list=>{const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
+ let pm=WLD.pm,sm=WLD.sm;if(!pm){const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+  pm=new BABYLON.StandardMaterial('nwPropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
+  sm=new BABYLON.StandardMaterial('nwPropS',scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.34;sm.backFaceCulling=false;sm.zOffset=-2;}
+ const CK={};
+ for(const [id,x,z,s0] of list){const I=PROPIMG.n[id];if(!I)continue;const y=0,s=propSc(id,s0);
+  if((IOS||PERF.low)&&I[5]<3&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
+  const key=Math.floor(x/64)+','+Math.floor(z/64),c=CK[key]||(CK[key]={p:[],u:[],i:[],sp:[],su:[],si:[]});
+  const [ax,ay,aw,ah,ww0,hh0,fx,fy]=I,ww=ww0*s,hh=hh0*s,b=c.p.length/3;
+  for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
+  c.i.push(b,b+2,b+1,b+1,b+2,b+3);
+  if(hh>1.2){const sb=c.sp.length/3,w2=ww*.85,ln=hh*.6,ys=y+.06;for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*w2;c.sp.push(x+Rh.x*dx+L.x*ln*v,ys,z+Rh.z*dx+L.z*ln*v);c.su.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}c.si.push(sb,sb+2,sb+1,sb+1,sb+2,sb+3);}}
+ const mk=(name,p,u,i,mt)=>{if(!p.length)return;const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=i;vd.applyToMesh(m,false);m.material=mt;m.parent=NWC.sprRoot;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;return m;};
+ NWC.sprRoot=new BABYLON.TransformNode('nwspr',scene);NWC.sprRoot.parent=NWC.root;NWC.sprRoot.position.set(-NWL.x,0,-NWL.z);
+ for(const k in CK){const c=CK[k];mk('nwSh',c.sp,c.su,c.si,sm);mk('nwPr',c.p,c.u,c.i,pm);}};
 /* ---------- estado ---------- */
 NWC.col=o=>o===1?RULES.NATIONS[1].col:o===2?RULES.NATIONS[2].col:'#e8f4ff';
 NWC.apply=()=>{const S=NWC.S;if(!S||!NWC.root)return;
@@ -10701,7 +10719,8 @@ NWC.clamp=p=>{if(p!==P.pos){p.x=Math.max(NWL.x-NWL.H,Math.min(NWL.x+NWL.H,p.x));
  const o=P._lp&&P._lp.x>2600?P._lp:p,q=RULES.nwMove(o.x,o.z,p.x,p.z,NWC.shut());p.x=q.x;p.z=q.z;};
 /* ---------- monstros da guerra (ids próprios, como os baús da Caça) ---------- */
 NWC.mons=MS=>{const id0=NWL.id0;
- MS.forEach(sm=>{if(sm.id<id0||sm.id>=id0+1e6||NWC.V.has(sm.id)||!sm.alive||sm.inst)return;const T=MT[sm.type];if(!T)return;const m=spawnDg(sm.type,'n'+sm.id,'n'+sm.id);DGV.delete('n'+sm.id);m.dg=false;m.nw=1;m.id=sm.id;m.pos.x=sm.x;m.pos.z=sm.z;NWC.V.set(sm.id,m);});
+ MS.forEach(sm=>{if(sm.id<id0||sm.id>=id0+1e6||NWC.V.has(sm.id)||!sm.alive||sm.inst)return;const T=MT[sm.type];if(!T)return;const m=spawnDg(sm.type,'n'+sm.id,'n'+sm.id);DGV.delete('n'+sm.id);m.dg=false;m.nw=1;m.id=sm.id;m.pos.x=sm.x;m.pos.z=sm.z;NWC.V.set(sm.id,m);
+  if(T.nw==='g'&&T.fac){const rg=B.CreateTorus('nwgr',{diameter:2.4*(m.bs||1)+1.6,thickness:.22,tessellation:40},scene);rg.material=fxMat(NWC.col(T.fac));rg.parent=m.root;rg.position.y=.12;rg.isPickable=false;rg.scaling.scaleInPlace(1/Math.max(.01,m.root.scaling.x||1));}});   /* guardião de uma nação: aro com a cor dela no chão */
  for(const [id,m] of NWC.V){const sm=MS.get(String(id));if(sm&&(sm.alive||performance.now()<(m.goneAt||(m.goneAt=performance.now()+3000))))continue;
   NWC.V.delete(id);const i=monsters.indexOf(m);if(i>=0)monsters.splice(i,1);if(P.sel===m)selectMonster(null);if(P.atkTarget===m)P.atkTarget=null;try{m.root.dispose();}catch(e){}try{m.plate.remove();}catch(e){}}};
 /* ---------- cores das armaduras pela nação (só dentro da guerra) ---------- */
@@ -10714,7 +10733,7 @@ NWC.mkUi=()=>{if(NWC.ui)return NWC.ui;const st=document.createElement('style');s
 #nwHud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:55;display:none;flex-direction:column;align-items:center;gap:3px;pointer-events:none;font:600 13px sans-serif;color:#fff;text-shadow:0 1px 3px #000}
 #nwHud .bar{display:flex;align-items:center;gap:10px;background:#0d0d16cc;border:1px solid #ffffff30;border-radius:12px;padding:5px 12px}#nwHud .n1{color:${RULES.NATIONS[1].col}}#nwHud .n2{color:${RULES.NATIONS[2].col}}#nwHud .big{font-size:18px}
 #nwHud .sub{background:#0d0d16b0;border-radius:8px;padding:2px 9px;font-size:12px;color:#ffe7a8}
-#nwBtns{position:fixed;top:52px;right:12px;z-index:56;display:none;flex-direction:column;gap:6px}#nwBtns button,#nwAct button,#nwShop button{background:#1b1b28e8;color:#fff;border:1px solid #ffffff40;border-radius:9px;padding:7px 11px;font:600 13px sans-serif;cursor:pointer}
+#nwBtns{position:fixed;top:12px;right:180px;z-index:56;display:none;flex-direction:column;gap:6px}#nwBtns button,#nwAct button,#nwShop button{background:#1b1b28e8;color:#fff;border:1px solid #ffffff40;border-radius:9px;padding:7px 11px;font:600 13px sans-serif;cursor:pointer}
 #nwAct{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);z-index:56;display:none;flex-direction:column;align-items:center;gap:6px;font:600 13px sans-serif;color:#fff}
 #nwAct .pr{width:240px;height:12px;border-radius:6px;background:#000a;border:1px solid #fff5;overflow:hidden}#nwAct .pr i{display:block;height:100%;background:linear-gradient(90deg,#ffcf6a,#fff2b0)}
 #nwShop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:70;display:none;width:min(360px,92vw);background:#16121ef4;border:1px solid #ffcf6a;border-radius:14px;padding:14px;color:#fff;font:14px sans-serif}
@@ -10728,7 +10747,7 @@ NWC.mkUi=()=>{if(NWC.ui)return NWC.ui;const st=document.createElement('style');s
 <div id="nwHud"><div class="bar"><span class="n1 big" id="nwS1"></span><span id="nwTime" class="big">⏱</span><span class="n2 big" id="nwS2"></span></div><div class="sub" id="nwSub"></div><div class="sub" id="nwMe"></div></div>
 <div id="nwBtns"><button id="nwShopB">🛒 Mercador</button><button id="nwLeave">🚪 Sair da guerra</button></div>
 <div id="nwAct"><div id="nwActT"></div><div class="pr" id="nwPr" style="display:none"><i></i></div><div id="nwActB" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div></div>
-<div id="nwShop"><div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1;font-size:16px">🛒 Mercador de Guerra</b><button id="nwShopX">✕</button></div><small>Só atende durante a contagem antes de abrir as portas. Cada bênção dura 5 minutos, contando da abertura das portas.</small><div id="nwShopL"></div></div>
+<div id="nwShop"><div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1;font-size:16px">🛒 Mercador de Guerra</b><button id="nwShopX">✕</button></div><small>Só atende durante a contagem antes de abrir as portas. As bênçãos vão para a mochila: clique nelas para usar (duram 5 minutos e só funcionam dentro da guerra).</small><div id="nwShopL"></div></div>
 <div id="nwDead"><div id="nwDeadT" style="font-size:18px"></div><div>Escolha onde renascer (clique num ponto do mapa)</div><canvas id="nwDeadC" width="380" height="380"></canvas><div id="nwDeadP" style="color:#ffe7a8"></div></div>
 <div id="nwEnd"><div class="bx"><h2 id="nwEndT"></h2><div id="nwEndL"></div><div style="text-align:center;margin-top:10px"><button id="nwEndX" style="background:#ffcf6a;border:0;border-radius:9px;padding:8px 18px;font-weight:700;cursor:pointer">Fechar</button></div></div></div>
 <div id="nwFeed"></div>`;document.body.appendChild(d);
@@ -10738,8 +10757,8 @@ NWC.mkUi=()=>{if(NWC.ui)return NWC.ui;const st=document.createElement('style');s
  $('nwDeadC').onclick=e=>{const cv=$('nwDeadC'),r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let best=null,bd=30;for(const o of NWC.opts){const[a,b]=NWC.mp(o.x,o.z,cv.width);const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;best=o;}}if(best){NWC.pick=best.i;NET.room&&NET.room.send('nw',{op:'rs',i:best.i});NWC.deadDraw();}};
  NWC.ui=d;return d;};
 NWC.shop=on=>{const e=$('nwShop');if(!on){e.style.display='none';return;}const f=n=>(n/1e6).toLocaleString('pt-BR')+' mi';
- const L=[['hp','🍷','10 Poções de Vida Superior','900 de ouro'],['mp','💧','10 Poções de Mana Superior','900 de ouro'],['atk','⚔️','Bênção de Guerra: +200 de ataque',f(NWL.buyP)+' de ouro'],['def','🛡️','Bênção de Guerra: +200 de defesa',f(NWL.buyP)+' de ouro']];
- $('nwShopL').innerHTML=L.map(([k,i,n,p])=>`<div class="it"><span style="font-size:22px">${i}</span><b>${n}<br><small>${p}${(k==='atk'&&S.nwb&&S.nwb.a>Date.now())||(k==='def'&&S.nwb&&S.nwb.d>Date.now())?' • ✅ ativa':''}</small></b><button data-nwb="${k}">Comprar</button></div>`).join('')+`<small>Seu ouro: ${fmt(S.gold||0)}</small>`;
+ const L=[['hp','🍷','10 Poções de Vida Superior','900 de ouro'],['mp','💧','10 Poções de Mana Superior','900 de ouro'],['atk','⚔️','Bênção de Guerra: +200 de ataque (5 min)',f(NWL.buyP)+' de ouro • vai para a mochila'],['def','🛡️','Bênção de Guerra: +200 de defesa (5 min)',f(NWL.buyP)+' de ouro • vai para a mochila']];
+ $('nwShopL').innerHTML=L.map(([k,i,n,p])=>`<div class="it"><span style="font-size:22px">${i}</span><b>${n}<br><small>${p}</small></b><button data-nwb="${k}">Comprar</button></div>`).join('')+`<small>Seu ouro: ${fmt(S.gold||0)}</small>`;
  e.querySelectorAll('[data-nwb]').forEach(b=>b.onclick=()=>{NET.room&&NET.room.send('nw',{op:'buy',k:b.dataset.nwb});later(500,()=>{if(e.style.display!=='none')NWC.shop(true);});});e.style.display='block';};
 NWC.feedAdd=t=>{const f=$('nwFeed');if(!f)return;const d=document.createElement('div');d.textContent=t;f.appendChild(d);while(f.children.length>6)f.firstChild.remove();later(9000,()=>d.remove());};
 NWC.mp=(x,z,W)=>{const k=W/(NWL.H*2+8);return [W/2+(x-NWL.x)*k,W/2-(z-NWL.z)*k];};
@@ -10768,11 +10787,11 @@ NWC.hud=()=>{const S=NWC.S,I=NWC.info;if(!NWC.on||!S||!I)return;const t=NWC.sNow
  let act=null;if(S.ph==='play'&&!P.dead)NWL.BASES.forEach((Bb,i)=>{const d=Math.hypot(P.pos.x-NWL.x-Bb.x,P.pos.z-NWL.z-Bb.z);if(d<=NWL.actR+(Bb.big?4:0)&&(!act||d<act.d))act={i,d,Bb,b:S.b[i]};});
  const A=$('nwAct');if(!act){A.style.display='none';return;}const[own,st,rp,chN,chP,chK]=act.b,nat=S_nat();let tx=`<b>${act.Bb.n}</b> — ${own?N[own].i+' '+N[own].n:'neutra'}`,bt='';
  if(st==='g')tx+=' • 🛡️ guardião vivo';else if(st==='c')tx+=' • 🔮 cristal sem guardião';else tx+=' • 💔 cristal quebrado';
- if(st==='b'&&!(chN&&chN!==nat))bt+=`<button data-nwa="cap">🔮 Conquistar (${NWL.cap/1000} s parado)</button>`;
- if(own===nat&&st==='c'&&!chN)bt+=`<button data-nwa="guard">🛡️ Renascer guardião (5 s)</button>`;
+ const myCh=act.b[8]&&act.b[8][nat]>0;if(st==='b'&&!myCh)bt+=`<button data-nwa="cap">🔮 Conquistar (${NWL.cap/1000} s parado)</button>`;
+ if(own===nat&&st==='c'&&!myCh)bt+=`<button data-nwa="guard">🛡️ Renascer guardião (5 s)</button>`;
  if(own===nat&&st!=='b'&&!rp&&!act.Bb.home)bt+=`<button data-nwa="rp">⛩️ Criar ponto de renascimento (${(NWL.rpP/1e6).toLocaleString('pt-BR')} mi)</button>`;
  if(own===nat&&rp)tx+=' • ⛩️ ponto de renascimento';
- $('nwActT').innerHTML=tx;const pr=$('nwPr');if(chN){pr.style.display='';pr.firstChild.style.width=Math.round(chP*100)+'%';pr.firstChild.style.background=`linear-gradient(90deg,${NWC.col(chN)},#fff)`;}else pr.style.display='none';
+ $('nwActT').innerHTML=tx;const pr=$('nwPr');if(chN){pr.style.display='';const mp_=act.b[8]&&act.b[8][nat]>0?act.b[8][nat]:chP,mc_=act.b[8]&&act.b[8][nat]>0?nat:chN;pr.firstChild.style.width=Math.round(mp_*100)+'%';pr.firstChild.style.background=`linear-gradient(90deg,${NWC.col(mc_)},#fff)`;}else pr.style.display='none';
  const AB=$('nwActB');if(AB._h!==bt){AB._h=bt;AB.innerHTML=bt;AB.querySelectorAll('[data-nwa]').forEach(b=>b.onclick=()=>NET.room&&NET.room.send('nw',{op:b.dataset.nwa,b:act.i}));}
  if(AB._i!==act.i){AB._i=act.i;AB._h='';}A.style.display='flex';};
 NWC.enter=m=>{NWC.mkUi();NWC.build();NWC.root.setEnabled(true);if(typeof ARN!=='undefined'&&ARN)ARN.root.setEnabled(false);NWC.on=true;NWC.dead=false;NWC.info={dt:Date.now()-(m.now||Date.now())};NWC.S=Object.assign({b:[],g:[]},m);NWC.me=m.me;NWC.shopUntil=performance.now()+(m.shop||0);
@@ -10781,7 +10800,7 @@ NWC.enter=m=>{NWC.mkUi();NWC.build();NWC.root.setEnabled(true);if(typeof ARN!=='
  ring(m.x,m.z,3.2,natCol(S.nat)||'#9fe7ff',900);AUD.sfx('teleport');wbBanner('⚔️ GUERRA DAS NAÇÕES','#ffcf6a',2600);
  logMsg(`<span style="color:#ffcf6a">⚔️ Você entrou na <b>Guerra das Nações</b>. Espere as portas da base abrirem. Destrua os guardiões, quebre os cristais e conquiste as bases (fique ${NWL.cap/1000} s ao lado do cristal quebrado). Vence quem conquistar o cristal da base inicial inimiga.</span>`);
  NWC.tint(true);NWC.apply();};
-NWC.leave=m=>{NWC.on=false;NWC.S=null;if(NWC.root)NWC.root.setEnabled(false);for(const id of['nwHud','nwBtns','nwAct','nwShop','nwDead','nwFeed'])if($(id))$(id).style.display='none';
+NWC.leave=m=>{NWC.on=false;NWC.S=null;NWC.goAct=null;NWC.bigMap(false);if(NWC.root)NWC.root.setEnabled(false);for(const id of['nwHud','nwBtns','nwAct','nwShop','nwDead','nwFeed'])if($(id))$(id).style.display='none';
  for(const [id,mm] of NWC.V){const i=monsters.indexOf(mm);if(i>=0)monsters.splice(i,1);try{mm.root.dispose();}catch(e){}try{mm.plate.remove();}catch(e){}}NWC.V.clear();
  NWC.tint(false);if(m&&Number.isFinite(m.x)){P.dead=false;P.root.rotation.z=0;P.pos.set(m.x,0,m.z);P._lp={x:m.x,z:m.z};P.moveTo=null;P.atkTarget=null;selectMonster(null);camera.target.copyFromFloats(m.x,.6,m.z);}
 };
@@ -10804,7 +10823,30 @@ NWC.msg=m=>{if(!m||!S)return;NWC.mkUi();const now=performance.now();
    (m.rank||[]).map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td><span style="color:${N[r.nt].col}">${N[r.nt].i}</span> ${esc(r.n)} <small style="color:#aaa">${(CLASSES[r.c]||{}).i||''} Nv ${r.l}</small></td><td><b>${r.p}</b></td><td>${r.k}/${r.d}</td><td>${r.gk}</td><td>${r.cp}</td><td>${fmt(r.gd)}</td><td>${fmt(r.pd)}</td><td>${r.pr?'<b style="color:#ffd24a">'+(r.pr/1e6).toLocaleString('pt-BR')+' mi</b>':''}</td></tr>`).join('')+'</table>';
   $('nwEnd').style.display='flex';AUD.sfx(w&&w===S.nat?'levelUp':'questDone');return;}};
 NWC.banTick=()=>{if($('nwBan').style.display==='none'||NWC.on)return;const left=NWC.openLeft-(performance.now()-NWC.openT);if(left<=0){$('nwBan').style.display='none';return;}$('nwBanT').textContent=`⚔️ Guerra das Nações aberta! ${NWL.team} × ${NWL.team} • Nível ${NWL.minLv}+ • inscrições por mais ${nwMs(left)}`;later(1000,NWC.banTick);};
-NWC.frame=now=>{if(!NWC.on)return;if(now-NWC.tintAt>700){NWC.tintAt=now;NWC.tint(true);NWC.hud();}if(NWC.dead){const l=NWC.rsAt-now;$('nwDeadT').textContent=$('nwDeadT').textContent.split(' — ')[0]+' — renasce em '+Math.max(0,Math.ceil(l/1000))+' s';}};
+NWC.baseOf=m=>{let bi=0,bd=1e9;NWL.BASES.forEach((Bb,i)=>{const d=Math.hypot(m.pos.x-NWL.x-Bb.x,m.pos.z-NWL.z-Bb.z);if(d<bd){bd=d;bi=i;}});return bi;};
+NWC.act=i=>{const S=NWC.S;if(!S||!S.b[i]||!NET.room)return false;const b=S.b[i],nat=S_nat(),mine=b[8]&&b[8][nat]>0;
+ if(b[1]==='b'&&!mine){NET.room.send('nw',{op:'cap',b:i});return true;}
+ if(b[0]===nat&&b[1]==='c'&&!mine){NET.room.send('nw',{op:'guard',b:i});return true;}
+ if(b[0]===nat&&b[1]!=='b'&&!b[2]&&!NWL.BASES[i].home){toast(`⛩️ Use o botão "Criar ponto de renascimento" (${(NWL.rpP/1e6).toLocaleString('pt-BR')} milhão de ouro).`);return true;}
+ return false;};
+/* clicar no cristal quebrado (ou no próprio cristal): anda até ele e faz a ação ao chegar */
+NWC.click=md=>{if(md.t==='nwshop'){if(NWC.S&&(NWC.S.ph==='wait'||performance.now()<NWC.shopUntil))NWC.shop(true);else toast('🛒 O mercador só atende durante a contagem antes de abrir as portas.');return;}
+ const Bb=NWL.BASES[md.i];if(!Bb)return;const bx=NWL.x+Bb.x,bz=NWL.z+Bb.z,d=Math.hypot(P.pos.x-bx,P.pos.z-bz);P.atkTarget=null;P.interact=null;
+ if(d<=NWL.actR-.5){NWC.goAct=null;P.moveTo=null;if(!NWC.act(md.i))toast('Nada a fazer neste cristal agora.');return;}
+ const k=Math.max(0,(d-2.5)/d);P.moveTo=new V3(P.pos.x+(bx-P.pos.x)*k,0,P.pos.z+(bz-P.pos.z)*k);NWC.goAct=md.i;ring(bx,bz,2.2,'#ffe14a',500);};
+/* mapa grande no centro da tela (clique no minimapa) — clicar num ponto do mapa anda até lá */
+NWC.bigMap=on=>{let e=$('nwMap');if(!e){e=document.createElement('div');e.id='nwMap';e.style.cssText='position:fixed;inset:0;z-index:71;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#000a;color:#fff;font:600 14px sans-serif';
+  e.innerHTML='<div>🗺️ Mapa da Guerra das Nações — clique num ponto para andar até lá</div><canvas id="nwMapC" width="640" height="640" style="width:min(640px,92vw,78vh);height:min(640px,92vw,78vh);border-radius:14px;border:2px solid #ffffff50;cursor:crosshair;background:#000"></canvas><button id="nwMapX" style="background:#ffcf6a;border:0;border-radius:9px;padding:7px 18px;font-weight:700;cursor:pointer">Fechar</button>';
+  document.body.appendChild(e);e.addEventListener('click',ev=>{if(ev.target===e)NWC.bigMap(false);});$('nwMapX').onclick=()=>NWC.bigMap(false);
+  $('nwMapC').onclick=ev=>{const cv=$('nwMapC'),r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(ev.clientX-r.left)*k,y=(ev.clientY-r.top)*k,W=cv.width,sc=W/(NWL.H*2+8);
+   const wx=NWL.x+(x-W/2)/sc,wz=NWL.z-(y-W/2)/sc;P.moveTo=new V3(wx,0,wz);P.atkTarget=null;NWC.bigMap(false);};}
+ NWC.mapOn=!!on;e.style.display=on?'flex':'none';if(on)NWC.mapDraw();};
+NWC.mapDraw=()=>{const cv=$('nwMapC');if(!cv||!NWC.mapOn)return;const c=cv.getContext('2d'),W=cv.width;NWC.drawMap(c,W,true);c.font='bold 13px sans-serif';c.textAlign='center';c.textBaseline='middle';
+ NWL.BASES.forEach((Bb,i)=>{let[a,b]=NWC.mp(NWL.x+Bb.x,NWL.z+Bb.z,W);const t=Bb.n;const w=c.measureText(t).width+8;a=Math.max(w/2+2,Math.min(W-w/2-2,a));c.fillStyle='#000a';c.fillRect(a-w/2,b+12,w,16);c.fillStyle='#fff';c.fillText(t,a,b+20);});};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NWC.mapOn)NWC.bigMap(false);});
+NWC.frame=now=>{if(!NWC.on)return;if(NWC.mapOn&&now-(NWC.mapAt||0)>400){NWC.mapAt=now;NWC.mapDraw();}
+ if(NWC.goAct!=null){const Bb=NWL.BASES[NWC.goAct],d=Math.hypot(P.pos.x-NWL.x-Bb.x,P.pos.z-NWL.z-Bb.z);if(d<=NWL.actR-.5){const i=NWC.goAct;NWC.goAct=null;P.moveTo=null;NWC.act(i);}else if(!P.moveTo||P.dead)NWC.goAct=null;}
+ {const mm=$('mm'),bt=$('nwBtns');if(mm&&bt&&now-(NWC.btAt||0)>1000){NWC.btAt=now;const r=mm.getBoundingClientRect();if(r.width){bt.style.top=Math.round(r.top)+'px';bt.style.right=Math.round(innerWidth-r.left+8)+'px';}}}if(now-NWC.tintAt>700){NWC.tintAt=now;NWC.tint(true);NWC.hud();}if(NWC.dead){const l=NWC.rsAt-now;$('nwDeadT').textContent=$('nwDeadT').textContent.split(' — ')[0]+' — renasce em '+Math.max(0,Math.ceil(l/1000))+' s';}};
 
 function buildArena(){
  if(ARN)return ARN;
