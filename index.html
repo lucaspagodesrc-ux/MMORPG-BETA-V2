@@ -10439,6 +10439,7 @@ function pkArenaKill(m){
  AUD.sfx('questDone');
 }
 function pkFeedAdd(m){
+ if(NWC.on){logMsg(`<span style="color:#ffcf6a">⚔️ <b>${esc(m.k)}</b> derrotou <b>${esc(m.v)}</b></span>`);return;}   /* Guerra das Nações: no painel de mensagens */
  const f=$('pkFeed');if(!f||(PKS.mode!=='arena'&&PKS.mode!=='war'))return;
  const d=document.createElement('div');d.innerHTML=`⚔️ <b>${esc(m.k)}</b> derrotou <b>${esc(m.v)}</b>${m.pts>0?` <span style="color:#ffd27a">+${m.pts}</span>`:''}`;f.appendChild(d);
  while(f.children.length>5)f.removeChild(f.firstChild);setTimeout(()=>{try{d.remove();}catch(e){}},7000);
