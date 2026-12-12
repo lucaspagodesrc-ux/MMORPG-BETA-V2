@@ -741,7 +741,7 @@ class Bot {
   }
 
   /* ---------- v4.11.0: Guerra das Nações — foco no objetivo (torres, guardiões, pontos de renascimento); só luta se apanhar ou se a base for atacada; foge com pouca vida ---------- */
-  nwS: any = null; nwHit: { sid: string; at: number } | null = null; nwPicked = 0; nwBuy = 0; nwFlee = 0; nwAct = 0;
+  nwDef = 0; nwQuiet = 0; nwS: any = null; nwHit: { sid: string; at: number } | null = null; nwPicked = 0; nwBuy = 0; nwFlee = 0; nwAct = 0;
   nwL = ""; nwRelAt = 0;
   nwLane() { return this.nwL || ["top", "mid", "bot", "mid"][this.slot % 4]; }
   onNw(m: any) {
@@ -751,6 +751,7 @@ class Bot {
     if (m.st === "s") { Object.assign(this.nwS, m); this.nwS.dt = Date.now() - (m.now || Date.now()); }
     else if (m.st === "go") this.nwS.ph = "play";
     else if (m.st === "lane") { this.nwL = m.lane || this.nwL; }
+    else if (m.st === "alert") { this.nwDef = Date.now() + 45_000; this.nwQuiet = 0; }   // v4.11.5: a base inicial está sendo atacada: volta para defender
     else if (m.st === "end") this.nwS.ph = "end";
     else if (m.st === "dead") { this.dead = true; this.deadAt = Date.now(); this.nwPicked = 0; this.tgt = null; }
     else if (m.st === "resp") { this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); this.nwFlee = 0; }
@@ -798,6 +799,13 @@ class Bot {
     }
     /* apanhou de alguém: revida */
     const h = this.nwHit; if (h && now - h.at < 6000) { const p = P.get(h.sid); if (p && !p.dead && p.nt && p.nt !== nat && R.nwIn(p.x) && hyp(p, this.pos) < 26) { this.fight(now, { x: p.x, z: p.z, id: 0, pid: h.sid }); return; } }
+    /* aviso "Sua base está sendo atacada": volta para a base inicial e luta com quem estiver lá */
+    if (now < this.nwDef) {
+      const h = NW.HOME[nat], hx = NW.x + h.x, hz = NW.z + h.z, e = enemy(hx, hz, 34);
+      if (e) { this.nwQuiet = 0; if (hyp(e, this.pos) > 14) this.nwGo(e.x, e.z, 3); else this.fight(now, e); return; }
+      if (Math.hypot(hx - this.pos.x, hz - this.pos.z) > 20) { this.nwGo(hx, hz, 4); return; }
+      if (!this.nwQuiet) this.nwQuiet = now; if (now - this.nwQuiet > 8000) this.nwDef = 0; else return;   // ninguém atacando há 8 s: volta ao objetivo
+    }
     /* a base da nação (inicial ou conquistada) está sendo atacada: defende */
     for (let i = 0; i < S.b.length; i++) { if (S.b[i][0] !== nat) continue; const q = this.nwBaseXZ(i); if (hyp(q, this.pos) > 55) continue; const e = enemy(q.x, q.z, 16); if (e) { this.fight(now, e); return; } }
     const t = this.nwTarget(); if (!t) { const q = this.nwBaseXZ(3); this.nwGo(q.x + rnd(-6, 6), q.z + rnd(-6, 6), 3); return; }
