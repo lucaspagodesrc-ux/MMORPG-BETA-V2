@@ -193,12 +193,21 @@ export class NWar {
     return (g: any) => { const sim = this.gates[g.id]; if (g.nat === nat) return wait || this.ph === "end"; return this.ph === "idle" ? true : this.alive(sim); };
   }
 
+  /** a base inicial de `nat` está sendo atacada: avisa a nação (no máximo 1 vez a cada 15 s) */
+  private alertAt: Record<number, number> = {};
+  private baseAlert(nat: number) {
+    const t = now(); if (!nat || t - (this.alertAt[nat] || 0) < 15000) return; this.alertAt[nat] = t;
+    for (const p of this.parts.values()) if (!p.left && p.nat === nat) this.S(p.sid)?.client.send("nw", { st: "alert", text: "⚠️ Sua base está sendo atacada!" });
+  }
+
   /* ---------- combate ---------- */
   /** pode bater neste monstro da guerra? (mesma nação não; cristal só sem guardião; porta só depois de 7 min) */
   canHit(s: any, sim: any): boolean {
     const nat = s.c.nat, T = sim.T, sid = s.client.sessionId;
     if (!this.inMatch(sid) || this.ph !== "play") return false;
     if (T.fac && T.fac === nat) return false;
+    if (sim.nwk === "d") this.baseAlert(T.fac);   /* v4.11.4: avisa a nação dona da base inicial */
+    else if (NW.BASES[sim.nwb] && NW.BASES[sim.nwb].home && T.fac) this.baseAlert(T.fac);
     if (sim.nwk === "c") { const b = this.bases[sim.nwb]; if (b && b.gds.some((g) => this.alive(g))) { const t = now(); if (t - (s.nwImm || 0) > 2000) { s.nwImm = t; this.room.res(s, [{ toast: "🛡️ O cristal está protegido: derrote o guardião primeiro." }], false); } return false; } }
     if (sim.nwk === "d" && now() < this.openAt + NW.gateMin) { this.room.broadcast("dmg", { id: sim.m.id, d: 0, c: 0, by: sid, ev: 1 }); return false; }
     return true;

@@ -10813,6 +10813,7 @@ NWC.msg=m=>{if(!m||!S)return;NWC.mkUi();const now=performance.now();
  if(!NWC.on)return;
  if(m.st==='s'){NWC.S=m;NWC.info={dt:Date.now()-(m.now||Date.now())};if(m.me)NWC.me=m.me;NWC.apply();return;}
  if(m.st==='buff'){const ms=Math.max(1000,m.until-Date.now());addBuff('nwb_'+m.k,0,ms/1000,{i:m.k==='a'?'⚔️':'🛡️',n:m.k==='a'?'Bênção de Guerra: Ataque':'Bênção de Guerra: Defesa',color:'#ffcf6a',d:m.k==='a'?'+200 de ataque':'+200 de defesa'});return;}
+ if(m.st==='alert'){wbBanner(m.text,'#ff4a3a',3000);logMsg(`<span style="color:#ff6a5a"><b>${esc(m.text)}</b></span>`);AUD.sfx('playerHurt');return;}
  if(m.st==='go'){wbBanner('⚔️ AS PORTAS SE ABRIRAM — À GUERRA!','#ffcf6a',2800);AUD.sfx('questAccept');return;}
  if(m.st==='feed'){logMsg(`<span style="color:#ffcf6a">${esc(m.text)}</span>`);return;}
  if(m.st==='kill'){if(m.me)NWC.me=m.me;wbBanner(`⚔️ Você derrotou ${m.v}! +${NWL.pts.pkill} pontos`,natCol(S.nat)||'#ffd24a',2200);AUD.sfx('questDone');return;}
