@@ -7,14 +7,15 @@
 // Guardiões, cristais e portas são monstros do MonsterSim (inst 0, ids R.NW.id0+n): o código das habilidades já sabe bater neles.
 import { pool } from "./db";
 import { BOTS } from "./bots";
+import { sendMail, mailNotify } from "./mail";
 const R: any = require("./rules.js");
 const NW = R.NW;
 const now = () => Date.now();
 const ID0 = NW.id0;
-const MINLV = Number(process.env.NW_MINLV) || NW.minLv, HPX = Number(process.env.NW_HPX) || 1;   // NW_MINLV / NW_HPX: só para testes locais
+const MINLV = Number(process.env.NW_MINLV) || NW.minLv, HPX = Number(process.env.NW_HPX) || 1, LEN = Number(process.env.NW_LEN) || NW.len;   // NW_MINLV / NW_HPX / NW_LEN: só para testes locais
 
 type Base = { id: number; own: number; crys: any; gds: any[]; rp: boolean; ch: { sid: string; nat: number; t0: number; k: string; ms: number } | null };
-type Part = { sid: string; cid: string; name: string; cls: string; lv: number; nat: number; bot: boolean; home: { x: number; z: number };
+type Part = { sid: string; cid: string; acc: number; name: string; cls: string; lv: number; nat: number; bot: boolean; home: { x: number; z: number };
   gd: number; pd: number; pts: number; k: number; d: number; gk: number; caps: number; rs: number; pick: number; left: boolean; at: number; lane?: string };
 
 export class NWar {
@@ -72,7 +73,7 @@ export class NWar {
     const lv: number[] = []; for (const s of this.room.sess.values()) if (s.c && s.c.nat && !s.c.gm && s.c.level >= MINLV) lv.push(Math.min(R.MAX_LEVEL || 200, s.c.level));
     lv.sort((a, b) => b - a); const top = lv.slice(0, NW.team * 2);
     this.L = Math.max(MINLV, Math.round(top.length ? top.reduce((a, b) => a + b, 0) / top.length : 60));
-    this.ph = "wait"; this.t0 = t; this.openAt = t + NW.wait; this.endAt = this.openAt + NW.len; this.filled = false; this.win = 0; this.why = ""; this.force = forced;
+    this.ph = "wait"; this.t0 = t; this.openAt = t + NW.wait; this.endAt = this.openAt + LEN; this.filled = false; this.win = 0; this.why = ""; this.force = forced;
     for (const B of NW.BASES) { const b: Base = { id: B.id, own: B.home || 0, crys: null, gds: [], rp: false, ch: null }; this.bases.push(b); this.spawnCrys(b); this.spawnGuards(b); }
     for (const g of NW.GATES) this.gates.push(this.mk(R.nwType("gate", g.nat), NW.x + g.x, NW.z + g.z, R.nwStats("gate", 1, this.L), { nwg: g.id, nwk: "d" }));
     this.all(`⚔️ A GUERRA DAS NAÇÕES começou! Até ${NW.team} jogadores de cada nação (nível ${NW.minLv}+). As inscrições ficam abertas por ${Math.round(NW.join / 60000)} minutos — clique no aviso no alto da tela para entrar.`);
@@ -89,10 +90,17 @@ export class NWar {
     if (this.ph !== "play" && this.ph !== "wait") return;
     this.ph = "end"; this.win = win; this.why = why; this.endedAt = now();
     for (const b of this.bases) b.ch = null;
-    const rank = [...this.parts.values()].map((p) => ({ n: p.name, c: p.cls, l: p.lv, nt: p.nat, p: Math.floor(p.pts), k: p.k, d: p.d, gk: p.gk, cp: p.caps, gd: Math.round(p.gd), pd: Math.round(p.pd), b: p.bot ? 1 : 0, me: p.sid }))
+    const rank = [...this.parts.values()].map((p) => ({ n: p.name, c: p.cls, l: p.lv, nt: p.nat, p: Math.floor(p.pts), k: p.k, d: p.d, gk: p.gk, cp: p.caps, gd: Math.round(p.gd), pd: Math.round(p.pd), b: p.bot ? 1 : 0, me: p.sid, acc: p.acc, pr: 0 }))
       .sort((a, b) => b.p - a.p || b.k - a.k);
+    /* prêmio em ouro para os 5 primeiros (pelo Correio; precisa ter feito pontos). Partida encerrada pelo GM não premia. */
+    const paid = why !== "encerrada pelo GM";
+    rank.forEach((r: any, i: number) => { const g = NW.prize[i]; if (!g || r.p <= 0 || !paid) return; r.pr = g;
+      sendMail(r.acc, { kind: "nw", title: `⚔️ Guerra das Nações — ${i + 1}º lugar`, body: `Você ficou em ${i + 1}º lugar na Guerra das Nações com ${r.p} pontos. Prêmio: ${(g / 1e6).toLocaleString("pt-BR")} milhões de ouro.`, gold: g })
+        .then(() => mailNotify(this.room, r.acc)).catch((e: any) => console.error("[nw] prêmio", e)); });
+    for (const r of rank as any[]) delete r.acc;
     for (const p of this.parts.values()) if (!p.left) this.S(p.sid)?.client.send("nw", { st: "end", win, why, rank: rank.map((r) => ({ ...r, me: r.me === p.sid ? 1 : 0 })), sc: { 1: this.score(1), 2: this.score(2) } });
     this.all(win ? `⚔️ Guerra das Nações: vitória de ${this.natName(win)}! (${why})` : `⚔️ Guerra das Nações terminou empatada (${why}).`);
+    { const top = rank.filter((r: any) => r.pr).map((r: any, i: number) => `${i + 1}º ${R.NATIONS[r.nt].i} ${r.n} (${(r.pr / 1e6).toLocaleString("pt-BR")} mi)`); if (top.length) this.all("🏆 Prêmios da guerra (pelo Correio): " + top.join(" • ")); }
     if (win && R.nwWeekend(now())) pool.query("insert into nw_wins(wk,nat,wins) values($1,$2,1) on conflict (wk,nat) do update set wins=nw_wins.wins+1", [R.weekKey(now()), win]).catch((e: any) => console.error("[nw] vitória", e));
     console.log(`[nw] fim: ${win ? this.natName(win) : "empate"} (${why})`);
   }
@@ -123,7 +131,7 @@ export class NWar {
       this.out(b, true);
     }
     const old = this.parts.get(sid);
-    const pt: Part = old || { sid, cid: s.charId, name: s.c.name, cls: s.c.cls, lv: s.c.level, nat, bot, home: { x: p.x, z: p.z }, gd: 0, pd: 0, pts: 0, k: 0, d: 0, gk: 0, caps: 0, rs: 0, pick: 0, left: false, at: now() };
+    const pt: Part = old || { sid, cid: s.charId, acc: s.acc.id, name: s.c.name, cls: s.c.cls, lv: s.c.level, nat, bot, home: { x: p.x, z: p.z }, gd: 0, pd: 0, pts: 0, k: 0, d: 0, gk: 0, caps: 0, rs: 0, pick: 0, left: false, at: now() };
     if (old) { old.left = false; old.home = { x: p.x, z: p.z }; old.at = now(); }
     if (s.c.nwb) { delete s.c.nwb; s.d = null; this.room.sync(s); }
     this.parts.set(sid, pt);
@@ -300,10 +308,11 @@ export class NWar {
       this.room.touch(s); this.room.sync(s); this.room.res(s, [{ toast: `🧪 +10 ${R.POTS[k + "2"].n}` }, { sfx: "coin" }]); return;
     }
     if (k === "atk" || k === "def") {
-      const f = k === "atk" ? "a" : "d"; c.nwb = c.nwb || {}; if (c.nwb[f]) return this.sys(s, "⚔️ Você já tem essa bênção nesta partida.");
+      const f = k === "atk" ? "a" : "d"; c.nwb = c.nwb || {}; if ((c.nwb[f] || 0) > now()) return this.sys(s, "⚔️ Você já tem essa bênção ativa.");
       const cost = free ? 0 : NW.buyP; if (c.gold < cost) return this.sys(s, `⚔️ A bênção custa ${NW.buyP / 1e6} milhões de ouro.`);
-      c.gold -= cost; c.nwb[f] = 1; s.d = null; this.room.touch(s); this.room.sync(s);
-      this.room.res(s, [{ toast: k === "atk" ? "⚔️ Bênção de Guerra: +200 de ataque até o fim da partida" : "🛡️ Bênção de Guerra: +200 de defesa até o fim da partida" }, { sfx: "levelUp" }]);
+      c.gold -= cost; c.nwb[f] = Math.max(now(), this.openAt) + NW.buffMs; s.d = null; this.room.touch(s); this.room.sync(s);   // os 5 min contam a partir da abertura das portas
+      this.room.res(s, [{ toast: (k === "atk" ? "⚔️ Bênção de Guerra: +200 de ataque" : "🛡️ Bênção de Guerra: +200 de defesa") + " por 5 minutos (contando da abertura das portas)" }, { sfx: "levelUp" }]);
+      s.client.send("nw", { st: "buff", k: f, until: c.nwb[f] });
     }
   }
 
@@ -336,6 +345,7 @@ export class NWar {
       if (!s || !p) { pt.left = true; this.dirty = true; continue; }
       if (!R.nwIn(p.x)) { pt.left = true; this.dirty = true; continue; }   // teleporte de GM etc.
       if (pt.rs && t >= pt.rs) this.respawn(pt);
+      const nb = s.c.nwb; if (nb && ((nb.a && nb.a <= t) || (nb.d && nb.d <= t))) { const msg = (nb.a && nb.a <= t ? "⚔️ " : "🛡️ ") + "Sua Bênção de Guerra acabou."; if (nb.a && nb.a <= t) delete nb.a; if (nb.d && nb.d <= t) delete nb.d; if (!nb.a && !nb.d) delete s.c.nwb; s.d = null; this.room.touch(s); this.room.sync(s); this.sys(s, msg); }
     }
     if (!this.filled && t >= this.t0 + NW.fill) this.fill();
     if (this.ph === "wait" && t >= this.openAt) { this.ph = "play"; this.toParts("nw", { st: "go" }); this.dirty = true; }
@@ -354,7 +364,7 @@ export class NWar {
   gm(s: any, arg: string) {
     if (arg === "iniciar" || arg === "start") { if (this.ph !== "idle") return this.sys(s, "⚔️ Já há uma guerra em andamento."); this.open(now(), true); return; }
     if (arg === "encerrar" || arg === "stop") { if (this.ph === "idle") return; if (this.ph === "end") { this.close(); return; } this.finish(0, "encerrada pelo GM"); return; }
-    if (arg === "abrir" || arg === "go") { if (this.ph === "wait") { this.openAt = now(); this.endAt = this.openAt + NW.len; this.fill(); } return; }
+    if (arg === "abrir" || arg === "go") { if (this.ph === "wait") { this.openAt = now(); this.endAt = this.openAt + LEN; this.fill(); } return; }
     this.sys(s, `⚔️ /guerra iniciar | abrir | encerrar — fase: ${this.ph}, próxima: ${new Date(this.nextAt).toISOString().slice(11, 16)} UTC`);
   }
 }

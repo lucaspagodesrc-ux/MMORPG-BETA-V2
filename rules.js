@@ -2522,7 +2522,7 @@ function tixGive(c, id, n = 1) { if (!addItem(c.inv, { k: 'tix', id, n })) { c.t
 function take(c, id, n) { for (let i = 0; i < c.inv.length && n > 0; i++) { const s = c.inv[i]; if (s && s.id === id && (s.k === 'mat' || s.k === 'pot')) { const a = Math.min(s.n, n); s.n -= a; n -= a; if (s.n <= 0) c.inv[i] = null; } } }
 
 /* ---------- atributos derivados ---------- */
-const NWB_V = 200;   /* v4.11.0: bênçãos da Guerra das Nações (+200 de ataque / +200 de defesa enquanto durar a partida) */
+const NWB_V = 200;   /* v4.11.0: bênçãos da Guerra das Nações (+200 de ataque / +200 de defesa por 5 min; c.nwb.a/.d = até quando) */
 function stats(c) {
   purgeExp(c);
   const C = CLASSES[c.cls];
@@ -2538,10 +2538,10 @@ function stats(c) {
   atk += sch === 'M' ? G.atkM : G.atkE; def += G.def; hp += G.hp;
   // v2.3.7: Técnica de Amp. vira ATAQUE — cada 8 de Amp. (gemas, itens de chefe e conjuntos) = +100 de Ataque (Espada ou Mágico); vale em tudo, inclusive no ataque básico
   const ampPts = (sch === 'M' ? G.ampM : G.ampE) + sb('ampX'), ampAtk = ampPts * AMP_ATK / 8; atk += ampAtk;
-  return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d ? NWB_V : 0), hpBonus: hp,
+  return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d > Date.now() ? NWB_V : 0), hpBonus: hp,
     maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.3 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
     maxMp: Math.round((30 + st.int * 5 + c.level * 3 + (C.main === 'int' ? 20 : 0) + (kn ? 25 : as ? 20 : tk ? 15 : pr ? 10 : 0) + G.mp) * (1 + sb('mpP') / 100)) + (gm ? 1000 : 0),
-    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a ? NWB_V : 0),
+    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a > Date.now() ? NWB_V : 0),
     luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Dano Crítico vem das gemas
     // Retornos decrescentes: crítico/esquiva/velocidade nunca disparam, por mais pontos que se invista.
     crit: 3 + (as ? 3 : 0) + (pr ? 5 : 0) + 10 * st.agi / (st.agi + 400) + G.crit + sb('crit'),   // v1.71: AGI dá bem pouco crítico (máx. ~10%); o forte são as gemas
@@ -3761,7 +3761,7 @@ Object.assign(R, { DAYN, nightF, NIGHT_AGGRO });
    Base inicial de cada nação num canto, com muros e 3 portas de energia; 7 bases neutras com guardião + cristal.
    Coordenadas das listas abaixo são relativas ao centro do mapa. A nação 2 é o espelho (−x, −z) da nação 1. */
 const NW = { x: 3000, z: 0, H: 126, minLv: 100, id0: 3000000, buyP: 5e6, rpP: 1e6, team: 15, every: 4 * 3600e3, off: 3600e3, join: 10 * 60e3, wait: 60e3, fill: 20e3, gateMin: 7 * 60e3, len: 60 * 60e3,
-  resp: 20e3, cap: 15e3, capR: 7, actR: 8, wall: 1.1, xpBonus: 0.2,
+  resp: 20e3, cap: 15e3, capR: 7, actR: 8, wall: 1.1, xpBonus: 0.2, prize: [50e6, 35e6, 20e6, 15e6, 10e6], buffMs: 5 * 60e3,
   pts: { gdmg: 20000, pdmg: 3000, pkill: 2, gkill: 5, cap: 2 } };
 NW.HOME = { 1: { x: -104, z: -104 }, 2: { x: 104, z: 104 } };
 /* bases: k = guardião (chefe do bioma), r = raio da plataforma, lane = rota, m = força (vida/ataque) */
