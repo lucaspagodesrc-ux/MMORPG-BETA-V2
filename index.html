@@ -10796,7 +10796,7 @@ NWC.hud=()=>{const S=NWC.S,I=NWC.info;if(!NWC.on||!S||!I)return;const t=NWC.sNow
  if(AB._i!==act.i){AB._i=act.i;AB._h='';}A.style.display='flex';};
 NWC.enter=m=>{NWC.mkUi();NWC.build();NWC.root.setEnabled(true);if(typeof ARN!=='undefined'&&ARN)ARN.root.setEnabled(false);NWC.on=true;NWC.dead=false;NWC.info={dt:Date.now()-(m.now||Date.now())};NWC.S=Object.assign({b:[],g:[]},m);NWC.me=m.me;NWC.shopUntil=performance.now()+(m.shop||0);
  cancelRecall();closeDialog();$('pmenu').style.display='none';P.dead=false;P.root.rotation.z=0;P.pos.set(m.x,0,m.z);P._lp={x:m.x,z:m.z};P.moveTo=null;P.atkTarget=null;P.interact=null;selectMonster(null);camera.target.copyFromFloats(m.x,.6,m.z);
-  for(const id of['nwHud','nwBtns'])$(id).style.display='flex';$('nwFeed').style.display='flex';$('nwBan').style.display='none';
+  for(const id of['nwHud','nwBtns'])$(id).style.display='flex';$('nwBan').style.display='none';
  ring(m.x,m.z,3.2,natCol(S.nat)||'#9fe7ff',900);AUD.sfx('teleport');wbBanner('⚔️ GUERRA DAS NAÇÕES','#ffcf6a',2600);
  logMsg(`<span style="color:#ffcf6a">⚔️ Você entrou na <b>Guerra das Nações</b>. Espere as portas da base abrirem. Destrua os guardiões, quebre os cristais e conquiste as bases (fique ${NWL.cap/1000} s ao lado do cristal quebrado). Vence quem conquistar o cristal da base inicial inimiga.</span>`);
  NWC.tint(true);NWC.apply();};
@@ -10811,9 +10811,9 @@ NWC.msg=m=>{if(!m||!S)return;NWC.mkUi();const now=performance.now();
  if(m.st==='out'){NWC.leave(m);return;}
  if(!NWC.on)return;
  if(m.st==='s'){NWC.S=m;NWC.info={dt:Date.now()-(m.now||Date.now())};if(m.me)NWC.me=m.me;NWC.apply();return;}
- if(m.st==='buff'){const ms=Math.max(1000,m.until-Date.now());addBuff('nwb_'+m.k,0,ms/1000,{i:m.k==='a'?'⚔️':'🛡️',n:'Bênção de Guerra',color:'#ffcf6a',d:m.k==='a'?'+200 de ataque':'+200 de defesa'});return;}
+ if(m.st==='buff'){const ms=Math.max(1000,m.until-Date.now());addBuff('nwb_'+m.k,0,ms/1000,{i:m.k==='a'?'⚔️':'🛡️',n:m.k==='a'?'Bênção de Guerra: Ataque':'Bênção de Guerra: Defesa',color:'#ffcf6a',d:m.k==='a'?'+200 de ataque':'+200 de defesa'});return;}
  if(m.st==='go'){wbBanner('⚔️ AS PORTAS SE ABRIRAM — À GUERRA!','#ffcf6a',2800);AUD.sfx('questAccept');return;}
- if(m.st==='feed'){NWC.feedAdd(m.text);logMsg(`<span style="color:#ffcf6a">${esc(m.text)}</span>`);return;}
+ if(m.st==='feed'){logMsg(`<span style="color:#ffcf6a">${esc(m.text)}</span>`);return;}
  if(m.st==='kill'){if(m.me)NWC.me=m.me;wbBanner(`⚔️ Você derrotou ${m.v}! +${NWL.pts.pkill} pontos`,natCol(S.nat)||'#ffd24a',2200);AUD.sfx('questDone');return;}
  if(m.st==='dead'){P.dead=true;P.hp=0;P.root.rotation.z=Math.PI/2;P.atkTarget=null;P.moveTo=null;P.interact=null;selectMonster(null);closeDialog();cancelRecall();if(m.me)NWC.me=m.me;
   $('death').style.display='none';if($('pkDead'))$('pkDead').style.display='none';NWC.dead=true;NWC.rsAt=now+(m.ms||20000);NWC.opts=m.opts||[];NWC.pick=NWC.opts.length?NWC.opts[0].i:0;$('nwDeadT').textContent='💀 Derrotado por '+(m.by||'alguém');$('nwDead').style.display='flex';NWC.deadDraw();AUD.sfx('playerDie');return;}
