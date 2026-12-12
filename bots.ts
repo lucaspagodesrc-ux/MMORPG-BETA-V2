@@ -931,7 +931,7 @@ export class BotManager {
       if (!sq.bots.length && !sq.pend) sq.stop("sem bots");
     }, Math.max(0, p.at - now) + k * 1000 * (p.at <= now ? 1 : 0))));   // atrasados/juntos: 1 por segundo (70 de uma vez travariam o servidor)
   }
-  async launch(gmChar: string, gmName: string, together = false): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
+  async launch(gmChar: string, gmName: string, together = false, size = PER): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
     if (process.env.BOTS_OFF) return "🤖 Bots desativados no servidor (BOTS_OFF).";
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
     if (this.squads.has(gmChar)) return "🤖 Seus bots já estão no jogo.";
@@ -940,7 +940,7 @@ export class BotManager {
     sq.idx = [...this.squads.keys()].indexOf(gmChar);
     // ordem embaralhada e um bot a cada 5 minutos (não fazem tudo ao mesmo tempo)
     const now = Date.now(), cls = ACTIVE();
-    sq.plan = Array.from({ length: PER }, (_, i) => ({ c: cls[i % cls.length], i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: together ? now : now + k * GAP_MS }));
+    sq.plan = Array.from({ length: Math.max(1, Math.min(PER, size)) }, (_, i) => ({ c: cls[i % cls.length], i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: together ? now : now + k * GAP_MS }));
     if (!(await this.join(sq, sq.plan[0]))) { sq.stop("falha"); return "🤖 Não foi possível lançar os bots agora."; }
     this.schedule(sq, sq.plan.slice(1)); sq.save();
     console.log(`[bots] ${gmName} lançou os bots (1 agora, ${sq.plan.length - 1} a cada ${GAP_MS / 60000} min)`);
@@ -960,6 +960,32 @@ export class BotManager {
       if (!ok && !later.length) sq.stop("sem bots");
       console.log(`[bots] esquadrão de ${sq.gmName} voltou: ${ok} no jogo, ${later.length} a caminho`);
     }
+  }
+  /** v4.11.7: o GM escolhe quantos bots quer no servidor (0 a 70): tira os que sobram ou completa (enche os esquadrões que já existem e abre novos) */
+  async setTotal(n: number, gms: { id: string; name: string }[]): Promise<string> {
+    if (process.env.BOTS_OFF) return "🤖 Bots desativados no servidor (BOTS_OFF).";
+    if (!this.port) return "🤖 O servidor ainda está iniciando.";
+    const MAX = MAX_SQUADS * PER; n = Math.max(0, Math.min(MAX, Math.floor(n) || 0));
+    for (const q of this.squads.values()) { for (const t of q.timers) clearTimeout(t); q.timers = []; if (q.pend) { q.plan = q.plan.filter((p) => q.bots.some((b) => b.slot === p.i)); q.pend = 0; q.save(); } }   // os que ainda iam entrar: cancela (a conta é refeita agora)
+    let cur = this.count();
+    if (n < cur) {
+      for (const q of [...this.squads.values()].reverse()) {
+        while (cur > n && q.bots.length) { const b = q.bots.pop()!; ALL.delete(b); b.stop(); q.plan = q.plan.filter((p) => p.i !== b.slot); cur--; }
+        if (!q.bots.length) q.stop("GM"); else q.save();
+        if (cur <= n) break;
+      }
+      return `🤖 Agora são ${this.count()} bots no servidor.`;
+    }
+    let need = n - cur; if (!need) return `🤖 Já há ${cur} bots no servidor.`;
+    const cls = ACTIVE(), now = Date.now(), jobs: { sq: Squad; p: Plan }[] = [];
+    for (const q of this.squads.values()) {   // completa os esquadrões que já existem
+      for (let i = 0; i < PER && need > 0; i++) { if (q.plan.some((p) => p.i === i)) continue; const p = { c: cls[(i + q.idx) % cls.length], i, at: now }; q.plan.push(p); jobs.push({ sq: q, p }); need--; }
+    }
+    const keys: { id: string; name: string }[] = [...gms]; for (let k = 2; keys.length < MAX_SQUADS * 2; k++) for (const g of gms) keys.push({ id: g.id + "~" + k, name: g.name });   // poucos GMs na conta: esquadrões extras com chave própria
+    for (const g of keys) { if (need <= 0 || this.squads.size >= MAX_SQUADS) break; if (this.squads.has(g.id)) continue;
+      const k = Math.min(PER, need); const t = await this.launch(g.id, g.name, true, k); if (this.squads.has(g.id)) need -= k; else if (!/já estão/.test(t)) break; }
+    (async () => { for (const j of jobs) { if (j.sq.stopped) continue; j.sq.pend++; const ok = await this.join(j.sq, j.p); j.sq.pend = Math.max(0, j.sq.pend - 1); if (!ok) j.sq.plan = j.sq.plan.filter((p) => p !== j.p); j.sq.save(); await new Promise((r) => setTimeout(r, 900)); } })().catch(() => {});
+    return `🤖 Entrando: ${n - cur - need} bot(s) (total pedido: ${n}${need > 0 ? `; não coube tudo — limite de ${MAX}` : ""}). Leva alguns segundos.`;
   }
   stop(gmChar: string, why = "GM") { const q = this.squads.get(gmChar); if (q) q.stop(why); }
   /** v2.6.3: de qual GM é o bot (nome do GM) */

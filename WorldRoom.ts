@@ -1124,6 +1124,14 @@ export class WorldRoom extends Room<WorldState> {
           this.sysTo(s, `🤖 Esquadrões lançados: ${ok}${ja ? ` (${ja} já estavam no jogo)` : ""}. Os bots estão entrando todos juntos (leva uns 10 segundos).${err.length ? ` (${err.length} não ${err.length > 1 ? "puderam" : "pôde"}: ${err[0].replace(/^🤖 /, "")})` : ""}`);
           if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
         })().catch((e) => { console.error("[bots] lançar todos", e); }); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
+      if (op === "set") {   // v4.11.7: quantidade exata de bots no servidor (0 a 70)
+        const n = Number(m?.n);
+        (async () => {
+          const r = await pool.query("select id, name from characters where account_id=$1 and coalesce((data->>'gm')::int,0)=1 order by id", [s.acc.id]);
+          const gms = r.rows.map((x: any) => ({ id: String(x.id), name: x.name || "GM" })); if (!gms.some((g: any) => g.id === s.charId)) gms.unshift({ id: s.charId, name: s.c.name });
+          const t = await BOTS.setTotal(n, gms); this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
+        })().catch((e) => console.error("[bots] quantidade", e)); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return;
+      }
       if (op === "off") { BOTS.stop(s.charId, "GM"); this.sysTo(s, "🤖 Seus bots saíram do mundo."); }
       if (op === "all") { const n = BOTS.count(); BOTS.stopAll("GM " + s.c.name); this.sysTo(s, `🤖 Todos os bots saíram do mundo (${n}).`); client.send("botst", BOTS.status(s.charId)); }   // v3.0.3: retira os bots de todos os GMs
       if (op === "who") {   // v2.6.3: lista de quem está online (só GM), marcando os bots

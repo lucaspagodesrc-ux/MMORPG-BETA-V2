@@ -685,6 +685,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.11.4** — Guerra das Nações: quem ataca a porta de energia (ou guardião/cristal) da base inicial faz aparecer "⚠️ Sua base está sendo atacada!" para a nação dona (faixa vermelha + mensagem; no máximo a cada 15 s, `baseAlert`).
 - **v4.11.5** — Guerra das Nações: bots que recebem "Sua base está sendo atacada" voltam para a base inicial e lutam com os inimigos lá (até 34 m); sem inimigo por 8 s, voltam ao objetivo (`nwDef`).
 - **v4.11.6** — Guerra das Nações: cor da nação em todos os jogadores (aliados e inimigos; o código lia `o.pos`, que não existe — agora `o.root.position`; só refaz quando muda cor/peças). Otimização: peças do mapa entram na árvore de seleção (OCT) como paradas, materiais parados congelados, chamas animadas a cada 2 quadros e, dentro da guerra, malhas do mundo (NPCs/portais longe) saem dos candidatos do quadro — no teste: candidatos 883→439, avaliação 9,9→4,3 ms, quadro 23→16 ms.
+- **v4.11.7** — Painel do GM: campo para escolher a quantidade de bots no servidor (0 a 70) + botão "Deixar esta quantidade" (`bot` op `set` → `BOTS.setTotal`): tira os que sobram (os mais novos primeiro) ou completa os esquadrões existentes e abre novos (GM com poucos personagens GM usa chaves extras `id~k`); a barra mostra o total do servidor.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
