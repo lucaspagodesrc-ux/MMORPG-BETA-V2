@@ -1568,7 +1568,7 @@ const REGI={0:0,300:1,600:2,'-300':3,1800:4,'-600':5,'-900':6,1200:7,1500:8,2100
 const inTown=p=>!!townAt(p);const regionOf=p=>REGI[RULES.WORLD.regAt(p.x,p.z||0)]??0;   // 0 Aurora 1 Solara 2 calabouço 3 Nevasca 4 arena 5 Vulcânia 6 Máquinas 7 Praia 8 Terras Mortas 9 Arquipélago Celeste
 const BUFF_ALIAS={dmg:'pdmg',crit:'pcrit',evade:'pev',shield:'pshd',defloss:'ddown'};   /* v3.7.0: buffs de grupo somam com os da classe */
 const getBuff=n=>{const b=P.buffs[n],v=b&&b.until>performance.now()?b.val:0,a=BUFF_ALIAS[n];return a?v+getBuff(a):v;};
-const BUFF_SHEET={crit:1,dmg:1,evade:1,aspd:1,luck:1,flat:1,pdmg:1,pcrit:1,pev:1,hpf:1};   // buffs que aparecem na janela do personagem (C)
+const BUFF_SHEET={crit:1,dmg:1,evade:1,aspd:1,luck:1,flat:1,pdmg:1,pcrit:1,pev:1,hpf:1,shield:1,pshd:1,defdmg:1,defloss:1,ddown:1,ward:1};   /* v4.10.16: + buffs de defesa (Postura, Muralha, Bastião, Égide) */   // buffs que aparecem na janela do personagem (C)
 const addBuff=(n,val,dur,sk)=>{P.buffs[n]={val,until:performance.now()+dur*1000,dur,i:sk&&sk.i,nm:sk&&sk.n,col:sk&&sk.color,d:sk&&sk.d};
  if(BUFF_SHEET[n]){const rc=()=>{try{if(S&&$('win-char').style.display==='block')renderChar();}catch(e){}};setTimeout(rc,0);setTimeout(rc,dur*1000+60);}};
 
@@ -8399,7 +8399,8 @@ function renderChar(){
  const bC=getBuff('crit')*100,bD=getBuff('dmg')*100,bE=getBuff('evade')*100,bA=getBuff('aspd'),bL=getBuff('luck'),bF=getBuff('flat'),BT=x=>` <span style="color:#6fdc7f;font-size:11px">(${x} buff)</span>`;
  {const R1=(n,v,u,tip,on)=>`<div class="stat"${tip?` title="${tip}"`:''}${on===false?' style="opacity:.55"':''}><span>${n}</span><b>${v}${u||''}</b></div>`;
   const pc=x=>(x*1).toFixed(1),z=x=>!(x>0),o=[],df=[],sp=[],ex=[];
-  const atkV=Math.round((d.dmg+bF)*(1+bD/100)),atkB=(bD||bF)?BT('+'+(bD?pc(bD)+'%':'')+(bD&&bF?' ':'')+(bF?'+'+Math.round(bF):'')):'';
+  const bDD=getBuff('defdmg')*d.def,bDL=getBuff('defloss'),bSh=Math.min(.85,getBuff('shield')),wd=P.ward&&P.ward.until>performance.now()?P.ward.v:0;   /* v4.10.16: Bastião, Postura/Muralha e Égide aparecem na ficha */
+  const atkV=Math.round((d.dmg+bF)*(1+bD/100)+bDD),atkB=(bD||bF||bDD)?BT('+'+(bD?pc(bD)+'%':'')+(bD&&bF?' ':'')+(bF?'+'+Math.round(bF):'')+(bDD?(bD||bF?' ':'')+'+'+Math.round(bDD)+' Bastião':'')):'';
   o.push(R1('Ataque',E==='E'?atkV+atkB:'—','','Dano base das classes físicas (já com buffs ativos)',E==='E'));
   o.push(R1('Ataque Mágico',E==='M'?atkV+atkB:'—','','Dano base das classes mágicas (já com buffs ativos)',E==='M'));
   /* v2.3.7: a Técnica de Amp. agora soma Ataque (cada 8 = +100), já incluído no Ataque acima */
@@ -8411,7 +8412,9 @@ function renderChar(){
   o.push(R1('Perfuração',pc(d.pen*100),'%','Ignora essa parte da defesa do alvo',d.pen>0));
   o.push(R1('Acerto',pc(d.acc),'%','Reduz a Evasão do adversário (PvP)',d.acc>0));
   o.push(R1('Dano Adicional','+'+Math.round(d.add),'','Dano fixo somado a cada golpe, depois da defesa',d.add>0));
-  df.push(R1('HP',d.maxHp));df.push(R1('MP',d.maxMp));df.push(R1('Defesa',Math.round(d.def)));
+  df.push(R1('HP',d.maxHp));df.push(R1('MP',d.maxMp));df.push(R1('Defesa',Math.round(d.def*(1-bDL))+(bDL?` <span style="color:#ff9a7a;font-size:11px">(-${Math.round(bDL*100)}% buff)</span>`:''),'','Defesa (já com buffs: o Bastião troca defesa por ataque)'));
+  df.push(R1('Dano Recebido',bSh?'-'+pc(bSh*100)+'%'+BT('-'+pc(bSh*100)+'%'):'—','','Redução de todo dano recebido vinda de buffs (Postura Defensiva, Muralha Sagrada, Provocar…), limite 85%',bSh>0));
+  if(wd)df.push(R1('Escudo da Égide',Math.round(wd),'','Dano que a Égide do Guardião ainda absorve antes da vida'));
   df.push(R1('Evasão',pc(d.dodge+bE)+'%'+(bE?BT('+'+pc(bE)+'%'):''),'','Chance de esquivar do ataque (já com buffs)'));
   df.push(R1('Taxa de Defesa',pc(d.drate*100),'%','Chance de bloquear o ataque por completo',d.drate>0));
   df.push(R1('Redução de Danos',Math.round(d.rdmg),'','Valor fixo tirado de cada golpe recebido (mín. 1)',d.rdmg>0));
