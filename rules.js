@@ -865,9 +865,9 @@ const NPCS=[
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_s',name:'Sábia Nefertari dos Caminhos',icon:'🧙',x:310,z:-5,col:'#8a5aa8',tabs:['caminhos'],greet:'Os caminhos do poder se abrem para quem alcança o nível 100 e passa pela Provação.',hat:'#d4a62a',spec:true},
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_n',name:'Ancião Rurik dos Caminhos',icon:'🧙',x:-290,z:-6,col:'#5a78d0',tabs:['caminhos'],greet:'Chegar ao nível 100 é só o começo. Prove seu valor e escolha o seu caminho.',hat:'#dfeaf5',spec:true},
  // ===== Arena PK (zona separada e opcional): um Mestre em cada cidade e o Guardião dentro da arena =====
- {id:'arena_a',name:'Mestre Brutus, da Arena',icon:'🏟️',x:10.2,z:-3,col:'#b0452a',tabs:['arena'],greet:'A Arena PK é separada da cidade: lá vale tudo, todos contra todos. Entre só se estiver pronto — e dá para sair quando quiser.',hat:'#6a2418',banner:'#d4552a',arena:true},
- {id:'arena_s',name:'Mestra Kalila, da Arena',icon:'🏟️',x:311,z:1.5,col:'#c0792a',tabs:['arena'],greet:'Na areia da arena os fracos caem e os fortes viram lenda. Quer provar o seu valor?',hat:'#7a4a14',banner:'#e08a2a',arena:true},
- {id:'arena_n',name:'Mestre Bjarn, da Arena',icon:'🏟️',x:-289.5,z:2.5,col:'#5a78d0',tabs:['arena'],greet:'Aqui no frio a gente resolve as diferenças na arena. Sem rancor: quem cai, volta.',hat:'#2a3e6a',banner:'#5a8ad0',arena:true},
+ {id:'arena_a',name:'Mestre Brutus, da Guerra das Nações',icon:'⚔️',x:10.2,z:-3,col:'#b0452a',tabs:['arena'],greet:'A cada 4 horas as nações se enfrentam na Guerra das Nações. Quer saber como funciona? Eu explico tudo.',hat:'#6a2418',banner:'#d4552a',arena:true},
+ {id:'arena_s',name:'Mestra Kalila, da Guerra das Nações',icon:'⚔️',x:311,z:1.5,col:'#c0792a',tabs:['arena'],greet:'Guardiões, cristais e três rotas até a base inimiga. Veja como se vence a Guerra das Nações.',hat:'#7a4a14',banner:'#e08a2a',arena:true},
+ {id:'arena_n',name:'Mestre Bjarn, da Guerra das Nações',icon:'⚔️',x:-289.5,z:2.5,col:'#5a78d0',tabs:['arena'],greet:'Nevasca, Solara e Vulcânia viram campo de batalha na Guerra das Nações. Deixe eu te explicar.',hat:'#2a3e6a',banner:'#5a8ad0',arena:true},
  {id:'arena_g',name:'Guardião da Arena',icon:'🏟️',x:1800,z:-31,col:'#a03a2a',tabs:['arena'],greet:'Quem cai precisa voltar à cidade para renascer, sem perder nada. Para sair, fale comigo (só fora de combate).',hat:'#5a1c14',banner:'#d4552a',arena:true}];
 /* v1.70 — Vulcânia: portal (perto do Ninho do Dragão), acampamento e portais dos dois calabouços */
 NPCS.push(
@@ -1221,7 +1221,7 @@ const WORLD = (() => {
   const cell = (x, z) => { const c = Math.floor((x - X0) / CS), r = Math.floor((Z1 - z) / CS); return (c < 0 || r < 0 || c >= NX || r >= NZ) ? -1 : r * NX + c; };
   const code = (x, z) => { const i = cell(Math.max(X0, Math.min(X1 - .01, x)), Math.max(Z0 + .01, Math.min(Z1, z))); return i < 0 ? 0 : G[i]; };
   const regOfCode = (g) => (g & 64) ? 2100 : (g & 32) ? 1500 : (B2R[g & 7] ?? 0);   /* v4.8: marca 64 = Arquipélago Celeste (região 2100) */   /* v3.4: marca 32 = Terras Mortas (região 1500) */
-  const regAt = (x, z) => x > 1650 ? 1800 : x > 450 ? 600 : regOfCode(code(x, z || 0));
+  const regAt = (x, z) => x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : regOfCode(code(x, z || 0));
   const walk = (x, z) => { const i = cell(x, z); return i >= 0 && !!(G[i] & 8); };
   /** v3.0.3: tem lava (marca 16 da grade) a menos de r metros? */
   const lavaNear = (x, z, r) => { r = r || 1.2; for (let dx = -r; dx <= r + 1e-6; dx += 1) for (let dz = -r; dz <= r + 1e-6; dz += 1) { if (dx * dx + dz * dz > r * r) continue; const i = cell(x + dx, z + dz); if (i >= 0 && (G[i] & 16)) return true; } return false; };
@@ -2522,6 +2522,7 @@ function tixGive(c, id, n = 1) { if (!addItem(c.inv, { k: 'tix', id, n })) { c.t
 function take(c, id, n) { for (let i = 0; i < c.inv.length && n > 0; i++) { const s = c.inv[i]; if (s && s.id === id && (s.k === 'mat' || s.k === 'pot')) { const a = Math.min(s.n, n); s.n -= a; n -= a; if (s.n <= 0) c.inv[i] = null; } } }
 
 /* ---------- atributos derivados ---------- */
+const NWB_V = 200;   /* v4.11.0: bênçãos da Guerra das Nações (+200 de ataque / +200 de defesa enquanto durar a partida) */
 function stats(c) {
   purgeExp(c);
   const C = CLASSES[c.cls];
@@ -2537,10 +2538,10 @@ function stats(c) {
   atk += sch === 'M' ? G.atkM : G.atkE; def += G.def; hp += G.hp;
   // v2.3.7: Técnica de Amp. vira ATAQUE — cada 8 de Amp. (gemas, itens de chefe e conjuntos) = +100 de Ataque (Espada ou Mágico); vale em tudo, inclusive no ataque básico
   const ampPts = (sch === 'M' ? G.ampM : G.ampE) + sb('ampX'), ampAtk = ampPts * AMP_ATK / 8; atk += ampAtk;
-  return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0), hpBonus: hp,
+  return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d ? NWB_V : 0), hpBonus: hp,
     maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.3 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
     maxMp: Math.round((30 + st.int * 5 + c.level * 3 + (C.main === 'int' ? 20 : 0) + (kn ? 25 : as ? 20 : tk ? 15 : pr ? 10 : 0) + G.mp) * (1 + sb('mpP') / 100)) + (gm ? 1000 : 0),
-    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0),
+    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a ? NWB_V : 0),
     luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Dano Crítico vem das gemas
     // Retornos decrescentes: crítico/esquiva/velocidade nunca disparam, por mais pontos que se invista.
     crit: 3 + (as ? 3 : 0) + (pr ? 5 : 0) + 10 * st.agi / (st.agi + 400) + G.crit + sb('crit'),   // v1.71: AGI dá bem pouco crítico (máx. ~10%); o forte são as gemas
@@ -3633,7 +3634,7 @@ const DUEL = { ask: 20000, count: 5000, limit: 300000, r: 32, maxDist: 45, out: 
 const ARENA = { x: 1800, z: 0, r: 36, minLv: 20, prot: 5000, resp: 5000, leave: 8000, spawnR: 27, exit: { x: 1800, z: -31 },
   pts: { kill: 10, streak: 2, cap: 10, same: 3, sameMs: 600000 },    // 10 pts por abate + 2 por abate seguido (até 10) • no máximo 3 abates da mesma vítima a cada 10 min
   minPts: 50, prize: [6e6, 3e6, 1.5e6] };                            // prêmio semanal do ranking (ouro, por correio) — mínimo de 50 pontos
-const arenaIn = x => x > 1650;
+const arenaIn = x => x > 1650 && x <= 2600;   /* v4.11.0: acima de 2600 é a Guerra das Nações */
 /* v3.2.0: Arena PK — muros de cobertura, moitas (quem está dentro fica invisível para os outros) e bônus que aparecem no chão.
    Coordenadas relativas ao centro da arena (ARENA.x, ARENA.z). Muro: [cx, cz, largura (x), profundidade (z)]. Moita: [x, z, raio]. */
 ARENA.walls = [[-18, 6, 8, 1.2], [18, -6, 8, 1.2], [-6, -18, 1.2, 8], [6, 18, 1.2, 8], [-25, -12, 1.2, 5], [25, 12, 1.2, 5]];
@@ -3753,6 +3754,82 @@ const nightF = (t) => { const m = (((t || Date.now()) / 60000) % DAYN.cyc + DAYN
   return m < a ? 0 : m < b ? (m - a) / DAYN.dusk : m < c ? 1 : 1 - (m - c) / DAYN.dawn; };
 const NIGHT_AGGRO = { range: 1.6, leash: 1.4, atkSpd: 1.18 };   // à noite: percebe de 60% mais longe, persegue 40% mais longe, ataca 18% mais rápido
 Object.assign(R, { DAYN, nightF, NIGHT_AGGRO });
+
+
+/* ====================== v4.11.0: GUERRA DAS NAÇÕES (arena estilo MOBA, até 15 × 15) ======================
+   Mapa separado em x > 2600 (centro em NW.x, NW.z). Três rotas: topo (Nevasca), meio (Solara) e baixo (Vulcânia).
+   Base inicial de cada nação num canto, com muros e 3 portas de energia; 7 bases neutras com guardião + cristal.
+   Coordenadas das listas abaixo são relativas ao centro do mapa. A nação 2 é o espelho (−x, −z) da nação 1. */
+const NW = { x: 3000, z: 0, H: 126, minLv: 100, id0: 3000000, buyP: 5e6, rpP: 1e6, team: 15, every: 4 * 3600e3, off: 3600e3, join: 10 * 60e3, wait: 60e3, fill: 20e3, gateMin: 7 * 60e3, len: 60 * 60e3,
+  resp: 20e3, cap: 15e3, capR: 7, actR: 8, wall: 1.1, xpBonus: 0.2,
+  pts: { gdmg: 20000, pdmg: 3000, pkill: 2, gkill: 5, cap: 2 } };
+NW.HOME = { 1: { x: -104, z: -104 }, 2: { x: 104, z: 104 } };
+/* bases: k = guardião (chefe do bioma), r = raio da plataforma, lane = rota, m = força (vida/ataque) */
+NW.BASES = [
+  { id: 0, n: 'Bastião do Norte', lane: 'top', x: -104, z: 0, r: 10, k: 'yeti_rei', m: 1 },
+  { id: 1, n: 'Torre da Nevasca', lane: 'top', x: 0, z: 104, r: 10, k: 'yeti_rei', m: 1 },
+  { id: 2, n: 'Obelisco do Sol', lane: 'mid', x: -46, z: -46, r: 10, k: 'colosso', m: 1 },
+  { id: 3, n: 'Templo Central de Solara', lane: 'mid', x: 0, z: 0, r: 17, k: 'farao', m: 2.2, big: 1 },
+  { id: 4, n: 'Pirâmide do Ocaso', lane: 'mid', x: 46, z: 46, r: 10, k: 'colosso', m: 1 },
+  { id: 5, n: 'Forja das Cinzas', lane: 'bot', x: 0, z: -104, r: 10, k: 'vc_ifrit', m: 1 },
+  { id: 6, n: 'Caldeira Rubra', lane: 'bot', x: 104, z: 0, r: 10, k: 'vc_ifrit', m: 1 },
+  { id: 7, n: 'Fortaleza de Kharzun', lane: 'home', x: -106, z: -106, r: 8, k: 'au_tita', m: 1.5, home: 1 },
+  { id: 8, n: 'Fortaleza de Azurath', lane: 'home', x: 106, z: 106, r: 8, k: 'au_tita', m: 1.5, home: 2 }];
+/* guardiões de cada base (posição relativa ao cristal) — a base inicial tem 2 */
+NW.GPOS = { 7: [[7, 2], [2, 7]], 8: [[-7, -2], [-2, -7]] };
+NW.GOFF = [0, -5];   /* bases neutras: guardião um pouco à frente do cristal */
+/* portais de renascimento das bases iniciais (2 cada) */
+NW.SPAWN = { 1: [{ x: -117, z: -109 }, { x: -109, z: -117 }], 2: [{ x: 117, z: 109 }, { x: 109, z: 117 }] };
+/* muros [x1,z1,x2,z2] e portas de energia { id, nat, a:[x1,z1,x2,z2], out:[x,z] (lado de fora), in:[x,z] (lado de dentro) } */
+NW.WALLS = []; NW.GATES = [];
+(() => { const W1 = [[-124, -124, -84, -124], [-124, -124, -124, -84], [-124, -84, -109, -84], [-99, -84, -92, -84], [-84, -124, -84, -109], [-84, -99, -84, -92]];
+  const G1 = [{ a: [-109, -84, -99, -84], out: [-104, -78], in: [-104, -90], lane: 'top' }, { a: [-84, -109, -84, -99], out: [-78, -104], in: [-90, -104], lane: 'bot' }, { a: [-92, -84, -84, -92], out: [-83, -83], in: [-93, -93], lane: 'mid' }];
+  for (const w of W1) { NW.WALLS.push(w.slice()); NW.WALLS.push(w.map((v) => -v)); }
+  let id = 0; for (const nat of [1, 2]) for (const g of G1) { const f = nat === 1 ? 1 : -1; NW.GATES.push({ id: id++, nat, lane: g.lane, a: g.a.map((v) => v * f), out: g.out.map((v) => v * f), in: g.in.map((v) => v * f), x: (g.a[0] + g.a[2]) / 2 * f, z: (g.a[1] + g.a[3]) / 2 * f }); } })();
+/* rotas (para o desenho do chão e para os bots): pontos em ordem, da base 1 para a base 2 */
+NW.LANES = { top: [[-104, -84], [-104, 104], [84, 104]], mid: [[-86, -86], [86, 86]], bot: [[-84, -104], [104, -104], [104, 84]] };
+NW.LANE_BASES = { top: [0, 1], mid: [2, 3, 4], bot: [5, 6] };
+const nwIn = (x) => x > 2600;
+const nwHomeIn = (lx, lz) => { for (const n of [1, 2]) { const h = NW.HOME[n]; if (Math.abs(lx - h.x) < 20 && Math.abs(lz - h.z) < 20) return n; } return 0; };
+/* distância de um ponto a um segmento */
+const segD = (px, pz, a) => { const dx = a[2] - a[0], dz = a[3] - a[1], L = dx * dx + dz * dz || 1; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L; t = Math.max(0, Math.min(1, t)); const qx = a[0] + dx * t, qz = a[1] + dz * t; return { d: Math.hypot(px - qx, pz - qz), qx, qz }; };
+const segX = (ax, az, bx, bz, s) => { const d = (bx - ax) * (s[3] - s[1]) - (bz - az) * (s[2] - s[0]); if (Math.abs(d) < 1e-9) return false;
+  const u = ((s[0] - ax) * (s[3] - s[1]) - (s[1] - az) * (s[2] - s[0])) / d, v = ((s[0] - ax) * (bz - az) - (s[1] - az) * (bx - ax)) / d; return u >= 0 && u <= 1 && v >= 0 && v <= 1; };
+/** segmentos que bloqueiam (muros + portas fechadas). shut(g) = a porta g bloqueia este personagem? (coordenadas do mundo) */
+const nwSegs = (shut) => { const L = NW.WALLS.slice(); for (const g of NW.GATES) if (shut && shut(g)) L.push(g.a); return L; };
+/** move de (ox,oz) para (x,z) no mapa da guerra: não atravessa muro nem porta fechada, não sai do mapa. Devolve {x,z} já corrigido. */
+const nwMove = (ox, oz, x, z, shut, pad) => { pad = pad == null ? 0.45 : pad; const X = NW.x, Z = NW.z, H = NW.H, T = NW.wall + pad;
+  let lx = Math.max(-H, Math.min(H, x - X)), lz = Math.max(-H, Math.min(H, z - Z)); const olx = ox - X, olz = oz - Z, S = nwSegs(shut);
+  for (const s of S) if (segX(olx, olz, lx, lz, s)) { lx = olx; lz = olz; break; }
+  for (let k = 0; k < 3; k++) { let hit = false; for (const s of S) { const q = segD(lx, lz, s); if (q.d < T) { hit = true; const nx = (lx - q.qx) / (q.d || 1), nz = (lz - q.qz) / (q.d || 1); if (q.d < 1e-6) { lx = olx; lz = olz; } else { lx = q.qx + nx * (T + 0.01); lz = q.qz + nz * (T + 0.01); } } } if (!hit) break; }
+  return { x: X + Math.max(-H, Math.min(H, lx)), z: Z + Math.max(-H, Math.min(H, lz)) }; };
+/** próximo ponto do caminho (bots): sai/entra das bases iniciais pelas portas */
+const nwNext = (x, z, tx, tz, nat) => { const lx = x - NW.x, lz = z - NW.z, ltx = tx - NW.x, ltz = tz - NW.z, a = nwHomeIn(lx, lz), b = nwHomeIn(ltx, ltz);
+  const best = (n, px, pz) => { let g0 = null, bd = 1e9; for (const g of NW.GATES) if (g.nat === n) { const d = Math.hypot(g.out[0] - px, g.out[1] - pz) + Math.hypot(g.in[0] - lx, g.in[1] - lz) * 0.01; if (d < bd) { bd = d; g0 = g; } } return g0; };
+  if (a && a !== b) { const g = best(a, ltx, ltz); const di = Math.hypot(g.in[0] - lx, g.in[1] - lz); if (di > 1.5 && segD(lx, lz, [g.in[0], g.in[1], g.out[0], g.out[1]]).d > 1.2) return { x: NW.x + g.in[0], z: NW.z + g.in[1] }; return { x: NW.x + g.out[0], z: NW.z + g.out[1] }; }
+  if (b && a !== b) { const g = best(b, lx, lz); const dOut = Math.hypot(g.out[0] - lx, g.out[1] - lz); if (dOut > 2 && segD(lx, lz, [g.in[0], g.in[1], g.out[0], g.out[1]]).d > 1.2) return { x: NW.x + g.out[0], z: NW.z + g.out[1] }; return { x: NW.x + g.in[0], z: NW.z + g.in[1] }; }
+  return { x: tx, z: tz }; };
+/* tipos dos guardiões, cristais e portas (por dono: 0 neutro, 1 Kharzun, 2 Azurath). Ficam no fim (copiam o MT já com os tamanhos finais) */
+const NW_TINT = { 0: null, 1: '#ff6a4a', 2: '#4ab0ff' };
+const nwType = (k, o) => 'nw_' + k + '_' + o;
+const NW_BOSS = []; for (const k in MT) { const T = MT[k]; if (T.boss && !T.wb && !T.dg && !T.chest && !k.startsWith('dg_') && T.lv && T.hp > 0 && T.atk > 0) NW_BOSS.push(T); }
+NW_BOSS.sort((a, b) => a.lv[0] - b.lv[0]);
+/** vida/ataque/defesa de um guardião para uma partida cujo nível médio é L (o chefe de nível mais perto, multiplicado) */
+const nwStats = (kind, m, L) => { let B = NW_BOSS[0]; for (const T of NW_BOSS) if (Math.abs(T.lv[0] - L) < Math.abs(B.lv[0] - L)) B = T;
+  const lv = Math.max(L, B.lv[0]) | 0;
+  if (kind === 'crys') return { hp: Math.round(B.hp * 0.7 * m), atk: 0, def: Math.round(B.def * 1.2), lv };
+  if (kind === 'gate') return { hp: Math.round(B.hp * 1.2), atk: 0, def: Math.round(B.def * 1.5), lv };
+  return { hp: Math.round(B.hp * 1.3 * m), atk: Math.round(B.atk * 1.25 * Math.sqrt(m)), def: Math.round(B.def * 1.4), lv }; };
+for (const o of [0, 1, 2]) {
+  for (const k of ['yeti_rei', 'colosso', 'farao', 'vc_ifrit', 'au_tita']) { const B = MT[k]; if (!B) continue;
+    MT[nwType(k, o)] = Object.assign({}, B, { id: nwType(k, o), n: (o ? NATIONS[o].i + ' ' : '') + 'Guardião: ' + B.n, tint: NW_TINT[o] || B.tint, xp: 0, gold: [0, 0], mats: {}, matMax: 0, eq: 0, pot: 0, rb: 0, resp: 999999, nw: 'g', fac: o, aggro: 11, leash: k === 'au_tita' ? 16 : 18, rise: 0, ck: 0 }); }
+  MT[nwType('crys', o)] = Object.assign({}, MT.dg_vcrys || {}, { id: nwType('crys', o), n: (o ? NATIONS[o].i + ' Cristal de ' + NATIONS[o].n : 'Cristal Neutro'), model: 'crystal', tint: NW_TINT[o] || '#e8f4ff', node: true, rng: 0, atkInt: 999999, spd: 0, aggro: 0, h: 4.2, sc: 1.5, boss: false, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, resp: 999999, nw: 'c', fac: o, ck: 0 });
+  MT[nwType('gate', o)] = Object.assign({}, MT.dg_xcond || {}, { id: nwType('gate', o), n: (o ? NATIONS[o].i + ' ' : '') + 'Porta de Energia', model: 'mcond', tint: NW_TINT[o] || '#9fe7ff', node: true, rng: 0, atkInt: 999999, spd: 0, aggro: 0, h: 4, fly: 0, burst: 0, dive: 0, boss: false, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, resp: 999999, nw: 'd', fac: o, ck: 0 }); }
+/** horário da próxima guerra (e da atual): começa a cada 4 h (22h, 2h, 6h, 10h, 14h e 18h de Brasília) */
+const nwStartOf = (t) => Math.floor(((t || Date.now()) - NW.off) / NW.every) * NW.every + NW.off;
+/** fim de semana (sábado 04:00 até segunda 04:00, horário de Brasília)? e a chave da semana */
+const nwWeekend = (t) => ((dayKey(t) + 3) % 7 + 7) % 7 >= 5;
+Object.assign(R, { NW, nwIn, nwHomeIn, nwMove, nwNext, nwSegs, nwType, nwStats, nwStartOf, nwWeekend, segD });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

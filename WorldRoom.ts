@@ -13,6 +13,7 @@ import { Dungeons } from "./dungeon";
 import { WorldBosses, wbNow } from "./worldboss";
 import { guildMsg, guildAnswer, guildJoin, guildLeave, guildChat, gpAdd, gpFromOut, guildDispose } from "./guild";
 import { Pvp } from "./pvp";
+import { NWar } from "./nwar";
 import { BOTS } from "./bots";
 import { pool } from "./db";
 import { calSend, calClaim } from "./calendar";
@@ -27,9 +28,10 @@ const clamp = (v: number) => Math.max(W.Z0 + 3, Math.min(W.Z1 - 3, v));
 const DGZ1: number = Math.max(660, ...R.DUNGEONS.filter((d: any) => d.rooms).map((d: any) => Math.max(...d.rooms.map((r: any) => r.b[3]))) ) + 20;
 const clampZ = (v: number, inst: number) => (inst ? Math.max(-120, Math.min(DGZ1, v)) : clamp(v));   // v3.0.0: calabouços da praia ficam em z 320..630
 // O mundo tem duas regiões de 160x160: a Vila Aurora (centro x=0) e Solara (centro x=300).
-const cx = (x: number) => (x > 1650 ? 1800 : x > 450 ? 600 : 0);   // v3.0.0: "mesma área" = mundo (0), calabouços (600, separados pelo inst) ou Arena PK (1800)
+const cx = (x: number) => (x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   /* v4.11.0: + Guerra das Nações (3000) */   // v3.0.0: "mesma área" = mundo (0), calabouços (600, separados pelo inst) ou Arena PK (1800)
 const DGCX: number[] = R.DUNGEONS.map((d: any) => d.cx);
 const clampX = (x: number, ref: number) => {
+  if (ref > 2600) return Math.max(R.NW.x - R.NW.H, Math.min(R.NW.x + R.NW.H, x));   /* v4.11.0: Guerra das Nações */
   if (ref > 1650) return Math.max(1760, Math.min(1840, x));                 // Arena PK (o limite redondo é aplicado no "move")
   if (ref > 450) { const c = DGCX.reduce((a, b) => (Math.abs(b - ref) < Math.abs(a - ref) ? b : a)), w = c === 600 ? 12 : 90; return Math.max(c - w, Math.min(c + w, x)); }   // dungeons: a Cripta é um corredor; as outras têm paredes próprias (grade)
   return Math.max(W.X0 + 3, Math.min(W.X1 - 3, x));
@@ -72,6 +74,7 @@ export class WorldRoom extends Room<WorldState> {
   private dg!: Dungeons;
   private wb!: WorldBosses;
   private pvp!: Pvp;
+  nw!: NWar;
   private parties = new Map<number, Party>();
   private partySeq = 0;
   private deadParty = new Map<string, number>();   // grupos desfeitos (key → quando), para não serem recriados por quem volta
@@ -379,6 +382,7 @@ export class WorldRoom extends Room<WorldState> {
     if (!p || p.dead) return;
     if (sim.inst && this.dg.dormant(sim)) return;               // sala ainda trancada
     if ((sim as any).buried || Date.now() < ((sim as any).riseUntil || 0)) return;   // v3.4: enterrado / saindo da terra
+    if ((sim.T as any).nw && !this.nw.canHit(s, sim)) return;   /* v4.11.0: guardião/cristal/porta da Guerra das Nações */
     if (sim.immune) {                                           // escudo do chefe: avisa (no máximo 1x a cada 2 s) e ignora o golpe
       const t = Date.now(); if (t - ((s as any).immAt || 0) > 2000) { (s as any).immAt = t; this.res(s, [{ toast: "🛡️ O chefe está protegido! Destrua os guardiões do escudo." }], false); }
       return;
@@ -388,9 +392,10 @@ export class WorldRoom extends Room<WorldState> {
     const hp0 = sim.m.hp; (sim as any).lastSid = sid;
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
     const died = this.sim.damage(sid, sim, r.dmg, o.slow || 0);
+    if ((sim.T as any).nw) this.nw.onDmg(s, sim, Math.min(r.dmg, hp0));
     this.broadcast("dmg", { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });
     this.hitXp(s, sim, Math.min(r.dmg, hp0), o);                // XP a cada golpe (não só ao matar)
-    if (!o.basic && !o.clone && !sim.T.chest) this.techXp(s);   // v2.5.2: XP técnica (só golpes de habilidade; vale no fantoche)
+    if (!o.basic && !o.clone && !sim.T.chest && !(sim.T as any).nw) this.techXp(s);   // v2.5.2: XP técnica (só golpes de habilidade; vale no fantoche)
     if (died) { this.onKill(sim); return; }
     if (o.stun || o.root || o.lift || o.pull) this.sim.cc(sim, o, p.x, p.z);
   }
@@ -434,7 +439,8 @@ export class WorldRoom extends Room<WorldState> {
     if ((sim as any).pv) return this.pvp.dot(s, sim as any, dmg, slow);
     if (s.pv && s.pv.mode === "duel") return;
     if (!sim.m.alive || sim.immune || (sim.inst && this.dg.dormant(sim))) return; const sid = s.client.sessionId;
-    const hp0 = sim.m.hp; (sim as any).lastSid = sid; (sim as any).dotUntil = Date.now() + 1400;   // v3.9.9: ícone de dano contínuo
+    if ((sim.T as any).nw && !this.nw.canHit(s, sim)) return;
+    const hp0 = sim.m.hp; if ((sim.T as any).nw) this.nw.onDmg(s, sim, Math.min(dmg, hp0)); (sim as any).lastSid = sid; (sim as any).dotUntil = Date.now() + 1400;   // v3.9.9: ícone de dano contínuo
     const died = this.sim.damage(sid, sim, dmg, slow);
     this.broadcast("dmg", { id: sim.m.id, d: dmg, c: 0, by: sid });
     this.hitXp(s, sim, Math.min(dmg, hp0), { dot: true });
@@ -463,14 +469,14 @@ export class WorldRoom extends Room<WorldState> {
     return Math.min(0.3, n * 0.1);
   }
   private hitXp(s: Sess, sim: Sim, real: number, o: any) {
-    const T = sim.T; if (T.dummy || T.wb || T.chest || !(real > 0) || !(sim.m.maxHp > 0)) return;
+    const T = sim.T; if (T.dummy || T.wb || T.chest || (T as any).nw || !(real > 0) || !(sim.m.maxHp > 0)) return;
     const sid = s.client.sessionId, xpp = sim.xpp || (sim.xpp = new Map());
     const paid = xpp.get(sid) || 0, frac = Math.min(real / sim.m.maxHp, 1 - paid); if (frac <= 0) return;
     xpp.set(sid, paid + frac);
     let k = 1 + this.partyBonus(s);
     if (o.aoe) k += 0.1;
     if (!o.basic && !o.dot && sim.inst) k += 0.2;
-    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1);   // v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
+    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s);   // v4.11.0: bônus da nação campeã do fim de semana • v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
     (s as any).xpAcc = ((s as any).xpAcc || 0) + x;
     const now = Date.now(); if (now - ((s as any).xpAt || 0) >= 700) this.flushXp(s);
   }
@@ -495,6 +501,7 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   private onKill(sim: Sim) {
+    if ((sim.T as any).nw) { this.nw.onKill(sim); return; }   /* v4.11.0 */
     if (sim.T.dummy) return;                                    // espantalho de treino: sem XP, drop ou missão
     if (sim.T.wb) { this.wb.killed(sim); return; }              // chefe de mundo: ranking, prêmios por correio, relíquias
     const T = sim.T, mlvl = sim.m.lvl, mx = sim.m.x, mz = sim.m.z;
@@ -507,7 +514,7 @@ export class WorldRoom extends Room<WorldState> {
       if (share < 0.1 && sid !== sim.lastHitBy) return;               // quem só encostou não ganha
       const c = s.c, out: any[] = [];
       this.flushXp(s);                                               // paga o XP de golpe que ainda estava acumulado
-      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1)));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
+      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s)));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
       c.kills = (c.kills || 0) + 1;
       out.push({ log: `<span style="color:#ffd27a">${T.n} Nv ${mlvl} derrotado! +${xp} XP</span>` });
       if (R.gainXp(c, xp)) { out.push({ lvl: c.level }); const p = this.state.players.get(sid); if (p) p.level = c.level; }
@@ -848,7 +855,8 @@ export class WorldRoom extends Room<WorldState> {
     this.dg = new Dungeons(this);
     this.wb = new WorldBosses(this);
     this.pvp = new Pvp(this);
-    let last = Date.now(), sweepAt = 0, saveAt = 0, dgAt = 0, gmAt = 0, wbAt = 0, ptAt = 0, mvAt = 0;
+    this.nw = new NWar(this);
+    let nwAt = 0, last = Date.now(), sweepAt = 0, saveAt = 0, dgAt = 0, gmAt = 0, wbAt = 0, ptAt = 0, mvAt = 0;
     let tickErrAt = 0;
     let dbAt = 0;
     this.setSimulationInterval(() => { try {     // v3.0.7: um erro num tick não derruba a sala (antes fechava o servidor e todo mundo caía)
@@ -866,6 +874,7 @@ export class WorldRoom extends Room<WorldState> {
       if (now > dgAt) { dgAt = now + 1000; this.dg.tick(now); }
       if (now > wbAt) { wbAt = now + 1000; if (this.clients.length) this.wb.tick(wbNow()); }
       if (this.sess.size) this.pvp.tick();
+      if (now > nwAt) { nwAt = now + 250; this.nw.tick(); }   /* v4.11.0 */
       if (now > saveAt) { saveAt = now + 12_000; for (const s of this.sess.values()) { if (s.partyId && now - (s.c.seen || 0) > 60_000) s.dirty = true; if (s.dirty) this.save(s); } }
       if (now > ptAt) { ptAt = now + 5000; this.partyTick(); }
       if (now > mvAt) { mvAt = now + 100; this.sendMonsters(); }
@@ -889,8 +898,9 @@ export class WorldRoom extends Room<WorldState> {
       else if ((s as any).fly) { (s as any).fly = false; p.fy = 0; }
       if (!p.inst && !fl && p.x <= 450 && R.regAt(p.x, p.z) === R.FLY.reg && !R.walkAt(p.x, p.z) && !p.dead) { this.fall(s, p); return; }   // parou de voar em cima do vazio: cai
       if (!fl && !p.inst && p.x <= 450 && x <= 450 && !R.walkAt(x, z) && R.walkAt(p.x, p.z)) { x = p.x; z = p.z; client.send("correct", { x, z }); }   // v3.0.0: rio, mar, montanha, muro
-      if (p.x > 1650) { const A = R.ARENA, ax = x - A.x, az = z - A.z, ad = Math.hypot(ax, az), lim = A.r - 0.8; if (ad > lim) { x = A.x + (ax / ad) * lim; z = A.z + (az / ad) * lim; client.send("correct", { x, z }); } }   // Arena PK: arena redonda
-      if (p.x > 1650 && R.arenaWallAt(x, z, 0.3)) { const q = R.arenaPush(x, z, 0.45); x = q.x; z = q.z; client.send("correct", { x, z }); }   // v3.2.0: muros da arena
+      if (p.x > 1650 && p.x <= 2600) { const A = R.ARENA, ax = x - A.x, az = z - A.z, ad = Math.hypot(ax, az), lim = A.r - 0.8; if (ad > lim) { x = A.x + (ax / ad) * lim; z = A.z + (az / ad) * lim; client.send("correct", { x, z }); } }   // Arena PK: arena redonda
+      if (p.x > 2600) { const q = R.nwMove(p.x, p.z, x, z, this.nw.shut(s)); if (Math.abs(q.x - x) + Math.abs(q.z - z) > 0.05) { x = q.x; z = q.z; client.send("correct", { x, z }); } }   /* v4.11.0: muros e portas de energia */
+      else if (p.x > 1650 && R.arenaWallAt(x, z, 0.3)) { const q = R.arenaPush(x, z, 0.45); x = q.x; z = q.z; client.send("correct", { x, z }); }   // v3.2.0: muros da arena
       const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
       if (d > s.budget) {                          // rápido demais: limita e corrige o cliente
         const k = s.budget / d;
@@ -927,6 +937,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("dreq", (client, m) => { const s = this.S(client); if (s && m && this.okRate(s, 2)) this.pvp.request(s, m); });          // desafiar para um duelo
     this.onMessage("dans", (client, m) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.answer(s, m); });             // aceitar / recusar
     this.onMessage("dsurr", (client) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.surrender(s); });              // desistir do duelo
+    this.onMessage("nw", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 0.5)) this.nw.msg(s, m); });   /* v4.11.0: Guerra das Nações */
     this.onMessage("pdown", (client) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.down(s); });                   // "minha vida acabou" (PvP)
     this.onMessage("arena", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) this.pvp.arenaMsg(s, m); });
     this.onMessage("tr", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 1)) tradeMsg(this, s, m); });
@@ -974,6 +985,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("recall", (client) => {       // teleporte para a cidade mais próxima (sem aceitar coordenadas do cliente)
       const p = this.state.players.get(client.sessionId), s = this.S(client);
       if (!p || !s || p.dead) return;
+      if (this.nw.inMatch(client.sessionId)) { this.sysTo(s, "⚔️ Na Guerra das Nações não há retorno: use o botão Sair da guerra."); return; }
       if (s.pv && s.pv.mode === "war") { if (Date.now() - (s.pv.at || 0) < 10_000) { this.sysTo(s, "Você está em combate com outro jogador: espere alguns segundos para retornar."); return; } }
       else if (s.pv && s.pv.mode) { this.sysTo(s, "O retorno não funciona durante um duelo ou na Arena PK."); return; }
       if (p.inst) { this.sysTo(s, "O retorno não funciona dentro da dungeon. Use o portal de saída."); return; }
@@ -1009,7 +1021,7 @@ export class WorldRoom extends Room<WorldState> {
 
     this.onMessage("revive", (client) => {
       const p = this.state.players.get(client.sessionId), s = this.S(client);
-      if (!p || !s || (s.pv && s.pv.mode === "arena")) return;            // na Arena o servidor reaparece o jogador sozinho
+      if (!p || !s || (s.pv && s.pv.mode === "arena") || this.nw.inMatch(client.sessionId)) return;            // na Arena (e na Guerra das Nações) o servidor reaparece o jogador sozinho
       const now = Date.now();
       if (now - s.lastRevive < 3_000) return;
       if (s.pv && s.pv.mode === "war") { if (s.pv.rs) return; s.lastRevive = now; this.pvp.warRevive(s); return; }   // v1.91: renasce na base da nação
@@ -1193,6 +1205,7 @@ export class WorldRoom extends Room<WorldState> {
       s.lastChat = now;
       const text = m.text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 200);
       if (!text) return;
+      { const gw = /^\/guerra(?:\s+(\S+))?$/i.exec(text); if (gw) { if (!s.c.gm) return; this.nw.gm(s, String(gw[1] || "").toLowerCase()); return; } }   /* v4.11.0 */
       const gb = /^\/chefe(?:\s+(\S+))?$/i.exec(text);                // GM: invoca um chefe de mundo na hora (teste/evento)
       if (gb) {
         if (!s.c.gm) return;
@@ -1255,7 +1268,8 @@ export class WorldRoom extends Room<WorldState> {
     const c = a.c, p = new Player();
     p.name = c.name; p.cls = c.cls; p.level = c.level; p.fm = c.fem ? 1 : 0;
     const pos = c.pos && Number.isFinite(c.pos.x) && Number.isFinite(c.pos.z) ? c.pos : { x: Number.isFinite(options?.x) ? options.x : 0, z: Number.isFinite(options?.z) ? options.z : 5 };
-    if (pos.x > 1650) { pos.x = TOWNS[0].x; pos.z = TOWNS[0].z; }   // caiu dentro da Arena PK (queda do servidor etc.): volta para Aurora
+    if (pos.x > 1650) { pos.x = TOWNS[0].x; pos.z = TOWNS[0].z; }
+    if (c.nwb) delete c.nwb;   /* v4.11.0: bênção da guerra não sai da partida */   // caiu dentro da Arena PK (queda do servidor etc.): volta para Aurora
     if (pos.x <= 450 && (c.wv || 0) < 3) {                       // v3.0.0: posição do mapa antigo → cidade da mesma região no mapa novo
       const old = pos.x < -750 ? -900 : pos.x < -450 ? -600 : pos.x < -150 ? -300 : pos.x > 150 ? 300 : 0, C = W.cityOf(old); pos.x = C.sp[0]; pos.z = C.sp[1]; }
     c.wv = 3;
@@ -1295,7 +1309,7 @@ export class WorldRoom extends Room<WorldState> {
     { const so = this.sess.get(client.sessionId); if (so) guildLeave(this, so); }
     const p = this.state.players.get(client.sessionId), s = this.sess.get(client.sessionId);
     if (p) this.broadcast("chat", { kind: "sys", text: `${p.name} saiu do mundo.` }, { except: client });
-    if (s) { this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) { this.wdIdx(dd, false); dd.owner = ""; this.wdIdx(dd, true); } this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
+    if (s) { this.nw.leaveGame(s); this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) { this.wdIdx(dd, false); dd.owner = ""; this.wdIdx(dd, true); } this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
     this.state.players.delete(client.sessionId);
     this.sess.delete(client.sessionId);
     for (const sim of this.sim.list) sim.contrib.delete(client.sessionId);

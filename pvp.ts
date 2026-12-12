@@ -8,8 +8,9 @@ const R: any = require("./rules.js");
 
 const PV = R.PVP, DU = R.DUEL, AR = R.ARENA, WR = R.WAR;
 const now = () => Date.now();
-const cxOf = (x: number) => (x > 1650 ? 1800 : x > 450 ? 600 : 0);   // v3.0.0: área (mundo / calabouço / Arena)
-const wr = (p: any) => !!p && !p.inst && p.x <= 450 && R.regAt(p.x, p.z) === -900;   // dentro da Cidade das Máquinas (guerra)
+const cxOf = (x: number) => (x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   // v3.0.0: área (mundo / calabouço / Arena)
+const wr = (p: any) => !!p && !p.inst && ((p.x <= 450 && R.regAt(p.x, p.z) === -900) || R.nwIn(p.x));   /* v4.11.0: a Guerra das Nações usa o mesmo PK entre nações */
+const nwOf = (p: any) => !!p && R.nwIn(p.x);   // dentro da Cidade das Máquinas (guerra)
 const TOWNS: { x: number; z: number }[] = R.WORLD.CITY.filter((c: any) => c.safe).map((c: any) => ({ x: c.sp[0], z: c.sp[1] }));
 const toMail = (items: any[]) => items.map((it) => (it.k === "eq" ? { item: it, qty: 1 } : { item: { k: it.k, id: it.id }, qty: it.n }));
 
@@ -173,6 +174,7 @@ export class Pvp {
     if (vm.hp <= 0 && !vm.zero) vm.zero = t;
     this.near(sidB, "pdmg", { t: sidB, by: sidA, d, c: crit ? 1 : 0 }, sidA);
     ts.client.send("phit", { d, by: sidA });
+    if (vm.mode === "war" && nwOf(this.P(sidB))) this.room.nw.pdmg(sidA, d);
   }
   /** controle de grupo em jogador: duração limitada, com imunidade logo depois (nada de "stun eterno") */
   private cc(ts: any, o: any) {
@@ -265,6 +267,7 @@ export class Pvp {
   down(s: any) {
     const sid = s.client.sessionId, v = this.pv(s);
     if (v.mode === "duel") { const d = this.of.get(sid); if (d && d.st === "fight" && v.taken >= v.max * 0.9) this.endDuel(d, sid, "vida"); else if (d && d.st === "fight") s.client.send("pvhp", { hp: Math.max(1, Math.round(v.hp)) }); return; }
+    if (v.mode === "war" && nwOf(this.P(sid))) { if (!v.rs && this.room.nw.inMatch(sid)) this.room.nw.death(s, v.by && now() - v.byAt < 20000 ? v.by : ""); return; }
     if (v.mode === "war" && !v.rs) { if (v.by && now() - v.byAt < 20000 && this.S(v.by)) { const p = this.P(sid); if (p) p.dead = true; this.warDeath(s, v.by); } return; }
     if (v.mode === "arena" && !v.rs) {
       if (v.taken >= v.max * 0.9 && v.by && now() - v.byAt < 20000) this.arenaDeath(s, v.by);
@@ -277,6 +280,7 @@ export class Pvp {
     const sid = s.client.sessionId, v = this.pv(s), d = this.of.get(sid);
     if (v.mode === "duel" && d) { this.endDuel(d, sid, "caiu"); return true; }
     if (v.mode === "arena") { if (!v.rs) this.arenaDeath(s, v.by && now() - v.byAt < 20000 ? v.by : ""); return true; }
+    if (v.mode === "war" && nwOf(this.P(sid))) { if (!v.rs && this.room.nw.inMatch(sid)) this.room.nw.death(s, v.by && now() - v.byAt < 20000 ? v.by : ""); return true; }
     if (v.mode === "war") { if (v.rs) return true; if (v.by && now() - v.byAt < 20000 && this.S(v.by)) { this.warDeath(s, v.by); return true; } return false; }
     return !!v.mode;
   }
@@ -294,7 +298,7 @@ export class Pvp {
     v.mode = "war"; v.prot = now() + WR.prot; v.rs = 0; v.kills = 0; v.deaths = 0; v.streak = 0; v.pts = 0;
     const st = this.room.stats(s); v.max = Math.max(1, st.maxHp); v.hp = v.max; v.taken = 0; v.zero = 0; v.by = ""; v.byAt = 0; v.at = 0; v.reg = now();
     this.war.add(sid);
-    s.client.send("war", { st: "in", ms: WR.prot, nat: s.c.nat, pk: s.c.pk || { k: 0, d: 0, p: 0, bs: 0 } });
+    const nwq = nwOf(this.P(sid)); s.client.send("war", { st: "in", ms: nwq ? 0 : WR.prot, nat: s.c.nat, pk: s.c.pk || { k: 0, d: 0, p: 0, bs: 0 }, nw: nwq ? 1 : 0 }); if (nwq) { v.prot = 0; return; }
     this.sys(s, "⚔️ Você entrou na Cidade das Máquinas: aqui NÃO há zona segura — jogadores da outra nação podem atacar você (e você a eles).");
   }
   private warLeave(s: any) {
@@ -304,6 +308,7 @@ export class Pvp {
   /** caiu para um inimigo: conta o abate, sem perder XP; renasce na base da sua nação em 5 s */
   private warDeath(vs: any, killerSid: string) {
     const sid = vs.client.sessionId, p = this.P(sid), v = this.pv(vs), t = now(); if (!p || v.rs) return;
+    if (nwOf(p)) { if (this.room.nw.inMatch(sid)) this.room.nw.death(vs, killerSid); return; }
     const ks = this.S(killerSid), kn = ks ? this.name(killerSid) : "alguém", NV = R.NATIONS[vs.c.nat] || { i: "" }, NK = ks ? R.NATIONS[ks.c.nat] || { i: "" } : { i: "" };
     v.deaths++; v.streak = 0; v.rs = t + WR.resp; v.zero = 0; p.dead = true;
     vs.c.pk = vs.c.pk || { k: 0, d: 0, p: 0, bs: 0 }; vs.c.pk.d++; this.room.touch(vs);
@@ -318,7 +323,7 @@ export class Pvp {
   }
   /** renasce na base da nação (morte por monstro, botão "Renascer") */
   warRevive(s: any) {
-    const sid = s.client.sessionId, p = this.P(sid), v = this.pv(s); if (!p) return;
+    const sid = s.client.sessionId, p = this.P(sid), v = this.pv(s); if (!p || nwOf(p)) return;
     const b = this.warBase(s), t = now();
     v.rs = 0; v.prot = t + 3000; p.dead = false; p.x = b.x; p.z = b.z; s.budget = 20; s.t = s.tpAt = t;
     const st = this.room.stats(s); v.max = Math.max(1, st.maxHp); v.hp = v.max; v.taken = 0; v.zero = 0; v.by = ""; v.byAt = 0;
@@ -327,7 +332,8 @@ export class Pvp {
   private tickWar(sid: string, t: number) {
     const s = this.S(sid), p = this.P(sid); if (!s || !p) { this.war.delete(sid); return; }
     const v = this.pv(s);
-    if (v.mode !== "war" || p.inst || !wr(p) || !s.c.nat) { this.warLeave(s); return; }
+    if (v.mode !== "war" || p.inst || !wr(p) || !s.c.nat || (nwOf(p) && !this.room.nw.inMatch(sid))) { this.warLeave(s); return; }
+    if (nwOf(p)) { if (!v.rs && v.zero && t - v.zero > 3000 && v.taken >= v.max * 1.3 && this.room.nw.inMatch(sid)) this.room.nw.death(s, v.by && this.S(v.by) ? v.by : ""); return; }   /* v4.11.0: o renascimento é da guerra (20 s, ponto escolhido) */
     if (v.rs && t >= v.rs) { const b = this.warBase(s); v.rs = 0; v.prot = t + 3000; p.dead = false; p.x = b.x; p.z = b.z; s.budget = 20; s.t = s.tpAt = t; this.fresh(s); s.client.send("war", { st: "resp", x: b.x, z: b.z, ms: 3000, full: 1 }); }
     if (!v.rs && v.zero && t - v.zero > 3000 && v.taken >= v.max * 1.3 && v.by && this.S(v.by)) this.warDeath(s, v.by);    // verificador: cliente "modo deus"
   }
@@ -433,7 +439,7 @@ export class Pvp {
     this.req.delete(sid); for (const [to, r] of this.req) if (r.from === sid) this.req.delete(to);
     this.lastReq.delete(sid); for (const k of [...this.declined.keys()]) if (k.startsWith(sid + ">") || k.endsWith(">" + sid)) this.declined.delete(k);    // não deixa lixo na memória
     const v = s.pv; if (v && v.mode === "arena") { const p = this.P(sid), h = v.home || TOWNS[0]; if (p) { p.x = h.x; p.z = h.z; p.dead = false; } v.mode = ""; }
-    if (v && v.mode === "war") { const p = this.P(sid); if (p && (p.dead || v.rs)) { const b = this.warBase(s); p.x = b.x; p.z = b.z; p.dead = false; } v.mode = ""; }
+    if (v && v.mode === "war") { const p = this.P(sid); if (p && !nwOf(p) && (p.dead || v.rs)) { const b = this.warBase(s); p.x = b.x; p.z = b.z; p.dead = false; } v.mode = ""; }
     this.arena.delete(sid); this.war.delete(sid);
   }
   tick() {
@@ -444,7 +450,7 @@ export class Pvp {
     this.pwTick(t);
     for (const [sid, s] of this.room.sess) {                       // v1.91: entra no modo guerra ao pisar na Cidade das Máquinas (com nação, fora de calabouço)
       if (this.war.has(sid) || (s.pv && s.pv.mode)) continue; const p = this.P(sid);
-      if (p && !p.dead && !p.inst && s.c.nat && wr(p)) this.warEnter(s);
+      if (p && !p.dead && !p.inst && s.c.nat && wr(p) && (!nwOf(p) || this.room.nw.inMatch(sid))) this.warEnter(s);
     }
     for (const sid of [...this.war]) this.tickWar(sid, t);
     for (const [id, s] of this.room.sess) { const v = s.pv; if (v && v.mode && t - v.reg >= 1000) this.regen(s, v, t); }

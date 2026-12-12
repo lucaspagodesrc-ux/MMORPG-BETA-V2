@@ -117,7 +117,8 @@ class Bot {
     room.onMessage("drop", (m: any) => this.drops.set(m.id, { id: m.id, item: m.item, x: m.x, z: m.z, free: Date.now() + (m.lock || 0) }));
     room.onMessage("drm", (m: any) => this.drops.delete(m.id));
     room.onMessage("mhit", (m: any) => this.hurtMon(Number(m.raw) || 0));
-    room.onMessage("phit", (m: any) => { if (this.dead || !Number.isFinite(m.d)) return; this.hp -= m.d; this.lastCombat = Date.now(); this.hpSent = 0; if (!this.pv) this.markRevenge(m); if (this.hp <= 0 && Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.room.send("pdown"); } });
+    room.onMessage("nw", (m: any) => this.onNw(m));   /* v4.11.0: Guerra das Nações */
+    room.onMessage("phit", (m: any) => { if (m && typeof m.by === "string") this.nwHit = { sid: m.by, at: Date.now() }; if (this.dead || !Number.isFinite(m.d)) return; this.hp -= m.d; this.lastCombat = Date.now(); this.hpSent = 0; if (!this.pv) this.markRevenge(m); if (this.hp <= 0 && Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.room.send("pdown"); } });
     room.onMessage("pvhp", (m: any) => { if (Number.isFinite(m.hp)) this.hp = Math.max(1, m.hp); });
     room.onMessage("correct", (m: any) => { if (Number.isFinite(m.x)) { this.pos.x = m.x; this.pos.z = m.z; } });
     room.onMessage("dinv", (m: any) => this.onDuelInvite(m));
@@ -268,6 +269,7 @@ class Bot {
     if (this.dead) { this.whileDead(now); return; }
     if (me && me.dead) { if (now - this.deadAt > 15_000) { this.dead = true; this.deadAt = now - 4000; } return; }
     this.potion();
+    if (this.nwS) { this.nwTick(now); return; }
     if (this.pv) { this.pvpTick(now); return; }
     if (this.rev && this.revengeTick(now)) return;   // levou golpe de jogador em zona PK: revida
     if (now - this.lastPick > 700) this.loot(now);
@@ -276,6 +278,7 @@ class Bot {
   }
   whileDead(now: number) {
     const me = this.me();
+    if (this.nwS) { if (me && !me.dead && now - this.deadAt > 1500) { this.dead = false; this.full(); return; } if (!this.nwPicked) { this.nwPicked = 1; this.send("nw", { op: "rs", i: this.nwSpawnPick() }); } return; }
     if (me && !me.dead && now - this.deadAt > 2500) { this.dead = false; const d = this.D(); this.hp = d.maxHp * (this.pv ? 1 : 0.7); this.mp = d.maxMp * (this.pv ? 1 : 0.5); this.tgt = null; if (!this.pv) this.nextTown = 0; return; }
     if (now - this.deadAt < (this.pv === "arena" ? 4000 : this.pv === "war" ? 7000 : rnd(5000, 8000)) || now - this.pdownAt < 3500) return;
     this.pdownAt = now;
@@ -285,7 +288,7 @@ class Bot {
   /* v3.9.2: montaria — monta para andar longe (fora de luta), desce para lutar; montado anda +30/45/60% (o servidor aceita até 14 m/s) */
   ride(on: boolean) {
     const c = this.c, Z = c && c.mtq && R.MTS[c.mtq.id];
-    if (on && (!Z || Z.off || this.pv || this.dead || regOf(this.pos.x, this.pos.z) === 600 || regOf(this.pos.x, this.pos.z) === 1800)) on = false;
+    if (on && (!Z || Z.off || this.pv || this.dead || regOf(this.pos.x, this.pos.z) === 600 || regOf(this.pos.x, this.pos.z) === 1800 || regOf(this.pos.x, this.pos.z) === 3000)) on = false;
     if (on === this.riding) return; const now = Date.now(); if (on && now - this.rideAt < 2500) return;
     this.rideAt = now; this.riding = on; this.send("mnt", { on: on ? 1 : 0 });
   }
@@ -318,7 +321,7 @@ class Bot {
   }
   /* chegar em outra região: pelos portais (sempre passando por Aurora) */
   travel(to: number, now: number, gx?: number, gz?: number) {
-    const cur = regOf(this.pos.x, this.pos.z); if (cur === to || cur === 600 || cur === 1800) return true;
+    const cur = regOf(this.pos.x, this.pos.z); if (cur === to || cur === 600 || cur === 1800 || cur === 3000) return true;
     /* v4.10.9: o mapa antigo é um continente só (todas as cidades ligadas por terra). Se ir andando até o destino é mais curto que pelo portal, anda.
        Antes: o bot saía do portal na cidade certa, o caminho até o spot passava por um trecho que o regAt chama de outra região,
        e ele voltava andando para o portal — vai e vem sem fim. */
@@ -737,12 +740,86 @@ class Bot {
     this.tgt = null; this.tasks = []; this.fight(now, { x: p.x, z: p.z, id: 0, pid: r.sid }); return true;
   }
 
+  /* ---------- v4.11.0: Guerra das Nações — foco no objetivo (torres, guardiões, pontos de renascimento); só luta se apanhar ou se a base for atacada; foge com pouca vida ---------- */
+  nwS: any = null; nwHit: { sid: string; at: number } | null = null; nwPicked = 0; nwBuy = 0; nwFlee = 0; nwAct = 0;
+  nwL = ""; nwRelAt = 0;
+  nwLane() { return this.nwL || ["top", "mid", "bot", "mid"][this.slot % 4]; }
+  onNw(m: any) {
+    if (!m || !m.st) return;
+    if (m.st === "in") { this.nwL = m.lane || ""; this.nwS = { ph: m.ph, open: m.open, gateAt: m.gateAt, dt: Date.now() - (m.now || Date.now()) }; this.pos = { x: m.x, z: m.z }; this.mons.clear(); this.tgt = null; this.tasks = []; this.path = null; this.pv = ""; this.dead = false; this.nwBuy = 0; this.full(); this.ride(false); return; }
+    if (!this.nwS) return;
+    if (m.st === "s") { Object.assign(this.nwS, m); this.nwS.dt = Date.now() - (m.now || Date.now()); }
+    else if (m.st === "go") this.nwS.ph = "play";
+    else if (m.st === "lane") { this.nwL = m.lane || this.nwL; }
+    else if (m.st === "end") this.nwS.ph = "end";
+    else if (m.st === "dead") { this.dead = true; this.deadAt = Date.now(); this.nwPicked = 0; this.tgt = null; }
+    else if (m.st === "resp") { this.dead = false; this.pos = { x: m.x, z: m.z }; this.full(); this.nwFlee = 0; }
+    else if (m.st === "out") { this.nwS = null; this.dead = false; if (Number.isFinite(m.x)) this.pos = { x: m.x, z: m.z }; this.mons.clear(); this.full(); this.nextTown = 0; }
+  }
+  /** bases na ordem da rota, da minha base para a do inimigo (a última é a base inicial inimiga) */
+  nwOrder(): number[] { const NW = R.NW, L = NW.LANE_BASES[this.nwLane()].slice(), nat = this.c.nat; return nat === 1 ? [...L, 8] : [...L.reverse(), 7]; }
+  nwBaseXZ(i: number) { const B = R.NW.BASES[i]; return { x: R.NW.x + B.x, z: R.NW.z + B.z }; }
+  nwSpawns() { const NW = R.NW, nat = this.c.nat, L: any[] = NW.SPAWN[nat].map((q: any, i: number) => ({ i, x: NW.x + q.x, z: NW.z + q.z }));
+    const b = (this.nwS && this.nwS.b) || []; b.forEach((o: any, i: number) => { if (o[0] === nat && o[2]) { const q = this.nwBaseXZ(i); L.push({ i: 10 + i, x: q.x + 3, z: q.z + 3 }); } }); return L; }
+  nwSpawnPick() { const L = this.nwSpawns(), t = this.nwTarget(); if (!t) return 0; const q = this.nwBaseXZ(t.i); let best = L[0]; for (const o of L) if (hyp(o, q) < hyp(best, q)) best = o; return best.i; }
+  nwGo(x: number, z: number, r: number) { const w = R.nwNext(this.pos.x, this.pos.z, x, z, this.c.nat); if (w.x !== x || w.z !== z) { this.go(w.x, w.z, 0.8); return false; } return this.go(x, z, r); }
+  nwTarget(): { i: number; k: string; id: number } | null {
+    const S = this.nwS, NW = R.NW, nat = this.c.nat; if (!S || !S.b) return null;
+    for (const i of this.nwOrder()) {
+      const b = S.b[i]; if (!b) continue; const [own, st, rp] = b, B = NW.BASES[i];
+      if (own === nat) {
+        if (st === "b") return { i, k: "cap", id: 0 };
+        if (st === "c") return { i, k: "guard", id: 0 };
+        if (!rp && !B.home && (this.c.gold || 0) > 3e6) return { i, k: "rp", id: 0 };
+        continue;
+      }
+      if (B.home && Date.now() > this.nwRelAt) { this.nwRelAt = Date.now() + 15000; const other = S.b.some((o: any, j: number) => !NW.BASES[j].home && (o[0] !== nat || o[1] !== "g")); if (other && Math.random() < 0.5) this.send("nw", { op: "relane", from: this.nwLane() }); }   // minha rota está dominada: metade vai ajudar onde falta
+      if (B.home) { const g = NW.GATES.find((q: any) => q.nat === own && q.lane === this.nwLane()); if (g && S.g && S.g[g.id]) return { i, k: "gate", id: S.g[g.id] }; }
+      if (st === "g") { const ids: number[] = b[6] || []; let best = ids[0], bd = 1e9; for (const id of ids) { const o = this.mons.get(id); const d = o ? hyp(o, this.pos) : 500; if (d < bd) { bd = d; best = id; } } return { i, k: "atk", id: best }; }
+      if (st === "c") return { i, k: "atk", id: b[7] };
+      return { i, k: "cap", id: 0 };
+    }
+    if (Date.now() > this.nwRelAt) { this.nwRelAt = Date.now() + 8000; this.send("nw", { op: "relane", from: this.nwLane() }); }   // a minha rota está toda dominada: pede outra
+    return null;
+  }
+  nwTick(now: number) {
+    const S = this.nwS, NW = R.NW, nat = this.c.nat, d = this.D();
+    if (this.riding) this.ride(false);
+    if (S.ph === "wait") { if (!this.nwBuy && (this.c.gold || 0) > 15e6) { this.nwBuy = 1; this.send("nw", { op: "buy", k: "atk" }); setTimeout(() => this.send("nw", { op: "buy", k: "def" }), 1500); } return; }
+    if (S.ph !== "play" || !S.b) return;
+    const P = this.room && this.room.state && this.room.state.players; if (!P) return;
+    const enemy = (x: number, z: number, r: number) => { let b: any = null, bd = r; P.forEach((p: any, sid: string) => { if (sid === this.sid || p.dead || !p.nt || p.nt === nat || !R.nwIn(p.x)) return; const dd = Math.hypot(p.x - x, p.z - z); if (dd < bd) { bd = dd; b = { x: p.x, z: p.z, id: 0, pid: sid }; } }); return b; };
+    /* pouca vida: foge para o ponto seguro mais perto e espera recuperar */
+    if (this.hp < d.maxHp * 0.3 || (now < this.nwFlee && this.hp < d.maxHp * 0.8)) {
+      if (now >= this.nwFlee) this.nwFlee = now + 20_000;
+      const L = this.nwSpawns(); let sp = L[0]; for (const o of L) if (hyp(o, this.pos) < hyp(sp, this.pos)) sp = o;
+      this.nwGo(sp.x, sp.z, 1.5); return;
+    }
+    /* apanhou de alguém: revida */
+    const h = this.nwHit; if (h && now - h.at < 6000) { const p = P.get(h.sid); if (p && !p.dead && p.nt && p.nt !== nat && R.nwIn(p.x) && hyp(p, this.pos) < 26) { this.fight(now, { x: p.x, z: p.z, id: 0, pid: h.sid }); return; } }
+    /* a base da nação (inicial ou conquistada) está sendo atacada: defende */
+    for (let i = 0; i < S.b.length; i++) { if (S.b[i][0] !== nat) continue; const q = this.nwBaseXZ(i); if (hyp(q, this.pos) > 55) continue; const e = enemy(q.x, q.z, 16); if (e) { this.fight(now, e); return; } }
+    const t = this.nwTarget(); if (!t) { const q = this.nwBaseXZ(3); this.nwGo(q.x + rnd(-6, 6), q.z + rnd(-6, 6), 3); return; }
+    const q = this.nwBaseXZ(t.i), B = NW.BASES[t.i];
+    if (t.k === "gate") {
+      const g = NW.GATES.find((x: any) => S.g[x.id] === t.id), gx = NW.x + g.out[0], gz = NW.z + g.out[1];
+      const sNow = now - (S.dt || 0); if (sNow < (S.gateAt || 0)) { this.nwGo(gx + (g.out[0] - g.x) * 2, gz + (g.out[1] - g.z) * 2, 3); return; }   // porta ainda invulnerável: espera do lado de fora
+      const o = this.mons.get(t.id); if (hyp({ x: gx, z: gz }, this.pos) > 12 && !o) { this.nwGo(gx, gz, 2); return; }
+      this.fight(now, { x: o ? o.x : NW.x + g.x, z: o ? o.z : NW.z + g.z, id: t.id, pid: "" }); return;
+    }
+    if (t.k === "atk") { const o = this.mons.get(t.id); if (!o || hyp(q, this.pos) > 24) { this.nwGo(q.x, q.z, 6); return; } this.fight(now, { x: o.x, z: o.z, id: t.id, pid: "" }); return; }
+    if (!this.nwGo(q.x + 2, q.z + 2, 1.5)) return;
+    if (now - this.nwAct < 2500) return; this.nwAct = now;
+    const b = S.b[t.i]; if (t.k === "cap" && b[3] && b[3] !== nat) return;
+    this.send("nw", { op: t.k, b: t.i }); void B;
+  }
+
   /* ---------- PvP: duelo, Arena PK e guerra ---------- */
   noHumanAt = 0; pws: any[] = []; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };
   /** v3.0.1: há algum jogador de verdade (não bot) vivo dentro da Arena PK? */
   humanInArena(): boolean {
     const P = this.room && this.room.state && this.room.state.players; if (!P) return false; let yes = false;
-    P.forEach((p: any, sid: string) => { if (!yes && p.x > 1650 && !p.inst && !BOTS.isBotSid(sid)) yes = true; });
+    P.forEach((p: any, sid: string) => { if (!yes && R.arenaIn(p.x) && !p.inst && !BOTS.isBotSid(sid)) yes = true; });
     return yes;
   }
   foes(): any[] {
@@ -752,7 +829,7 @@ class Bot {
       if (sid === this.sid || p.dead || p.inst) return;
       if (this.pv === "arena" && p.nt && this.c.nat && p.nt === this.c.nat) return;   // v3.2.3: mesma nação não se ataca na Arena
       if (this.pv === "arena" && R.arenaBush(p.x, p.z) >= 0 && R.arenaBush(p.x, p.z) !== R.arenaBush(this.pos.x, this.pos.z) && hyp(p, this.pos) > 2.5) return;   // v3.2.0: escondido na moita
-      if (this.pv === "duel" ? sid !== this.foe : this.pv === "arena" ? p.x < 1650 : this.pv === "war" ? !(p.nt && p.nt !== this.c.nat && R.regAt(p.x, p.z) === -900) : true) return;
+      if (this.pv === "duel" ? sid !== this.foe : this.pv === "arena" ? !R.arenaIn(p.x) : this.pv === "war" ? !(p.nt && p.nt !== this.c.nat && R.regAt(p.x, p.z) === -900) : true) return;
       out.push({ x: p.x, z: p.z, id: 0, pid: sid });
     });
     return out;
