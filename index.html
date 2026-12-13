@@ -5135,13 +5135,13 @@ function hatGray(t,cb){if(!t||!t.readPixels){cb(null);return;}let e=HATGRAY.get(
    e.tex=rt;e.q.forEach(f=>f(rt));e.q=[];}).catch(()=>{e.q.forEach(f=>f(null));});}catch(err){e.q.forEach(f=>f(null));}};
  if(t.isReady())go();else t.onLoadObservable.addOnce(go);}
 /* v4.12.1: arqueiro usa a boina do 1º traje em todos (ARQC = cores por conjunto) */
-const ARQC={2:['#8f9aac','#3e5a86'],3:['#3a2e4e','#9a6bff'],4:['#fff4dc','#f0c050'],5:['#b0302a','#f0c050'],6:['#3a62d0','#bfe6ff']};
+const ARQC={2:['#4a78c8','#eef2f8'],3:['#2e2440','#a070ff'],4:['#f4efe2','#e8b84a'],5:['#9a2219','#e8a030'],6:['#2f5fd0','#d8ecff']};   /* v4.12.2: boina na cor de destaque de cada traje (capuz/faixa); 2ª cor = pena */
 function magoHats(o,TB){TB=TB||HATC;const H=o.glbParts&&o.glbParts.Helm;if(!H||!H['1'])return;
  const src=H['1'].filter(n=>n.material&&n.getTotalVertices&&n.getTotalVertices()>0);if(!src.length)return;
  for(const k in TB){(H[k]||[]).forEach(n=>n.setEnabled(false));
   H[k]=src.map(n=>{const c=n.clone(n.name+'_hat'+k,n.parent,true);let up=n.parent;while(up&&/^Helm1/.test(up.name||''))up=up.parent;if(up!==n.parent)c.setParent(up);c.skeleton=n.skeleton;c.isPickable=false;c.alwaysSelectAsActiveMesh=true;
-   const trim=/Trim/.test(n.material.name),m=n.material.clone(n.material.name+'_hat'+k);m.albedoColor=C3.FromHexString(TB[k][trim?1:0]).toLinearSpace();
-   const t0=n.material.albedoTexture;m.albedoTexture=null;c.material=m;hatGray(t0,g=>{if(g)m.albedoTexture=g;});
+   const trim=/Trim/.test(n.material.name),m=n.material.clone(TB===HATC?n.material.name+'_hat'+k:(trim?'Trim':'Main')+'_hat'+k);   /* boina: nomes que a pintura do Vento/Terras Mortas entende */m.albedoColor=C3.FromHexString(TB[k][trim?1:0]).toLinearSpace();
+   const t0=n.material.albedoTexture;m.albedoTexture=null;c.material=m;if(TB===HATC)hatGray(t0,g=>{if(g)m.albedoTexture=g;});   /* boina: cor lisa (a textura escurecia a cor) */
    try{GINK_(c,.012);}catch(e){}c.setEnabled(false);return c;});}}
 /* v4.12.1: ARMAS NO CORPO NOVO — um nó "pegada" (G) entre o osso da mão e as armas: arma 15% menor, presa no punho.
    Guardar: parado 5 s sem atacar, ou andando, montado ou voando (1,5 s depois do último golpe) → a arma vai para as costas / cintura;
@@ -5373,7 +5373,7 @@ const GLB=(()=>{
     número do conjunto no arquivo: 1 Dourado, 2 Ferro, 3 Sombrio, 4 Solar, 5 Dracônico, 6 Astral */
  const setOf=it=>{if(!it)return 2;{const og=it.mo&&RULES.OG&&RULES.OG[it.mo];if(og&&og.vset)return og.vset===2?6:(it.rar||0)>=2?4:5;}   /* Vulcânia: Dracônico (comum/incomum) e Solar (raro+) • v1.92 Cidade das Máquinas: Astral (6) */
   const L=it.il||it.ilvl||0;return L<=20?2:L<=40?1:L<=60?3:L<=80?5:4;};
- function showSets(o,ap){const P_=o.glbParts||{};const ov=ap._ov,pick=ov?{Armor:ov.a,Helm:ov.h||ov.a,Boots:ov.b}:{Armor:setOf(ap.armor),Helm:setOf(ap.helmet),Boots:setOf(ap.boots)};   /* v4.12.0: GM vendo os conjuntos sem equipar */pick.Shield=pick.Armor;for(const k in pick)if(pick[k]===6&&P_[k]&&!P_[k]['6'])pick[k]=4;   /* modelo antigo sem o Astral: mostra o Solar */
+ function showSets(o,ap){const P_=o.glbParts||{};const ov=ap._ov,pick=ov?{Armor:Math.min(6,ov.a),Helm:Math.min(6,ov.h||ov.a),Boots:Math.min(6,ov.b)}:{Armor:setOf(ap.armor),Helm:setOf(ap.helmet),Boots:setOf(ap.boots)};   /* v4.12.0: GM vendo os conjuntos sem equipar */pick.Shield=pick.Armor;for(const k in pick)if(pick[k]===6&&P_[k]&&!P_[k]['6'])pick[k]=4;   /* modelo antigo sem o Astral: mostra o Solar */
   if(o.glbAW&&o.glbAW.length){const w=ap.weapon,og=w&&w.mo&&RULES.OG[w.mo],aw=!!(og&&og.vset===2);o._astW=aw;o.glbAW.forEach(n=>n.setEnabled(aw));o.glbOW.forEach(n=>{if('isVisible' in n)n.isVisible=!aw;});}
   try{WPN.apply(o,ap);}catch(e){console.warn('arma',e);}   /* v2.2: arma pela raridade */
   for(const k in P_)for(const i in P_[k]){const on=+i===pick[k],ns=P_[k][i];if(k==='Shield'){const top=ns.find(n=>n.name==='Shield'+i)||ns[0];if(on)o.shieldN=top;ns.forEach(n=>{if(n===top)n.setEnabled(on);});}else ns.forEach(n=>n.setEnabled(on));}
@@ -5461,7 +5461,8 @@ const GLB=(()=>{
  function gear(o,ap){o.gap=ap;
   /* v4.12.0: corpo novo — GM (ap.nb, só ♂) usa o modelo nb_<classe>; o próprio GM pode escolher classe e conjuntos só na tela dele (GMNB) */
   const ov=o===P&&window.GMNB&&GMNB.on&&S&&S.gm?GMNB:null;
-  if(ov)ap=Object.assign({},ap,{fz:null,hh:ov.h?null:{mo:'1'},_ov:{c:ov.c,a:ov.a,h:ov.h,b:ov.b}});
+  if(ov){const fk=v=>v===7?{mo:'',plus:0,rar:3,il:250,dc:ov.dc|0}:v===8?{mo:'',plus:0,rar:3,il:350,__w:1}:null;   /* 6 = Astral (Cidade das Máquinas) • 7 = Terras Mortas (preto + tinta) • 8 = Arquipélago Celeste (Vento) */
+   ap=Object.assign({},ap,{fz:null,hh:ov.h?null:{mo:'1'},armor:fk(ov.a),helmet:fk(ov.h),boots:fk(ov.b),_ov:{c:ov.c,a:ov.a,h:ov.h,b:ov.b,dc:ov.dc|0}});}
   const sig=JSON.stringify(ap);if(o.gsig===sig)return;
   const nbk=ov?'nb_'+ov.c:(ap.nb&&!o.fem?'nb_'+o.cls:null);
   const want=ov?nbk:fzKey(o,ap)||(nbk&&ok(nbk)?nbk:null)||key(o.cls,o.fem);
@@ -5544,8 +5545,8 @@ setTimeout(()=>SCEN.start(),0);
 const capeLook=cls=>cls==='assassino'||cls==='arqueiro'?'a':cls==='mago'||cls==='pierrot'?'m':'p';   // Pierrot é classe mágica: dragona azul (cachecol), igual ao Mago
 function CAPE(o,parent,ap,A){
  clearGear(o);const cp=ap.cape;if(!cp||!parent)return;
- const kind=capeLook(o.cls),arm=ap.armor,pl=arm?arm.plus:0,ael=arm?gcols(arm)[2]:'gold';
- const ar0=ap.armor,dkA=ar0&&ar0.dc!=null,DK0=dkA&&RULES.DKC[ar0.dc|0],CS=DK0?{torn:1,c1:'#111116',c2:DK0.c,c3:DK0.g}:null,pal=CS?[CS.c1,CS.c2]:{p:['#c4302b','#f2a548'],m:['#2f6fe0','#a8d0ff'],a:['#34304a','#9a6bff']}[kind],m1=cmat(pal[0],pl),m2=cmat(pal[1],pl),s1=gmat(pal[0],pl,0,'cloth');
+ const kind0=capeLook(o.cls),kind=kind0==='m'?'a':kind0,arm=ap.armor,pl=arm?arm.plus:0,ael=arm?gcols(arm)[2]:'gold';   /* v4.12.2: mago e pierrot usam o manto (como o arqueiro), nas cores azuis deles */
+ const ar0=ap.armor,dkA=ar0&&ar0.dc!=null,DK0=dkA&&RULES.DKC[ar0.dc|0],CS=DK0?{torn:1,c1:'#111116',c2:DK0.c,c3:DK0.g}:null,pal=CS?[CS.c1,CS.c2]:{p:['#c4302b','#f2a548'],m:['#2f6fe0','#a8d0ff'],a:['#34304a','#9a6bff']}[kind0],m1=cmat(pal[0],pl),m2=cmat(pal[1],pl),s1=gmat(pal[0],pl,0,'cloth');
  const g=new BABYLON.TransformNode('capeG',scene);g.parent=parent;o.gear=g;
  {const ch=o.glbChest;if(o.glb&&parent===o.glbTop&&ch&&ch.n&&!ch.n.isDisposed()){g.parent=ch.n;g.position.copyFrom(ch.ps);g.rotationQuaternion=ch.rq.clone();g.scaling.copyFrom(ch.sc);}}   /* v2.1.8: capa presa no peito (segue golpes, giros, morte e dança) */o.gx=[];o.gfx=[];o.gbolts=[];
  const add=(m,x,y,z,mt)=>{m.parent=g;m.position.set(x,y,z);m.material=mt;m.isPickable=false;o.gx.push(m);try{GINK_(m,.015);}catch(e){}return m;};
@@ -5768,7 +5769,7 @@ const DARK=(()=>{const MC=new Map();
  function mat(base,dc){const D=RULES.DKC[dc]||RULES.DKC[0],k=base.uniqueId+'|'+dc;let m=MC.get(k);if(m)return m;const t=dc==='w'?toneW(base.name||''):tone(base.name||'',D);if(!t)return base;
   m=base.clone((base.name||'m')+'_dk'+dc);m.albedoColor=C3.FromHexString(t[0]).toLinearSpace();if(t[1])m.emissiveColor=C3.FromHexString(t[1]).toLinearSpace();
   const t0=base.albedoTexture;m.albedoTexture=null;if(t0)hatGray(t0,g=>{if(g)m.albedoTexture=g;});MC.set(k,m);return m;}
- function paint(nodes,it){const wd=!!(it&&it.mo&&OG[it.mo]&&OG[it.mo].wd),dk=wd||!!(it&&it.dc!=null),dc=wd?'w':it&&it.dc|0;
+ function paint(nodes,it){const wd=!!(it&&(it.__w||it.mo&&OG[it.mo]&&OG[it.mo].wd)),dk=wd||!!(it&&it.dc!=null),dc=wd?'w':it&&it.dc|0;
   for(const n of nodes||[])for(const m of[n,...(n.getChildMeshes?n.getChildMeshes(false):[])]){if(!m.material&&!m.__m0)continue;
    if(dk){if(!m.__m0)m.__m0=m.material;m.material=mat(m.__m0,dc);}else if(m.__m0){m.material=m.__m0;}}}
  function apply(o,ap){const P_=o.glbParts||{},it={Armor:ap.armor,Shield:ap.armor,Helm:ap.helmet,Boots:ap.boots};
@@ -7268,22 +7269,23 @@ function gmWhoRender(){const el=$('gmWho');if(!el)return;const L=GMW.L,nb=L.filt
  const V=L.filter(x=>GMW.f==='all'||(GMW.f==='b'?x.b:!x.b));
  el.innerHTML=V.length?V.map(x=>`<div class="gwr"><span>${CLSI[x.c]||''} <b>${esc(x.n)}</b>${x.b?'<span class="bt">BOT</span>':''}${x.gm?'<span class="bt gmb">GM</span>':''}${x.d?' 💀':''}</span><span>Nv ${x.l}</span><span class="muted">${esc(x.r)}${x.nt&&RULES.NATIONS&&RULES.NATIONS[x.nt]?' · '+esc(RULES.NATIONS[x.nt].n):''}</span><span class="muted">${x.b&&x.o?(EN?'by ':'de ')+esc(x.o):''}</span></div>`).join(''):`<p class="muted">${EN?'Nobody in this list.':'Ninguém nesta lista.'}</p>`;}
 /* v4.12.0: GM — corpo novo com as armaduras encaixadas: escolher classe e conjunto (armadura, capacete, botas) sem precisar ter o item. Só na tela do GM. */
-window.GMNB={on:false,c:'guerreiro',a:1,h:1,b:1,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral'],
+window.GMNB={on:false,c:'guerreiro',a:1,h:1,b:1,dc:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
- load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b'])if(j[k]!==undefined)this[k]=j[k];}catch(e){}},
- save(){try{localStorage.setItem('gmnb',JSON.stringify({on:this.on,c:this.c,a:this.a,h:this.h,b:this.b}));}catch(e){}},
+ load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b','dc'])if(j[k]!==undefined)this[k]=j[k];}catch(e){}},
+ save(){try{localStorage.setItem('gmnb',JSON.stringify({on:this.on,c:this.c,a:this.a,h:this.h,b:this.b,dc:this.dc}));}catch(e){}},
  apply(){this.save();try{if(P&&P.glb&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}}catch(e){console.warn('gmnb',e);}this.render();},
- render(){const el=$('gmT4');if(!el)return;const b=(k,v,t,on)=>`<button data-gmnb="${k}" data-v="${v}"${on?' style="background:#3a5a8a;color:#fff"':''}>${t}</button>`,row=(k,from)=>{let s='';for(let i=from;i<=6;i++)s+=b(k,i,i?i+' · '+this.SN[i]:'Sem',this[k]===i);return s;};
+ render(){const el=$('gmT4');if(!el)return;const b=(k,v,t,on)=>`<button data-gmnb="${k}" data-v="${v}"${on?' style="background:#3a5a8a;color:#fff"':''}>${t}</button>`,row=(k,from)=>{let s='';for(let i=from;i<=8;i++)s+=b(k,i,i?this.SN[i]:'Sem',this[k]===i);return s;};
   el.innerHTML=`<p class="muted" style="margin:0 0 6px">Corpo novo (uma peça só, mãos e pés ligados) com as armaduras encaixadas. Os outros jogadores já veem os GMs com o corpo novo e o equipamento real. Aqui você troca a aparência <b>só na sua tela</b>, sem precisar ter o item.</p>
   <div style="display:grid;gap:6px">${b('on',this.on?0:1,this.on?'✅ Visualizando — clique para voltar ao seu equipamento':'👁️ Ativar visualização',this.on)}
   <b style="margin-top:4px">Classe (modelo)</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${this.CL.map(([k,t])=>b('c',k,t,this.c===k)).join('')}</div>
-  <b>Conjunto completo</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${[1,2,3,4,5,6].map(i=>b('all',i,i+' · '+this.SN[i],this.a===i&&this.h===i&&this.b===i)).join('')}</div>
+  <b>Conjunto completo</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${[1,2,3,4,5,6,7,8].map(i=>b('all',i,this.SN[i],this.a===i&&this.h===i&&this.b===i)).join('')}</div>
+  <b>Cor das Terras Mortas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${RULES.DKC.map((D,i)=>b('dc',i,'<span style="color:'+D.g+'">■</span> '+D.n,this.dc===i)).join('')}</div>
   <b>Armadura</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('a',1)}</div>
   <b>Capacete</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('h',0)}</div>
   <b>Botas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('b',1)}</div></div>`;}};
 GMNB.load();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-gmnb]');if(!t||!S||!S.gm)return;const k=t.dataset.gmnb,v=t.dataset.v;
- if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
+ if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else if(k==='dc'){GMNB.dc=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
 function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';$('gmT3').style.display=n==3?'':'none';$('gmT4').style.display=n==4?'':'none';if(n==3)GMMOD.list();if(n==4)GMNB.render();GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
 document.addEventListener('click',e=>{const t=e.target.closest('#win-gm [data-gmtab]');if(t){gmTab(+t.dataset.gmtab);return;}const f=e.target.closest('#win-gm [data-gmwf]');if(f){GMW.f=f.dataset.gmwf;document.querySelectorAll('#win-gm [data-gmwf]').forEach(b=>b.classList.toggle('on',b===f));gmWhoRender();return;}if(e.target.closest('#gmWhoRf'))gmWhoAsk();});
 function botStRender(){const d=BOTS_ST.d,el=$('botSt');if(!el||!d)return;const left=Math.max(0,d.left-(Date.now()-BOTS_ST.t)),m=Math.floor(left/60000);el.innerHTML=d.busy?'Chamando os bots...':d.on?`<b style="color:#7fe07f">${d.n} bots no jogo</b>${d.pend?` · ${d.pend} a caminho (próximo em ${Math.max(0,Math.ceil((d.next-(Date.now()-BOTS_ST.t))/60000))} min)`:''} — o último sai em ${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}<br>${(d.names||[]).map(esc).join('<br>')}`:`Nenhum bot seu no jogo.`;if(d.total!=null)el.innerHTML+=`<br>🤖 <b>${d.total}</b> de ${d.max} bots no servidor`;}
