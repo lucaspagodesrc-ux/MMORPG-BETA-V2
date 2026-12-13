@@ -2703,7 +2703,7 @@ const WGR={L:new Set(),
   if(!id||!par||o._wg||!RULES.WINGS[id])return;const n='wg_'+id;
   const mk=()=>{if(o._wg||!o.glbChest||o.glbChest.n!==par||par.isDisposed())return;
    const g=new BABYLON.TransformNode('wingG',scene);g.parent=par;g.position.copyFrom(ch.ps);g.rotationQuaternion=ch.rq.clone();g.scaling.copyFrom(ch.sc);
-   const h=new BABYLON.TransformNode('wingH',scene);h.parent=g;h.position.set(0,.92,-.52);h.rotation.x=-.12;
+   const h=new BABYLON.TransformNode('wingH',scene);h.parent=g;h.position.set(0,o.nb?.9:.92,o.nb?-.27:-.52);h.rotation.x=-.12;
    const C=CR.build(h,n,null,null,null);for(const m of C.ms){m.isPickable=false;}o._wg={id,par,g,C,lp:null,st:''};this.L.add(o);CR.play(C,'idle',true);};
   if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}},
  tick(){const now=performance.now();for(const o of this.L){const w=o._wg;if(!w||w.g.isDisposed()){this.L.delete(o);continue;}
@@ -5134,13 +5134,72 @@ function hatGray(t,cb){if(!t||!t.readPixels){cb(null);return;}let e=HATGRAY.get(
    const rt=BABYLON.RawTexture.CreateRGBATexture(d,sz.width,sz.height,scene,true,t.invertY,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);rt.wrapU=t.wrapU;rt.wrapV=t.wrapV;
    e.tex=rt;e.q.forEach(f=>f(rt));e.q=[];}).catch(()=>{e.q.forEach(f=>f(null));});}catch(err){e.q.forEach(f=>f(null));}};
  if(t.isReady())go();else t.onLoadObservable.addOnce(go);}
-function magoHats(o){const H=o.glbParts&&o.glbParts.Helm;if(!H||!H['1'])return;
+/* v4.12.1: arqueiro usa a boina do 1º traje em todos (ARQC = cores por conjunto) */
+const ARQC={2:['#8f9aac','#3e5a86'],3:['#3a2e4e','#9a6bff'],4:['#fff4dc','#f0c050'],5:['#b0302a','#f0c050'],6:['#3a62d0','#bfe6ff']};
+function magoHats(o,TB){TB=TB||HATC;const H=o.glbParts&&o.glbParts.Helm;if(!H||!H['1'])return;
  const src=H['1'].filter(n=>n.material&&n.getTotalVertices&&n.getTotalVertices()>0);if(!src.length)return;
- for(const k in HATC){(H[k]||[]).forEach(n=>n.setEnabled(false));
+ for(const k in TB){(H[k]||[]).forEach(n=>n.setEnabled(false));
   H[k]=src.map(n=>{const c=n.clone(n.name+'_hat'+k,n.parent,true);let up=n.parent;while(up&&/^Helm1/.test(up.name||''))up=up.parent;if(up!==n.parent)c.setParent(up);c.skeleton=n.skeleton;c.isPickable=false;c.alwaysSelectAsActiveMesh=true;
-   const trim=/Trim/.test(n.material.name),m=n.material.clone(n.material.name+'_hat'+k);m.albedoColor=C3.FromHexString(HATC[k][trim?1:0]).toLinearSpace();
+   const trim=/Trim/.test(n.material.name),m=n.material.clone(n.material.name+'_hat'+k);m.albedoColor=C3.FromHexString(TB[k][trim?1:0]).toLinearSpace();
    const t0=n.material.albedoTexture;m.albedoTexture=null;c.material=m;hatGray(t0,g=>{if(g)m.albedoTexture=g;});
    try{GINK_(c,.012);}catch(e){}c.setEnabled(false);return c;});}}
+/* v4.12.1: ARMAS NO CORPO NOVO — um nó "pegada" (G) entre o osso da mão e as armas: arma 15% menor, presa no punho.
+   Guardar: parado 5 s sem atacar, ou andando, montado ou voando (1,5 s depois do último golpe) → a arma vai para as costas / cintura;
+   ao atacar volta para a mão. Mago e arqueiro nunca guardam: seguram o cajado/arco em posição de repouso.
+   Alvos no espaço do modelo (frente +z, direita +x): P = onde fica o punho, D = direção da ponta, N = lado chato da lâmina. */
+const NBW={
+ CFG:{guerreiro:{k:.85,R:{bone:'chest',P:[.15,1.47,-.25],D:[-.42,-1,-.06],N:[0,0,1]}},
+  cavaleiro:{k:.88,R:{bone:'chest',P:[.13,1.44,-.24],D:[-.38,-1,-.05],N:[0,0,1]}},
+  pierrot:{k:.88,R:{bone:'hips',P:[-.2,.97,.07],D:[-.12,-.55,-1],N:[1,0,0]}},
+  assassino:{k:.9,R:{bone:'hips',P:[.19,.95,-.07],D:[.06,-1,-.35],N:[1,0,0]},L:{bone:'hips',P:[-.19,.95,-.07],D:[-.06,-1,-.35],N:[1,0,0]}},
+  mago:{k:.85,R:{rest:1,D:[.06,1,.14],N:[0,0,1]}},
+  arqueiro:{k:.9,L:{rest:1,D:[0,1,.55],N:[1,0,0]}},
+  tanque:{k:.85}},
+ BALL:{guerreiro:[.51,.89,.08],cavaleiro:[.51,.89,.08],tanque:[.653,.89,.092]},
+ V:(a)=>new BABYLON.Vector3(a[0],a[1],a[2]).normalize(),
+ setup(o,all,top,I,cls){const cfg=this.CFG[cls];if(!cfg)return;const M=BABYLON.Matrix,by=n=>all.find(x=>x.name===n);
+  try{for(const sk of I.skeletons)sk.returnToRest();}catch(e){}for(const n of [top,...all])if(n.computeWorldMatrix)n.computeWorldMatrix(true);
+  const iTop=M.Invert(top.getWorldMatrix()),rel=n=>n.getWorldMatrix().multiply(iTop);
+  const W={g:[],s:0,cls,top,bones:{},still:0};
+  for(const b of['chest','hips']){const n=by(b);if(n)W.bones[b]={n,rest:rel(n)};}
+  for(const hk of['R','L']){const hb=by('hand.'+hk);if(!hb)continue;const ws=all.filter(n=>n.parent===hb&&/^A?(Sword|Weapon|WeaponL)$/.test(n.name));if(!ws.length)continue;
+   const G=new BABYLON.TransformNode('nbG'+hk,scene);G.parent=hb;const p0=ws[0].position.clone(),k=cfg.k||1;G.scaling.setAll(k);G.position.copyFrom(p0.scale(1-k));G.rotationQuaternion=BABYLON.Quaternion.Identity();
+   for(const w of ws)w.parent=G;
+   const hr=rel(hb),b=this.BALL[cls]||[.49,.89,.08],bt=new BABYLON.Vector3(b[0]*(hr.m[12]>=0?1:-1),b[1],b[2]);
+   const Lh=M.Compose(G.scaling.clone(),G.rotationQuaternion.clone(),G.position.clone()),grip=BABYLON.Vector3.TransformCoordinates(bt,M.Invert(Lh.multiply(hr)));   /* punho no espaço de G */
+   W.g.push({G,hb,hk,Lh,grip,t:cfg[hk]||null,k,sig:'',Gt:null});}
+  /* escudo do cavaleiro: antebraço mais fino → escudo mais perto */
+  for(const n of all)if(/^Shield\d$/.test(n.name)&&n.parent&&/^forearm/.test(n.parent.name)){n.position.x*=.66;n.position.z*=.66;n.scaling.scaleInPlace(.92);}
+  if(W.g.length){o.nbw=W;top.onDisposeObservable.add(()=>{for(const e of W.g)try{e.G.dispose();}catch(_){}});}},
+ /* eixo da arma visível (ponta) e lado fino, no espaço de G */
+ axes(e){const M=BABYLON.Matrix,V3=BABYLON.Vector3,iG=M.Invert(e.G.computeWorldMatrix(true));
+  const ms=e.G.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);if(!ms.length)return null;
+  const m=ms.reduce((a,b)=>{const ea=a.getBoundingInfo().boundingBox.extendSize,eb=b.getBoundingInfo().boundingBox.extendSize;return eb.y>ea.y?b:a;});
+  const r=m.computeWorldMatrix(true).multiply(iG),bb=m.getBoundingInfo().boundingBox,ex=bb.extendSize;
+  let ax=V3.TransformNormal(new V3(0,1,0),r).normalize();const c=V3.TransformCoordinates(bb.center,r);if(V3.Dot(c.subtract(e.grip),ax)<0)ax=ax.scale(-1);
+  const th=V3.TransformNormal(ex.x<ex.z?new V3(1,0,0):new V3(0,0,1),r).normalize();return {ax,th,sig:m.uniqueId+'|'+m.isVisible};},
+ /* rotação que leva (a1 = ponta, a2 = lado fino) para (b1, b2) */
+ rot(a1,a2,b1,b2){const V3=BABYLON.Vector3,o=(x,y)=>{const z=y.subtract(x.scale(V3.Dot(x,y)));if(z.lengthSquared()<1e-6)z.copyFrom(Math.abs(x.y)<.9?new V3(0,1,0):new V3(1,0,0));return z.normalize();};
+  const A2=o(a1,a2),A3=V3.Cross(a1,A2),B2=o(b1,b2),B3=V3.Cross(b1,B2);
+  const MA=BABYLON.Matrix.FromValues(a1.x,A2.x,A3.x,0,a1.y,A2.y,A3.y,0,a1.z,A2.z,A3.z,0,0,0,0,1),MB=BABYLON.Matrix.FromValues(b1.x,b1.y,b1.z,0,B2.x,B2.y,B2.z,0,B3.x,B3.y,B3.z,0,0,0,0,1);
+  return BABYLON.Quaternion.FromRotationMatrix(MA.multiply(MB));},
+ wm(n){const ch=[];for(let x=n;x;x=x.parent)ch.push(x);for(let i=ch.length-1;i>=0;i--)ch[i].computeWorldMatrix(true);return n.getWorldMatrix();},
+ tick(o,now,sa,L,act){const W=o.nbw;if(!W||W.top.isDisposed())return;const M=BABYLON.Matrix,V3=BABYLON.Vector3,Q=BABYLON.Quaternion;
+  const since=now-(sa||0),busy=act||since<1200,move=L.spd>.6||o._ride||o.mnt||o.fly;
+  if(busy||L.spd>.6||!W.still)W.still=now;
+  const want=!busy&&(W.s>.5||(move&&since>1500)||(now-W.still>5000&&since>5000))?1:0,dt=Math.min(.1,(now-(W.lt||now))/1000);W.lt=now;
+  W.s=want?Math.min(1,W.s+dt/.45):Math.max(0,W.s-dt/.15);
+  const s=W.s*W.s*(3-2*W.s);
+  for(const e of W.g){if(!e.t){continue;}
+   if(s<=1e-3){if(e.G.parent!==e.hb){e.G.parent=e.hb;const sc=new V3(),q=new Q(),p=new V3();e.Lh.decompose(sc,q,p);e.G.scaling.copyFrom(sc);e.G.rotationQuaternion=q;e.G.position.copyFrom(p);}continue;}
+   const topW=this.wm(W.top),iTop=M.Invert(topW),handT=e.Lh.multiply(this.wm(e.hb)).multiply(iTop);   /* G na mão, no espaço do modelo */
+   const A=e.ax&&e.G.parent===e.hb?null:e.ax;let ax=A;if(e.G.parent===e.hb||!ax){ax=this.axes(e);if(ax)e.ax=ax;else ax=e.ax;}if(!ax)continue;
+   const q=this.rot(ax.ax,ax.th,this.V(e.t.D),this.V(e.t.N)),ks=new V3(e.k,e.k,e.k);let tgt;
+   if(e.t.rest){const gp=V3.TransformCoordinates(e.grip,handT),off=V3.TransformCoordinates(e.grip.scale(e.k),M.Compose(new V3(1,1,1),q,V3.Zero()));tgt=M.Compose(ks,q,gp.subtract(off));}
+   else{const B=W.bones[e.t.bone];if(!B)continue;const P=new V3(e.t.P[0],e.t.P[1],e.t.P[2]),off=V3.TransformCoordinates(e.grip.scale(e.k),M.Compose(new V3(1,1,1),q,V3.Zero()));
+    const restT=M.Compose(ks,q,P.subtract(off)),loc=restT.multiply(M.Invert(B.rest));tgt=loc.multiply(this.wm(B.n)).multiply(iTop);}
+   const s1=new V3(),q1=new Q(),p1=new V3(),s2=new V3(),q2=new Q(),p2=new V3();handT.decompose(s1,q1,p1);tgt.decompose(s2,q2,p2);
+   if(e.G.parent!==W.top)e.G.parent=W.top;e.G.scaling.copyFrom(V3.Lerp(s1,s2,s));e.G.rotationQuaternion=Q.Slerp(q1,q2,s);e.G.position.copyFrom(V3.Lerp(p1,p2,s));}}};
 const GLB=(()=>{
  const FZV='183';   /* v1.83: fantasias com 1 material por peça (3 desenhos em vez de ~20) */
  const FILES={cavaleiro:'cavaleiro.glb',guerreiro:'guerreiro.glb',tanque:'tanque.glb',assassino:'assassino.glb',arqueiro:'arqueiro.glb',mago:'mago.glb',pierrot:'pierrot.glb',
@@ -5148,7 +5207,7 @@ const GLB=(()=>{
   cavaleiro_f:'cavaleiro_f.glb',guerreiro_f:'guerreiro_f.glb',tanque_f:'tanque_f.glb',assassino_f:'assassino_f.glb',arqueiro_f:'arqueiro_f.glb',mago_f:'mago_f.glb',pierrot_f:'pierrot_f.glb'},C={},WAIT=[],TINT=['Armor','Helmet','Boots'],DEF='#e8b84a';
  for(const id in RULES.FZS){FILES['fz_'+id]='fz_'+id+'.glb';FILES['fz_'+id+'_f']='fz_'+id+'_f.glb';}   /* v1.82: fantasias (♂ e ♀) */
  for(const c of['cavaleiro','guerreiro','tanque','assassino','arqueiro','mago','pierrot'])FILES['nb_'+c]='nb_'+c+'.glb';   /* v4.12.0: corpo novo (corpo único + armaduras encaixadas) — por enquanto só nos GMs */
- const NBV='4120';
+ const NBV='4121';
  const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js'];
  let ldr=null,IPC=null;const GLBV='219';   /* troque ao atualizar os modelos para o navegador baixar de novo */
  /* acabamento fosco: os modelos não passam pelo contraste/saturação extra da cena (era isso que fazia brilhar) */
@@ -5205,6 +5264,8 @@ const GLB=(()=>{
    if(any){LK.hs=nb?.76:1;o.glbLook=LK;}}
   o.glbParts={};for(const n of all){const mm=/^(Armor|Boots|Helm|Shield)([1-6])(?:$|_)/.exec(n.name);if(mm){const g=(o.glbParts[mm[1]]=o.glbParts[mm[1]]||{});(g[mm[2]]=g[mm[2]]||[]).push(n);}}
   if(cls==='mago'&&!fz)magoHats(o);   /* v1.76: chapéu pontudo em todos os trajes do mago */
+  if(cls==='arqueiro'&&!fz)magoHats(o,ARQC);   /* v4.12.1: boina em todos os trajes do arqueiro */
+  if(nb)try{NBW.setup(o,all,top,I,cls);}catch(e){console.warn('nbw',e);}   /* v4.12.1: armas no corpo novo (tamanho, pegada, guardar) */
   o.glbKey=key;
   o.shieldN=by('Shield2')||by('Shield')||null;showSets(o,{});
   if(!o.wMat)o.wMat=mat('wm','#cfd6dd',null,null,'metal');
@@ -5306,6 +5367,7 @@ const GLB=(()=>{
   const spn=kind==='spin'?2:kind==='spin3'?3:0;   /* voltas completas: Pirueta 2, Redemoinho Circense 3 (em 1,5 s) */
   if(spn&&act){if(o._sbA!==sa){o._sbA=sa;o._sb=o.root.rotation.y;}o.root.rotation.y=o._sb+sw*Math.PI*2*spn;}
   else if(spn&&o._sbA===sa&&o._sbD!==sa&&sw>=1){o._sbD=sa;o.root.rotation.y=o._sb;}
+  if(o.nbw)try{NBW.tick(o,now,sa,L,act);}catch(e){}
  }
  /* conjuntos por nível do item (até 100): Ferro, Dourado, Sombrio, Dracônico, Solar. Sem item no espaço: Ferro.
     número do conjunto no arquivo: 1 Dourado, 2 Ferro, 3 Sombrio, 4 Solar, 5 Dracônico, 6 Astral */
@@ -5350,7 +5412,7 @@ const GLB=(()=>{
   const KX=RULES.LKX,h2=lk.h>=KX.h,b2=lk.bd>=KX.bd;   /* v3.6: itens novos vêm dos arquivos *2 */
   const hk=h2?'h3'+(o.fem?'f':'m')+lk.h:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+lk.h+'.glb';
   setX(o,L,'hairM',hk,'Hair'+lk.h,hh&&lk.h>0,hex,h2);   /* cabelo só com o capacete/chapéu escondido; v4.6.0: novos (24+) em arquivo próprio */
-  const masked=!hh&&(o.cls==='assassino'||(o.cls==='arqueiro'&&setOf(ap&&ap.helmet)===3));
+  const masked=!hh&&(o.glbCls||o.cls)==='assassino';
   setX(o,L,'beardM','bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),!o.fem&&showHead&&!masked&&lk.bd>0,hex);
   const sig=RULES.lkStr(lk)+(o.fem?'f':'m');if(L._sig===sig)return;L._sig=sig;
   const sc=C3.FromHexString(LO.skins[lk.s][1]).toLinearSpace();
@@ -5409,7 +5471,8 @@ const GLB=(()=>{
   showSets(o,ap);
   if(o.orgCape){try{o.orgCape.dispose();}catch(e){}o.orgCape=null;}
   const pl=o.cls==='cavaleiro'||o.cls==='guerreiro',tk=o.cls==='tanque';
-  CAPE(o,o.glbTop,ap,tk?{sx:.5,sy:1.56,hy:1.95,hr:.4,bz:-.52,R:y=>y>.95&&y<1.7?.46:0,len:1.3}:pl?{sx:.4,sy:1.56,hy:1.95,hr:.4,bz:-.44,R:y=>y>.95&&y<1.7?.38:0,len:1.3}:{sx:.36,sy:1.54,hy:1.88,hr:.32,bz:-.34,R:y=>y>.95&&y<1.65?.3:0,len:1.25});
+  if(o.nb)CAPE(o,o.glbTop,ap,tk?{sx:.34,sy:1.5,hy:1.82,hr:.27,bz:-.27,R:y=>y>.9&&y<1.62?.26:0,len:1.22,sc:[.4,1.5,.12,1.15]}:pl?{sx:.29,sy:1.5,hy:1.82,hr:.26,bz:-.235,R:y=>y>.9&&y<1.62?.225:0,len:1.22,sc:[.36,1.5,.12,1.15]}:(()=>{const c=o.glbCls||o.cls,bz=c==='mago'?-.25:c==='pierrot'?-.23:-.21;return {sx:.26,sy:1.48,hy:1.8,hr:.25,bz,R:y=>y>.9&&y<1.6?-bz-.02:0,len:1.18,sc:[.33,1.49,.11,1.15]};})());   /* v4.12.1: corpo novo é mais fino — capa encostada nas costas */
+  else CAPE(o,o.glbTop,ap,tk?{sx:.5,sy:1.56,hy:1.95,hr:.4,bz:-.52,R:y=>y>.95&&y<1.7?.46:0,len:1.3}:pl?{sx:.4,sy:1.56,hy:1.95,hr:.4,bz:-.44,R:y=>y>.95&&y<1.7?.38:0,len:1.3}:{sx:.36,sy:1.54,hy:1.88,hr:.32,bz:-.34,R:y=>y>.95&&y<1.65?.3:0,len:1.25});
   if(o.cls==='arqueiro')try{quiverOut(o,!!(ap.cape&&!ap.fz));}catch(e){console.warn('aljava',e);}   /* v2.1: com capa, a aljava fica por cima dela */
   try{WGR.apply(o,ap);}catch(e){console.warn('asas',e);}   /* v3.4 */
  }
@@ -5495,12 +5558,13 @@ function CAPE(o,parent,ap,A){
   mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,NX,12,m1,0,1,{fl:.26,amp:.34,tear,slit});mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,NX,1,m2,.93,1,{fl:.26,amp:.34,tear,slit});
   for(const sx of[-1,1])add(BABYLON.MeshBuilder.CreateSphere('clasp',{diameter:.15,segments:8},scene),sx*A.sx*.62,A.sy+.02,A.bz+.1,gmat(CS.c3||pal[1],pl,0,'metal'));
  }else if(kind==='m'){   // cachecol: volta grossa no pescoço e pontas caindo na frente e atrás
-  const sc=add(BABYLON.MeshBuilder.CreateTorus('scarf',{diameter:A.sx*1.25,thickness:.16,tessellation:20},scene),0,A.sy+.06,0,s1);sc.scaling.set(1,1.5,.85);
-  const strip=(x,z,len,w,amp,ph,side)=>{mkCloth(o,g,x,A.sy+.04,z,w,len,1,8,m1,0,1,{fl:.06,amp,ph,cv:0,side,noR:1});mkCloth(o,g,x,A.sy+.04,z,w,len,1,1,m2,.9,1,{fl:.06,amp,ph,cv:0,side,noR:1});};
-  strip(-.12,A.bz+.04,.95,.16,.3,0);strip(.12,A.bz+.02,.75,.15,.3,1.7);strip(.16,-A.bz*.8,.6,.14,.14,3.1,1);
+  const SC=A.sc||[A.sx*1.25,A.sy-.01,.15,1.25];   /* v4.12.1: [diâmetro, altura, grossura, esticar em y] — mais baixo, para não tampar o queixo */
+  const sc=add(BABYLON.MeshBuilder.CreateTorus('scarf',{diameter:SC[0],thickness:SC[2],tessellation:24},scene),0,SC[1],0,s1);sc.scaling.set(1,SC[3],.85);
+  const sy0=(A.sc?A.sc[1]:A.sy)-.02,strip=(x,z,len,w,amp,ph,side)=>{mkCloth(o,g,x,sy0,z,w,len,2,14,m1,0,1,{fl:.1,amp,ph,cv:.02,side,noR:1,sp:.8,sw:1});mkCloth(o,g,x,sy0,z,w,len,2,1,m2,.9,1,{fl:.1,amp,ph,cv:.02,side,noR:1,sp:.8,sw:1});};
+  const bz2=A.bz+(A.sc?-.01:.04);strip(-.12*(A.sc?.8:1),bz2,.95,.16,.42,0);strip(.12*(A.sc?.8:1),bz2-.02,.75,.15,.42,1.7);strip(.16*(A.sc?.8:1),-A.bz*(A.sc?.95:.8),.6,.14,.22,3.1,1);
  }else{
   const Hh=A.len*(kind==='a'?1:.95),w=A.sx*2+(kind==='a'?.05:.14);
-  mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,6,9,m1,0,1,{fl:.22,amp:.3});mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,6,1,m2,.92,1,{fl:.22,amp:.3});
+  mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,9,14,m1,0,1,{fl:.22,amp:.36,sw:1});mkCloth(o,g,0,A.sy-.02,A.bz,w,Hh,9,1,m2,.92,1,{fl:.22,amp:.36,sw:1});
   if(kind==='a'){   // manto: capuz caído nas costas e pano sobre os ombros
    const sh=add(BABYLON.MeshBuilder.CreateSphere('mantle',{diameter:1,segments:12,slice:.5},scene),0,A.sy-.06,-.02,s1);sh.scaling.set(A.sx*2.3,.42,A.sx*1.7);
    mkCloth(o,g,0,A.sy+.18,A.bz-.04,A.sx*1.1,.5,4,4,m1,0,1,{fl:.1,amp:.1,cv:.06,noR:1});
@@ -5730,13 +5794,14 @@ function mkCloth(o,parent,x,y,z,w,Hh,nx,ny,mt,y0,y1,opt){
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(opt.slit&&opt.slit[i]&&(y0||0)+((y1===undefined?1:y1)-(y0||0))*(j+1)/ny>opt.slit[i])continue;const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d);}
  const m=new BABYLON.Mesh('cloth',scene),vd=new BABYLON.VertexData(),nrm=new Float32Array(pos.length);vd.positions=pos;vd.indices=idx;vd.uvs=uv;vd.normals=nrm;vd.applyToMesh(m,true);
  m.parent=parent;m.position.set(x,y,z);m.material=mt;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;
- const cl={m,pos,idx,nrm,x,y,z,R:opt.noR?null:CLOTH_R,side:opt.side||-1,w,H:Hh,nx,ny,y0:y0||0,y1:y1===undefined?1:y1,fl:opt.fl===undefined?.2:opt.fl,amp:opt.amp||.28,ph:opt.ph===undefined?Math.PI*.7:opt.ph,sp:opt.sp||1,cv:opt.cv===undefined?.08:opt.cv,tear:opt.tear||null};
+ const cl={m,pos,idx,nrm,x,y,z,sw:opt.sw||0,R:opt.noR?null:CLOTH_R,side:opt.side||-1,w,H:Hh,nx,ny,y0:y0||0,y1:y1===undefined?1:y1,fl:opt.fl===undefined?.2:opt.fl,amp:opt.amp||.28,ph:opt.ph===undefined?Math.PI*.7:opt.ph,sp:opt.sp||1,cv:opt.cv===undefined?.08:opt.cv,tear:opt.tear||null};
  (o.cloth=o.cloth||[]).push(cl);clothShape(cl,0,0);return cl;}
 function clothShape(cl,t,v){
  const {pos,nx,ny}=cl;let k=0;
  for(let j=0;j<=ny;j++){const f=cl.y0+(cl.y1-cl.y0)*j/ny;
   for(let i=0;i<=nx;i++){const u=nx?i/nx*2-1:0,w1=Math.sin(t*2.3*cl.sp-f*3.2+u*1.3+cl.ph),w2=Math.sin(t*3.9*cl.sp-f*5.2+u*2.1+cl.ph*1.7);
-   const px=u*cl.w/2*(1+cl.fl*f)+f*f*.05*w2*(.4+v),py=-f*cl.H*(cl.tear?1-(1-cl.tear[i])*f*f*f:1);let pz=-f*(.05+Math.min(.5,v*.22))+f*f*cl.amp*(.55*w1+.25*w2)*(.3+v)+u*u*cl.cv*(1-f);
+   const w3=cl.sw?Math.sin(t*1.05*cl.sp-f*1.9+u*.8+cl.ph*.6):0,w4=cl.sw?Math.sin(t*.6*cl.sp+cl.ph*1.3+f*.7):0;   /* v4.12.1: onda lenta (pano respira) + balanço de lado */
+   const px=u*cl.w/2*(1+cl.fl*f)+f*f*.05*w2*(.4+v)+f*f*cl.sw*(.07*w4+.03*w1)*(.6+v*.4),py=-f*cl.H*(cl.tear?1-(1-cl.tear[i])*f*f*f:1);let pz=-f*(.05+Math.min(.5,v*.22))+f*f*cl.amp*(.55*w1+.25*w2)*(.3+v)+u*u*cl.cv*(1-f)+f*cl.sw*cl.amp*.3*w3*(.55+v*.45);
    if(cl.R){const r=cl.R(cl.y+py)+.045;if(r>.06){const xw=cl.x+px,lim=Math.sqrt(Math.max(0,r*r-xw*xw));let zw=cl.z+pz;if(cl.side<0){if(zw>-lim)zw=-lim;}else if(zw<lim)zw=lim;pz=zw-cl.z;}}
    pos[k++]=px;pos[k++]=py;pos[k++]=pz;}}
  BABYLON.VertexData.ComputeNormals(pos,cl.idx,cl.nrm);cl.m.updateVerticesData(BABYLON.VertexBuffer.PositionKind,pos,false,false);cl.m.updateVerticesData(BABYLON.VertexBuffer.NormalKind,cl.nrm,false,false);}

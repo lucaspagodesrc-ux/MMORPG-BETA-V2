@@ -17,7 +17,7 @@ const TOR=[ell([0,.9,0],[.185,.13,.13]),ell([0,1.07,.005],[.16,.17,.112]),ell([0
  cone([.035,1.45,.065],[.28,1.47,.02],.026,.026),cone([-.035,1.45,.065],[-.28,1.47,.02],.026,.026),
  ell([.14,1.24,-.045],[.075,.14,.07]),ell([-.14,1.24,-.045],[.075,.14,.07]),ell([0,1.22,-.065],[.16,.16,.058])];
 const torso0=p=>{let d=TOR[0](p);for(let i=1;i<TOR.length;i++)d=smin(d,TOR[i](p),.05);return d;};
-const FIT={pe:{g:.012,s:.36},om:{g:.012,s:.3},pn:{g:.008,s:.22},ma:{g:.008,s:.45},bo:{g:.01,s:.4}};
+const FIT={pe:{g:.012,s:.52},om:{g:.012,s:.3},pn:{g:.008,s:.22},ma:{g:.008,s:.45},bo:{g:.01,s:.4}};
 
 window.run=async(cls)=>{
  const r=await BABYLON.SceneLoader.ImportMeshAsync('','./',cls+'.glb',S);for(const sk of r.skeletons)sk.returnToRest();
@@ -29,13 +29,19 @@ window.run=async(cls)=>{
  const kS=Math.abs(J['upperarm.L'].x)/.38,kH=Math.abs(J['thigh.L'].x)/.16,ra=Math.sqrt(kS),rl=Math.sqrt(kH);
  const kY=y=>kH+(kS-kH)*sm(.95,1.35,y);
  const torso=p=>{const k=kY(p[1]);return torso0([p[0]/k,p[1],p[2]])*Math.min(1,k);};
+ /* mão fechada no lugar da antiga "mão de bola" (as armas foram feitas para segurar ali) */
+ const BALL={};{const acc={};for(const m of r.meshes){if(!/^Armor1/.test(m.name)||!m.skeleton||!m.getTotalVertices())continue;const wm=m.getWorldMatrix(),bn=m.skeleton.bones,P0=m.getVerticesData('position'),MI=m.getVerticesData('matricesIndices'),MW=m.getVerticesData('matricesWeights');
+  for(let i=0;i<P0.length/3;i++){let hb=null;for(let k=0;k<4;k++)if(MW[i*4+k]>.5&&/^hand\./.test(bn[MI[i*4+k]].name))hb=bn[MI[i*4+k]].name;if(!hb)continue;const p=V.TransformCoordinates(v3(P0[i*3],P0[i*3+1],P0[i*3+2]),wm);const a=acc[hb]=acc[hb]||{s:v3(0,0,0),n:0,pts:[]};a.s.addInPlace(p);a.n++;a.pts.push(p);}}
+  for(const h in acc){const a=acc[h],c=a.s.scale(1/a.n);let rr=0;for(const p of a.pts)rr+=V.Distance(p,c);BALL[h]={c,r:rr/a.n};}}
  const RST={};
  for(const s of[0,1]){const X=SX[s],sx=s?1:-1;RST['sh'+s]=B('upperarm.'+X);RST['el'+s]=B('forearm.'+X);RST['wr'+s]=B('hand.'+X);RST['hip'+s]=B('thigh.'+X);RST['kn'+s]=B('shin.'+X);RST['an'+s]=B('foot.'+X);
   RST['anc'+s]=RST['sh'+s].add(v3(-sx*.045,-.05,0));}
  const LB=[0,1].map(s=>{const sx=s?1:-1,an=P(RST['anc'+s]),el=P(RST['el'+s]),wr=P(RST['wr'+s]),hp=P(RST['hip'+s]),kn=P(RST['kn'+s]),ft=P(RST['an'+s]);
   const d=sub(wr,el),dl=len(d),dn=mul(d,1/dl);
   const A=[ell([an[0]+sx*.01,an[1]-.025,an[2]],[.088*ra,.09*ra,.094*ra]),cone(an,el,.07*ra,.052*ra),ell(lerp(an,el,.42).map((v,i)=>i===2?v+.018:v),[.056*ra,.085,.056*ra]),cone(el,wr,.056*ra,.037*ra),ell(lerp(el,wr,.28),[.054*ra,.07,.052*ra])];
-  const H=[ell(add(wr,mul(dn,.06)),[.03,.056,.046]),ell(add(wr,mul(dn,.12)),[.026,.046,.041]),cone(add(add(wr,mul(dn,.035)),[0,0,.03]),add(add(wr,mul(dn,.075)),[-sx*.006,0,.055]),.017,.014)];
+  const BL=BALL['hand.'+SX[s]],fc=BL?P(BL.c):add(wr,mul(dn,.08)),fr=BL?Math.min(.06,Math.max(.042,BL.r*.82)):.05;
+  /* punho: dorso + dedos dobrados + polegar por cima, ligado ao pulso */
+  const H=[cone(wr,fc,.036,fr*.8),ell(fc,[fr*.86,fr*1.02,fr*.95]),ell(add(fc,[0,-fr*.35,fr*.25]),[fr*.8,fr*.7,fr*.85]),cone(add(fc,[0,fr*.35,fr*.55]),add(fc,[-sx*fr*.25,-fr*.1,fr*.95]),.017,.015)];
   const G=[cone([hp[0],hp[1]+.06,hp[2]],kn,.122*rl,.074*rl),ell(lerp(hp,kn,.36).map((v,i)=>i===2?v+.03:v),[.092*rl,.15,.085*rl]),ell(kn,[.066*rl,.07,.07*rl]),cone(kn,ft,.068*rl,.045*rl),ell(lerp(kn,ft,.3).map((v,i)=>i===2?v-.03:v),[.06*rl,.1,.065*rl])];
   const F=[ell([ft[0],ft[1]-.08,ft[2]+.04],[.055,.06,.115]),ell([ft[0],ft[1]-.055,ft[2]-.025],[.05,.06,.06])];
   const u=(L,k)=>p=>{let d=L[0](p);for(let i=1;i<L.length;i++)d=smin(d,L[i](p),k);return d;};
@@ -97,7 +103,7 @@ window.run=async(cls)=>{
   for(let i=0;i<nv;i++){const p=V.TransformCoordinates(v3(P0[i*3],P0[i*3+1],P0[i*3+2]),wm);wp[i*3]=p.x;wp[i*3+1]=p.y;wp[i*3+2]=p.z;const ws={};for(let k=0;k<4;k++){const w=MW[i*4+k];if(w<1e-4)continue;const b=bones[MI[i*4+k]].name;ws[b]=(ws[b]||0)+w;}W.push(ws);}
   const it={m,name:m.name,inv,wp,W,IN,nv,kind:mm[1],set:mm[2]};items.push(it);
   if(it.kind==='Head'||it.kind==='Face'||it.kind==='Helm'){const H=J.head,k=.76;for(let i=0;i<nv;i++){for(let c=0;c<3;c++){const h=[H.x,H.y,H.z][c];wp[i*3+c]=h+(wp[i*3+c]-h)*k;}}
-   if(it.kind==='Helm'){const Pv=[H.x,H.y+.06,H.z],s=[.92,.95,.92];for(let i=0;i<nv;i++)for(let c=0;c<3;c++)wp[i*3+c]=Pv[c]+(wp[i*3+c]-Pv[c])*s[c];}
+   if(it.kind==='Helm'){const Pv=[H.x,H.y+.06,H.z],s=cls==='assassino'?[1.05,1.03,1.05]:cls==='arqueiro'?[1,1,1]:[.92,.95,.92];for(let i=0;i<nv;i++)for(let c=0;c<3;c++)wp[i*3+c]=Pv[c]+(wp[i*3+c]-Pv[c])*s[c];}
    continue;}
   /* pedaços soltos → categoria */
   const key=i=>Math.round(P0[i*3]*1e4)+','+Math.round(P0[i*3+1]*1e4)+','+Math.round(P0[i*3+2]*1e4),wl=new Map(),par=new Int32Array(nv);for(let i=0;i<nv;i++){const k=key(i);if(!wl.has(k))wl.set(k,i);par[i]=wl.get(k);}
@@ -131,5 +137,5 @@ window.run=async(cls)=>{
  /* corpo no espaço do arquivo (mesma matriz das malhas com pele) */
  const ref=items.find(it=>it.kind==='Armor');const braw=[];for(let i=0;i<n;i++){const q=V.TransformCoordinates(v3(pos[i*3],pos[i*3+1],pos[i*3+2]),ref.inv);braw.push(q.x,q.y,q.z);}
  OUT.body={pos:braw,idx:ind,w:BW,col:COL.map(c=>c.map(x=>Math.pow(x,2.2))),ref:ref.name};
- window.OUT=OUT;return {nBody:n,tris:ind.length/3,meshes:OUT.meshes.length};};
+ OUT.ball=Object.fromEntries(Object.entries(BALL).map(([k,v])=>[k,[...P(v.c),v.r]]));window.OUT=OUT;return {nBody:n,tris:ind.length/3,meshes:OUT.meshes.length};};
 </script></body></html>
