@@ -5184,16 +5184,53 @@ const NBW={
   const MA=BABYLON.Matrix.FromValues(a1.x,A2.x,A3.x,0,a1.y,A2.y,A3.y,0,a1.z,A2.z,A3.z,0,0,0,0,1),MB=BABYLON.Matrix.FromValues(b1.x,b1.y,b1.z,0,B2.x,B2.y,B2.z,0,B3.x,B3.y,B3.z,0,0,0,0,1);
   return BABYLON.Quaternion.FromRotationMatrix(MA.multiply(MB));},
  wm(n){const ch=[];for(let x=n;x;x=x.parent)ch.push(x);for(let i=ch.length-1;i>=0;i--)ch[i].computeWorldMatrix(true);return n.getWorldMatrix();},
- tick(o,now,sa,L,act){const W=o.nbw;if(!W||W.top.isDisposed())return;const M=BABYLON.Matrix,V3=BABYLON.Vector3,Q=BABYLON.Quaternion;
+ /* pegada: a espada desliza na mão até o punho ficar no cabo, perto da guarda (GP = distância do pomo até o punho, em m) */
+ GP:{guerreiro:.2,cavaleiro:.15},ts:1,
+ slide(o,e){const W=o.nbw,want=this.GP[W.cls];if(!want)return;const ax=this.axes(e);if(!ax||ax.sig===e.slSig)return;e.slSig=ax.sig;
+  const V3=BABYLON.Vector3,M=BABYLON.Matrix,iG=M.Invert(e.G.computeWorldMatrix(true));
+  const ms=e.G.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);let mn=1e9;const tops=new Set();
+  for(const m of ms){let t=m;while(t.parent&&t.parent!==e.G)t=t.parent;tops.add(t);const r=m.computeWorldMatrix(true).multiply(iG);for(const c of m.getBoundingInfo().boundingBox.vectors){const q=V3.TransformCoordinates(c,r);mn=Math.min(mn,V3.Dot(q.subtract(e.grip),ax.ax));}}
+  if(!(mn<0))return;const d=want/e.k+mn;if(Math.abs(d)<.005)return;
+  for(const t of tops)if(t.position)t.position.addInPlace(ax.ax.scale(-d));},   /* pomo mais longe do punho = punho mais perto da guarda */
+ /* IK de 2 ossos no braço por cima da animação: leva o punho até T (mundo); w = peso */
+ ik(e,T,pole,w){if(w<=1e-3)return;const V3=BABYLON.Vector3,M=BABYLON.Matrix,Q=BABYLON.Quaternion,F=e.hb.parent,U=F&&F.parent;if(!U)return;
+  this.wm(e.hb);const S=U.getAbsolutePosition().clone(),E=F.getAbsolutePosition().clone(),gl=V3.TransformCoordinates(e.grip,e.Lh),Gp=V3.TransformCoordinates(gl,e.hb.getWorldMatrix());
+  const l1=V3.Distance(S,E),l2=V3.Distance(E,Gp);let dv=T.subtract(S),d=dv.length();if(d<1e-4)return;const dir=dv.scale(1/d);d=Math.min(Math.max(d,Math.abs(l1-l2)+.01),l1+l2-.002);
+  const a=(l1*l1+d*d-l2*l2)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-a*a));let pp=pole.subtract(dir.scale(V3.Dot(pole,dir)));if(pp.lengthSquared()<1e-6)pp=new V3(0,1,0);pp.normalize();
+  const E2=S.add(dir.scale(a)).add(pp.scale(hh)),G2=S.add(dir.scale(d));
+  const turn=(node,piv,from,to)=>{const q=new Q();Q.FromUnitVectorsToRef(from.normalizeToNew(),to.normalizeToNew(),q);const R=new M();M.FromQuaternionToRef(q,R);
+   const Mw=node.getWorldMatrix().multiply(M.Translation(-piv.x,-piv.y,-piv.z)).multiply(R).multiply(M.Translation(piv.x,piv.y,piv.z)),loc=Mw.multiply(M.Invert(node.parent.getWorldMatrix()));
+   const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);const q0=node.rotationQuaternion||Q.FromEulerVector(node.rotation);node.rotationQuaternion=Q.Slerp(q0,qq,w);this.wm(e.hb);};
+  turn(U,S,E.subtract(S),E2.subtract(S));
+  const E1=F.getAbsolutePosition().clone(),Gp1=V3.TransformCoordinates(gl,e.hb.getWorldMatrix());turn(F,E1,Gp1.subtract(E1),G2.subtract(E1));},
+ /* guardar: o braço leva a arma (0–45%), solta na bainha (45–60%) e volta (60–100%) em 0,8 s; sacar: vai (0–35%), pega (35–50%) e volta em 0,4 s */
+ tick(o,now,sa,L,act){const W=o.nbw;if(!W||W.top.isDisposed())return;const M=BABYLON.Matrix,V3=BABYLON.Vector3,Q=BABYLON.Quaternion,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   const since=now-(sa||0),busy=act||since<1200,move=L.spd>.6||o._ride||o.mnt||o.fly;
   if(busy||L.spd>.6||!W.still)W.still=now;
-  const want=!busy&&(W.s>.5||(move&&since>1500)||(now-W.still>5000&&since>5000))?1:0,dt=Math.min(.1,(now-(W.lt||now))/1000);W.lt=now;
-  W.s=want?Math.min(1,W.s+dt/.45):Math.max(0,W.s-dt/.15);
-  const s=W.s*W.s*(3-2*W.s);
-  for(const e of W.g){if(!e.t){continue;}
+  const stowed=W.st==='in'||W.st==='out';
+  const want=!busy&&(stowed||(move&&since>1500)||(now-W.still>5000&&since>5000));
+  if(!W.st)W.st='hand';
+  if(W.st==='hand'&&want){W.st='out';W.t0=now;}
+  else if(W.st==='out'&&!want){const u=(now-W.t0)/(800*this.ts);if(u<.45){W.st='back';W.t0=now-(1-u/.45)*300*this.ts;}else{W.st='draw';W.t0=now;}}
+  else if(W.st==='in'&&!want){W.st='draw';W.t0=now;}
+  else if(W.st==='out'&&now-W.t0>=800*this.ts)W.st='in';
+  else if(W.st==='draw'&&now-W.t0>=400*this.ts)W.st='hand';
+  else if(W.st==='back'&&now-W.t0>=300*this.ts)W.st='hand';
+  /* sw = quanto a arma está na bainha; aw = peso do braço indo até a bainha */
+  let sw=0,aw=0;const u=now-(W.t0||0);
+  if(W.st==='out'){const x=u/(800*this.ts);sw=ss((x-.45)/.15);aw=x<.45?ss(x/.45):x<.6?1:ss((1-x)/.4);}
+  else if(W.st==='in')sw=1;
+  else if(W.st==='draw'){const x=u/(400*this.ts);sw=1-ss((x-.35)/.15);aw=x<.35?ss(x/.35):x<.5?1:ss((1-x)/.5);}
+  else if(W.st==='back'){aw=ss(1-u/(300*this.ts));}
+  const rs=W.st==='hand'||W.st==='back'?0:W.st==='in'?1:W.st==='out'?ss((now-W.t0)/450):1-ss((now-W.t0)/150);   /* mago/arqueiro: só gira para o repouso */
+  for(const e of W.g){if(!e.t)continue;
+   if(W.st==='hand'&&e.G.parent===e.hb&&now-(e.slT||0)>700){e.slT=now;this.slide(o,e);}
+   const s=e.t.rest?rs:sw;
+   if(!e.t.rest&&aw>1e-3){const B=W.bones[e.t.bone];if(B){const topW=this.wm(W.top),T=V3.TransformCoordinates(new V3(e.t.P[0],e.t.P[1],e.t.P[2]),M.Invert(B.rest).multiply(this.wm(B.n))),sx=e.hk==='R'?1:-1;
+     const pl=e.t.bone==='chest'?new V3(sx*.7,.8,-.2):new V3(sx*.8,-.1,-.7);this.ik(e,T,V3.TransformNormal(pl,topW).normalize(),aw);}}
    if(s<=1e-3){if(e.G.parent!==e.hb){e.G.parent=e.hb;const sc=new V3(),q=new Q(),p=new V3();e.Lh.decompose(sc,q,p);e.G.scaling.copyFrom(sc);e.G.rotationQuaternion=q;e.G.position.copyFrom(p);}continue;}
    const topW=this.wm(W.top),iTop=M.Invert(topW),handT=e.Lh.multiply(this.wm(e.hb)).multiply(iTop);   /* G na mão, no espaço do modelo */
-   const A=e.ax&&e.G.parent===e.hb?null:e.ax;let ax=A;if(e.G.parent===e.hb||!ax){ax=this.axes(e);if(ax)e.ax=ax;else ax=e.ax;}if(!ax)continue;
+   let ax=e.G.parent===e.hb||!e.ax?this.axes(e):e.ax;if(ax)e.ax=ax;else ax=e.ax;if(!ax)continue;
    const q=this.rot(ax.ax,ax.th,this.V(e.t.D),this.V(e.t.N)),ks=new V3(e.k,e.k,e.k);let tgt;
    if(e.t.rest){const gp=V3.TransformCoordinates(e.grip,handT),off=V3.TransformCoordinates(e.grip.scale(e.k),M.Compose(new V3(1,1,1),q,V3.Zero()));tgt=M.Compose(ks,q,gp.subtract(off));}
    else{const B=W.bones[e.t.bone];if(!B)continue;const P=new V3(e.t.P[0],e.t.P[1],e.t.P[2]),off=V3.TransformCoordinates(e.grip.scale(e.k),M.Compose(new V3(1,1,1),q,V3.Zero()));
