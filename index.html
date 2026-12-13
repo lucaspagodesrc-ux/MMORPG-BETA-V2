@@ -5147,6 +5147,8 @@ const GLB=(()=>{
   /* v1.77: versões femininas (só aparência) */
   cavaleiro_f:'cavaleiro_f.glb',guerreiro_f:'guerreiro_f.glb',tanque_f:'tanque_f.glb',assassino_f:'assassino_f.glb',arqueiro_f:'arqueiro_f.glb',mago_f:'mago_f.glb',pierrot_f:'pierrot_f.glb'},C={},WAIT=[],TINT=['Armor','Helmet','Boots'],DEF='#e8b84a';
  for(const id in RULES.FZS){FILES['fz_'+id]='fz_'+id+'.glb';FILES['fz_'+id+'_f']='fz_'+id+'_f.glb';}   /* v1.82: fantasias (♂ e ♀) */
+ for(const c of['cavaleiro','guerreiro','tanque','assassino','arqueiro','mago','pierrot'])FILES['nb_'+c]='nb_'+c+'.glb';   /* v4.12.0: corpo novo (corpo único + armaduras encaixadas) — por enquanto só nos GMs */
+ const NBV='4120';
  const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js'];
  let ldr=null,IPC=null;const GLBV='219';   /* troque ao atualizar os modelos para o navegador baixar de novo */
  /* acabamento fosco: os modelos não passam pelo contraste/saturação extra da cena (era isso que fazia brilhar) */
@@ -5155,7 +5157,7 @@ const GLB=(()=>{
   const tryI=i=>{if(i>=LOADER.length)return no(new Error('loader'));const s=document.createElement('script');s.src=LOADER[i];s.onload=()=>ok();s.onerror=()=>tryI(i+1);document.head.appendChild(s);};tryI(0);}));
  function load(cls){
   if(C[cls])return C[cls].p;const e=C[cls]={st:0,ct:null};
-  e.p=loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',FILES[cls]+'?v='+(/^fz_/.test(cls)?FZV:GLBV),scene,null,'.glb')).then(ct=>{
+  e.p=loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',FILES[cls]+'?v='+(/^fz_/.test(cls)?FZV:/^nb_/.test(cls)?NBV:GLBV),scene,null,'.glb')).then(ct=>{
     e.ct=ct;ct.animationGroups.forEach(a=>a.stop());
     return warm(cls).then(()=>{e.st=1;for(const w of WAIT.splice(0))if(w.cls===cls)swap(w);else WAIT.push(w);});   /* v1.89: shaders compilados antes de o modelo aparecer */
    }).catch(err=>{e.st=-1;console.warn('GLB',cls,err);
@@ -5167,7 +5169,7 @@ const GLB=(()=>{
  const capped=(k,o)=>IOS&&S&&!(typeof P!=='undefined'&&o===P)&&!C[k]&&Object.keys(C).filter(x=>C[x].st!==-1).length>=5;
  /* monta uma cópia do modelo dentro de r */
  function inst(key,o,r){
-  const fz=/^fz_/.test(key),ct=C[key].ct,I=ct.instantiateModelsToScene(n=>n,true,{doNotInstantiate:true}),cls=fz?o.cls:key.replace(/_f$/,'');   /* key = arquivo (cls, cls_f ou fz_<id>[_f]) */
+  const fz=/^fz_/.test(key),ct=C[key].ct,I=ct.instantiateModelsToScene(n=>n,true,{doNotInstantiate:true}),cls=fz?o.cls:key.replace(/^nb_/,'').replace(/_f$/,''),nb=/^nb_/.test(key);   /* key = arquivo (cls, cls_f ou fz_<id>[_f]) */
   const top=new BABYLON.TransformNode('glb',scene);top.parent=r;const S=SCALE[cls]||1,Wd=WIDE[cls]||1;top.scaling.set(S*Wd,S,S*Wd);
   const root=I.rootNodes[0];root.parent=top;
   const all=root.getDescendants(false),by=n=>all.find(x=>x.name===n);
@@ -5190,7 +5192,7 @@ const GLB=(()=>{
      if(used)AG[g.name]={from:g.from,to:g.to};}}
    else if(typeof P!=='undefined'&&o===P)load(o.fem?cls+'_f':cls);}
   const L={glb:1,t:0,x:0,z:0,spd:0,ph:0,ph0:Math.random()*6,AG,CH:[...CH.values()],ank:[by('foot.L')||top,by('foot.R')||top],lr:.15,top,cls};
-  o.glb=1;o.org=0;o.limbs=L;o.glbM=mats;o.glbTop=top;o.orgG=top;
+  o.glb=1;o.org=0;o.nb=nb;o.glbCls=cls;o.limbs=L;o.glbM=mats;o.glbTop=top;o.orgG=top;
   o.hand=(cls==='arqueiro'?by('WeaponL'):null)||by('Sword')||by('Weapon')||by('hand.R')||top;o.handL=by('hand.L')||top;
   /* peças de cada conjunto: o nó do glTF e as malhas com pele (ficam em outro lugar da hierarquia, mas com o mesmo nome no começo) */
   o.glbAW=all.filter(n=>/^A(Sword|Weapon|WeaponL|Quiver)(?:$|_)/.test(n.name));o.glbOW=all.filter(n=>/^(Sword|Weapon|WeaponL|Quiver)(?:$|_)/.test(n.name));   /* v1.92: arma Astral (troca quando a arma equipada é Astral) */
@@ -5200,7 +5202,7 @@ const GLB=(()=>{
    /* v2.1.8: osso do peito parado (a capa fica presa nele e acompanha as animações) */
    o.glbChest=null;{const ch=by('chest');if(ch){try{if(!LK.rest){for(const sk of I.skeletons)sk.returnToRest();for(const n of [top,...all])if(n.computeWorldMatrix)n.computeWorldMatrix(true);}
     const M=BABYLON.Matrix.Invert(ch.getWorldMatrix().multiply(BABYLON.Matrix.Invert(top.getWorldMatrix()))),sc=new BABYLON.Vector3(),rq=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();M.decompose(sc,rq,ps);o.glbChest={n:ch,sc,rq,ps};}catch(e){}}}   /* osso da cabeça parado (antes da animação) */
-   if(any)o.glbLook=LK;}
+   if(any){LK.hs=nb?.76:1;o.glbLook=LK;}}
   o.glbParts={};for(const n of all){const mm=/^(Armor|Boots|Helm|Shield)([1-6])(?:$|_)/.exec(n.name);if(mm){const g=(o.glbParts[mm[1]]=o.glbParts[mm[1]]||{});(g[mm[2]]=g[mm[2]]||[]).push(n);}}
   if(cls==='mago'&&!fz)magoHats(o);   /* v1.76: chapéu pontudo em todos os trajes do mago */
   o.glbKey=key;
@@ -5309,7 +5311,7 @@ const GLB=(()=>{
     número do conjunto no arquivo: 1 Dourado, 2 Ferro, 3 Sombrio, 4 Solar, 5 Dracônico, 6 Astral */
  const setOf=it=>{if(!it)return 2;{const og=it.mo&&RULES.OG&&RULES.OG[it.mo];if(og&&og.vset)return og.vset===2?6:(it.rar||0)>=2?4:5;}   /* Vulcânia: Dracônico (comum/incomum) e Solar (raro+) • v1.92 Cidade das Máquinas: Astral (6) */
   const L=it.il||it.ilvl||0;return L<=20?2:L<=40?1:L<=60?3:L<=80?5:4;};
- function showSets(o,ap){const P_=o.glbParts||{};const pick={Armor:setOf(ap.armor),Helm:setOf(ap.helmet),Boots:setOf(ap.boots)};pick.Shield=pick.Armor;for(const k in pick)if(pick[k]===6&&P_[k]&&!P_[k]['6'])pick[k]=4;   /* modelo antigo sem o Astral: mostra o Solar */
+ function showSets(o,ap){const P_=o.glbParts||{};const ov=ap._ov,pick=ov?{Armor:ov.a,Helm:ov.h||ov.a,Boots:ov.b}:{Armor:setOf(ap.armor),Helm:setOf(ap.helmet),Boots:setOf(ap.boots)};   /* v4.12.0: GM vendo os conjuntos sem equipar */pick.Shield=pick.Armor;for(const k in pick)if(pick[k]===6&&P_[k]&&!P_[k]['6'])pick[k]=4;   /* modelo antigo sem o Astral: mostra o Solar */
   if(o.glbAW&&o.glbAW.length){const w=ap.weapon,og=w&&w.mo&&RULES.OG[w.mo],aw=!!(og&&og.vset===2);o._astW=aw;o.glbAW.forEach(n=>n.setEnabled(aw));o.glbOW.forEach(n=>{if('isVisible' in n)n.isVisible=!aw;});}
   try{WPN.apply(o,ap);}catch(e){console.warn('arma',e);}   /* v2.2: arma pela raridade */
   for(const k in P_)for(const i in P_[k]){const on=+i===pick[k],ns=P_[k][i];if(k==='Shield'){const top=ns.find(n=>n.name==='Shield'+i)||ns[0];if(on)o.shieldN=top;ns.forEach(n=>{if(n===top)n.setEnabled(on);});}else ns.forEach(n=>n.setEnabled(on));}
@@ -5331,7 +5333,7 @@ const GLB=(()=>{
  function hairMat(hex){let m=HMAT[hex];if(m)return m;m=HMAT[hex]=new BABYLON.PBRMaterial('hair'+hex,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.55;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();return m;}
  /* prende uma cópia da peça no osso da cabeça: local = peça (modelo) × inverso(cabeça parada) */
  function attachX(L,ent,name){const c=ent.src.clone(name+'_'+L.top.uniqueId,null,true);c.makeGeometryUnique&&0;c.setEnabled(true);c.isPickable=false;c.alwaysSelectAsActiveMesh=true;
-  const M=ent.w.multiply(BABYLON.Matrix.Invert(L.rest)),sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();M.decompose(sc,q,ps);
+  const M=ent.w.multiply(BABYLON.Matrix.Invert(L.rest)),sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();M.decompose(sc,q,ps);if(L.hs&&L.hs!==1){sc.scaleInPlace(L.hs);ps.scaleInPlace(L.hs);}   /* v4.12.0: corpo novo = cabeça 24% menor; cabelo e barba acompanham */
   c.parent=L.hd;c.scaling.copyFrom(sc);c.rotationQuaternion=q;c.position.copyFrom(ps);return c;}
  function setX(o,L,slot,file,name,on,hex,two){const cur=L[slot];const MT=()=>two?hairMat2(hex):hairMat(hex);
   if(!on){if(cur){cur.dispose();L[slot]=null;}return;}
@@ -5342,7 +5344,7 @@ const GLB=(()=>{
  function lookApply(o,ap){const L=o.glbLook,P_=o.glbParts||{};const hh=!!(ap&&ap.hh&&ap.hh.mo==='1');
   if(hh&&P_.Helm)for(const i in P_.Helm)P_.Helm[i].forEach(n=>n.setEnabled(false));
   if(!L)return;const lk=RULES.lkParse(ap&&ap.lk&&ap.lk.mo)||RULES.lkParse(LK_DEF),LO=RULES.LOOK;
-  const closed=['guerreiro','tanque','cavaleiro'].includes(o.cls)&&!o.fem,showHead=!closed||hh;
+  const closed=['guerreiro','tanque','cavaleiro'].includes(o.glbCls||o.cls)&&!(o.fem&&!o.nb),showHead=!closed||hh;
   for(const n of[...L.head,...L.face,...L.skin])n.setEnabled(showHead);
   const hex=LO.hairCols[lk.hc][1];
   const KX=RULES.LKX,h2=lk.h>=KX.h,b2=lk.bd>=KX.bd;   /* v3.6: itens novos vêm dos arquivos *2 */
@@ -5354,7 +5356,7 @@ const GLB=(()=>{
   const sc=C3.FromHexString(LO.skins[lk.s][1]).toLinearSpace();
   const meshes=ns=>{const r=[];for(const n of ns){if(n.material)r.push(n);if(n.getChildMeshes)r.push(...n.getChildMeshes(false));}return r;};
   for(const m of meshes([...L.head,...L.body,...L.skin]))if(m.material)m.material.albedoColor=sc;
-  const tx=faceTex(!!o.fem,lk);
+  const tx=faceTex(!!o.fem&&!o.nb,lk);
   for(const m of meshes(L.face))if(m.material){const pm=m.material;pm.albedoTexture=tx;pm.useAlphaFromAlbedoTexture=true;pm.transparencyMode=2;pm.albedoColor=new C3(1,1,1);pm.backFaceCulling=true;m.alphaIndex=10;}}
  /* v2.0: rosto montado no navegador com as camadas desenhadas (rosto2_m/f.png): linha 0 olhos, 1 sobrancelhas (na cor do cabelo), 2 bocas */
  const FACE_SH={},FACE_TX=new Map(),FCELL={m:[442,292],f:[374,282]};
@@ -5394,8 +5396,13 @@ const GLB=(()=>{
   quiet(()=>{for(const pm of e.ct.materials){try{pm.unlit=true;pm.metallic=0;pm.roughness=1;pm.environmentIntensity=0;pm.specularIntensity=0;pm.imageProcessingConfiguration=MATTE();pm.albedoColor=new C3(.93,.93,.93);}catch(x){}}});   /* mesmas opções que a cópia vai usar */
   WARM[k]=Promise.all(e.ct.meshes.filter(m=>m.material&&m.getTotalVertices()>0).map(m=>m.material.forceCompilationAsync(m).catch(()=>{}))).catch(()=>{});
   return Promise.race([WARM[k],new Promise(r=>setTimeout(r,1500))]);}
- function gear(o,ap){o.gap=ap;const sig=JSON.stringify(ap);if(o.gsig===sig)return;
-  const want=fzKey(o,ap)||key(o.cls,o.fem);
+ function gear(o,ap){o.gap=ap;
+  /* v4.12.0: corpo novo — GM (ap.nb, só ♂) usa o modelo nb_<classe>; o próprio GM pode escolher classe e conjuntos só na tela dele (GMNB) */
+  const ov=o===P&&window.GMNB&&GMNB.on&&S&&S.gm?GMNB:null;
+  if(ov)ap=Object.assign({},ap,{fz:null,hh:ov.h?null:{mo:'1'},_ov:{c:ov.c,a:ov.a,h:ov.h,b:ov.b}});
+  const sig=JSON.stringify(ap);if(o.gsig===sig)return;
+  const nbk=ov?'nb_'+ov.c:(ap.nb&&!o.fem?'nb_'+o.cls:null);
+  const want=ov?nbk:fzKey(o,ap)||(nbk&&ok(nbk)?nbk:null)||key(o.cls,o.fem);
   if(want!==o.glbKey){if(ready(want))reskin(o,want);else load(want).then(()=>warm(want)).then(()=>{const t=o.glbTop;if(t&&!t.isDisposed()&&o.gap){o.gsig=null;gear(o,o.gap);}});}   /* enquanto baixa, fica com o modelo atual */
   o.gsig=sig;
   if(ap.fz)ap=Object.assign({},ap,{cape:null});   /* com fantasia a capa/manto não aparece */
@@ -6678,7 +6685,7 @@ document.getElementById('ui').insertAdjacentHTML('beforeend',`<div id="dgHud" cl
 <div id="win-friends" class="panel win"><h3><span>🤝 Amigos</span><button class="x" data-close="friends">✕</button></h3><div id="friendsBody"></div></div>
 <div id="pmenu"></div>
 <div id="gmTimer"></div>
-<div id="win-gm" class="panel win"><h3><span>✨ Painel do GM</span><button class="x" data-close="gm">✕</button></h3><div class="gmTabs" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px"><button data-gmtab="1" class="on">🤖 Bots e Buff</button><button data-gmtab="2">👥 Online</button><button data-gmtab="3">🧪 Modelos</button></div><div id="gmT3" style="display:none"><p class="muted" style="margin:0 0 6px">Modelos novos de personagem (Assets Personagens) — <b>só para teste do GM</b>: troca a aparência do SEU personagem só na sua tela (os outros continuam vendo o normal). Andar, parado e golpe animados.</p><div id="gmModL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div></div><div id="gmT1"><h4 style="margin:2px 0 4px">🤖 Bots</h4><p class="muted" style="margin:0 0 6px">Cada personagem GM lança 10 bots (as classes em rodízio, metade em cada nação; 1 entra na hora e os outros a cada 5 minutos). Eles jogam sozinhos: caçam, fazem missões, trocam equipamento, vendem no leilão, aceitam duelos e entram na Arena e na guerra. Saem sozinhos depois de 2 horas.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-bot="on">▶️ Lançar bots</button><button data-bot="off">⏹️ Retirar meus bots</button><button data-bot="allon" style="grid-column:1/3;color:#8fe39a">🚀 Lançar todos (10 bots de cada GM da conta = 70)</button><button data-bot="all" style="grid-column:1/3;color:#ffb07a">🧹 Retirar TODOS os bots do servidor</button><div style="grid-column:1/3;display:flex;gap:6px;align-items:center"><input id="botN" type="number" min="0" max="70" step="1" value="30" inputmode="numeric" style="width:76px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#0e0c14;color:#fff;font-weight:700;text-align:center"><button data-bot="set" style="flex:1;color:#9fd8ff">🔢 Deixar esta quantidade de bots no servidor (0 a 70)</button></div></div><div id="botSt" class="muted" style="margin-top:6px;font-size:12px"></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="muted">O <b>Buff do GM</b> dura 5 minutos em cada jogador: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Para buffar um jogador específico, clique nele no mapa.</p><div style="display:grid;gap:6px"><button data-gmb="self">✨ Buffar a mim</button><button data-gmb="near">🌟 Buffar todos por perto (raio 30)</button><button data-gmb="all">🎆 Buffar todos os jogadores online</button></div></div><div id="gmT2" style="display:none"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span id="gmWhoSum" class="muted" style="flex:1;font-size:12px">Carregando...</span><button id="gmWhoRf">🔄</button></div><div style="display:flex;gap:6px;margin-bottom:6px"><button data-gmwf="all" class="on">Todos</button><button data-gmwf="p">Jogadores</button><button data-gmwf="b">Bots</button></div><div id="gmWho" style="font-size:12px"></div></div></div>
+<div id="win-gm" class="panel win"><h3><span>✨ Painel do GM</span><button class="x" data-close="gm">✕</button></h3><div class="gmTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px"><button data-gmtab="1" class="on">🤖 Bots e Buff</button><button data-gmtab="2">👥 Online</button><button data-gmtab="3">🧪 Modelos</button><button data-gmtab="4">🛡️ Armaduras</button></div><div id="gmT4" style="display:none"></div><div id="gmT3" style="display:none"><p class="muted" style="margin:0 0 6px">Modelos novos de personagem (Assets Personagens) — <b>só para teste do GM</b>: troca a aparência do SEU personagem só na sua tela (os outros continuam vendo o normal). Andar, parado e golpe animados.</p><div id="gmModL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div></div><div id="gmT1"><h4 style="margin:2px 0 4px">🤖 Bots</h4><p class="muted" style="margin:0 0 6px">Cada personagem GM lança 10 bots (as classes em rodízio, metade em cada nação; 1 entra na hora e os outros a cada 5 minutos). Eles jogam sozinhos: caçam, fazem missões, trocam equipamento, vendem no leilão, aceitam duelos e entram na Arena e na guerra. Saem sozinhos depois de 2 horas.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-bot="on">▶️ Lançar bots</button><button data-bot="off">⏹️ Retirar meus bots</button><button data-bot="allon" style="grid-column:1/3;color:#8fe39a">🚀 Lançar todos (10 bots de cada GM da conta = 70)</button><button data-bot="all" style="grid-column:1/3;color:#ffb07a">🧹 Retirar TODOS os bots do servidor</button><div style="grid-column:1/3;display:flex;gap:6px;align-items:center"><input id="botN" type="number" min="0" max="70" step="1" value="30" inputmode="numeric" style="width:76px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#0e0c14;color:#fff;font-weight:700;text-align:center"><button data-bot="set" style="flex:1;color:#9fd8ff">🔢 Deixar esta quantidade de bots no servidor (0 a 70)</button></div></div><div id="botSt" class="muted" style="margin-top:6px;font-size:12px"></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="muted">O <b>Buff do GM</b> dura 5 minutos em cada jogador: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Para buffar um jogador específico, clique nele no mapa.</p><div style="display:grid;gap:6px"><button data-gmb="self">✨ Buffar a mim</button><button data-gmb="near">🌟 Buffar todos por perto (raio 30)</button><button data-gmb="all">🎆 Buffar todos os jogadores online</button></div></div><div id="gmT2" style="display:none"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span id="gmWhoSum" class="muted" style="flex:1;font-size:12px">Carregando...</span><button id="gmWhoRf">🔄</button></div><div style="display:flex;gap:6px;margin-bottom:6px"><button data-gmwf="all" class="on">Todos</button><button data-gmwf="p">Jogadores</button><button data-gmwf="b">Bots</button></div><div id="gmWho" style="font-size:12px"></div></div></div>
 <div id="win-titles" class="panel win"><h3><span>🏅 Títulos</span><button class="x" data-close="titles">✕</button></h3><div id="titlesBody"></div></div>
 <div id="win-rank" class="panel win"><h3><span>🏆 Ranking</span><button class="x" data-close="rank">✕</button></h3><div id="rankBody"></div></div>
 <div id="win-pets" class="panel win"><h3><span>🐾 Mascotes</span><button class="x" data-close="pets">✕</button></h3><div id="petsBody"></div></div>
@@ -7195,7 +7202,24 @@ function gmWhoAsk(){if(NET.room&&S&&S.gm)NET.room.send('bot',{op:'who'});}
 function gmWhoRender(){const el=$('gmWho');if(!el)return;const L=GMW.L,nb=L.filter(x=>x.b).length;const EN=window.I18N&&I18N.lang==='en';$('gmWhoSum').textContent=EN?`${L.length} online — ${L.length-nb} players, ${nb} bots`:`${L.length} online — ${L.length-nb} jogadores, ${nb} bots`;
  const V=L.filter(x=>GMW.f==='all'||(GMW.f==='b'?x.b:!x.b));
  el.innerHTML=V.length?V.map(x=>`<div class="gwr"><span>${CLSI[x.c]||''} <b>${esc(x.n)}</b>${x.b?'<span class="bt">BOT</span>':''}${x.gm?'<span class="bt gmb">GM</span>':''}${x.d?' 💀':''}</span><span>Nv ${x.l}</span><span class="muted">${esc(x.r)}${x.nt&&RULES.NATIONS&&RULES.NATIONS[x.nt]?' · '+esc(RULES.NATIONS[x.nt].n):''}</span><span class="muted">${x.b&&x.o?(EN?'by ':'de ')+esc(x.o):''}</span></div>`).join(''):`<p class="muted">${EN?'Nobody in this list.':'Ninguém nesta lista.'}</p>`;}
-function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';$('gmT3').style.display=n==3?'':'none';if(n==3)GMMOD.list();GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
+/* v4.12.0: GM — corpo novo com as armaduras encaixadas: escolher classe e conjunto (armadura, capacete, botas) sem precisar ter o item. Só na tela do GM. */
+window.GMNB={on:false,c:'guerreiro',a:1,h:1,b:1,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral'],
+ CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
+ load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b'])if(j[k]!==undefined)this[k]=j[k];}catch(e){}},
+ save(){try{localStorage.setItem('gmnb',JSON.stringify({on:this.on,c:this.c,a:this.a,h:this.h,b:this.b}));}catch(e){}},
+ apply(){this.save();try{if(P&&P.glb&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}}catch(e){console.warn('gmnb',e);}this.render();},
+ render(){const el=$('gmT4');if(!el)return;const b=(k,v,t,on)=>`<button data-gmnb="${k}" data-v="${v}"${on?' style="background:#3a5a8a;color:#fff"':''}>${t}</button>`,row=(k,from)=>{let s='';for(let i=from;i<=6;i++)s+=b(k,i,i?i+' · '+this.SN[i]:'Sem',this[k]===i);return s;};
+  el.innerHTML=`<p class="muted" style="margin:0 0 6px">Corpo novo (uma peça só, mãos e pés ligados) com as armaduras encaixadas. Os outros jogadores já veem os GMs com o corpo novo e o equipamento real. Aqui você troca a aparência <b>só na sua tela</b>, sem precisar ter o item.</p>
+  <div style="display:grid;gap:6px">${b('on',this.on?0:1,this.on?'✅ Visualizando — clique para voltar ao seu equipamento':'👁️ Ativar visualização',this.on)}
+  <b style="margin-top:4px">Classe (modelo)</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${this.CL.map(([k,t])=>b('c',k,t,this.c===k)).join('')}</div>
+  <b>Conjunto completo</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${[1,2,3,4,5,6].map(i=>b('all',i,i+' · '+this.SN[i],this.a===i&&this.h===i&&this.b===i)).join('')}</div>
+  <b>Armadura</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('a',1)}</div>
+  <b>Capacete</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('h',0)}</div>
+  <b>Botas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('b',1)}</div></div>`;}};
+GMNB.load();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-gmnb]');if(!t||!S||!S.gm)return;const k=t.dataset.gmnb,v=t.dataset.v;
+ if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
+function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';$('gmT3').style.display=n==3?'':'none';$('gmT4').style.display=n==4?'':'none';if(n==3)GMMOD.list();if(n==4)GMNB.render();GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
 document.addEventListener('click',e=>{const t=e.target.closest('#win-gm [data-gmtab]');if(t){gmTab(+t.dataset.gmtab);return;}const f=e.target.closest('#win-gm [data-gmwf]');if(f){GMW.f=f.dataset.gmwf;document.querySelectorAll('#win-gm [data-gmwf]').forEach(b=>b.classList.toggle('on',b===f));gmWhoRender();return;}if(e.target.closest('#gmWhoRf'))gmWhoAsk();});
 function botStRender(){const d=BOTS_ST.d,el=$('botSt');if(!el||!d)return;const left=Math.max(0,d.left-(Date.now()-BOTS_ST.t)),m=Math.floor(left/60000);el.innerHTML=d.busy?'Chamando os bots...':d.on?`<b style="color:#7fe07f">${d.n} bots no jogo</b>${d.pend?` · ${d.pend} a caminho (próximo em ${Math.max(0,Math.ceil((d.next-(Date.now()-BOTS_ST.t))/60000))} min)`:''} — o último sai em ${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}<br>${(d.names||[]).map(esc).join('<br>')}`:`Nenhum bot seu no jogo.`;if(d.total!=null)el.innerHTML+=`<br>🤖 <b>${d.total}</b> de ${d.max} bots no servidor`;}
 setInterval(()=>{if(BOTS_ST.d&&BOTS_ST.d.on){botStRender();if(BOTS_ST.d.pend&&NET.room&&S&&S.gm&&Date.now()-BOTS_ST.t>60000)NET.room.send('bot',{op:'st'});}},30000);

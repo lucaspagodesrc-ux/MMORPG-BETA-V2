@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="babylon.js"></script><script src="babylonjs.loaders.min.js"></script></head><body><canvas id="c" width="64" height="64"></canvas>
+<script>
+/* Gerador do "corpo novo": corpo único (campo de distância) montado no esqueleto da classe + armaduras do arquivo encaixadas nele.
+   Saída: dados por malha (posições no espaço do arquivo, ossos e pesos, triângulos) para o script de montagem do .glb */
+const E=new BABYLON.Engine(document.getElementById('c'),false),S=new BABYLON.Scene(E);new BABYLON.ArcRotateCamera('c',0,1,3,BABYLON.Vector3.Zero(),S);
+const V=BABYLON.Vector3,v3=(x,y,z)=>new V(x,y,z);
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25;};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a));
+const P=v=>[v.x,v.y,v.z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const cone=(a,b,r1,r2)=>{const ba=sub(b,a),l2=dot(ba,ba);return p=>{const pa=sub(p,a);let t=Math.max(0,Math.min(1,dot(pa,ba)/l2));const r=r1+(r2-r1)*t;return len([pa[0]-ba[0]*t,pa[1]-ba[1]*t,pa[2]-ba[2]*t])-r;};};
+const ell=(c,r)=>p=>{const q=[(p[0]-c[0])/r[0],(p[1]-c[1])/r[1],(p[2]-c[2])/r[2]];const k0=len(q),k1=len([q[0]/r[0],q[1]/r[1],q[2]/r[2]]);return k1<1e-9?-Math.min(...r):k0*(k0-1)/k1;};
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+const TOR=[ell([0,.9,0],[.185,.13,.13]),ell([0,1.07,.005],[.16,.17,.112]),ell([0,1.27,0],[.215,.2,.142]),ell([0,1.395,-.005],[.255,.078,.125]),
+ ell([.085,1.342,.068],[.1,.058,.044]),ell([-.085,1.342,.068],[.1,.058,.044]),ell([.085,.87,-.07],[.1,.1,.08]),ell([-.085,.87,-.07],[.1,.1,.08]),
+ cone([-.22,1.455,-.025],[.22,1.455,-.025],.05,.05),cone([0,1.44,-.01],[0,1.64,0],.066,.058),
+ cone([.035,1.45,.065],[.28,1.47,.02],.026,.026),cone([-.035,1.45,.065],[-.28,1.47,.02],.026,.026),
+ ell([.14,1.24,-.045],[.075,.14,.07]),ell([-.14,1.24,-.045],[.075,.14,.07]),ell([0,1.22,-.065],[.16,.16,.058])];
+const torso0=p=>{let d=TOR[0](p);for(let i=1;i<TOR.length;i++)d=smin(d,TOR[i](p),.05);return d;};
+const FIT={pe:{g:.012,s:.36},om:{g:.012,s:.3},pn:{g:.008,s:.22},ma:{g:.008,s:.45},bo:{g:.01,s:.4}};
+
+window.run=async(cls)=>{
+ const r=await BABYLON.SceneLoader.ImportMeshAsync('','./',cls+'.glb',S);for(const sk of r.skeletons)sk.returnToRest();
+ for(const ag of r.animationGroups)ag.stop();
+ r.meshes.forEach(m=>m.computeWorldMatrix(true));
+ const J={};for(const t of r.transformNodes){t.computeWorldMatrix(true);J[t.name]=t.getAbsolutePosition().clone();}
+ const side=X=>J['upperarm.'+X].x>0?1:0,SX={};for(const X of['L','R'])SX[side(X)]=X;
+ const B=n=>J[n];
+ const kS=Math.abs(J['upperarm.L'].x)/.38,kH=Math.abs(J['thigh.L'].x)/.16,ra=Math.sqrt(kS),rl=Math.sqrt(kH);
+ const kY=y=>kH+(kS-kH)*sm(.95,1.35,y);
+ const torso=p=>{const k=kY(p[1]);return torso0([p[0]/k,p[1],p[2]])*Math.min(1,k);};
+ const RST={};
+ for(const s of[0,1]){const X=SX[s],sx=s?1:-1;RST['sh'+s]=B('upperarm.'+X);RST['el'+s]=B('forearm.'+X);RST['wr'+s]=B('hand.'+X);RST['hip'+s]=B('thigh.'+X);RST['kn'+s]=B('shin.'+X);RST['an'+s]=B('foot.'+X);
+  RST['anc'+s]=RST['sh'+s].add(v3(-sx*.045,-.05,0));}
+ const LB=[0,1].map(s=>{const sx=s?1:-1,an=P(RST['anc'+s]),el=P(RST['el'+s]),wr=P(RST['wr'+s]),hp=P(RST['hip'+s]),kn=P(RST['kn'+s]),ft=P(RST['an'+s]);
+  const d=sub(wr,el),dl=len(d),dn=mul(d,1/dl);
+  const A=[ell([an[0]+sx*.01,an[1]-.025,an[2]],[.088*ra,.09*ra,.094*ra]),cone(an,el,.07*ra,.052*ra),ell(lerp(an,el,.42).map((v,i)=>i===2?v+.018:v),[.056*ra,.085,.056*ra]),cone(el,wr,.056*ra,.037*ra),ell(lerp(el,wr,.28),[.054*ra,.07,.052*ra])];
+  const H=[ell(add(wr,mul(dn,.06)),[.03,.056,.046]),ell(add(wr,mul(dn,.12)),[.026,.046,.041]),cone(add(add(wr,mul(dn,.035)),[0,0,.03]),add(add(wr,mul(dn,.075)),[-sx*.006,0,.055]),.017,.014)];
+  const G=[cone([hp[0],hp[1]+.06,hp[2]],kn,.122*rl,.074*rl),ell(lerp(hp,kn,.36).map((v,i)=>i===2?v+.03:v),[.092*rl,.15,.085*rl]),ell(kn,[.066*rl,.07,.07*rl]),cone(kn,ft,.068*rl,.045*rl),ell(lerp(kn,ft,.3).map((v,i)=>i===2?v-.03:v),[.06*rl,.1,.065*rl])];
+  const F=[ell([ft[0],ft[1]-.08,ft[2]+.04],[.055,.06,.115]),ell([ft[0],ft[1]-.055,ft[2]-.025],[.05,.06,.06])];
+  const u=(L,k)=>p=>{let d=L[0](p);for(let i=1;i<L.length;i++)d=smin(d,L[i](p),k);return d;};
+  const arm0=u(A,.035),hand=u(H,.012),leg0=u(G,.04),foot=u(F,.02);
+  return {arm:p=>smin(arm0(p),hand(p),.022),leg:p=>smin(leg0(p),foot(p),.03),hand,foot};});
+ const sdf=p=>{const t=torso(p);let d=Infinity;for(const l of LB){d=Math.min(d,smin(t,l.arm(p),.065),smin(t,l.leg(p),.06));}return d;};
+ /* ---- superfície ---- */
+ const xm=Math.max(Math.abs(RST.wr0.x),Math.abs(RST.wr1.x))+.2;
+ const pos=[],ind=[];{const h=.012,X0=-xm,X1=xm,Y0=-.05,Y1=1.67,Z0=-.27,Z1=.3;
+  const nx=Math.ceil((X1-X0)/h)+1,ny=Math.ceil((Y1-Y0)/h)+1,nz=Math.ceil((Z1-Z0)/h)+1,F=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)F[id(i,j,k)]=sdf([X0+i*h,Y0+j*h,Z0+k*h]);
+  const VI=new Int32Array(nx*ny*nz).fill(-1);
+  const Ed=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],C=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const v=C.map(c=>F[id(i+c[0],j+c[1],k+c[2])]);let neg=0;for(const a of v)if(a<0)neg++;if(!neg||neg===8)continue;
+   let sx=0,sy=0,sz=0,n=0;for(const [a,b] of Ed){if((v[a]<0)===(v[b]<0))continue;const t=v[a]/(v[a]-v[b]);sx+=C[a][0]+(C[b][0]-C[a][0])*t;sy+=C[a][1]+(C[b][1]-C[a][1])*t;sz+=C[a][2]+(C[b][2]-C[a][2])*t;n++;}
+   VI[id(i,j,k)]=pos.length/3;pos.push(X0+(i+sx/n)*h,Y0+(j+sy/n)*h,Z0+(k+sz/n)*h);}
+  const q=(a,b,c,d,flip)=>{if(a<0||b<0||c<0||d<0)return;if(flip)ind.push(a,c,b,a,d,c);else ind.push(a,b,c,a,c,d);};
+  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const f0=F[id(i,j,k)]<0;
+   if((F[id(i+1,j,k)]<0)!==f0)q(VI[id(i,j-1,k-1)],VI[id(i,j,k-1)],VI[id(i,j,k)],VI[id(i,j-1,k)],!f0);
+   if((F[id(i,j+1,k)]<0)!==f0)q(VI[id(i-1,j,k-1)],VI[id(i-1,j,k)],VI[id(i,j,k)],VI[id(i,j,k-1)],!f0);
+   if((F[id(i,j,k+1)]<0)!==f0)q(VI[id(i-1,j-1,k)],VI[id(i,j-1,k)],VI[id(i,j,k)],VI[id(i-1,j,k)],!f0);}
+  const proj=()=>{for(let a=0;a<pos.length;a+=3){const p=[pos[a],pos[a+1],pos[a+2]],e=.0015,d=sdf(p);const g=[sdf([p[0]+e,p[1],p[2]])-d,sdf([p[0],p[1]+e,p[2]])-d,sdf([p[0],p[1],p[2]+e])-d],gl=len(g)||1;pos[a]-=d*g[0]/gl;pos[a+1]-=d*g[1]/gl;pos[a+2]-=d*g[2]/gl;}};
+  for(let it=0;it<3;it++)proj();
+  const nb=Array.from({length:pos.length/3},()=>new Set());for(let a=0;a<ind.length;a+=3){const [x,y,z]=[ind[a],ind[a+1],ind[a+2]];nb[x].add(y).add(z);nb[y].add(x).add(z);nb[z].add(x).add(y);}
+  const NB=nb.map(x=>[...x]);const step=f=>{const np=new Float32Array(pos.length);for(let i=0;i<NB.length;i++){const L=NB[i];let sx=0,sy=0,sz=0;for(const j of L){sx+=pos[j*3];sy+=pos[j*3+1];sz+=pos[j*3+2];}const n=L.length||1;np[i*3]=pos[i*3]+f*(sx/n-pos[i*3]);np[i*3+1]=pos[i*3+1]+f*(sy/n-pos[i*3+1]);np[i*3+2]=pos[i*3+2]+f*(sz/n-pos[i*3+2]);}for(let k=0;k<pos.length;k++)pos[k]=np[k];};
+  for(let it=0;it<8;it++){step(.55);step(-.58);}proj();for(let it=0;it<3;it++){step(.5);step(-.53);}}
+ /* ---- pesos do corpo (nomes dos ossos do jogo) ---- */
+ const yH=J.hips.y,ySp=J.spine.y,yCh=J.chest.y;
+ const torW=(y,w,acc)=>{const a=sm(yH+.06,ySp,y),b=sm(ySp+.06,yCh,y);acc.hips=(acc.hips||0)+w*(1-a);acc.spine=(acc.spine||0)+w*a*(1-b);acc.chest=(acc.chest||0)+w*a*b;};
+ const segT=(p,A,Bp)=>{const ab=Bp.subtract(A);return V.Dot(p.subtract(A),ab)/ab.lengthSquared();};
+ const n=pos.length/3,BW=[],COL=[];
+ const SUIT=[.23,.275,.35],SUITL=[.36,.42,.54],SEAM=[.09,.11,.15],GLOVE=[.30,.19,.12],BOOT=[.12,.13,.16];
+ for(let i=0;i<n;i++){const p=v3(pos[i*3],pos[i*3+1],pos[i*3+2]),pa=[p.x,p.y,p.z];
+  const dd=[['T',torso(pa)]];for(const s of[0,1]){dd.push(['A'+s,LB[s].arm(pa)]);dd.push(['L'+s,LB[s].leg(pa)]);}const dmin=Math.min(...dd.map(x=>x[1]));
+  const reg=dd.map(([k,d])=>[k,Math.exp(-(d-dmin)/.022)]);let rs=0;for(const x of reg)rs+=x[1];
+  const acc={};let rk='T',rb=0,col=SUIT;
+  for(const [k,w0] of reg){const w=w0/rs;if(w>rb){rb=w;rk=k;}if(w<1e-3)continue;
+   if(k==='T')torW(p.y,w,acc);
+   else{const s=+k[1],X=SX[s];
+    if(k[0]==='A'){const t=segT(p,RST['sh'+s],RST['el'+s]),tf=segT(p,RST['el'+s],RST['wr'+s]),c=sm(.82,1.12,t),hd=sm(.96,1.08,tf);
+     acc['upperarm.'+X]=(acc['upperarm.'+X]||0)+w*(1-c);acc['forearm.'+X]=(acc['forearm.'+X]||0)+w*c*(1-hd);acc['hand.'+X]=(acc['hand.'+X]||0)+w*c*hd;}
+    else{const t=segT(p,RST['hip'+s],RST['kn'+s]),c=sm(.82,1.12,t),ft=sm(RST['an'+s].y+.03,RST['an'+s].y-.035,p.y);
+     acc['thigh.'+X]=(acc['thigh.'+X]||0)+w*(1-c);acc['shin.'+X]=(acc['shin.'+X]||0)+w*c*(1-ft);acc['foot.'+X]=(acc['foot.'+X]||0)+w*c*ft;}}}
+  const top=Object.entries(acc).sort((a,b)=>b[1]-a[1]).slice(0,4),su=top.reduce((a,b)=>a+b[1],0);BW.push(top.map(([b,w])=>[b,w/su]));
+  /* cor (sem textura): macacão, painéis laterais, luva e sola */
+  if(rk==='T'){const side=Math.abs(p.x)/(Math.abs(p.z)+.03)/kY(p.y);if(side>1.58&&p.y>.98&&p.y<1.43)col=SUITL;if(p.y>1.565)col=SEAM;if(p.y>1.0&&p.y<1.035)col=SUITL;}
+  else{const s=+rk[1];if(rk[0]==='A'){const tf=segT(p,RST['el'+s],RST['wr'+s]);if(tf>.97)col=GLOVE;else if(tf>.9)col=SEAM;else{const sx=s?1:-1;if(sx*(p.x-RST['el'+s].x)>0&&Math.abs(p.z-RST['el'+s].z)<.02)col=SUITL;}}
+   else{if(p.y<RST['an'+s].y-.01)col=BOOT;else{const sx=s?1:-1;if(sx*(p.x-RST['kn'+s].x)>.045&&Math.abs(p.z-RST['kn'+s].z)<.025)col=SUITL;}}}
+  COL.push(col);}
+ /* ---- armaduras ---- */
+ const grad=(F,p,e)=>{const d=F(p);const g=[F([p[0]+e,p[1],p[2]])-d,F([p[0],p[1]+e,p[2]])-d,F([p[0],p[1],p[2]+e])-d],l=len(g)||1;return [g[0]/l,g[1]/l,g[2]/l];};
+ const OUT={cls,bones:r.skeletons[0].bones.map(b=>b.name),meshes:[],J:Object.fromEntries(Object.entries(J).map(([k,v])=>[k,P(v)]))};
+ const TORB=new Set(['hips','spine','chest','head']);
+ const grp={};const items=[];
+ for(const m of r.meshes){if(!m.skeleton||!m.getTotalVertices())continue;const mm=/^(Armor|Boots|Helm|Head|Face)(\d)/.exec(m.name);if(!mm)continue;
+  const wm=m.getWorldMatrix(),inv=BABYLON.Matrix.Invert(wm),bones=m.skeleton.bones;
+  const P0=m.getVerticesData('position'),MI=m.getVerticesData('matricesIndices'),MW=m.getVerticesData('matricesWeights'),IN=Array.from(m.getIndices()),nv=P0.length/3;
+  const wp=new Float32Array(nv*3),W=[];
+  for(let i=0;i<nv;i++){const p=V.TransformCoordinates(v3(P0[i*3],P0[i*3+1],P0[i*3+2]),wm);wp[i*3]=p.x;wp[i*3+1]=p.y;wp[i*3+2]=p.z;const ws={};for(let k=0;k<4;k++){const w=MW[i*4+k];if(w<1e-4)continue;const b=bones[MI[i*4+k]].name;ws[b]=(ws[b]||0)+w;}W.push(ws);}
+  const it={m,name:m.name,inv,wp,W,IN,nv,kind:mm[1],set:mm[2]};items.push(it);
+  if(it.kind==='Head'||it.kind==='Face'||it.kind==='Helm'){const H=J.head,k=.76;for(let i=0;i<nv;i++){for(let c=0;c<3;c++){const h=[H.x,H.y,H.z][c];wp[i*3+c]=h+(wp[i*3+c]-h)*k;}}
+   if(it.kind==='Helm'){const Pv=[H.x,H.y+.06,H.z],s=[.92,.95,.92];for(let i=0;i<nv;i++)for(let c=0;c<3;c++)wp[i*3+c]=Pv[c]+(wp[i*3+c]-Pv[c])*s[c];}
+   continue;}
+  /* pedaços soltos → categoria */
+  const key=i=>Math.round(P0[i*3]*1e4)+','+Math.round(P0[i*3+1]*1e4)+','+Math.round(P0[i*3+2]*1e4),wl=new Map(),par=new Int32Array(nv);for(let i=0;i<nv;i++){const k=key(i);if(!wl.has(k))wl.set(k,i);par[i]=wl.get(k);}
+  const f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;},U=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[a]=b;};
+  for(let t=0;t<IN.length;t+=3){U(IN[t],IN[t+1]);U(IN[t+1],IN[t+2]);}
+  const comp=new Map();for(let i=0;i<nv;i++){const c=f(i);let e=comp.get(c);if(!e){e={bw:{},n:0,y:0};comp.set(c,e);}e.n++;e.y+=wp[i*3+1];for(const b in W[i]){const g=TORB.has(b)?'tor':b.replace(/\.[LR]$/,'');e.bw[g]=(e.bw[g]||0)+W[i][b];}}
+  for(const [c,e] of comp){e.y/=e.n;const top=Object.entries(e.bw).sort((a,b)=>b[1]-a[1])[0][0];
+   e.cat=top==='hand'?'lv':it.kind==='Boots'?'bo':top==='upperarm'?'om':top==='forearm'?'ma':(top==='thigh'||top==='shin')?'pn':top==='foot'?'bo':(e.y<.98?'pn':'pe');}
+  it.cat=new Array(nv);for(let i=0;i<nv;i++)it.cat[i]=comp.get(f(i)).cat;
+  /* triângulos da "mão de bola" saem (a mão agora é do corpo) */
+  const keep=[];for(let t=0;t<IN.length;t+=3)if(it.cat[IN[t]]!=='lv')keep.push(IN[t],IN[t+1],IN[t+2]);it.IN=keep;
+  for(let i=0;i<nv;i++){const c=it.cat[i];if(c==='lv')continue;const g=it.set+c;(grp[g]=grp[g]||{c,v:[]}).v.push([it,i]);}}
+ /* encaixe por grupo (conjunto + peça): todas as camadas juntas, deslocamento médio no espaço */
+ for(const g in grp){const {c,v}=grp[g],cfg=FIT[c];if(!cfg)continue;
+  const ds=v.map(([it,i])=>sdf([it.wp[i*3],it.wp[i*3+1],it.wp[i*3+2]])).sort((a,b)=>a-b),dref=ds[Math.floor(ds.length*.1)];
+  const PS=[],DS=[];for(const [it,i] of v){const p=[it.wp[i*3],it.wp[i*3+1],it.wp[i*3+2]],d=sdf(p),gr=grad(sdf,p,.002),x=d-dref,dn=x>=0?cfg.g+cfg.s*x:cfg.g*Math.exp(cfg.s*x/cfg.g);PS.push(p);DS.push(mul(gr,dn-d));}
+  const sg=.025,cut=sg*3,Hh=new Map(),hk=(x,y,z)=>x+','+y+','+z;PS.forEach((p,i)=>{const k=hk(Math.floor(p[0]/cut),Math.floor(p[1]/cut),Math.floor(p[2]/cut));let e=Hh.get(k);if(!e)Hh.set(k,e=[]);e.push(i);});
+  v.forEach(([it,i],o)=>{const p=PS[o],cx=Math.floor(p[0]/cut),cy=Math.floor(p[1]/cut),cz=Math.floor(p[2]/cut);let x=0,y=0,z=0,ws=0;
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c2=-1;c2<=1;c2++){const e=Hh.get(hk(cx+a,cy+b,cz+c2));if(!e)continue;for(const j of e){const q=PS[j],d2=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2;if(d2>cut*cut)continue;const w=Math.exp(-d2/(2*sg*sg));x+=DS[j][0]*w;y+=DS[j][1]*w;z+=DS[j][2]*w;ws+=w;}}
+   it.wp[i*3]+=x/ws;it.wp[i*3+1]+=y/ws;it.wp[i*3+2]+=z/ws;});
+  for(let rep=0;rep<3;rep++)for(const [it,i] of v){const p=[it.wp[i*3],it.wp[i*3+1],it.wp[i*3+2]],d=sdf(p);if(d<cfg.g*.6){const gr=grad(sdf,p,.002),m2=cfg.g*.6-d;it.wp[i*3]+=gr[0]*m2;it.wp[i*3+1]+=gr[1]*m2;it.wp[i*3+2]+=gr[2]*m2;}}}
+ /* pesos das armaduras: parte do tronco igual ao corpo; saia (abaixo do cinto) segue as coxas */
+ for(const it of items){const out=[];for(let i=0;i<it.nv;i++){const ws=it.W[i];let tor=0;const acc={};for(const b in ws){if(b==='hips'||b==='spine'||b==='chest')tor+=ws[b];else acc[b]=(acc[b]||0)+ws[b];}
+   if(tor>0&&it.kind!=='Head'&&it.kind!=='Face'&&it.kind!=='Helm'){const y=it.wp[i*3+1],x=it.wp[i*3];
+    if(it.cat&&it.cat[i]==='pn'&&tor>=.5){const bt=sm(.97,.8,y)*.8,ls=sm(-.07,.07,x);torW(y,tor*(1-bt),acc);acc['thigh.'+SX[1]]=(acc['thigh.'+SX[1]]||0)+tor*bt*ls;acc['thigh.'+SX[0]]=(acc['thigh.'+SX[0]]||0)+tor*bt*(1-ls);}
+    else torW(y,tor,acc);}
+   else if(tor>0){for(const b of['hips','spine','chest'])if(ws[b])acc[b]=(acc[b]||0)+ws[b];}
+   const top=Object.entries(acc).filter(e=>e[1]>1e-4).sort((a,b)=>b[1]-a[1]).slice(0,4),su=top.reduce((a,b)=>a+b[1],0);out.push(top.map(([b,w])=>[b,w/su]));}
+  const raw=new Float32Array(it.nv*3);for(let i=0;i<it.nv;i++){const q=V.TransformCoordinates(v3(it.wp[i*3],it.wp[i*3+1],it.wp[i*3+2]),it.inv);raw[i*3]=q.x;raw[i*3+1]=q.y;raw[i*3+2]=q.z;}
+  OUT.meshes.push({name:it.name,pos:Array.from(raw),idx:it.IN,w:out,origIdx:it.name==='Armor1_primitive0'?Array.from(it.m.getIndices()).slice(0,30):null});}
+ /* corpo no espaço do arquivo (mesma matriz das malhas com pele) */
+ const ref=items.find(it=>it.kind==='Armor');const braw=[];for(let i=0;i<n;i++){const q=V.TransformCoordinates(v3(pos[i*3],pos[i*3+1],pos[i*3+2]),ref.inv);braw.push(q.x,q.y,q.z);}
+ OUT.body={pos:braw,idx:ind,w:BW,col:COL.map(c=>c.map(x=>Math.pow(x,2.2))),ref:ref.name};
+ window.OUT=OUT;return {nBody:n,tris:ind.length/3,meshes:OUT.meshes.length};};
+</script></body></html>
