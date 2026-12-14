@@ -6019,7 +6019,7 @@ function later(ms,fn){const c=FXCTX;fx.push({t0:performance.now(),dur:ms,upd:nul
 var FXCTX=null;const FXO_L=['auto','a','r','m'],FXO_N={auto:'Auto',a:'Todos',r:'Reduzidos',m:'Mínimos'},
  FXO_H={auto:'Reduzidos em Guerra, Arena e duelo; todos no resto do mundo.',a:'Todos os efeitos dos outros jogadores, sempre.',r:'Efeitos dos outros mais fracos e curtos. Os seus não mudam.',m:'Dos outros, só o aro colorido no chão. O mais leve.'};
 let FXO=(()=>{try{const v=localStorage.getItem('mmo_fxo');if(FXO_L.includes(v))return v;}catch(e){}return 'auto';})();
-function fxLvl(){if(!FXCTX||FXCTX.mine)return 'a';return FXO==='auto'?(PKS.mode?'r':'a'):FXO;}
+function fxLvl(){if(!FXCTX||FXCTX.mine)return 'a';return FXO==='auto'?((PKS.mode||NET.others.size>=9)?'m':NET.others.size>=5?'r':'a'):FXO;}
 /* v2.3.3: um efeito com erro sai da lista — antes a exceção parava o laço de desenho (o jogo congelava em lutas grandes) */
 function updateFx(now){for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(!f)continue;const t=Math.min(1,(now-f.t0)/f.dur);try{if(f.upd)f.upd(t);if(t>=1){fx.splice(i,1);if(f.done)f.done();}}catch(e){fx.splice(i,1);console.warn('fx',e);}}}
 function ring(x,z,r,c,dur,y){
@@ -10268,7 +10268,7 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
   if(dd>.05)o.root.rotation.y=Math.atan2(dx,dz);
   pos.y=p.fy?RULES.FLY.h+Math.sin(now*.003+o.d)*.15:dd>.15?Math.abs(Math.sin(now*.012))*.07:0;o.fly=!!p.fy;   /* v4.8.2: voando */
   mtRemote(o,p,pos,dt,now);   /* v2.2.9: montado? */
-  if(o.rig){animEnt(o,pos.x,pos.z,now,o.swingAt,MELEE.has(o.cls));gmFx(o,!!p.gb,now);}
+  if(o.rig){/* v4.12.5: animações remotas limitadas a 24 FPS; interpolação de posição continua em todos os quadros. Mais jogadores = menos trabalho de esqueleto. */const _ai=o.d<28?42:100;if(now-(o._animT||0)>=_ai){o._animT=now;animEnt(o,pos.x,pos.z,now,o.swingAt,MELEE.has(o.cls));}if(p.gb&&now-(o._gmT||0)>=50){o._gmT=now;gmFx(o,true,now);}else if(!p.gb&&o.gmfx)gmFx(o,false,now);}
   o.root.rotation.z=p.dead&&!(o.limbs&&o.limbs.AG&&o.limbs.AG.Death)?Math.PI/2:0;   /* v2.1.7: com a animação de morte não precisa tombar */
   if(o.lv!==p.level||o.tt!==p.tt||o.gt!==p.gt||o.sp!==p.sp||o.nt!==(p.nt||0)){o.lv=p.level;o.tt=p.tt;o.gt=p.gt;o.sp=p.sp;o.nt=p.nt||0;o.label.innerHTML=plateHtml(p.name,p.level,p.tt,p.gt,p.sp,o.nt);o.label.__w=0;}o.maxHp=p.mhp||1;o.hp=p.mhp?p.hp:1;o.dead=!!p.dead;
   o.db=p.dead?0:(p.db|0);dbPlate(o.label,o.db);   /* v3.9.9: debuffs do outro jogador */
@@ -10281,8 +10281,8 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
  /* níveis de detalhe: os K mais próximos (e dentro do raio) ganham o boneco completo; ordem refeita a cada 200 ms */
  if(now-RP.t>200){RP.t=now;const arr=[...NET.others.values()].sort((a,b)=>a.d-b.d),R=lodR()*1.3,K=Math.max(2,Math.round(6*PERF.lodK));RP.order=arr;
   /* seleção estável: quem já tem boneco completo continua com ele enquanto estiver perto; só entra gente nova se sobrar vaga */
-  let n=0;const keep=new Set();
-  for(const o of arr)if(o.want===0&&!o.noPx&&(o.d<R*1.5||now-(o.hold||0)<5000)&&n<K){keep.add(o);n++;}
+  let n=0;const keep=new Set();const fps=engine.getFps(),crowd=arr.length;const maxFull=Math.max(2,Math.min(5,fps<24?2:fps<32?3:fps<42?4:5, crowd>12?3:5));
+  for(const o of arr)if(o.want===0&&!o.noPx&&(o.d<R*1.5||now-(o.hold||0)<5000)&&n<maxFull){keep.add(o);n++;}
   for(const o of arr){if(keep.has(o))continue;if(n<K&&o.d<R&&!o.noPx&&now-(o.hold||0)>2500){keep.add(o);n++;}}
   for(const o of arr){const w=(keep.has(o)||o.noPx)?0:2;if(w!==o.want)o.hold=now;o.want=w;}
   RP.n0=arr.filter(o=>o.tier===0).length;RP.n2=arr.length-RP.n0;}
