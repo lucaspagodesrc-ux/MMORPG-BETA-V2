@@ -5160,7 +5160,7 @@ const NBW={
  setup(o,all,top,I,cls){const cfg=this.CFG[cls];if(!cfg)return;const M=BABYLON.Matrix,by=n=>all.find(x=>x.name===n);
   try{for(const sk of I.skeletons)sk.returnToRest();}catch(e){}for(const n of [top,...all])if(n.computeWorldMatrix)n.computeWorldMatrix(true);
   const iTop=M.Invert(top.getWorldMatrix()),rel=n=>n.getWorldMatrix().multiply(iTop);
-  const W={g:[],s:0,cls,top,bones:{},still:0};
+  const W={g:[],s:0,cls,top,bones:{},still:0,support:cls==='guerreiro'?by('hand.L'):null};
   for(const b of['chest','hips']){const n=by(b);if(n)W.bones[b]={n,rest:rel(n)};}
   for(const hk of['R','L']){const hb=by('hand.'+hk);if(!hb)continue;const ws=all.filter(n=>n.parent===hb&&/^A?(Sword|Weapon|WeaponL)$/.test(n.name));if(!ws.length)continue;
    const G=new BABYLON.TransformNode('nbG'+hk,scene);G.parent=hb;const p0=ws[0].position.clone(),k=cfg.k||1;G.scaling.setAll(k);G.position.copyFrom(p0.scale(1-k));G.rotationQuaternion=BABYLON.Quaternion.Identity();
@@ -5236,7 +5236,9 @@ const NBW={
    else{const B=W.bones[e.t.bone];if(!B)continue;const P=new V3(e.t.P[0],e.t.P[1],e.t.P[2]),off=V3.TransformCoordinates(e.grip.scale(e.k),M.Compose(new V3(1,1,1),q,V3.Zero()));
     const restT=M.Compose(ks,q,P.subtract(off)),loc=restT.multiply(M.Invert(B.rest));tgt=loc.multiply(this.wm(B.n)).multiply(iTop);}
    const s1=new V3(),q1=new Q(),p1=new V3(),s2=new V3(),q2=new Q(),p2=new V3();handT.decompose(s1,q1,p1);tgt.decompose(s2,q2,p2);
-   if(e.G.parent!==W.top)e.G.parent=W.top;e.G.scaling.copyFrom(V3.Lerp(s1,s2,s));e.G.rotationQuaternion=Q.Slerp(q1,q2,s);e.G.position.copyFrom(V3.Lerp(p1,p2,s));}}};
+   if(e.G.parent!==W.top)e.G.parent=W.top;e.G.scaling.copyFrom(V3.Lerp(s1,s2,s));e.G.rotationQuaternion=Q.Slerp(q1,q2,s);e.G.position.copyFrom(V3.Lerp(p1,p2,s));
+   /* v4.12.4: guerreiro empunha a espada com as duas mãos enquanto ela está fora das costas. A mão esquerda acompanha o cabo por IK. */
+   if(W.cls==='guerreiro'&&W.support&&e.hk==='R'&&!e.t.rest&&s<.999&&ax){const hp=e.grip.subtract(ax.ax.scale(.18)),T2=V3.TransformCoordinates(hp,e.G.computeWorldMatrix(true)),e2={hb:W.support,grip:hp,Lh:M.Identity()};const pole2=V3.TransformNormal(new V3(-.8,.15,-.7),this.wm(W.top)).normalize();this.ik(e2,T2,pole2,.96);}}}};
 const GLB=(()=>{
  const FZV='183';   /* v1.83: fantasias com 1 material por peça (3 desenhos em vez de ~20) */
  const FILES={cavaleiro:'cavaleiro.glb',guerreiro:'guerreiro.glb',tanque:'tanque.glb',assassino:'assassino.glb',arqueiro:'arqueiro.glb',mago:'mago.glb',pierrot:'pierrot.glb',
