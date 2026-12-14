@@ -5238,7 +5238,7 @@ const NBW={
    const s1=new V3(),q1=new Q(),p1=new V3(),s2=new V3(),q2=new Q(),p2=new V3();handT.decompose(s1,q1,p1);tgt.decompose(s2,q2,p2);
    if(e.G.parent!==W.top)e.G.parent=W.top;e.G.scaling.copyFrom(V3.Lerp(s1,s2,s));e.G.rotationQuaternion=Q.Slerp(q1,q2,s);e.G.position.copyFrom(V3.Lerp(p1,p2,s));
    /* v4.12.4: guerreiro empunha a espada com as duas mãos enquanto ela está fora das costas. A mão esquerda acompanha o cabo por IK. */
-   if(W.cls==='guerreiro'&&W.support&&e.hk==='R'&&!e.t.rest&&s<.999&&ax){const hp=e.grip.subtract(ax.ax.scale(.18)),T2=V3.TransformCoordinates(hp,e.G.computeWorldMatrix(true)),e2={hb:W.support,grip:hp,Lh:M.Identity()};const pole2=V3.TransformNormal(new V3(-.8,.15,-.7),this.wm(W.top)).normalize();this.ik(e2,T2,pole2,.96);}}}};
+   if(W.cls==='guerreiro'&&W.support&&e.hk==='R'&&!e.t.rest&&s<.999&&ax){const hp=e.grip.subtract(ax.ax.scale(.18)),T2=V3.TransformCoordinates(hp,e.G.computeWorldMatrix(true)),e2={hb:W.support,grip:V3.Zero(),Lh:M.Identity()};const pole2=V3.TransformNormal(new V3(-.8,.15,-.7),this.wm(W.top)).normalize();this.ik(e2,T2,pole2,.96);}}}};
 const GLB=(()=>{
  const FZV='183';   /* v1.83: fantasias com 1 material por peça (3 desenhos em vez de ~20) */
  const FILES={cavaleiro:'cavaleiro.glb',guerreiro:'guerreiro.glb',tanque:'tanque.glb',assassino:'assassino.glb',arqueiro:'arqueiro.glb',mago:'mago.glb',pierrot:'pierrot.glb',
