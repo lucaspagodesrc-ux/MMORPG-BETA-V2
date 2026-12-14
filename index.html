@@ -10283,7 +10283,7 @@ function updateNet(dt,now){const room=NET.room,ni=$('netInfo');if(!room||!S){if(
   /* seleção estável: quem já tem boneco completo continua com ele enquanto estiver perto; só entra gente nova se sobrar vaga */
   let n=0;const keep=new Set();const fps=engine.getFps(),crowd=arr.length;const maxFull=Math.max(2,Math.min(5,fps<24?2:fps<32?3:fps<42?4:5, crowd>12?3:5));
   for(const o of arr)if(o.want===0&&!o.noPx&&(o.d<R*1.5||now-(o.hold||0)<5000)&&n<maxFull){keep.add(o);n++;}
-  for(const o of arr){if(keep.has(o))continue;if(n<K&&o.d<R&&!o.noPx&&now-(o.hold||0)>2500){keep.add(o);n++;}}
+  for(const o of arr){if(keep.has(o))continue;if(n<maxFull&&o.d<R&&!o.noPx&&now-(o.hold||0)>2500){keep.add(o);n++;}}
   for(const o of arr){const w=(keep.has(o)||o.noPx)?0:2;if(w!==o.want)o.hold=now;o.want=w;}
   RP.n0=arr.filter(o=>o.tier===0).length;RP.n2=arr.length-RP.n0;}
  /* trabalho pesado (montar boneco/versão leve): um por vez, com intervalo proporcional ao tempo gasto (no máx. ~1/3 do tempo) e só em quadro folgado */
