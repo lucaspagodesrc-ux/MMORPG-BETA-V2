@@ -8293,10 +8293,10 @@ const MOBUI=(()=>{
    cada bloco pega a cor do centro (sem suavizar), as cores são reduzidas em degraus com pontilhado (Bayer 4×4, como pixel art),
    a saturação sobe um pouco e as bordas de personagens/objetos ganham contorno de 1 bloco (tom escuro da própria cor), pela profundidade.
    Opções ⚙️: Desligado · Médio (blocos de 3 px) · Grande (5 px). Fica salvo neste navegador (mmo_pix). */
-/* v2.3.4: pixelização mais discreta, mais gradações de cor e contorno de profundidade reforçado em 8 direções. */
+/* v2.3.5: equilíbrio visual — pixel um pouco maior e contorno menos escuro/discreto. */
 const PIXM=(()=>{
  let lvl=0,pp=null,dr=null,cam=null;try{lvl=(+(localStorage.getItem('mmo_pix2')||0)||0)>0?1:0;}catch(e){}   /* quem estava em outro tamanho vira Sutil */
- const NAMES=['Desligado','Sutil'],SZ=[0,1.0],LV=[0,28];   /* 1 px lógico e 28 níveis por canal */
+ const NAMES=['Desligado','Sutil'],SZ=[0,1.25],LV=[0,26];   /* pixel intermediário e mais gradações de cor */
  function shader(){const S=BABYLON.Effect.ShadersStore;if(S.pixmFragmentShader)return;
   S.pixmFragmentShader='precision highp float;varying vec2 vUV;uniform sampler2D textureSampler;uniform sampler2D depthSampler;uniform vec2 res;uniform float px;uniform float far;uniform float lv;'+
    'float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}float b4(vec2 a){return b2(.5*a)*.25+b2(a);}'+
@@ -8311,10 +8311,10 @@ const PIXM=(()=>{
    'float e6=abs(texture2D(depthSampler,cuv+vec2(o.x,-o.y)).r*far-d);'+
    'float e7=abs(texture2D(depthSampler,cuv+vec2(-o.x,o.y)).r*far-d);'+
    'float edgeDepth=max(max(max(e0,e1),max(e2,e3)),max(max(e4,e5),max(e6,e7)));'+
-   'float edge=smoothstep(.30+d*.008,.72+d*.012,edgeDepth);'+
-   'float l=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(l),c,1.12),0.,1.);'+
-   'float bd=(b4(blk)-.5)*.12+.5;c=floor(c*lv+bd)/lv;'+
-   'c*=mix(1.,.30,edge);gl_FragColor=vec4(c,1.);}';}
+   'float edge=smoothstep(.48+d*.010,.95+d*.014,edgeDepth);'+
+   'float l=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(l),c,1.10),0.,1.);'+
+   'float bd=(b4(blk)-.5)*.16+.5;c=floor(c*lv+bd)/lv;'+
+   'c*=mix(1.,.58,edge);gl_FragColor=vec4(c,1.);}';}
  function on(){if(pp||!scene||!scene.activeCamera)return;shader();cam=scene.activeCamera;
   dr=scene.enableDepthRenderer(cam,false);
   pp=new BABYLON.PostProcess('pixm','pixm',['res','px','far','lv'],['depthSampler'],1,cam,BABYLON.Texture.NEAREST_SAMPLINGMODE,engine);
