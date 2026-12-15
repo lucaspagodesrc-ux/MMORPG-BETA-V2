@@ -5120,7 +5120,7 @@ function tintModel(root,hex,key){if(key==='barbaro')return;const t=C3.FromHexStr
 const MLAZY=[];
 function monVis(m){const root=m.root,T=m.T;m.lazy=0;
  const p=root.position.clone(),ry=root.rotation.y,sc=root.scaling.clone();root.position.set(0,0,0);root.rotation.y=0;root.scaling.setAll(1);
- try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
+ try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
  root.position.copyFrom(p);root.rotation.y=ry;root.scaling.copyFrom(sc);
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  if(!T.invis)lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});}
