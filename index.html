@@ -4199,6 +4199,10 @@ const MD=(()=>{
    if(LM){HR.push(box(.1,.3,.5,0,.95,.4,mt),cyl(.2,0,.1,4,0,1.25,.15,mt,{rx:FS}),sph(.1,.0,.7,.35,mt,null,4));}
   }
   else if(type==='yeti'){
+   YETI_SPRITES.add(r);sr=1.5;
+  }
+  /* old procedural Yeti branch removed: rendered by YETI_SPRITES */
+  /* __YETI_OLD_BRANCH__
    const lt=fur('#f4f8ff'),fc=fur('#9ec4e0'),hornM=BONE();
    eyes(P,.18,.13,2.6,.5,'#5ac0ff','r',.2);X(.2,.08,.07,-.13,2.72,.5,lt,{rz:-.4});X(.2,.08,.07,.13,2.72,.5,lt,{rz:.4});
    S(.34,0,2.36,.5,CM('#3a1a22','dark'),[1.4,.7,.4],7);for(let i=-2;i<=2;i++)C(.14,.05,0,i*.065,2.43,.58,bone,{},4);for(const s of[-1,1])C(.12,0,.05,s*.12,2.3,.58,bone,{},4);
@@ -4210,7 +4214,7 @@ const MD=(()=>{
    if(LM){claws(LM.hL,3,.22,.07,bone,-.18,.1);claws(LM.hR,3,.22,.07,bone,-.18,.1);}
    if(ice){for(const s of[-1,1])for(let i=0;i<3;i++)SP(.5+i*.1,.2,s*(.5+i*.18),2.5,-.1,ICE,s*.5,1,-.3);SP(.6,.22,0,2.42,-.4,ICE,0,1,-.6);}
    if(key==='yeti_rei'){T(.62,.07,0,3.1,0,ICE);for(let i=0;i<7;i++){const a=i/7*TAU;SP(.34+(i%2)*.12,.1,Math.sin(a)*.31,3.1,Math.cos(a)*.31,ICE,Math.sin(a)*.2,1,Math.cos(a)*.2);}}
-  }
+  */
   else if(type==='demonio'){
    const dd=CM('#6a1a1a','scale'),hn=CM('#241418','bone'),glow=fxMat('#ff7a2a');
    eyes(P,.19,.15,2.15,.28,ice?'#9fefff':'#ffc02a','s',.2);brow(.15,2.27,.3,.2,dk,.5);
@@ -4855,6 +4859,48 @@ DRG.anim=function(m,now){const D=m.root._drg;if(!D)return;
  const want=m.dying?'Die':now-(m.lungeAt||-1e9)<1000?'Attack':m.moving?'Walk':'Idle';if(want===D.cur)return;
  const o=D.G[D.cur],g=D.G[want];if(o)o.stop();D.cur=want;if(!g)return;g.start(want==='Idle'||want==='Walk',want==='Walk'?1.25:want==='Attack'?1.15:1,g.from,g.to);};
 setTimeout(()=>DRG.start(),0);
+/* v4.10.7: Yeti 2D — atlas 8 direções x 6 quadros (3 caminhada + 3 ataque), sem filtro pixel */
+const YETI_SPRITES=(function(){
+ let manager=null,failed=false;const items=[];
+ function init(){
+  if(manager||failed)return manager;
+  try{
+   manager=new BABYLON.SpriteManager('yetiAtlas','yeti_atlas.webp',180,{width:128,height:128},scene);
+   manager.isPickable=false;manager.fogEnabled=true;manager.disableDepthWrite=false;
+  }catch(e){failed=true;console.error('[Yeti 2D] Falha ao carregar atlas:',e);}
+  return manager;
+ }
+ function add(root){
+  const sm=init();if(!sm)return null;
+  const sp=new BABYLON.Sprite('yeti2d',sm);
+  sp.width=3.75;sp.height=4.55;sp.cellIndex=0;sp.isPickable=false;sp.position.set(0,-1000,0);
+  sp._yetiRoot=root;root._yetiSprite=sp;items.push(sp);return sp;
+ }
+ function tick(){
+  if(!manager||!items.length)return;
+  const now=performance.now(),cam=camera&&camera.position;
+  const clean=[];
+  for(const sp of items){
+   const root=sp._yetiRoot,m=root&&root._yetiOwner;
+   if(!root||root.isDisposed()){sp.dispose();continue;}
+   if(!m||!root.isEnabled()||!m.alive||m.buried||(m.lod&&m.lod.st===2)){sp.isVisible=false;continue;}
+   const bs=m.bs||1,p=root.position;
+   sp.position.set(p.x,p.y+2.18*bs,p.z);sp.width=3.75*bs;sp.height=4.55*bs;
+   const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
+   let rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
+   let row=(Math.round(rel/(Math.PI/4))+8)%8;
+   let col=0;
+   const attack=now-(m.lungeAt||0)<570&&(m.lungeAt||0)>0;
+   if(attack)col=3+(Math.floor((now-m.lungeAt)/135)%3);
+   else if(m.moving)col=Math.floor(now/155)%3;
+   sp.cellIndex=row*6+col;sp.isVisible=true;
+   clean.push(sp);
+  }
+  items.length=0;items.push(...clean);
+ }
+ scene.onBeforeRenderObservable.add(tick);
+ return {add};
+})();
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
@@ -5037,7 +5083,7 @@ function tintModel(root,hex,key){if(key==='barbaro')return;const t=C3.FromHexStr
 const MLAZY=[];
 function monVis(m){const root=m.root,T=m.T;m.lazy=0;
  const p=root.position.clone(),ry=root.rotation.y,sc=root.scaling.clone();root.position.set(0,0,0);root.rotation.y=0;root.scaling.setAll(1);
- try{buildMonster(T.model||m.type,m.id,m.type,root);if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
+ try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
  root.position.copyFrom(p);root.rotation.y=ry;root.scaling.copyFrom(sc);
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  if(!T.invis)lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});}
@@ -7961,6 +8007,7 @@ function spawnDg(type,slot,key){
  const T=MT[type],model=T.model||type;
  const root=buildMonster(model,'dg'+slot,type);if(T.tint)tintModel(root,T.tint,type);
  const m={id:0,type:model,T,zone:null,root,pos:root.position,bs:mBase(T,type),alive:false,plate:null,dg:true,slot};
+ if(root._yetiSprite)root._yetiOwner=m;
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  m.plate=mkLabel('<div class="pn"></div><div class="pb"><i></i></div>','plate');m.pn=m.plate.querySelector('.pn');m.pf=m.plate.querySelector('i');
  root.setEnabled(false);m.plate.style.display='none';monsters.push(m);DGV.set(key,m);return m;
