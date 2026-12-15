@@ -4935,7 +4935,15 @@ const GOBLIN_SPRITES=(function(){
    const sp=e.sp,bs=m.bs||1,p=root.position;sp.color=new BABYLON.Color4(1,1,1,1);sp.position.set(p.x,p.y+1.25*bs,p.z);sp.width=2.25*bs;sp.height=2.65*bs;
    const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0,rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
    const row=(Math.round(rel/(Math.PI/4))+12)%8,attack=now-(m.lungeAt||0)<570&&(m.lungeAt||0)>0;
-   const col=attack?3+(Math.floor((now-m.lungeAt)/135)%3):(m.moving?Math.floor(now/155)%3:0);
+   const walkPhase=Math.floor(now/155)%3;
+   const col=attack?3+(Math.floor((now-m.lungeAt)/135)%3):(m.moving?walkPhase:0);
+   /* v4.10.11: o atlas antigo do Goblin tinha uma única pose de caminhada repetida nas 3 células.
+      Até a troca pelo atlas com poses completas, damos leitura de passada sem alterar posição no mapa. */
+   const step=m.moving&&!attack?walkPhase:0;
+   sp.position.y=p.y+1.25*bs+(m.moving&&!attack?[0,.075,0][step]*bs:0);
+   sp.angle=m.moving&&!attack?[-.025,0,.025][step]:0;
+   sp.width=2.25*bs*(m.moving&&!attack?[1,.985,1][step]:1);
+   sp.height=2.65*bs;
    sp.cellIndex=row*6+col;sp.isVisible=true;clean.push(e);
   }
   items.length=0;items.push(...clean);
