@@ -533,7 +533,7 @@ Object.assign(MT,{
  vc_sal:vcMob('cobra',{n:'Serpente de Magma',lv:[100,104],tint:'#ff7a2a',sc:1.15,mats:{escamamagma:.45,essencia:.3}}),
  vc_esc:vcMob('escorpiao',{n:'Escorpião de Obsidiana',lv:[105,109],tint:'#5a2a3a',sc:1.15,mats:{ferraobs:.45,essencia:.3}}),
  vc_gol:vcMob('golem',{n:'Golem de Lava',lv:[110,114],tint:'#ff5a1a',sc:.62,rng:2.6,atkInt:1700,spd:2.4,h:3.6,mats:{nucleolava:.45,essencia:.3}}),
- vc_ele:vcMob('elemental',{n:'Elemental de Fogo',lv:[115,119],tint:'#ff3a1a',rng:5.5,atkInt:1700,mats:{chamaeterna:.45,essencia:.3}}),
+ vc_ele:vcMob('elemental',{n:'Elemental de Fogo',lv:[115,119],tint:'#ff3a1a',rng:5.5,atkInt:1700,shot:'fire', /* v4.10.21: bola de fogo visivel saindo da mao */mats:{chamaeterna:.45,essencia:.3}}),
  vc_dem:vcMob('demonio',{n:'Demônio Infernal',lv:[120,124],tint:'#b01a1a',sc:1.15,mats:{chifreinf:.45,essencia:.3}}),
  vc_cav:vcMob('esqueleto',{n:'Cavaleiro das Cinzas',lv:[125,129],tint:'#ff9a4a',sc:1.25,mats:{cinzarunica:.45,essencia:.3}}),
  vc_colosso:vcBoss('colosso',{n:'Colosso de Magma',lv:[112,112],tint:'#ff6a2a',sc:1.25,mats:{nucleolava:1,ferraobs:1,essencia:1}}),
