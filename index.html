@@ -4919,7 +4919,8 @@ const GOBLIN_SPRITES=(function(){
    }catch(e){failed=true;console.error('[Goblin 2D] Falha ao montar atlas:',e);}
   };
   img.onerror=()=>{failed=true;console.error('[Goblin 2D] Não foi possível carregar goblin_saqueador.png');};
-  img.src='goblin_saqueador.png?v=2';return null;
+  /* v4.10.10: invalida o PNG antigo em cache após corrigir o atlas do Goblin. */
+  img.src='goblin_saqueador.png?v=3';return null;
  }
  function add(root){init();root._yetiSprite={goblin:true};items.push({root,sp:null});return null;}
  function tick(){
