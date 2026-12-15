@@ -4155,16 +4155,7 @@ const MD=(()=>{
    for(const s of[-1,1])C(.18,0,.1,s*.17,1.2,.72,CM('#d8a0a0','skin'),{rz:-s*.05},4);
    if(key==='lobo_polar'){for(let i=0;i<4;i++)SP(.42,.14,(i%2?-.2:.2),.98,.45-i*.3,ICE,(i%2?-.4:.4),1,-.1);S(.22,0,1.1,.7,ICE,[1,.5,1],5);}
   }
-  else if(type==='goblin'){
-   const sk=CM('#4e8a3e','skin'),sk2=CM('#3a6a30','skin'),cl=CM('#7a4a2a','cloth'),cl2=CM('#a8742e','leather');
-   eyes(P,.18,.15,1.6,.26,'#ffd83a','s',.2);brow(.15,1.72,.28,.18,dk,.5);
-   C(.22,0,.13,0,1.5,.36,sk2,{rx:FS},6);X(.22,.03,.05,0,1.4,.3,dk);for(const s of[-1,1])C(.08,0,.04,s*.06,1.44,.3,bone,{},4);
-   for(const s of[-1,1])T(.12,.03,s*.47,1.45,0,GOLD(),{rz:FS});
-   C(.36,.52,.72,0,.74,0,cl,null,10);T(.62,.07,0,.9,0,cl2);S(.2,.28,.82,.12,cl2,[1,1.2,.8],5);X(.12,.12,.05,0,.9,.32,GOLD());
-   for(let i=0;i<3;i++)SP(.22,.1,(i-1)*.14,1.82,0,CM('#1a1210','hair'),0,1,-.3,4);
-   for(const s of[-1,1]){T(.18,.04,s*.34,1.0,.05,cl2,{rz:FS});}
-   if(LM){const sp=[];for(let i=0;i<5;i++){const a=i/5*TAU;sp.push(cyl(.16,0,.06,4,Math.cos(a)*.11,.6+(i%2)*.14,Math.sin(a)*.11,CM('#8a8f98','metal')));spikeDir(sp[i],Math.cos(a),.4,Math.sin(a));sp[i].position.set(Math.cos(a)*.15,.62+(i%2)*.14,Math.sin(a)*.15);}HR.push(...sp,tor(.18,.04,0,.2,0,cl2));}
-  }
+  else if(type==='goblin'){GOBLIN_SPRITES.add(r);sr=1;}
   else if(type==='esqueleto'){
    const rust=CM('#8a5a3a','metal'),cl=CM('#4a3a58','cloth'),bd=CM('#cfc7ad','bone');
    eyes(P,.17,.1,1.88,.19,'#6aff9a','d',.2);S(.06,0,1.78,.24,dk,[1,1.6,.5],4);
@@ -4900,6 +4891,54 @@ const YETI_SPRITES=(function(){
  }
  scene.onBeforeRenderObservable.add(tick);
  return {add};
+})();
+
+/* v4.10.9: Goblin Saqueador 2.5D — atlas montado a partir de goblin_saqueador.png.
+   Recorta os oito quadros direcionais de movimento e oito poses de ataque, ignorando os títulos da prancha. */
+const GOBLIN_SPRITES=(function(){
+ let manager=null,failed=false,loading=false;const items=[];
+ const WALK=[[510,48,175,178],[690,45,190,180],[880,45,185,180],[1065,48,185,180],[505,230,185,195],[690,228,190,195],[880,230,185,195],[1065,228,185,195]];
+ const ATK=[[22,490,245,190],[278,482,240,198],[535,485,240,195],[780,478,250,202],[25,682,245,192],[280,682,240,192],[535,682,245,192],[790,682,240,192]];
+ function init(){
+  if(manager||failed||loading)return manager;loading=true;
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{
+   try{
+    const cell=128,cols=6,rows=8,cv=document.createElement('canvas');cv.width=cell*cols;cv.height=cell*rows;
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.clearRect(0,0,cv.width,cv.height);
+    const draw=(src,row,col)=>{
+     const [x,y,w,h]=src,scale=Math.min(116/w,116/h),dw=w*scale,dh=h*scale,dx=col*cell+(cell-dw)/2,dy=row*cell+cell-dh-4;
+     cx.drawImage(img,x,y,w,h,dx,dy,dw,dh);
+     const data=cx.getImageData(col*cell,row*cell,cell,cell),p=data.data;
+     for(let k=0;k<p.length;k+=4)if(p[k+3]&&p[k]<7&&p[k+1]<7&&p[k+2]<7)p[k+3]=0;
+     cx.putImageData(data,col*cell,row*cell);
+    };
+    for(let row=0;row<8;row++){for(let col=0;col<3;col++)draw(WALK[row],row,col);for(let col=3;col<6;col++)draw(ATK[row],row,col);}
+    manager=new BABYLON.SpriteManager('goblinAtlas',cv.toDataURL('image/png'),180,{width:cell,height:cell},scene);
+    manager.isPickable=false;manager.fogEnabled=true;manager.disableDepthWrite=false;
+   }catch(e){failed=true;console.error('[Goblin 2D] Falha ao montar atlas:',e);}
+  };
+  img.onerror=()=>{failed=true;console.error('[Goblin 2D] Não foi possível carregar goblin_saqueador.png');};
+  img.src='goblin_saqueador.png?v=1';return null;
+ }
+ function add(root){init();items.push({root,sp:null});return null;}
+ function tick(){
+  if(!items.length)return;const now=performance.now(),cam=camera&&camera.position,clean=[];
+  for(const e of items){
+   const root=e.root;if(!root||root.isDisposed()){if(e.sp)e.sp.dispose();continue;}
+   const m=root._yetiOwner;
+   if(!m||!root.isEnabled()||!m.alive||m.buried||(m.lod&&m.lod.st===2)){if(e.sp)e.sp.isVisible=false;clean.push(e);continue;}
+   if(!manager){clean.push(e);continue;}
+   if(!e.sp){e.sp=new BABYLON.Sprite('goblin2d',manager);e.sp.isPickable=false;}
+   const sp=e.sp,bs=m.bs||1,p=root.position;sp.position.set(p.x,p.y+1.25*bs,p.z);sp.width=2.25*bs;sp.height=2.65*bs;
+   const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0,rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
+   const row=(Math.round(rel/(Math.PI/4))+12)%8,attack=now-(m.lungeAt||0)<570&&(m.lungeAt||0)>0;
+   const col=attack?3+(Math.floor((now-m.lungeAt)/135)%3):(m.moving?Math.floor(now/155)%3:0);
+   sp.cellIndex=row*6+col;sp.isVisible=true;clean.push(e);
+  }
+  items.length=0;items.push(...clean);
+ }
+ scene.onBeforeRenderObservable.add(tick);return {add};
 })();
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
