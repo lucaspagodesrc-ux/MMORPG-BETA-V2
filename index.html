@@ -4921,7 +4921,7 @@ const GOBLIN_SPRITES=(function(){
   img.onerror=()=>{failed=true;console.error('[Goblin 2D] Não foi possível carregar goblin_saqueador.png');};
   img.src='goblin_saqueador.png?v=1';return null;
  }
- function add(root){init();items.push({root,sp:null});return null;}
+ function add(root){init();root._yetiSprite={goblin:true};items.push({root,sp:null});return null;}
  function tick(){
   if(!items.length)return;const now=performance.now(),cam=camera&&camera.position,clean=[];
   for(const e of items){
