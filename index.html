@@ -8044,7 +8044,7 @@ function spawnDg(type,slot,key){
  const T=MT[type],model=T.model||type;
  const root=buildMonster(model,'dg'+slot,type);if(T.tint)tintModel(root,T.tint,type);
  const m={id:0,type:model,T,zone:null,root,pos:root.position,bs:mBase(T,type),alive:false,plate:null,dg:true,slot};
- if(root._yetiSprite)root._yetiOwner=m;
+ if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  m.plate=mkLabel('<div class="pn"></div><div class="pb"><i></i></div>','plate');m.pn=m.plate.querySelector('.pn');m.pf=m.plate.querySelector('i');
  root.setEnabled(false);m.plate.style.display='none';monsters.push(m);DGV.set(key,m);return m;
