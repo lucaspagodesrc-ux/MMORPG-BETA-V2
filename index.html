@@ -4920,7 +4920,7 @@ const GOBLIN_SPRITES=(function(){
   };
   img.onerror=()=>{failed=true;console.error('[Goblin 2D] Não foi possível carregar goblin_saqueador.png');};
   /* v4.10.10: invalida o PNG antigo em cache após corrigir o atlas do Goblin. */
-  img.src='goblin_saqueador.png?v=5';return null;
+  img.src='goblin_saqueador.png?v=6';return null;
  }
  function add(root){init();root._goblinSprite=true;items.push({root,m:null,sp:null});return null;}
  function bind(root,m){const e=items.find(x=>x.root===root);if(e)e.m=m;root._goblinOwner=m;}
