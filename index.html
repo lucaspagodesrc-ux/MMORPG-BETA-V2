@@ -4888,7 +4888,7 @@ const YETI_SPRITES=(function(){
    sp.position.set(p.x,p.y+2.18*bs,p.z);sp.width=3.75*bs;sp.height=4.55*bs;
    const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
    let rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
-   let row=(Math.round(rel/(Math.PI/4))+8)%8;
+   let row=(Math.round(rel/(Math.PI/4))+12)%8; // v4.10.8: corrige sprites que caminhavam de costas (atlas orientado 180° em relação ao yaw)
    let col=0;
    const attack=now-(m.lungeAt||0)<570&&(m.lungeAt||0)>0;
    if(attack)col=3+(Math.floor((now-m.lungeAt)/135)%3);
