@@ -4982,7 +4982,8 @@ const ELEMENTAL_SPRITES=(function(){
    sp.width=2.9*bs;sp.height=3.3*bs;
    const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
    const rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
-   const rawRow=((12+Math.round(rel/(Math.PI/4)))%8+8)%8;const row=rawRow===0?4:rawRow===4?0:rawRow;
+   const rawRow=((12+Math.round(rel/(Math.PI/4)))%8+8)%8;const row0=rawRow===0?4:rawRow===4?0:rawRow;
+   const row=(8-row0)%8; /* v4.10.22: o atlas do Elemental gira no sentido contrario ao do Goblin/Yeti (esquerda/direita trocadas); espelha a linha, mantendo frente/costas */
    const attacking=(now-(m.lungeAt||0)<570)&&(m.lungeAt||0)>0;
    const col=attacking?3+(Math.floor((now-m.lungeAt)/135)%3):Math.floor(now/160)%3;
    sp.cellIndex=row*6+col;
