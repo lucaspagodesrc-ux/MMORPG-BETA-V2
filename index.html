@@ -4920,14 +4920,15 @@ const GOBLIN_SPRITES=(function(){
   };
   img.onerror=()=>{failed=true;console.error('[Goblin 2D] Não foi possível carregar goblin_saqueador.png');};
   /* v4.10.10: invalida o PNG antigo em cache após corrigir o atlas do Goblin. */
-  img.src='goblin_saqueador.png?v=4';return null;
+  img.src='goblin_saqueador.png?v=5';return null;
  }
- function add(root){init();root._yetiSprite={goblin:true};items.push({root,sp:null});return null;}
+ function add(root){init();root._goblinSprite=true;items.push({root,m:null,sp:null});return null;}
+ function bind(root,m){const e=items.find(x=>x.root===root);if(e)e.m=m;root._goblinOwner=m;}
  function tick(){
   if(!items.length)return;const now=performance.now(),cam=camera&&camera.position,clean=[];
   for(const e of items){
    const root=e.root;if(!root||root.isDisposed()){if(e.sp)e.sp.dispose();continue;}
-   const m=root._yetiOwner;
+   const m=e.m||root._goblinOwner;
    if(!m||!root.isEnabled()||!m.alive||m.buried||(m.lod&&m.lod.st===2)){if(e.sp)e.sp.isVisible=false;clean.push(e);continue;}
    if(!manager){clean.push(e);continue;}
    if(!e.sp){e.sp=new BABYLON.Sprite('goblin2d',manager);e.sp.isPickable=false;}
@@ -4939,7 +4940,7 @@ const GOBLIN_SPRITES=(function(){
   }
   items.length=0;items.push(...clean);
  }
- scene.onBeforeRenderObservable.add(tick);return {add};
+ scene.onBeforeRenderObservable.add(tick);return {add,bind};
 })();
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
@@ -5119,7 +5120,7 @@ function tintModel(root,hex,key){if(key==='barbaro')return;const t=C3.FromHexStr
 const MLAZY=[];
 function monVis(m){const root=m.root,T=m.T;m.lazy=0;
  const p=root.position.clone(),ry=root.rotation.y,sc=root.scaling.clone();root.position.set(0,0,0);root.rotation.y=0;root.scaling.setAll(1);
- try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
+ try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
  root.position.copyFrom(p);root.rotation.y=ry;root.scaling.copyFrom(sc);
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  if(!T.invis)lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});}
