@@ -4183,6 +4183,7 @@ const MD=(()=>{
    for(let i=0;i<4;i++)for(const s of[-1,1]){S(.12,s*1.28,.1,.5-i*.35,sp2,null,4);S(.13,s*.22,.88,.5-i*.35,sp3,null,4);}
    if(key==='aranha_cristal')for(let i=0;i<4;i++)SP(.5,.18,(i-1.5)*.26,.95,-.35-Math.abs(i-1.5)*.1,ICE,(i-1.5)*.3,1,-.2);
   }
+  else if(type==='orc'&&key==='orc'){ORC_SPRITES.add(r);sr=1.2;}
   else if(type==='orc'){
    const sk=CM(key==='barbaro'?'#d8a47c':'#486a34','skin'),lea=CM('#6b4a2a','leather'),mt=CM('#8a8f98','metal'),cl=CM('#7a3a32','cloth'),fr=fur('#e9e5dc');
    eyes(P,.17,.17,2.0,.3,ice?'#8fe0ff':'#ffbe3a','r',.2);brow(.17,2.1,.32,.22,dk,.5);X(.5,.09,.12,0,2.08,.3,sk);
@@ -4993,16 +4994,59 @@ const ELEMENTAL_SPRITES=(function(){
  }
  scene.onBeforeRenderObservable.add(tick);return {add,bind};
 })();
+/* v4.10.23: Orc Guerreiro 2.5D — atlas 6 colunas x 8 direcoes, celulas 170x192 (1020x1536),
+   mesma ordem de direcoes do Goblin. Colunas 0-2: andar; 3-5: ataque de machado. */
+const ORC_SPRITES=(function(){
+ let manager=null,failed=false;const items=[];
+ function init(){
+  if(manager||failed)return manager;
+  try{
+   manager=new BABYLON.SpriteManager('orcAtlas','orc_guerreiro.webp?v=1',180,{width:170,height:192},scene);
+   manager.isPickable=false;manager.fogEnabled=true;manager.disableDepthWrite=false;
+   manager.texture.hasAlpha=true;manager.texture.getAlphaFromRGB=false;
+  }catch(e){failed=true;console.error('[Orc 2D] Falha ao montar atlas:',e);}
+  return manager;
+ }
+ function add(root){init();root._orcSprite=true;items.push({root,m:null,sp:null});return null;}
+ function bind(root,m){const e=items.find(x=>x.root===root);if(e)e.m=m;root._orcOwner=m;}
+ function tick(){
+  if(!items.length)return;
+  const now=performance.now(),cam=camera&&camera.position,clean=[];
+  for(const e of items){
+   const root=e.root;
+   if(!root||root.isDisposed()){if(e.sp)e.sp.dispose();continue;}
+   const m=e.m||root._orcOwner;
+   if(!m||!root.isEnabled()||!m.alive||m.buried||(m.lod&&m.lod.st===2)){
+    if(e.sp)e.sp.isVisible=false;clean.push(e);continue;
+   }
+   if(!manager){clean.push(e);continue;}
+   if(!e.sp){e.sp=new BABYLON.Sprite('orc2d',manager);e.sp.isPickable=false;}
+   const sp=e.sp,bs=m.bs||1,p=root.position;
+   sp.color=new BABYLON.Color4(1,1,1,1);
+   sp.position.set(p.x,p.y+1.5*bs,p.z);
+   sp.width=2.7*bs;sp.height=3.05*bs;
+   const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
+   const rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
+   const rawRow=((12+Math.round(rel/(Math.PI/4)))%8+8)%8;const row=rawRow===0?4:rawRow===4?0:rawRow;
+   const attacking=(now-(m.lungeAt||0)<570)&&(m.lungeAt||0)>0;
+   const col=attacking?3+(Math.floor((now-m.lungeAt)/135)%3):(m.moving?Math.floor(now/150)%3:0);
+   sp.cellIndex=row*6+col;
+   sp.isVisible=true;clean.push(e);
+  }
+  items.length=0;items.push(...clean);
+ }
+ scene.onBeforeRenderObservable.add(tick);return {add,bind};
+})();
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
- {const cn=(type!=='yeti'&&type!=='goblin'&&key!=='vc_ele'&&key!=='dg_fb')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
+ {const cn=(type!=='yeti'&&type!=='goblin'&&key!=='vc_ele'&&key!=='dg_fb'&&key!=='orc')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
   if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*.42));r._sr=1;return r;}
   CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});}}
  if(type==='dragao'&&DRG.ready){const D=DRG.build(r,key,(MT[key]||{}).tint);r._drg=D;shadowDisc(r,2.8);r._sr=2.8;return r;}   /* v2.2: dragão novo */
  if(type==='dragao')setTimeout(()=>{if(!r.isDisposed()&&!r._drg)DRG.wait.push({r,key,tint:(MT[key]||{}).tint});},0);
  const add=(m,x,y,z,mt)=>{m.parent=r;m.position.set(x,y,z);m.material=mt;return m;};
- if(type!=='yeti'&&type!=='goblin'&&key!=='vc_ele'&&key!=='dg_fb'&&ORGMODE&&ORG.MON[type]){const s0=ORG.mon(type,r);r._sr=s0;shadowDisc(r,s0);return r;}
+ if(type!=='yeti'&&type!=='goblin'&&key!=='vc_ele'&&key!=='dg_fb'&&key!=='orc'&&ORGMODE&&ORG.MON[type]){const s0=ORG.mon(type,r);r._sr=s0;shadowDisc(r,s0);return r;}
  let sr=.8,LM=null;
  const LB=c=>{LM=mkLimbs(r,Object.assign({pick:1},c));r.limbs=LM;return LM;};
  const att=(m,x,y,z,mt)=>{m.parent=LM.hR;m.position.set(x,y,z);m.material=mt;return m;};
@@ -5172,7 +5216,7 @@ function tintModel(root,hex,key){if(key==='barbaro')return;const t=C3.FromHexStr
 const MLAZY=[];
 function monVis(m){const root=m.root,T=m.T;m.lazy=0;
  const p=root.position.clone(),ry=root.rotation.y,sc=root.scaling.clone();root.position.set(0,0,0);root.rotation.y=0;root.scaling.setAll(1);
- try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._eleSprite)ELEMENTAL_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
+ try{buildMonster(T.model||m.type,m.id,m.type,root);if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._eleSprite)ELEMENTAL_SPRITES.bind(root,m);else if(root._orcSprite)ORC_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;if(T.tint)tintModel(root,T.tint,m.type);}catch(e){console.warn('monVis',e);}
  root.position.copyFrom(p);root.rotation.y=ry;root.scaling.copyFrom(sc);
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  if(!T.invis)lodAdd(m,root,{meta:{t:'m',ref:m},pick:true,rm:.9});}
@@ -8096,7 +8140,7 @@ function spawnDg(type,slot,key){
  const T=MT[type],model=T.model||type;
  const root=buildMonster(model,'dg'+slot,type);if(T.tint)tintModel(root,T.tint,type);
  const m={id:0,type:model,T,zone:null,root,pos:root.position,bs:mBase(T,type),alive:false,plate:null,dg:true,slot};
- if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._eleSprite)ELEMENTAL_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;
+ if(root._goblinSprite)GOBLIN_SPRITES.bind(root,m);else if(root._eleSprite)ELEMENTAL_SPRITES.bind(root,m);else if(root._orcSprite)ORC_SPRITES.bind(root,m);else if(root._yetiSprite)root._yetiOwner=m;
  root.getChildMeshes().forEach(c=>{if(c.isPickable!==false)c.metadata={t:'m',ref:m};});
  m.plate=mkLabel('<div class="pn"></div><div class="pb"><i></i></div>','plate');m.pn=m.plate.querySelector('.pn');m.pf=m.plate.querySelector('i');
  root.setEnabled(false);m.plate.style.display='none';monsters.push(m);DGV.set(key,m);return m;
