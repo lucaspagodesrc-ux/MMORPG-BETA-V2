@@ -4919,7 +4919,7 @@ const GOBLIN_SPRITES=(function(){
    }catch(e){failed=true;console.error('[Goblin 2D] Falha ao montar atlas:',e);}
   };
   img.onerror=()=>{failed=true;console.error('[Goblin 2D] Não foi possível carregar goblin_saqueador.png');};
-  img.src='goblin_saqueador.png?v=1';return null;
+  img.src='goblin_saqueador.png?v=2';return null;
  }
  function add(root){init();root._yetiSprite={goblin:true};items.push({root,sp:null});return null;}
  function tick(){
@@ -4943,13 +4943,13 @@ const GOBLIN_SPRITES=(function(){
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
- {const cn=type!=='yeti'?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
+ {const cn=(type!=='yeti'&&type!=='goblin')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
   if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*.42));r._sr=1;return r;}
   CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});}}
  if(type==='dragao'&&DRG.ready){const D=DRG.build(r,key,(MT[key]||{}).tint);r._drg=D;shadowDisc(r,2.8);r._sr=2.8;return r;}   /* v2.2: dragão novo */
  if(type==='dragao')setTimeout(()=>{if(!r.isDisposed()&&!r._drg)DRG.wait.push({r,key,tint:(MT[key]||{}).tint});},0);
  const add=(m,x,y,z,mt)=>{m.parent=r;m.position.set(x,y,z);m.material=mt;return m;};
- if(type!=='yeti'&&ORGMODE&&ORG.MON[type]){const s0=ORG.mon(type,r);r._sr=s0;shadowDisc(r,s0);return r;}
+ if(type!=='yeti'&&type!=='goblin'&&ORGMODE&&ORG.MON[type]){const s0=ORG.mon(type,r);r._sr=s0;shadowDisc(r,s0);return r;}
  let sr=.8,LM=null;
  const LB=c=>{LM=mkLimbs(r,Object.assign({pick:1},c));r.limbs=LM;return LM;};
  const att=(m,x,y,z,mt)=>{m.parent=LM.hR;m.position.set(x,y,z);m.material=mt;return m;};
@@ -4973,10 +4973,8 @@ function buildMonster(type,id,key,r0){
   const tl=add(B.CreateBox('t',{width:.12,height:.12,depth:.6},scene),0,.85,-.85,mm_.wolf);tl.rotation.x=-.5;
   for(const sx of[-.25,.25])for(const sz of[-.45,.45])add(B.CreateBox('l',{width:.14,height:.45,depth:.14},scene),sx,.22,sz,mm_.wolf);
   for(const sx of[-.13,.13])add(B.CreateSphere('e',{diameter:.09},scene),sx,.93,1.04,mm_.eyeR);sr=.9;}
- else if(type==='goblin'){add(B.CreateCapsule('b',{height:.8,radius:.31},scene),0,1.0,0,mm_.goblin);LB({hx:.14,T:.22,S:.22,ay:.1,lr:.07,mL:mm_.goblin,mB:mm_.club,sx:.36,sy:1.3,U:.26,F:.25,ar:.07,mA:mm_.goblin,rest:[-.3,-.6],restL:[-.3,-.5]});add(B.CreateSphere('h',{diameter:.62,segments:8},scene),0,1.55,0,mm_.goblin);
-  for(const sx of[-1,1]){const e=add(B.CreateCylinder('ear',{height:.5,diameterTop:0,diameterBottom:.18,tessellation:4},scene),sx*.42,1.6,0,mm_.goblin);e.rotation.z=-sx*1.2;add(B.CreateSphere('e',{diameter:.1},scene),sx*.14,1.6,.28,mm_.eyeY);}
-  att(B.CreateCylinder('club',{height:.9,diameterTop:.2,diameterBottom:.08,tessellation:6},scene),0,.4,0,mm_.club);add(B.CreateBox('lc',{width:.6,height:.3,depth:.4},scene),0,.62,0,mm_.club);}
- else if(type==='esqueleto'){add(B.CreateCapsule('b',{height:.9,radius:.2},scene),0,1.2,0,mm_.bone);LB({hx:.14,T:.4,S:.4,ay:.1,lr:.05,mL:mm_.bone,sx:.3,sy:1.58,U:.3,F:.3,ar:.045,mA:mm_.bone,rest:[-.3,-.6],restL:[-.2,-.4]});for(let i=0;i<3;i++)add(B.CreateBox('rib',{width:.55,height:.06,depth:.3},scene),0,1.1+i*.17,0,mm_.bone);
+ else if(type==='goblin'){GOBLIN_SPRITES.add(r);sr=1.1;}
+  else if(type==='esqueleto'){add(B.CreateCapsule('b',{height:.9,radius:.2},scene),0,1.2,0,mm_.bone);LB({hx:.14,T:.4,S:.4,ay:.1,lr:.05,mL:mm_.bone,sx:.3,sy:1.58,U:.3,F:.3,ar:.045,mA:mm_.bone,rest:[-.3,-.6],restL:[-.2,-.4]});for(let i=0;i<3;i++)add(B.CreateBox('rib',{width:.55,height:.06,depth:.3},scene),0,1.1+i*.17,0,mm_.bone);
   add(B.CreateSphere('h',{diameter:.5,segments:8},scene),0,1.85,0,mm_.bone);for(const sx of[-.1,.1])add(B.CreateSphere('e',{diameter:.12},scene),sx,1.88,.2,mm_.black);
     att(B.CreateBox('sw',{width:.07,height:1,depth:.05},scene),0,.55,0,mm_.metal);att(B.CreateBox('swg',{width:.3,height:.06,depth:.08},scene),0,.04,0,mm_.club);sr=.9;}
  else if(type==='aranha'){add(B.CreateSphere('b',{diameter:1.1,segments:8},scene),0,.7,-.25,mm_.spider).scaling.set(1,.8,1.3);add(B.CreateSphere('h',{diameter:.7,segments:8},scene),0,.75,.55,mm_.spider2);
