@@ -4865,7 +4865,7 @@ const YETI_SPRITES=(function(){
  function init(){
   if(manager||failed)return manager;
   try{
-   manager=new BABYLON.SpriteManager('yetiAtlas','yeti_atlas.webp',180,{width:128,height:128},scene);
+   manager=new BABYLON.SpriteManager('yetiAtlas','/yeti_atlas.webp?v=2',180,{width:128,height:128},scene);
    manager.isPickable=false;manager.fogEnabled=true;manager.disableDepthWrite=false;
   }catch(e){failed=true;console.error('[Yeti 2D] Falha ao carregar atlas:',e);}
   return manager;
