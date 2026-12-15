@@ -4874,7 +4874,7 @@ const YETI_SPRITES=(function(){
   for(const sp of items){
    const root=sp._yetiRoot,m=root&&root._yetiOwner;
    if(!root||root.isDisposed()){sp.dispose();continue;}
-   if(!m||!root.isEnabled()||!m.alive||m.buried||(m.lod&&m.lod.st===2)){sp.isVisible=false;continue;}
+   if(!m||!root.isEnabled()||!m.alive||m.buried||(m.lod&&m.lod.st===2)){sp.isVisible=false;clean.push(sp);continue;}
    const bs=m.bs||1,p=root.position;
    sp.color=new BABYLON.Color4(1,1,1,1);sp.position.set(p.x,p.y+2.18*bs,p.z);sp.width=3.75*bs;sp.height=4.55*bs;
    const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
