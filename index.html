@@ -4879,7 +4879,7 @@ const YETI_SPRITES=(function(){
    sp.color=new BABYLON.Color4(1,1,1,1);sp.position.set(p.x,p.y+2.18*bs,p.z);sp.width=3.75*bs;sp.height=4.55*bs;
    const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
    let rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
-   let row=((12-Math.round(rel/(Math.PI/4)))%8+8)%8; // v4.10.15: corrige o sentido angular das 8 direções do Yeti, preservando o offset frontal do atlas
+   let row=((12+Math.round(rel/(Math.PI/4)))%8+8)%8; // v4.10.16: restaura o sentido angular correto das 8 direções; o sinal invertido fazia o monstro mostrar as costas ao avançar
    let col=0;
    const attack=now-(m.lungeAt||0)<570&&(m.lungeAt||0)>0;
    if(attack)col=3+(Math.floor((now-m.lungeAt)/135)%3);
@@ -4893,7 +4893,7 @@ const YETI_SPRITES=(function(){
  return {add};
 })();
 
-/* v4.10.15: Goblin Saqueador 2.5D — atlas original 6 colunas × 8 direções; sentido angular alinhado ao Yeti.
+/* v4.10.16: Goblin Saqueador 2.5D — atlas original 6 colunas × 8 direções; sentido angular alinhado ao Yeti.
    Cada célula mede 170×192 px (imagem 1020×1536). Colunas 0–2: caminhada; 3–5: ataque.
    O recorte por coordenadas absolutas foi removido porque ultrapassava a imagem e cortava os quadros. */
 const GOBLIN_SPRITES=(function(){
@@ -4936,7 +4936,7 @@ const GOBLIN_SPRITES=(function(){
    sp.width=2.25*bs;sp.height=2.65*bs;
    const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
    const rel=Math.atan2(Math.sin(root.rotation.y-camYaw),Math.cos(root.rotation.y-camYaw));
-   const row=((12-Math.round(rel/(Math.PI/4)))%8+8)%8;
+   const row=((12+Math.round(rel/(Math.PI/4)))%8+8)%8;
    const attacking=(now-(m.lungeAt||0)<570)&&(m.lungeAt||0)>0;
    const col=attacking
     ? 3+(Math.floor((now-m.lungeAt)/135)%3)
