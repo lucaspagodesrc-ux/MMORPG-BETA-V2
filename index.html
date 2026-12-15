@@ -7489,15 +7489,49 @@ function gmWhoRender(){const el=$('gmWho');if(!el)return;const L=GMW.L,nb=L.filt
  const V=L.filter(x=>GMW.f==='all'||(GMW.f==='b'?x.b:!x.b));
  el.innerHTML=V.length?V.map(x=>`<div class="gwr"><span>${CLSI[x.c]||''} <b>${esc(x.n)}</b>${x.b?'<span class="bt">BOT</span>':''}${x.gm?'<span class="bt gmb">GM</span>':''}${x.d?' 💀':''}</span><span>Nv ${x.l}</span><span class="muted">${esc(x.r)}${x.nt&&RULES.NATIONS&&RULES.NATIONS[x.nt]?' · '+esc(RULES.NATIONS[x.nt].n):''}</span><span class="muted">${x.b&&x.o?(EN?'by ':'de ')+esc(x.o):''}</span></div>`).join(''):`<p class="muted">${EN?'Nobody in this list.':'Ninguém nesta lista.'}</p>`;}
 /* v4.12.0: GM — corpo novo com as armaduras encaixadas: escolher classe e conjunto (armadura, capacete, botas) sem precisar ter o item. Só na tela do GM. */
-window.GMNB={on:false,c:'guerreiro',a:1,h:1,b:1,dc:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
+/* v4.10.25: Guerreiro Dourado 2.5D em teste — só GM, só na tela dele (aba GM > corpo novo).
+   Corpo: atlas de andar 8 direcoes x 6 quadros. Espada em camada separada, embainhada nas costas. */
+const GMSPRITE=(function(){
+ let mgr=null,smgr=null,sp=null,ssp=null,failed=false;
+ function init(){
+  if(mgr||failed)return;
+  try{
+   mgr=new BABYLON.SpriteManager('gmDourado','guerreiro_dourado_andar.webp?v=1',4,{width:170,height:192},scene);
+   smgr=new BABYLON.SpriteManager('gmDouradoEspada','guerreiro_dourado_espada.webp?v=1',4,{width:170,height:192},scene);
+   for(const m of[mgr,smgr]){m.isPickable=false;m.fogEnabled=true;m.texture.hasAlpha=true;m.texture.getAlphaFromRGB=false;}
+   sp=new BABYLON.Sprite('gmDourado',mgr);sp.isPickable=false;
+   ssp=new BABYLON.Sprite('gmDouradoEspada',smgr);ssp.isPickable=false;
+  }catch(e){failed=true;console.error('[GM Dourado]',e);}
+ }
+ function tick(){
+  const on=!!(window.GMNB&&GMNB.gd&&typeof S!=='undefined'&&S&&S.gm&&P&&P.root);
+  if(!on){if(sp)sp.isVisible=false;if(ssp)ssp.isVisible=false;if(P&&P._gdHid&&P.glbTop){P.glbTop.setEnabled(true);P._gdHid=false;}return;}
+  init();if(!sp)return;
+  if(P.glbTop&&P.glbTop.isEnabled()){P.glbTop.setEnabled(false);P._gdHid=true;}
+  const now=performance.now(),p=P.pos,cam=camera&&camera.position;
+  const camYaw=cam?Math.atan2(cam.x-p.x,cam.z-p.z):0;
+  const rel=Math.atan2(Math.sin(P.root.rotation.y-camYaw),Math.cos(P.root.rotation.y-camYaw));
+  const rawRow=((12+Math.round(rel/(Math.PI/4)))%8+8)%8;const row=rawRow===0?4:rawRow===4?0:rawRow;
+  const moving=!!P.moving,col=moving?Math.floor(now/130)%6:1;
+  const bob=moving?Math.abs(Math.sin(now*.012))*.07:0;
+  sp.width=2.35;sp.height=2.65;sp.cellIndex=row*6+col;
+  sp.position.set(p.x,p.y+1.32+bob,p.z);sp.isVisible=!P.dead;
+  /* espada embainhada: centro das costas, mais para cima; atras do corpo nas vistas de frente */
+  const back=row>=3&&row<=5,dx=cam?cam.x-p.x:0,dz=cam?cam.z-p.z:1,dl=Math.hypot(dx,dz)||1,off=back?.18:-.18;
+  ssp.width=1.55;ssp.height=1.75;ssp.cellIndex=row;
+  ssp.position.set(p.x+dx/dl*off,p.y+1.62+bob,p.z+dz/dl*off);ssp.isVisible=!P.dead;
+ }
+ scene.onBeforeRenderObservable.add(tick);return {};
+})();
+window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
- load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b','dc'])if(j[k]!==undefined)this[k]=j[k];}catch(e){}},
- save(){try{localStorage.setItem('gmnb',JSON.stringify({on:this.on,c:this.c,a:this.a,h:this.h,b:this.b,dc:this.dc}));}catch(e){}},
+ load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b','dc','gd'])if(j[k]!==undefined)this[k]=j[k];}catch(e){}},
+ save(){try{localStorage.setItem('gmnb',JSON.stringify({on:this.on,c:this.c,a:this.a,h:this.h,b:this.b,dc:this.dc,gd:this.gd}));}catch(e){}},
  apply(){this.save();try{if(P&&P.glb&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}}catch(e){console.warn('gmnb',e);}this.render();},
  render(){const el=$('gmT4');if(!el)return;const b=(k,v,t,on)=>`<button data-gmnb="${k}" data-v="${v}"${on?' style="background:#3a5a8a;color:#fff"':''}>${t}</button>`,row=(k,from)=>{let s='';for(let i=from;i<=8;i++)s+=b(k,i,i?this.SN[i]:'Sem',this[k]===i);return s;};
   el.innerHTML=`<p class="muted" style="margin:0 0 6px">Corpo novo (uma peça só, mãos e pés ligados) com as armaduras encaixadas. Os outros jogadores já veem os GMs com o corpo novo e o equipamento real. Aqui você troca a aparência <b>só na sua tela</b>, sem precisar ter o item.</p>
   <div style="display:grid;gap:6px">${b('on',this.on?0:1,this.on?'✅ Visualizando — clique para voltar ao seu equipamento':'👁️ Ativar visualização',this.on)}
-  <b style="margin-top:4px">Classe (modelo)</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${this.CL.map(([k,t])=>b('c',k,t,this.c===k)).join('')}</div>
+  ${b('gd',this.gd?0:1,this.gd?'⚔️ Guerreiro Dourado 2.5D: LIGADO (clique para desligar)':'⚔️ Testar Guerreiro Dourado 2.5D (andar, espada nas costas)',this.gd)}<b style="margin-top:4px">Classe (modelo)</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${this.CL.map(([k,t])=>b('c',k,t,this.c===k)).join('')}</div>
   <b>Conjunto completo</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${[1,2,3,4,5,6,7,8].map(i=>b('all',i,this.SN[i],this.a===i&&this.h===i&&this.b===i)).join('')}</div>
   <b>Cor das Terras Mortas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${RULES.DKC.map((D,i)=>b('dc',i,'<span style="color:'+D.g+'">■</span> '+D.n,this.dc===i)).join('')}</div>
   <b>Armadura</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('a',1)}</div>
@@ -7505,7 +7539,7 @@ window.GMNB={on:false,c:'guerreiro',a:1,h:1,b:1,dc:0,SN:['Sem','Dourado','Ferro'
   <b>Botas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('b',1)}</div></div>`;}};
 GMNB.load();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-gmnb]');if(!t||!S||!S.gm)return;const k=t.dataset.gmnb,v=t.dataset.v;
- if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else if(k==='dc'){GMNB.dc=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
+ if(k==='gd')GMNB.gd=v==='1';else if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else if(k==='dc'){GMNB.dc=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
 function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';$('gmT3').style.display=n==3?'':'none';$('gmT4').style.display=n==4?'':'none';if(n==3)GMMOD.list();if(n==4)GMNB.render();GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
 document.addEventListener('click',e=>{const t=e.target.closest('#win-gm [data-gmtab]');if(t){gmTab(+t.dataset.gmtab);return;}const f=e.target.closest('#win-gm [data-gmwf]');if(f){GMW.f=f.dataset.gmwf;document.querySelectorAll('#win-gm [data-gmwf]').forEach(b=>b.classList.toggle('on',b===f));gmWhoRender();return;}if(e.target.closest('#gmWhoRf'))gmWhoAsk();});
 function botStRender(){const d=BOTS_ST.d,el=$('botSt');if(!el||!d)return;const left=Math.max(0,d.left-(Date.now()-BOTS_ST.t)),m=Math.floor(left/60000);el.innerHTML=d.busy?'Chamando os bots...':d.on?`<b style="color:#7fe07f">${d.n} bots no jogo</b>${d.pend?` · ${d.pend} a caminho (próximo em ${Math.max(0,Math.ceil((d.next-(Date.now()-BOTS_ST.t))/60000))} min)`:''} — o último sai em ${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}<br>${(d.names||[]).map(esc).join('<br>')}`:`Nenhum bot seu no jogo.`;if(d.total!=null)el.innerHTML+=`<br>🤖 <b>${d.total}</b> de ${d.max} bots no servidor`;}
