@@ -4904,13 +4904,13 @@ const YETI_SPRITES=(function(){
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
- {const cn=CR.pick(type,key);if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
+ {const cn=type!=='yeti'?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
   if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*.42));r._sr=1;return r;}
   CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});}}
  if(type==='dragao'&&DRG.ready){const D=DRG.build(r,key,(MT[key]||{}).tint);r._drg=D;shadowDisc(r,2.8);r._sr=2.8;return r;}   /* v2.2: dragão novo */
  if(type==='dragao')setTimeout(()=>{if(!r.isDisposed()&&!r._drg)DRG.wait.push({r,key,tint:(MT[key]||{}).tint});},0);
  const add=(m,x,y,z,mt)=>{m.parent=r;m.position.set(x,y,z);m.material=mt;return m;};
- if(ORGMODE&&ORG.MON[type]){const s0=ORG.mon(type,r);r._sr=s0;shadowDisc(r,s0);return r;}
+ if(type!=='yeti'&&ORGMODE&&ORG.MON[type]){const s0=ORG.mon(type,r);r._sr=s0;shadowDisc(r,s0);return r;}
  let sr=.8,LM=null;
  const LB=c=>{LM=mkLimbs(r,Object.assign({pick:1},c));r.limbs=LM;return LM;};
  const att=(m,x,y,z,mt)=>{m.parent=LM.hR;m.position.set(x,y,z);m.material=mt;return m;};
