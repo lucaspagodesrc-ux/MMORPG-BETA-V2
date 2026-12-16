@@ -5459,7 +5459,8 @@ const NBW={
   const since=now-(sa||0),busy=act||since<1200,move=L.spd>.6||o._ride||o.mnt||o.fly;
   if(busy||L.spd>.6||!W.still)W.still=now;
   const stowed=W.st==='in'||W.st==='out';
-  const want=!busy&&(stowed||(move&&since>1500)||(now-W.still>5000&&since>5000));
+  const gmT=o===P&&window.GMNB&&(GMNB.w>0||GMNB.x>0);   /* v4.13.5: teste de armas do GM = arma sempre na mão */
+  const want=!gmT&&!busy&&(stowed||(move&&since>1500)||(now-W.still>5000&&since>5000));
   if(!W.st)W.st='hand';
   if(W.st==='hand'&&want){W.st='out';W.t0=now;}
   else if(W.st==='out'&&!want){const u=(now-W.t0)/(800*this.ts);if(u<.45){W.st='back';W.t0=now-(1-u/.45)*300*this.ts;}else{W.st='draw';W.t0=now;}}
