@@ -5334,8 +5334,8 @@ const NBW={
   cavaleiro:{k:.88,R:{bone:'chest',P:[.13,1.44,-.24],D:[-.38,-1,-.05],N:[0,0,1]}},
   pierrot:{k:.88,R:{bone:'hips',P:[-.2,.97,.07],D:[-.12,-.55,-1],N:[1,0,0]}},
   assassino:{k:.9,R:{bone:'hips',P:[.19,.95,-.07],D:[.06,-1,-.35],N:[1,0,0]},L:{bone:'hips',P:[-.19,.95,-.07],D:[-.06,-1,-.35],N:[1,0,0]}},
-  mago:{k:.85,R:{rest:1,D:[.06,1,.14],N:[0,0,1]}},
-  arqueiro:{k:.9,L:{rest:1,D:[0,1,.55],N:[1,0,0]}},
+  mago:{k:.85},   /* v4.13.1: mago e arqueiro ficam na pose padrão (seguram melhor) */
+  arqueiro:{k:.9},
   tanque:{k:.85}},
  BALL:{guerreiro:[.51,.89,.08],cavaleiro:[.51,.89,.08],tanque:[.653,.89,.092]},
  V:(a)=>new BABYLON.Vector3(a[0],a[1],a[2]).normalize(),
@@ -5377,6 +5377,24 @@ const NBW={
   for(const m of ms){let t=m;while(t.parent&&t.parent!==e.G)t=t.parent;tops.add(t);const r=m.computeWorldMatrix(true).multiply(iG);for(const c of m.getBoundingInfo().boundingBox.vectors){const q=V3.TransformCoordinates(c,r);mn=Math.min(mn,V3.Dot(q.subtract(e.grip),ax.ax));}}
   if(!(mn<0))return;const d=want/e.k+mn;if(Math.abs(d)<.005)return;
   for(const t of tops)if(t.position)t.position.addInPlace(ax.ax.scale(-d));},   /* pomo mais longe do punho = punho mais perto da guarda */
+ /* v4.13.1: arco do arqueiro — o punho segura o meio do arco e a corda passa à frente do antebraço (o antebraço fica entre o arco e a corda).
+    Calculado da malha visível: eixo das pontas, fatia do meio (punho do arco = onde há mais vértices; corda = o outro lado), giro no eixo das pontas. */
+ bowFit(o,e){const V3=BABYLON.Vector3,M=BABYLON.Matrix,Q=BABYLON.Quaternion,ax=this.axes(e);if(!ax||ax.sig===e.bwSig)return;
+  const Gw=e.G.computeWorldMatrix(true),iG=M.Invert(Gw),ms=e.G.getChildMeshes(false).filter(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices&&m.getTotalVertices()>0);if(!ms.length)return;
+  const pts=[],tops=new Set();for(const m of ms){let t=m;while(t.parent&&t.parent!==e.G)t=t.parent;tops.add(t);const src=m.sourceMesh||m,P0=src.getVerticesData('position');if(!P0)continue;const r=m.computeWorldMatrix(true).multiply(iG);
+   for(let i=0;i<P0.length;i+=3)pts.push(V3.TransformCoordinates(new V3(P0[i],P0[i+1],P0[i+2]),r));}
+  if(pts.length<20)return;const A=ax.ax;let lo=1e9,hi=-1e9;for(const q of pts){const d=V3.Dot(q,A);lo=Math.min(lo,d);hi=Math.max(hi,d);}const mid=(lo+hi)/2,band=(hi-lo)*.06;
+  const sl=pts.filter(q=>Math.abs(V3.Dot(q,A)-mid)<band);if(sl.length<4)return;
+  /* direção arco→corda: no plano das pontas, perpendicular ao lado fino */
+  const D0=V3.Cross(A,ax.th).normalize(),ds=sl.map(q=>V3.Dot(q,D0)),mn=Math.min(...ds),mx=Math.max(...ds),nb=12,bw=((mx-mn)||1)/nb,hist=new Array(nb).fill(0);for(const d of ds)hist[Math.min(nb-1,Math.floor((d-mn)/bw))]++;
+  const pk=hist.indexOf(Math.max(...hist)),rD=mn+(pk+.5)*bw,D=rD>(mn+mx)/2?D0.scale(-1):D0;   /* D aponta do punho do arco para a corda */
+  const c=new V3(0,0,0);let n=0;for(let i=0;i<sl.length;i++)if(Math.abs(ds[i]-rD)<bw*1.5){c.addInPlace(sl[i]);n++;}if(!n)return;c.scaleInPlace(1/n);
+  /* antebraço no espaço de G (do pulso para o cotovelo) e frente do corpo */
+  const F=e.hb.parent;this.wm(e.hb);const fa=V3.TransformNormal(F.getAbsolutePosition().subtract(e.hb.getAbsolutePosition()),iG).normalize(),fr=V3.TransformNormal(V3.TransformNormal(new V3(0,0,1),this.wm(o.nbw.top)),iG).normalize();
+  let want=V3.Cross(A,fa);if(want.lengthSquared()<1e-4)want=fr.clone();want.normalize();if(V3.Dot(want,fr)<0)want=want.scale(-1);
+  const dp=D.subtract(A.scale(V3.Dot(D,A))).normalize(),wp=want.subtract(A.scale(V3.Dot(want,A))).normalize();const q=new Q();Q.FromUnitVectorsToRef(dp,wp,q);const R=new M();M.FromQuaternionToRef(q,R);
+  const g=e.grip;for(const t of tops){if(!t.position)continue;const p=V3.TransformCoordinates(t.position.subtract(c),R).add(g);t.position.copyFrom(p);const q0=t.rotationQuaternion||Q.FromEulerVector(t.rotation);t.rotationQuaternion=q.multiply(q0);}
+  e.bwSig=this.axes(e).sig;},
  /* IK de 2 ossos no braço por cima da animação: leva o punho até T (mundo); w = peso */
  ik(e,T,pole,w){if(w<=1e-3)return;const V3=BABYLON.Vector3,M=BABYLON.Matrix,Q=BABYLON.Quaternion,F=e.hb.parent,U=F&&F.parent;if(!U)return;
   this.wm(e.hb);const S=U.getAbsolutePosition().clone(),E=F.getAbsolutePosition().clone(),gl=V3.TransformCoordinates(e.grip,e.Lh),Gp=V3.TransformCoordinates(gl,e.hb.getWorldMatrix());
@@ -5422,7 +5440,8 @@ const NBW={
      this.ik(W.lh,gW.subtract(aW.scale(.12)),V3.TransformNormal(new V3(-sx*.9,-.3,-.3),topW).normalize(),g*.97);}}
    else if(eR&&eR.guard&&g<=1e-3){eR.guard=0;if(W.st==='hand'){eR.G.parent=eR.hb;const sc=new V3(),q=new Q(),p=new V3();eR.Lh.decompose(sc,q,p);eR.G.scaling.copyFrom(sc);eR.G.rotationQuaternion=q;eR.G.position.copyFrom(p);}}}
   const rs=W.st==='hand'||W.st==='back'?0:W.st==='in'?1:W.st==='out'?ss((now-W.t0)/450):1-ss((now-W.t0)/150);   /* mago/arqueiro: só gira para o repouso */
-  for(const e of W.g){if(!e.t||e.guard)continue;
+  for(const e of W.g){if(W.cls==='arqueiro'&&e.G.parent===e.hb&&now-(e.bwT||0)>700){e.bwT=now;this.bowFit(o,e);}
+   if(!e.t||e.guard)continue;
    if(W.st==='hand'&&e.G.parent===e.hb&&now-(e.slT||0)>700){e.slT=now;this.slide(o,e);}
    const s=e.t.rest?rs:sw;
    if(!e.t.rest&&aw>1e-3){const B=W.bones[e.t.bone];if(B){const topW=this.wm(W.top),T=V3.TransformCoordinates(new V3(e.t.P[0],e.t.P[1],e.t.P[2]),M.Invert(B.rest).multiply(this.wm(B.n))),sx=e.hk==='R'?1:-1;
