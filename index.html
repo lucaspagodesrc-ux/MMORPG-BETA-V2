@@ -2311,7 +2311,7 @@ WPN.get=function(v){const id=v.m+'|'+JSON.stringify(v.pal||{});if(WPN.mats[id])r
  let m=S_.m;if(v.pal){m=S_.m.clone('wpn_'+id,null,true,false);const recol=mt=>{if(!mt)return mt;const k=mt.name.replace(/\.\d+$/,'');if(!v.pal[k])return mt;const c=mt.clone(mt.name+'_'+id);(c.albedoColor||c.diffuseColor).copyFrom(C3.FromHexString(v.pal[k]).toLinearSpace());return c;};
   if(m.material instanceof BABYLON.MultiMaterial){const mm=new BABYLON.MultiMaterial('wmm_'+id,scene);mm.subMaterials=S_.m.material.subMaterials.map(recol);m.material=mm;}else m.material=recol(m.material);}
  for(const mt of (m.material&&m.material.subMaterials)||[m.material])if(mt&&mt.getClassName()==='PBRMaterial'){mt.metallic=0;mt.roughness=.75;try{mt.imageProcessingConfiguration=GLB.MATTE();}catch(_){} }
- m.isVisible=false;m.position.y=-500;return WPN.mats[id]={m,y0:S_.y0,y1:S_.y1};};
+ m.isVisible=false;m.position.y=-500;return WPN.mats[id]={m,y0:S_.y0,y1:S_.y1,nm:S_.nm};};
 /* troca a arma do boneco pela da raridade do item equipado */
 WPN.apply=function(o,ap){const w=ap&&ap.weapon,cls=(o.limbs&&o.limbs.cls)||o.cls,cfg=WPN.CLS[cls]||(w&&w.__t?{nodes:['Weapon']}:null);if(!cfg||!o.glbOW)return;
  const drop=()=>{if(o._wpn){for(const x of o._wpn.ms)try{x.dispose();}catch(_){}o._wpn=null;}};
@@ -2326,6 +2326,10 @@ WPN.apply=function(o,ap){const w=ap&&ap.weapon,cls=(o.limbs&&o.limbs.cls)||o.cls
   let y0=1e9,y1=-1e9,par=null;for(const n of parts){if('isVisible' in n)n.isVisible=false;if(n.getTotalVertices&&n.getTotalVertices()){n.refreshBoundingInfo();const b=n.getBoundingInfo().boundingBox;y0=Math.min(y0,b.minimum.y);y1=Math.max(y1,b.maximum.y);}par=par||(n.name===nm?n.parent:n.parent&&n.parent.name===nm?n.parent.parent:n.parent);}
   if(!(y1>y0)||!par)continue;
   const k=(y1-y0)/Math.max(.01,W_.y1-W_.y0),i=W_.m.createInstance('wpi_'+nm);i.parent=par;i.scaling.setAll(k);i.position.set(0,y0-W_.y0*k,0);if(cfg.ry)i.rotation.y=cfg.ry;
+  /* v4.13.6: candidatas (53–119) encaixadas pelo cabo: o ponto de pegada da arma vai para o centro do punho e a lâmina/arco fica no mesmo plano da arma da classe */
+  const gE=/^t\d/.test(v.m)&&o.nbw&&o.nbw.g.find(x=>x.G===par);if(gE&&gE.grip){const gi=WT.grip(W_),F=gE.grip;
+   let ex=0,ez=0;for(const n of parts)if(n.getTotalVertices&&n.getTotalVertices()){const b=n.getBoundingInfo().boundingBox;ex=Math.max(ex,b.maximum.x-b.minimum.x);ez=Math.max(ez,b.maximum.z-b.minimum.z);}
+   const ry=(ex<ez)===gi.tx?0:Math.PI/2;i.rotation.set(0,ry,0);const g=new BABYLON.Vector3(gi.x*k,gi.y*k,gi.z*k),gr=BABYLON.Vector3.TransformCoordinates(g,BABYLON.Matrix.RotationY(ry));i.position.copyFrom(F.subtract(gr));}
   i.isPickable=false;i.alwaysSelectAsActiveMesh=true;ms.push(i);}
  o._wpn={key,ms};};
 /* v4.13.4: GM testa todas as armas da lista numerada (página "Armas do Valdoria", nº 1–119) + escudo/aljava como peça extra.
@@ -2340,15 +2344,24 @@ var WT={E:null,p:null,
    E.push({t:'ast',c,k:'a',nm:cn+' · Astral'},{t:'somb',c,k:'a',nm:cn+' · Sombrio'},{t:'vento',c,k:'a',nm:cn+' · Vento'});}
   this.T.forEach(([nm,k],i)=>E.push({t:'m',m:'t'+(53+i),k,nm}));return this.E=E;},
  load(){if(this.p)return this.p;
-  this.p=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','armas_teste.glb?v=1',scene,null,'.glb')).then(ct=>{
+  this.p=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','armas_teste.glb?v=3',scene,null,'.glb')).then(ct=>{
    const grp={};for(const m of ct.meshes){if(!m.getTotalVertices||!m.getTotalVertices())continue;const nm=(m.parent&&/^W_/.test(m.parent.name)?m.parent.name:m.name).replace(/_primitive\d+$/,'').replace(/^W_/,'');(grp[nm]=grp[nm]||[]).push(m);}
    ct.addAllToScene();
    for(const nm in grp){const P_=grp[nm];for(const m of P_){m.setParent(null);m.bakeCurrentTransformIntoVertices();}
     const m=P_.length>1?BABYLON.Mesh.MergeMeshes(P_,true,true,undefined,false,true):P_[0];m.name='wpn_'+nm;m.isPickable=false;m.refreshBoundingInfo();m.isVisible=false;m.position.y=-500;
-    const b=m.getBoundingInfo().boundingBox;WPN.src[nm]={m,y0:b.minimum.y,y1:b.maximum.y};}
+    const b=m.getBoundingInfo().boundingBox,ix=+nm.slice(1)-53;WPN.src[nm]={m,y0:b.minimum.y,y1:b.maximum.y,nm:WT.T[ix]?WT.T[ix][0]:''};}
    for(const t of ct.transformNodes.slice())try{t.dispose();}catch(_){}
    if(P&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}
   }).catch(e=>{console.warn('armas_teste',e);this.p=null;});return this.p;},
+ /* ponto de pegada da candidata (no espaço do modelo): arco = meio; resto = meio do cabo (parte fina perto da base). tx = a parte fina (plano da lâmina) é o eixo x */
+ grip(W_){if(W_.gi)return W_.gi;const P_=W_.m.getVerticesData('position')||[],n=P_.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let a=0;a<3;a++){const v=P_[3*i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
+  const L=mx[1]-mn[1]||1,tx=(mx[0]-mn[0])<(mx[2]-mn[2]),bow=/^(Arco|Arco-)/.test(W_.nm||'');let ylo,yhi;
+  if(bow){ylo=mn[1]+L*.42;yhi=mn[1]+L*.58;}
+  else{const NS=40,wd=new Array(NS).fill(0).map(()=>[1e9,-1e9,1e9,-1e9]);for(let i=0;i<n;i++){const k=Math.min(NS-1,Math.floor((P_[3*i+1]-mn[1])/L*NS)),q=wd[k];q[0]=Math.min(q[0],P_[3*i]);q[1]=Math.max(q[1],P_[3*i]);q[2]=Math.min(q[2],P_[3*i+2]);q[3]=Math.max(q[3],P_[3*i+2]);}
+   const W2=wd.map(q=>q[1]>q[0]?Math.max(q[1]-q[0],q[3]-q[2]):1e9),half=NS/2;let m=1;for(let k=1;k<half;k++)if(W2[k]<W2[m])m=k;const lim=W2[m]*1.5+.02*L;let a=m,b=m;while(a>1&&W2[a-1]<=lim)a--;while(b<NS-2&&W2[b+1]<=lim)b++;
+   const y0=mn[1]+a/NS*L,run=(b+1-a)/NS*L;ylo=y0;yhi=y0+Math.min(run,.2*L);}
+  let cx=0,cz=0,c=0;for(let i=0;i<n;i++){const y=P_[3*i+1];if(y>=ylo&&y<=yhi){cx+=P_[3*i];cz+=P_[3*i+2];c++;}}
+  return W_.gi={x:c?cx/c:0,y:(ylo+yhi)/2,z:c?cz/c:0,tx};},
  /* escudo na mão esquerda (no lugar do escudo do Cavaleiro) ou aljava nas costas — além da arma */
  extra(o,ap){const drop=()=>{const X=o._wtx;if(!X)return;try{X.i.dispose();}catch(_){}for(const n of X.hid)try{n.setEnabled(true);}catch(_){}o._wtx=null;};
   const n=o===P&&window.GMNB&&S&&S.gm?GMNB.x|0:0,e=n&&this.list()[n];
@@ -5431,7 +5444,9 @@ const NBW={
   const sl=pts.filter(q=>Math.abs(V3.Dot(q,A)-mid)<band);if(sl.length<4)return;
   /* direção arco→corda: no plano das pontas, perpendicular ao lado fino */
   const D0=V3.Cross(A,ax.th).normalize(),ds=sl.map(q=>V3.Dot(q,D0)),mn=Math.min(...ds),mx=Math.max(...ds),nb=12,bw=((mx-mn)||1)/nb,hist=new Array(nb).fill(0);for(const d of ds)hist[Math.min(nb-1,Math.floor((d-mn)/bw))]++;
-  const pk=hist.indexOf(Math.max(...hist)),rD=mn+(pk+.5)*bw,D=rD>(mn+mx)/2?D0.scale(-1):D0;   /* D aponta do punho do arco para a corda */
+  /* v4.13.6: lado da corda = lado das pontas (a corda liga as pontas em linha reta; sem corda, as pontas ficam desse lado); o punho é o outro extremo */
+  let tsum=0,tn=0;for(const q of pts){const a=V3.Dot(q,A);if(a<lo+(hi-lo)*.04||a>hi-(hi-lo)*.04){tsum+=V3.Dot(q,D0);tn++;}}const tipD=tn?tsum/tn:(mn+mx)/2,nos=(mx-mn)<(hi-lo)*.1,sR=(Math.abs(tipD-mx)<Math.abs(tipD-mn))!==nos;   /* nos = arco sem corda: a barriga fica do lado oposto às pontas */
+  const D=sR?D0:D0.scale(-1),rD=sR?mn+bw*.5:mx-bw*.5;   /* D aponta do punho do arco para a corda */
   const c=new V3(0,0,0);let n=0;for(let i=0;i<sl.length;i++)if(Math.abs(ds[i]-rD)<bw*1.5){c.addInPlace(sl[i]);n++;}if(!n)return;c.scaleInPlace(1/n);
   /* antebraço no espaço de G (do pulso para o cotovelo) e frente do corpo */
   const F=e.hb.parent;this.wm(e.hb);const fa=V3.TransformNormal(F.getAbsolutePosition().subtract(e.hb.getAbsolutePosition()),iG).normalize(),fr=V3.TransformNormal(V3.TransformNormal(new V3(0,0,1),this.wm(o.nbw.top)),iG).normalize();
@@ -5440,7 +5455,7 @@ const NBW={
   const f1=fa.subtract(A.scale(V3.Dot(fa,A))).normalize(),depth=Math.abs((rD>(mn+mx)/2?mn:mx)-rD),g0=e.grip,W0=V3.TransformCoordinates(V3.Zero(),M.Invert(e.Lh)),E0=V3.TransformCoordinates(V3.TransformCoordinates(F.getAbsolutePosition(),iG),M.Identity());
   const segD=(a0,a1,b0,b1)=>{let best=1e9;for(let i=0;i<=16;i++){const pa=V3.Lerp(a0,a1,i/16);for(let j=0;j<=16;j++)best=Math.min(best,V3.Distance(pa,V3.Lerp(b0,b1,j/16)));}return best;};
   let want=p0;for(let d=5;d<=70;d+=5){const t=d*Math.PI/180,w=p0.scale(Math.cos(t)).add(f1.scale(Math.sin(t))).normalize(),s0=g0.add(w.scale(depth)).add(A.scale(lo-mid)),s1=g0.add(w.scale(depth)).add(A.scale(hi-mid));if(segD(s0,s1,W0,E0)<.075)break;want=w;}
-  const dp=D.subtract(A.scale(V3.Dot(D,A))).normalize(),wp=want.subtract(A.scale(V3.Dot(want,A))).normalize();const q=new Q();Q.FromUnitVectorsToRef(dp,wp,q);const R=new M();M.FromQuaternionToRef(q,R);
+  const dp=D.subtract(A.scale(V3.Dot(D,A))).normalize(),wp=want.subtract(A.scale(V3.Dot(want,A))).normalize();const q=Q.RotationAxis(A,Math.atan2(V3.Dot(V3.Cross(dp,wp),A),V3.Dot(dp,wp)));   /* v4.13.6: gira só em volta do eixo do arco (180° antes virava o arco de lado) */const R=new M();M.FromQuaternionToRef(q,R);
   const g=e.grip;for(const t of tops){if(!t.position)continue;const p=V3.TransformCoordinates(t.position.subtract(c),R).add(g);t.position.copyFrom(p);const q0=t.rotationQuaternion||Q.FromEulerVector(t.rotation);t.rotationQuaternion=q.multiply(q0);}
   e.bwSig=this.axes(e).sig;},
  /* IK de 2 ossos no braço por cima da animação: leva o punho até T (mundo); w = peso */
