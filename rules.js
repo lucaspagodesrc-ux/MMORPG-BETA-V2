@@ -2669,7 +2669,7 @@ const TIERC = ['#cdbb93', '#9a6536', '#8d98a8', '#4f8fd6', '#22c4a6', '#3d3aa8',
 const TIERC2 = ['#7d6f52', '#553314', '#4d5562', '#234a7a', '#0f6a5a', '#1a1858', '#701510', '#8a6210', '#8a3a06', '#8a94a6', '#7a1f60', '#2f7a14'];
 function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id] && !c.fzh) o.push('fz|' + c.fzq.id);   /* v3.6.9: fantasia escondida = não aparece para ninguém */
   if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');
-  if (c.gm) o.push('nb|1');   // v4.12.0: GM aparece com o corpo novo (armaduras encaixadas) para todos
+  if (c.gm) o.push('gm|1');   // v4.13.0: marca de GM no visual (teste: guerreiro com a espada nas duas mãos)
   if (c.wg && WINGS[c.wg.id] && !c.wgh) o.push('wg|' + c.wg.id);   // v3.4: asas (escondidas = não aparecem para ninguém)   // v1.95: visual escolhido e capacete escondido (os outros jogadores também veem)
   return o.join(';'); }
 /* ====================== v1.95: PERSONALIZAÇÃO DO PERSONAGEM ======================
