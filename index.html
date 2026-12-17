@@ -440,7 +440,8 @@
   .sexSel{display:flex;gap:8px}.sexSel button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0e1722;color:#cfd8e3;font-weight:700;font-size:14px;cursor:pointer}.sexSel button.on{border-color:var(--gold);background:#3b3014;color:#ffe28a}
   #lkBox{display:flex;flex-direction:column;gap:5px;font-size:12px}.lkRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lkRow>b{width:80px;flex:none;color:#cbd6e2;font-weight:700}
   .lkRow button{min-width:27px;height:27px;padding:0 6px;border-radius:7px;border:1px solid var(--line);background:#0e1722;color:#cfd8e3;cursor:pointer;font-size:12px;font-weight:700}
-  .lkRow button.on{border-color:var(--gold);background:#3b3014;color:#ffe28a}.lkRow button.sw{width:26px;min-width:26px;padding:0;border-radius:50%;border:2px solid #0006}.lkRow button.sw.on{border:2px solid #ffe28a;box-shadow:0 0 0 2px #3b3014}
+  .lkRow button.on{border-color:var(--gold);background:#3b3014;color:#ffe28a}.lkRow button.sw{width:26px;min-width:26px;padding:0;border-radius:50%;border:2px solid #0006}.lkRow button.lkT{width:64px;min-width:64px;height:32px;padding:0;position:relative;background:#e8c4a0;background:color-mix(in srgb,var(--sk,#e8c4a0) 55%,#fff);overflow:hidden}.lkRow:has(.lkT)>b{width:100%}.lkRow button.lkT>s{position:absolute;inset:0;margin:auto;width:60px;text-decoration:none;pointer-events:none}.lkRow button.lkT>i{position:absolute;right:2px;bottom:0;font-size:9px;font-style:normal;color:#3a2a1a;opacity:.8;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none}.lkRow button.lkT.on{background:#e8c4a0;background:color-mix(in srgb,var(--sk,#e8c4a0) 55%,#fff);box-shadow:0 0 0 2px #ffe28a inset;border-color:var(--gold)}.lkRow button.lkT.on>i{color:#7a4c00;opacity:1;font-weight:800}   /* v4.15.3: miniaturas dos olhos, sobrancelhas e bocas */
+.lkRow button.sw.on{border:2px solid #ffe28a;box-shadow:0 0 0 2px #3b3014}
   .lkTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.lkTop button{padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:#1d2b3a;color:#e6eef7;cursor:pointer;font-size:12px}
   #selAct input{padding:9px;border-radius:8px;border:1px solid var(--line);background:#0e1722;color:#fff;font-size:15px;text-align:center}
   #selAct button.go{padding:12px;border-radius:10px;border:1px solid var(--gold);background:#3b3014;color:#ffe28a;font-weight:800;font-size:16px;cursor:pointer}#selAct button.go:hover{background:#4d3f1a}#selAct button.go:disabled{opacity:.4;cursor:not-allowed}
@@ -10368,14 +10369,16 @@ const lkNeed=c=>!RULES.lkOk(c.lk);
 const lkGM=()=>!!(ACC&&(ACC.chars||[]).some(c=>c&&c.gm));   /* v3.6: conta GM (vê os visuais em teste) */
 function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,KX=RULES.LKX,GMX=false,OF=X.off||{};
  /* v3.6.1: itens novos liberados para todos (continuam a numeração; os tirados não aparecem) */
- const gx=(k,st,n,names)=>!n?'':Array.from({length:n},(_,i)=>(OF[k]||[]).includes(st+i)&&v[k]!==st+i?'':`<button data-lk="${k}:${st+i}" class="${v[k]===st+i?'on':''}" title="${esc(names?names[i]:'Novo')}">${(k==='bd'?KX.bd-1:k==='m'?KX.m:KX.e)+i+1}</button>`).join('');
- const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}">${i+1}</button>`).join('');
+ const gx=(k,st,n,names)=>!n?'':Array.from({length:n},(_,i)=>(OF[k]||[]).includes(st+i)&&v[k]!==st+i?'':`<button data-lk="${k}:${st+i}" class="${v[k]===st+i?'on':''}${TR[k]?' lkT':''}" title="${esc(names?names[i]:'Novo')}">${tb(k,st+i,(k==='bd'?KX.bd-1:k==='m'?KX.m:KX.e)+i+1)}</button>`).join('');
+ const TW=fem?1740:2640,TR={e:[0,22],b:[22,16],m:[38,28]},TU=(window.GLB_BASE||'modelos/')+'lk_thumbs_'+(fem?'f':'m')+'.webp?v=1';   /* v4.15.3: miniaturas (lk_thumbs_m/f.webp: 60 px por item; linhas olhos, sobrancelhas, bocas) */
+ const tb=(k,i,lab)=>TR[k]?`<s style="height:${TR[k][1]}px;background:url('${TU}') -${i*60}px -${TR[k][0]}px/${TW}px 66px no-repeat"></s><i>${lab}</i>`:lab;
+ const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}${TR[k]?' lkT':''}">${tb(k,i,i+1)}</button>`).join('');
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="${v.h===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
  /* v4.6.0: cabelos em teste (só GM), numerados a partir de 24 */
  const hx=X.hairs.map((x,i)=>(OF.h||[]).includes(KX.h+i)?'':`<button data-lk="h:${KX.h+i}" class="${v.h===KX.h+i?'on':''}" title="${esc(x)}">${KX.h+i}</button>`).join('');
  const beards=L.beards.map((x,i)=>`<button data-lk="bd:${i}" class="${v.bd===i?'on':''}" title="${esc(x)}">${i?i:'✕'}</button>`).join('');
- return `<div id="lkBox"><div class="lkTop"><b style="color:#ffe28a">🎨 Visual do personagem</b><span><button data-lkrand="1" title="Sortear tudo">🎲 Sortear</button> <button data-pvz="1" title="Aproximar/afastar a câmera">${PV.face?'🧍 Corpo':'🔍 Rosto'}</button></span></div>
+ return `<div id="lkBox" style="--sk:${(L.skins[v.s]||L.skins[0])[1]}"><div class="lkTop"><b style="color:#ffe28a">🎨 Visual do personagem</b><span><button data-lkrand="1" title="Sortear tudo">🎲 Sortear</button> <button data-pvz="1" title="Aproximar/afastar a câmera">${PV.face?'🧍 Corpo':'🔍 Rosto'}</button></span></div>
   <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}${gx('e',KX.e,fem?X.eyesF:X.eyesM)}</div>
   <div class="lkRow"><b>Sobrancelha</b>${num('b',nb)}${gx('b',KX.b,fem?X.eyesF:X.eyesM)}</div>
   <div class="lkRow"><b>Boca</b>${num('m',L.mouthsN)}${gx('m',KX.m,fem?X.mouthsF:X.mouthsM)}</div>
