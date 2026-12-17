@@ -10459,8 +10459,8 @@ $('select').addEventListener('click',e=>{
  if(e.target.closest('[data-helm]')){SEL.helm=SEL.helm?0:1;lkPreview();keepName(renderSelect);return;}
  if(e.target.closest('[data-nofz]')){SEL.nofz=SEL.nofz?0:1;const c=ACC.chars.find(x=>x.id===SEL.id);if(c)pvShow(c.cls,SEL.mode==='create'?lkAp(charAp(c)):charAp(c),c.fem);renderSelect();return;}
  const cl=e.target.closest('[data-cls]');if(cl){keepName(()=>selPick('cls',cl.dataset.cls));return;}
- const sx=e.target.closest('[data-sex]');if(sx&&SEL.t==='cls'){SEL.fem=+sx.dataset.sex?1:0;SEL.lk=RULES.lkParse(RULES.lkFix(RULES.lkStr(SEL.lk),SEL.fem));keepName(()=>{pvShow(SEL.id,lkAp(maxAp(SEL.id)),SEL.fem);renderSelect();});return;}
- const lkb=e.target.closest('[data-lk]');if(lkb){const [k,v]=lkb.dataset.lk.split(':');SEL.lk[k]=+v;
+ const sx=e.target.closest('[data-sex]');if(sx&&SEL.t==='cls'){SEL.fem=+sx.dataset.sex?1:0;if(SEL.lk){if(SEL.fem&&SEL.lk.h===2){SEL.lk.h=15;SEL.hAuto=1;}else if(!SEL.fem&&SEL.hAuto&&SEL.lk.h===15){SEL.lk.h=2;SEL.hAuto=0;}}   /* v4.15.11: feminino começa com cabelo longo (o padrão 'Repartido' é curto); se você escolher outro, fica o seu */SEL.lk=RULES.lkParse(RULES.lkFix(RULES.lkStr(SEL.lk),SEL.fem));keepName(()=>{pvShow(SEL.id,lkAp(maxAp(SEL.id)),SEL.fem);renderSelect();});return;}
+ const lkb=e.target.closest('[data-lk]');if(lkb){const [k,v]=lkb.dataset.lk.split(':');SEL.lk[k]=+v;if(k==='h')SEL.hAuto=0;
   if(k!=='s'&&!PV.face){PV.face=true;pvCam();pvFront();}   /* itens do rosto: zoom para ver de perto */
   lkPreview();keepName(renderSelect);return;}
  if(e.target.closest('[data-lkedit]')){const c=ACC.chars.find(x=>x.id===SEL.id);if(!c||!RULES.lkCanEdit(c))return;SEL.mode='create';SEL.edit=c.id;SEL.lk=RULES.lkParse(c.lk)||RULES.lkParse(RULES.LK_DEF);PV.face=true;pvShow(c.cls,lkAp(charAp(c)),c.fem);pvCam();pvFront();renderSelect();return;}
