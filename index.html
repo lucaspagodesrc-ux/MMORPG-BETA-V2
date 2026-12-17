@@ -5474,17 +5474,17 @@ const NBW={
     tronco inclina (sp: [giro, inclinação p/ frente, lado] em graus), mãos vão para os alvos (IK do braço) e a arma aponta para d (vira o pulso).
     gd = guarda de duas mãos do guerreiro (punho direito, direção da lâmina). */
  ST:{
-  guerreiro:{dy:.11,yaw:-18,fL:[-.27,.24],fR:[.24,-.2],sp:[10,6,0],hd:[8,-6,0],gd:{x:.02,y:1.32,z:.34,d:[.06,1,.22],p:[1.2,-.1,0]}},
-  cavaleiro:{dy:.13,yaw:-22,fL:[-.26,.26],fR:[.25,-.18],sp:[8,8,0],hd:[14,-6,0],R:{p:[.34,1.36,.02],q:[1,-.4,-.4],d:[-.35,.45,.82]},L:{p:[-.12,1.22,.42],q:[-1,-.4,0]}},
-  assassino:{dy:.17,yaw:-15,fL:[-.26,.18],fR:[.25,-.14],sp:[6,14,0],hd:[8,-10,0],R:{p:[.3,1.62,.14],q:[1,-.5,-.3],d:[-.7,.15,.7]},L:{p:[-.14,1.05,.36],q:[-1,-.3,0],d:[.25,.85,.45]}},
-  arqueiro:{dy:.24,yaw:-20,fL:[-.34,.22],fR:[.31,-.24],sp:[10,16,0],hd:[12,-12,0],L:{p:[-.36,.98,.42],q:[-.6,.6,0]},R:{p:[.02,1.14,.26],q:[1,-.4,0]}},
-  mago:{dy:.07,yaw:-12,fL:[-.22,.14],fR:[.21,-.1],sp:[6,4,0],hd:[6,-4,0],R:{p:[.3,1.22,.18],q:[1,-.6,0],d:[.02,1,.08]},L:{p:[-.2,1.34,.44],q:[-1,-.3,0]}},
-  tanque:{dy:.12,yaw:-10,fL:[-.28,.12],fR:[.28,-.1],sp:[4,6,0],hd:[4,-4,0],R:{p:[.24,1.46,.16],q:[1,-.8,.2],d:[.18,.5,-.85]},L:{p:[-.32,1.04,.16],q:[-1,0,.3]}},
-  pierrot:{dy:.14,yaw:-28,fL:[-.2,-.22],fR:[.18,.3],sp:[14,4,0],hd:[18,-4,0],R:{p:[.2,1.36,.56],q:[1,-.3,0],d:[.02,.18,1]},L:{p:[-.36,1.72,-.12],q:[-1,0,-1]}}},
+  guerreiro:{dy:.11,yaw:-18,fL:[-.27,.24],fR:[.24,-.2],sp:[10,6,0],hd:[8,-6,0],gd:{x:.02,y:1.2,z:.56,d:[.06,1,.5],p:[1.2,-.4,-.2]}},
+  cavaleiro:{dy:.13,yaw:-22,fL:[-.26,.26],fR:[.25,-.18],sp:[8,8,0],hd:[14,-6,0],R:{o:[0,-.04,.14],q:[.4,-1,-.4],d:[-.2,.15,.95]},L:{o:[.12,-.32,.4],q:[-1,-.6,0]}},
+  assassino:{dy:.17,yaw:-15,fL:[-.26,.18],fR:[.25,-.14],sp:[6,14,0],hd:[8,-10,0],R:{o:[-.12,0,.3],q:[.8,-1,0],d:[-.3,.1,.95]},L:{o:[.16,-.42,.28],q:[-.5,-1,-.4],d:[.1,.9,.3]}},
+  arqueiro:{dy:.24,yaw:-20,fL:[-.34,.22],fR:[.31,-.24],sp:[10,16,0],hd:[12,-12,0],L:{o:[.02,-.38,.42],q:[-1,-.2,0]},R:{o:[-.22,-.35,.3],q:[1,-.6,-.4]}},
+  mago:{dy:.07,yaw:-12,fL:[-.22,.14],fR:[.21,-.1],sp:[6,4,0],hd:[6,-4,0],R:{o:[0,-.3,.3],q:[0,-1,-.5],d:[.02,1,.08]},L:{o:[.18,-.25,.42],q:[-.8,-.8,-.2]}},
+  tanque:{dy:.12,yaw:-10,fL:[-.28,.12],fR:[.28,-.1],sp:[4,6,0],hd:[4,-4,0],R:{o:[-.1,-.05,.2],q:[.3,-1,.2],d:[.12,.45,-.88]},L:{o:[.06,-.5,.15],q:[-1,-.2,-.3]}},
+  pierrot:{dy:.14,yaw:-28,fL:[-.2,-.22],fR:[.18,.3],sp:[14,4,0],hd:[18,-4,0],R:{o:[-.14,-.12,.42],q:[.7,-1,0],d:[-.05,.35,.95]},L:{o:[.12,.3,-.08],q:[-1,.1,0]}}},
  stance(o,W,now,act,L){const C=this.ST[W.cls];if(!C)return 0;const V3=BABYLON.Vector3,M=BABYLON.Matrix,Q=BABYLON.Quaternion,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   const on=W.st==='hand'&&!act&&!(L.spd>.3)&&!o._ride&&!o.mnt&&!o.fly&&!o._emo&&!o._dA&&!o._upAt&&(o.pv||now-W.still>250),dt=Math.min(.1,(now-(W.slt||now))/1000);W.slt=now;
-  W.sw=Math.max(0,Math.min(1,(W.sw||0)+(on?dt/.4:-dt/.15)));const w=ss(W.sw);if(w<1e-3)return 0;
-  if(!W.bn){const all=W.top.getDescendants(false),f=n=>all.find(x=>x.name===n);W.bn={};for(const n of ['hips','spine','chest','head','hand.L','hand.R','foot.L','foot.R'])W.bn[n]=f(n);}
+  W.sw=Math.max(0,Math.min(1,(W.sw||0)+(on?dt/.4:-dt/.15)));const w=ss(W.sw);if(w<1e-3){for(const e of W.g)if(e.g0){if(e.G.parent===e.hb){e.G.position.copyFrom(e.g0.p);e.G.rotationQuaternion=e.g0.q.clone();}e.g0=null;}return 0;}
+  if(!W.bn){const all=W.top.getDescendants(false),f=n=>all.find(x=>x.name===n);W.bn={};for(const n of ['hips','spine','chest','head','hand.L','hand.R','foot.L','foot.R','upperarm.L','upperarm.R','forearm.L','forearm.R'])W.bn[n]=f(n);}
   const B=W.bn;if(!B.hips||!B['foot.L']||!B['foot.R'])return 0;const topW=this.wm(W.top),iT=M.Invert(topW),dW=v=>V3.TransformNormal(new V3(v[0],v[1],v[2]),topW).normalize(),pW=v=>V3.TransformCoordinates(new V3(v[0],v[1],v[2]),topW),toT=p=>V3.TransformCoordinates(p,iT);
   const rotW=(n,axW,deg)=>{if(!n||!n.parent||!deg)return;this.wm(n);const piv=n.getAbsolutePosition().clone(),R=M.RotationAxis(axW,deg*Math.PI/180*w);const Mw=n.getWorldMatrix().multiply(M.Translation(-piv.x,-piv.y,-piv.z)).multiply(R).multiply(M.Translation(piv.x,piv.y,piv.z)),loc=Mw.multiply(M.Invert(n.parent.getWorldMatrix()));const sc=new V3(),q=new Q(),ps=new V3();loc.decompose(sc,q,ps);n.rotationQuaternion=q;this.wm(n);};
   const UP=dW([0,1,0]),RT=dW([1,0,0]),FW=dW([0,0,1]);
@@ -5502,9 +5502,12 @@ const NBW={
   /* braços: IK até o alvo e pulso virado para a arma apontar para d */
   for(const sd of ['R','L']){const A=C[sd];if(!A)continue;const e=W.g.find(x=>x.hk===sd)||(W.lh&&W.lh.hk===sd?W.lh:null)||{hb:B['hand.'+sd],grip:V3.Zero(),Lh:M.Identity()};if(!e.hb)continue;
    if(W.cls==='arqueiro'&&sd==='L'&&e.G&&e.G.parent!==e.hb)continue;
-   this.ik(e,pW(A.p),dW(A.q),w);
-   if(A.d&&e.G&&e.G.parent===e.hb){const ax=e.ax||this.axes(e);if(ax){e.ax=ax;const cur=V3.TransformNormal(ax.ax,this.wm(e.G)).normalize(),want=dW(A.d),hp=e.hb.getAbsolutePosition().clone(),q=new Q();Q.FromUnitVectorsToRef(cur,V3.Lerp(cur,want,w).normalize(),q);const R=new M();M.FromQuaternionToRef(q,R);
-     const n=e.hb,Mw=n.getWorldMatrix().multiply(M.Translation(-hp.x,-hp.y,-hp.z)).multiply(R).multiply(M.Translation(hp.x,hp.y,hp.z)),loc=Mw.multiply(M.Invert(n.parent.getWorldMatrix()));const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);n.rotationQuaternion=qq;this.wm(n);}}}
+   const sh=B['upperarm.'+sd];if(!sh)continue;this.ik(e,sh.getAbsolutePosition().add(V3.TransformNormal(new V3(A.o[0],A.o[1],A.o[2]),topW)),dW(A.q),w);   /* alvo da mão = ombro + deslocamento (acompanha o corpo agachado) */
+   /* a arma gira dentro do punho (em volta do ponto de pegada) para apontar para d — o pulso fica reto */
+   if(A.d&&e.G&&e.G.parent===e.hb){const G=e.G;if(!e.g0)e.g0={p:G.position.clone(),q:(G.rotationQuaternion||Q.FromEulerVector(G.rotation)).clone()};
+    G.position.copyFrom(e.g0.p);G.rotationQuaternion=e.g0.q.clone();const ax=e.ax||this.axes(e);if(ax){e.ax=ax;const Gw=this.wm(G),cur=V3.TransformNormal(ax.ax,Gw).normalize(),want=dW(A.d),gp=V3.TransformCoordinates(e.grip,Gw),q=new Q();Q.FromUnitVectorsToRef(cur,want,q);const R=new M();M.FromQuaternionToRef(q,R);
+     const nw=Gw.multiply(M.Translation(-gp.x,-gp.y,-gp.z)).multiply(R).multiply(M.Translation(gp.x,gp.y,gp.z)),loc=nw.multiply(M.Invert(this.wm(e.hb)));const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);
+     G.position.copyFrom(V3.Lerp(e.g0.p,ps,w));G.rotationQuaternion=Q.Slerp(e.g0.q,qq,w);this.wm(G);}}}
   return w;},
  /* guardar: o braço leva a arma (0–45%), solta na bainha (45–60%) e volta (60–100%) em 0,8 s; sacar: vai (0–35%), pega (35–50%) e volta em 0,4 s */
  tick(o,now,sa,L,act){const W=o.nbw;if(!W||W.top.isDisposed())return;const M=BABYLON.Matrix,V3=BABYLON.Vector3,Q=BABYLON.Quaternion,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
