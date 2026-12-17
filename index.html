@@ -5469,13 +5469,50 @@ const NBW={
    const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);const q0=node.rotationQuaternion||Q.FromEulerVector(node.rotation);node.rotationQuaternion=Q.Slerp(q0,qq,w);this.wm(e.hb);};
   turn(U,S,E.subtract(S),E2.subtract(S));
   const E1=F.getAbsolutePosition().clone(),Gp1=V3.TransformCoordinates(gl,e.hb.getWorldMatrix());turn(F,E1,Gp1.subtract(E1),G2.subtract(E1));},
+ /* v4.14.0: POSE DE COMBATE por classe — parado com a arma na mão (antes de guardar) e na prévia de criação/escolha.
+    Tudo no espaço do personagem (top): +x = lado direito, +z = frente, chão em y=0. Quadril desce (dy) e gira (yaw), pés vão para a base (fL/fR, IK da perna),
+    tronco inclina (sp: [giro, inclinação p/ frente, lado] em graus), mãos vão para os alvos (IK do braço) e a arma aponta para d (vira o pulso).
+    gd = guarda de duas mãos do guerreiro (punho direito, direção da lâmina). */
+ ST:{
+  guerreiro:{dy:.11,yaw:-18,fL:[-.27,.24],fR:[.24,-.2],sp:[10,6,0],hd:[8,-6,0],gd:{x:.02,y:1.32,z:.34,d:[.06,1,.22],p:[1.2,-.1,0]}},
+  cavaleiro:{dy:.13,yaw:-22,fL:[-.26,.26],fR:[.25,-.18],sp:[8,8,0],hd:[14,-6,0],R:{p:[.34,1.36,.02],q:[1,-.4,-.4],d:[-.35,.45,.82]},L:{p:[-.12,1.22,.42],q:[-1,-.4,0]}},
+  assassino:{dy:.17,yaw:-15,fL:[-.26,.18],fR:[.25,-.14],sp:[6,14,0],hd:[8,-10,0],R:{p:[.3,1.62,.14],q:[1,-.5,-.3],d:[-.7,.15,.7]},L:{p:[-.14,1.05,.36],q:[-1,-.3,0],d:[.25,.85,.45]}},
+  arqueiro:{dy:.24,yaw:-20,fL:[-.34,.22],fR:[.31,-.24],sp:[10,16,0],hd:[12,-12,0],L:{p:[-.36,.98,.42],q:[-.6,.6,0]},R:{p:[.02,1.14,.26],q:[1,-.4,0]}},
+  mago:{dy:.07,yaw:-12,fL:[-.22,.14],fR:[.21,-.1],sp:[6,4,0],hd:[6,-4,0],R:{p:[.3,1.22,.18],q:[1,-.6,0],d:[.02,1,.08]},L:{p:[-.2,1.34,.44],q:[-1,-.3,0]}},
+  tanque:{dy:.12,yaw:-10,fL:[-.28,.12],fR:[.28,-.1],sp:[4,6,0],hd:[4,-4,0],R:{p:[.24,1.46,.16],q:[1,-.8,.2],d:[.18,.5,-.85]},L:{p:[-.32,1.04,.16],q:[-1,0,.3]}},
+  pierrot:{dy:.14,yaw:-28,fL:[-.2,-.22],fR:[.18,.3],sp:[14,4,0],hd:[18,-4,0],R:{p:[.2,1.36,.56],q:[1,-.3,0],d:[.02,.18,1]},L:{p:[-.36,1.72,-.12],q:[-1,0,-1]}}},
+ stance(o,W,now,act,L){const C=this.ST[W.cls];if(!C)return 0;const V3=BABYLON.Vector3,M=BABYLON.Matrix,Q=BABYLON.Quaternion,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const on=W.st==='hand'&&!act&&!(L.spd>.3)&&!o._ride&&!o.mnt&&!o.fly&&!o._emo&&!o._dA&&!o._upAt&&(o.pv||now-W.still>250),dt=Math.min(.1,(now-(W.slt||now))/1000);W.slt=now;
+  W.sw=Math.max(0,Math.min(1,(W.sw||0)+(on?dt/.4:-dt/.15)));const w=ss(W.sw);if(w<1e-3)return 0;
+  if(!W.bn){const all=W.top.getDescendants(false),f=n=>all.find(x=>x.name===n);W.bn={};for(const n of ['hips','spine','chest','head','hand.L','hand.R','foot.L','foot.R'])W.bn[n]=f(n);}
+  const B=W.bn;if(!B.hips||!B['foot.L']||!B['foot.R'])return 0;const topW=this.wm(W.top),iT=M.Invert(topW),dW=v=>V3.TransformNormal(new V3(v[0],v[1],v[2]),topW).normalize(),pW=v=>V3.TransformCoordinates(new V3(v[0],v[1],v[2]),topW),toT=p=>V3.TransformCoordinates(p,iT);
+  const rotW=(n,axW,deg)=>{if(!n||!n.parent||!deg)return;this.wm(n);const piv=n.getAbsolutePosition().clone(),R=M.RotationAxis(axW,deg*Math.PI/180*w);const Mw=n.getWorldMatrix().multiply(M.Translation(-piv.x,-piv.y,-piv.z)).multiply(R).multiply(M.Translation(piv.x,piv.y,piv.z)),loc=Mw.multiply(M.Invert(n.parent.getWorldMatrix()));const sc=new V3(),q=new Q(),ps=new V3();loc.decompose(sc,q,ps);n.rotationQuaternion=q;this.wm(n);};
+  const UP=dW([0,1,0]),RT=dW([1,0,0]),FW=dW([0,0,1]);
+  /* pés de antes (onde a animação deixou) */
+  const fL0=toT(this.wm(B['foot.L']).getTranslation()),fR0=toT(this.wm(B['foot.R']).getTranslation());
+  /* quadril: desce e gira */
+  {const h=B.hips,par=h.parent;if(par){const base=W.hipW&&h.position.equalsWithEpsilon(W.hipW,1e-6)?W.hipB:h.position.clone();W.hipB=base;const d=V3.TransformNormal(UP.scale(-C.dy*w*V3.Distance(this.wm(W.top).getTranslation(),pW([0,1,0]))),M.Invert(this.wm(par)));h.position.copyFrom(base.add(d));W.hipW=h.position.clone();this.wm(h);}
+   rotW(h,UP,C.yaw);}
+  /* pernas: IK até a base, joelho para a frente e para fora */
+  for(const [sd,f0,ft] of [['L',fL0,C.fL],['R',fR0,C.fR]]){const ft3=new V3(ft[0],f0.y,ft[1]),T=pW([f0.x+(ft3.x-f0.x)*w,f0.y,f0.z+(ft3.z-f0.z)*w]),fe={hb:B['foot.'+sd],grip:V3.Zero(),Lh:M.Identity()};
+   this.ik(fe,T,dW([sd==='L'?-.35:.35,0,1]),1);}
+  /* tronco e cabeça */
+  {const sp=C.sp||[0,0,0];rotW(B.spine,UP,sp[0]*.5);rotW(B.chest,UP,sp[0]*.5);rotW(B.spine,RT,sp[1]*.6);rotW(B.chest,RT,sp[1]*.4);rotW(B.chest,FW,sp[2]);
+   const hd=C.hd||[0,0,0];rotW(B.head,UP,hd[0]);rotW(B.head,RT,hd[1]);}
+  /* braços: IK até o alvo e pulso virado para a arma apontar para d */
+  for(const sd of ['R','L']){const A=C[sd];if(!A)continue;const e=W.g.find(x=>x.hk===sd)||(W.lh&&W.lh.hk===sd?W.lh:null)||{hb:B['hand.'+sd],grip:V3.Zero(),Lh:M.Identity()};if(!e.hb)continue;
+   if(W.cls==='arqueiro'&&sd==='L'&&e.G&&e.G.parent!==e.hb)continue;
+   this.ik(e,pW(A.p),dW(A.q),w);
+   if(A.d&&e.G&&e.G.parent===e.hb){const ax=e.ax||this.axes(e);if(ax){e.ax=ax;const cur=V3.TransformNormal(ax.ax,this.wm(e.G)).normalize(),want=dW(A.d),hp=e.hb.getAbsolutePosition().clone(),q=new Q();Q.FromUnitVectorsToRef(cur,V3.Lerp(cur,want,w).normalize(),q);const R=new M();M.FromQuaternionToRef(q,R);
+     const n=e.hb,Mw=n.getWorldMatrix().multiply(M.Translation(-hp.x,-hp.y,-hp.z)).multiply(R).multiply(M.Translation(hp.x,hp.y,hp.z)),loc=Mw.multiply(M.Invert(n.parent.getWorldMatrix()));const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);n.rotationQuaternion=qq;this.wm(n);}}}
+  return w;},
  /* guardar: o braço leva a arma (0–45%), solta na bainha (45–60%) e volta (60–100%) em 0,8 s; sacar: vai (0–35%), pega (35–50%) e volta em 0,4 s */
  tick(o,now,sa,L,act){const W=o.nbw;if(!W||W.top.isDisposed())return;const M=BABYLON.Matrix,V3=BABYLON.Vector3,Q=BABYLON.Quaternion,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   const since=now-(sa||0),busy=act||since<1200,move=L.spd>.6||o._ride||o.mnt||o.fly;
   if(busy||L.spd>.6||!W.still)W.still=now;
   const stowed=W.st==='in'||W.st==='out';
   const gmT=o===P&&window.GMNB&&(GMNB.w>0||GMNB.x>0);   /* v4.13.5: teste de armas do GM = arma sempre na mão */
-  const want=!gmT&&!busy&&(stowed||(move&&since>1500)||(now-W.still>5000&&since>5000));
+  const want=!gmT&&!o.pv&&!busy&&(stowed||(move&&since>1500)||(now-W.still>5000&&since>5000));
   if(!W.st)W.st='hand';
   if(W.st==='hand'&&want){W.st='out';W.t0=now;}
   else if(W.st==='out'&&!want){const u=(now-W.t0)/(800*this.ts);if(u<.45){W.st='back';W.t0=now-(1-u/.45)*300*this.ts;}else{W.st='draw';W.t0=now;}}
@@ -5489,14 +5526,14 @@ const NBW={
   else if(W.st==='in')sw=1;
   else if(W.st==='draw'){const x=u/(400*this.ts);sw=1-ss((x-.35)/.15);aw=x<.35?ss(x/.35):x<.5?1:ss((1-x)/.5);}
   else if(W.st==='back'){aw=ss(1-u/(300*this.ts));}
+  let stw=0;try{stw=this.stance(o,W,now,act,L);}catch(er){console.warn('pose',er);}
   /* v4.13.0: GUARDA DE DUAS MÃOS do guerreiro (junta a v4.12.4 do Lucas, que só rodava durante o guardar/sacar).
      Só GM, em teste. Espada na mão e sem golpear: punho direito vai para a frente do corpo (IK), a montante fica inclinada para cima e a mão esquerda segura 12 cm abaixo.
      No golpe a guarda sai em 0,1 s (a animação de ataque toca normal) e volta em 0,3 s. */
-  {const eR=W.lh&&W.cls==='guerreiro'&&o.gap&&o.gap.gm?W.g.find(x=>x.hk!==W.lh.hk):null,on=!!eR&&W.st==='hand'&&!act&&now-(sa||0)>650,dt2=Math.min(.1,(now-(W.lt2||now))/1000);W.lt2=now;
-   W.tw=Math.max(0,Math.min(1,(W.tw||0)+(on?dt2/.3:-dt2/.1)));const g=ss(W.tw);
+  {const eR=W.lh&&W.cls==='guerreiro'?W.g.find(x=>x.hk!==W.lh.hk):null;const g=eR?stw:0;   /* v4.14.0: a guarda de duas mãos agora é a pose de combate do guerreiro (todos), parado com a espada na mão */
    if(eR&&g>1e-3&&(eR.G.parent===eR.hb||eR.guard)){const topW=this.wm(W.top),sx=eR.hk==='R'?1:-1;
-    const GD={x:-.03,y:1.05,z:.55,p:[1.2,.3,0]};   /* v4.13.7: mãos mais à frente e cotovelos para fora (braços afastados do corpo) */this.ik(eR,V3.TransformCoordinates(new V3(sx*GD.x,GD.y,GD.z),topW),V3.TransformNormal(new V3(sx*GD.p[0],GD.p[1],GD.p[2]),topW).normalize(),g);
-    const ax=eR.ax||this.axes(eR);if(ax){eR.ax=ax;const iTop=M.Invert(topW),handT=eR.Lh.multiply(this.wm(eR.hb)).multiply(iTop),q=this.rot(ax.ax,ax.th,this.V([-sx*.12,.8,.75]),this.V([1,0,0]));
+    const GD=this.ST.guerreiro.gd;this.ik(eR,V3.TransformCoordinates(new V3(sx*GD.x,GD.y,GD.z),topW),V3.TransformNormal(new V3(sx*GD.p[0],GD.p[1],GD.p[2]),topW).normalize(),g);
+    const ax=eR.ax||this.axes(eR);if(ax){eR.ax=ax;const iTop=M.Invert(topW),handT=eR.Lh.multiply(this.wm(eR.hb)).multiply(iTop),q=this.rot(ax.ax,ax.th,this.V([sx*GD.d[0],GD.d[1],GD.d[2]]),this.V([1,0,0]));
      const gp=V3.TransformCoordinates(eR.grip,handT),off=V3.TransformCoordinates(eR.grip.scale(eR.k),M.Compose(new V3(1,1,1),q,V3.Zero())),tgt=M.Compose(new V3(eR.k,eR.k,eR.k),q,gp.subtract(off));
      const s1=new V3(),q1=new Q(),p1=new V3(),s2=new V3(),q2=new Q(),p2=new V3();handT.decompose(s1,q1,p1);tgt.decompose(s2,q2,p2);
      eR.G.parent=W.top;eR.G.scaling.copyFrom(V3.Lerp(s1,s2,g));eR.G.rotationQuaternion=Q.Slerp(q1,q2,g);eR.G.position.copyFrom(V3.Lerp(p1,p2,g));eR.guard=1;
@@ -10274,7 +10311,7 @@ function pvStage(){if(PV.stage)return;const r=new BABYLON.TransformNode('pvstage
  put(B.CreateDisc('pvg',{radius:2.4,tessellation:40},scene),-.02,fxMat('#2a3d57')).rotation.x=Math.PI/2;}
 function maxAp(cls){const a=(m,p,r)=>({mo:m,plus:p,rar:r}),F='farao',ap={weapon:a(F,10,3),armor:a(F,10,3),helmet:a(F,10,3),boots:a(F,10,3),ring:a(F,10,3),ring2:a('dragao',10,3),bracelet:a(F,10,3),bracelet2:a('dragao',10,3),earring:a(F,10,3),earring2:a('dragao',10,3),cape:a('',0,0)};if(cls==='cavaleiro')ap.shield=a('dragao',10,3);return ap;}
 function pvShow(cls,ap,fem){pvStage();if(PV.o){try{PV.o.root.dispose();}catch(e){}PV.o=null;}
- const o={cls,swingAt:0,fem:fem?1:0},r=buildModel(cls,o);r.position.set(PV.x,0,PV.z);o.root=r;PV.o=o;applyGear(o,ap);PV.on=true;pvCam();if(PV.face)pvFront();r.rotation.y=PV.rot;}
+ const o={cls,swingAt:0,fem:fem?1:0,pv:1},r=buildModel(cls,o);r.position.set(PV.x,0,PV.z);o.root=r;PV.o=o;applyGear(o,ap);PV.on=true;pvCam();if(PV.face)pvFront();r.rotation.y=PV.rot;}
 function pvFront(){try{const d=camera.position.subtract(new BABYLON.Vector3(PV.x,0,PV.z));PV.rot=Math.atan2(d.x,d.z)-.35;}catch(e){}}   /* v1.95: rosto de frente para a câmera (um pouco de lado) */
 function pvCam(){const nar=window.innerWidth<860;zoom=PV.face?(nar?1.7:1.6):(nar?3.4:2.8);setOrtho();camera.target.copyFromFloats(PV.x,PV.face?(nar?1.75:1.68):(nar?.5:.7),PV.z);scene.clearColor=new BABYLON.Color4(.03,.05,.09,1);}
 function pvHide(){PV.on=false;PV.face=false;if(PV.o){try{PV.o.root.dispose();}catch(e){}PV.o=null;}zoom=MOB?9:11;setOrtho();scene.clearColor=new BABYLON.Color4(.16,.4,.62,1);}
