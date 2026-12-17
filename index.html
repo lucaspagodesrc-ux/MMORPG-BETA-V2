@@ -10434,7 +10434,9 @@ function renderSelect(){
   act.innerHTML=`${c.name?'':'<input id="newName" maxlength="16" placeholder="Nome do personagem (obrigatório)" autocomplete="off">'}<button class="go" id="selGo">✔ Salvar visual e entrar no jogo</button><div class="selRow">${back}${helmBtn}${fzBtn(c)}</div><div id="nameMsg" class="muted" style="color:#ff8a7a;min-height:1.2em"></div>`;act.style.display='flex';return;}
  $('clsList').innerHTML=Object.keys(CLASSES).filter(k=>!(RULES.CLS_OFF||{})[k]).map(k=>{   /* v2.3.9: classes desligadas (Tanque, por enquanto) não aparecem */
  const c=CLASSES[k];return `<div class="opt card${SEL.t==='cls'&&SEL.id===k?' sel':''}" data-cls="${k}"><span class="oi">${c.i}</span><b>${c.n}</b></div>`;}).join('');
- if(SEL.t!=='cls'){info.innerHTML='<p class="muted">Escolha uma classe para ver a descrição.</p>';lkShow('');cap.innerHTML='<b>Criar personagem</b><small>Escolha uma classe à esquerda</small>';act.innerHTML=back?`<div class="selRow">${back}</div>`:'';act.style.display=back?'flex':'none';return;}
+ if(SEL.t!=='cls'){info.innerHTML='<p class="muted">Escolha uma classe para ver a descrição.</p>';lkShow('');cap.innerHTML='<b>Criar personagem</b><small>Escolha uma classe à esquerda</small>';act.innerHTML=back?`<div class="selRow">${back}</div>`:'';act.style.display=back?'flex':'none';
+  setTimeout(()=>{if(SEL.mode!=='create'||SEL.t==='cls'||SEL.edit)return;const f=$('clsList').querySelector('[data-cls]');if(f)f.click();},0);   /* v4.15.14: já abre com a 1ª classe escolhida (antes o jogador novo via um palco vazio) */
+  return;}
  const c=CLASSES[SEL.id],nm0=$('newName')?$('newName').value:'';
  info.innerHTML=`<p>${c.d}</p><p>Atributo principal: <b>${STN[c.main]}</b><br>FOR ${c.base.str} · AGI ${c.base.agi} · INT ${c.base.int} · VIT ${c.base.vit}</p><div class="sg">${c.skills.map(s=>`<span title="${esc(s.d)}">${s.i} ${s.n}</span>`).join('')}</div><p class="muted">👁 A prévia mostra o equipamento mais forte do jogo. É só visual: o personagem novo começa sem esses itens.</p>`;
  lkShow(lkHtml(SEL.fem));
