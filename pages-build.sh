@@ -12,7 +12,7 @@ mkdir -p dist/site; for f in site/*.webp site/*.jpg site/*.png; do [ -f "$f" ] &
 printf 'User-agent: *\nAllow: /\n' > dist/robots.txt   # v3.0.5: versão dos arquivos do mundo = commit (o cache do navegador não mistura versões)
 cp colyseus-browser.js dist/colyseus-client/colyseus.js
 for f in *.glb; do [ -f "$f" ] && cp "$f" dist/modelos/; done
-for f in rostos_*.png rosto2_*.png rosto3_*.png lk_thumbs_*.webp lk_hair_*.webp lk_beard_*.webp npc_atlas_*.webp world_*.png world_*.json props_*.webp mapa_*.webp; do [ -f "$f" ] && cp "$f" dist/modelos/; done   # v1.95: camadas do rosto; v3.0.0: mundo único (terreno, objetos, atlas, mapa)
+for f in rostos_*.png rosto2_*.png rosto3_*.png rosto2_*.webp rosto3_*.webp lk_thumbs_*.webp lk_hair_*.webp lk_beard_*.webp npc_atlas_*.webp world_*.png world_*.json props_*.webp mapa_*.webp; do [ -f "$f" ] && cp "$f" dist/modelos/; done   # v1.95: camadas do rosto; v3.0.0: mundo único (terreno, objetos, atlas, mapa)
 for f in goblin_*.webp yeti_*.webp elemental_*.webp orc_*.webp guerreiro_*.webp; do [ -f "$f" ] && cp "$f" dist/; done   # v4.10.23: pranchas 2.5D em WebP (Goblin, Yeti, Elemental de Fogo e Orc Guerreiro) carregadas pelo cliente; sem isto o Cloudflare nao publica os atlas
 for f in fx_*.webp sx_*.webp; do [ -f "$f" ] && cp "$f" dist/fx/; done   # v2.4.2/2.4.3: spritesheets dos efeitos (habilidades, impactos, estados, montarias, mascotes)
 for f in tela_*.jpg; do [ -f "$f" ] && cp "$f" dist/telas/; done   # v1.85: artes do login e da tela de carregamento

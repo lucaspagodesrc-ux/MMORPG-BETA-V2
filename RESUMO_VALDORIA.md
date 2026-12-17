@@ -716,6 +716,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.5** — Celular em pé (escolha e criação de personagem): o personagem da prévia ficava escondido atrás do botão Entrar/Criar — agora a parte de cima é maior (64% da tela), a câmera centraliza o personagem no espaço livre e ele aparece maior (no modo Rosto também). PC e celular deitado sem mudança.
 - **v4.15.6** — Celular deitado: o painel de Missões fica logo abaixo do quadro de vida/mana (antes cobria a última linha — ouro e abates); o nível das habilidades (R20) nos botões redondos fica centralizado embaixo (antes era cortado pela borda).
 - **v4.15.7** — Esc fecha o Calendário de login de qualquer lugar (antes só fechava com o foco dentro dele, e ele ficava por cima da mochila, mapa e outras janelas).
+- **v4.15.8** — Rostos: as camadas rosto2/rosto3 (olhos, sobrancelhas, bocas) passam a ser baixadas em WebP sem perda (pixels visíveis idênticos; ~0,8 MB a menos no total). Os .png continuam no repositório.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
