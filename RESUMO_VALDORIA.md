@@ -723,6 +723,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.12** — Escolha/criação de personagem: some o selo "🌐 conectando…" do topo (ali ainda não existe conexão com o mundo, ele ficava parado e parecia erro). No jogo continua igual.
 - **v4.15.13** — Entrada no jogo: os avisos grandes do Evento de Natal (com rolar até o fim) e da Caça aos Baús aparecem 1 vez por dia em cada navegador, não mais a cada entrada/troca de personagem. O calendário continua aparecendo enquanto o prêmio do dia não for pego.
 - **v4.15.14** — Criação de personagem: a tela já abre com a primeira classe (Guerreiro) escolhida, mostrando o personagem, a descrição e as opções de visual — antes o jogador novo via um palco vazio e o painel da direita em branco.
+- **v4.15.15** — Arqueiro: Arco Astral, Arco Sombrio e Arco do Vento (malha AWeaponL do modelo da classe) estavam com a corda para fora na pose de mira — a correção de lado da v4.14.6 valia também para eles e os invertia. Agora só o arco comum da classe é virado.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

@@ -5501,8 +5501,8 @@ const NBW={
   if(pts.length<8)return null;const A=ax.ax.normalizeToNew(),D0=V3.Cross(A,ax.th).normalize();let lo=1e9,hi=-1e9,t1=null,t2=null;for(const q of pts){const a=V3.Dot(q,A);if(a<lo){lo=a;t1=q;}if(a>hi){hi=a;t2=q;}}
   const mid=(lo+hi)/2,ds=[];for(const q of pts)if(Math.abs(V3.Dot(q,A)-mid)<(hi-lo)*.08)ds.push(V3.Dot(q,D0));if(!ds.length)return null;const mn=Math.min(...ds),mx=Math.max(...ds),sd=V3.Dot(V3.Lerp(t1,t2,.5),D0);
   const strung=(mx-mn)>(hi-lo)*.1,nearMx=Math.abs(sd-mx)<Math.abs(sd-mn),sR=strung?nearMx:!nearMx;   /* com corda: a corda está na linha entre as pontas; sem corda: a barriga fica do lado oposto às pontas */
-  /* arco do próprio modelo da classe (sem arma/Astral/Sombrio/Vento): a corda tem o lado medido trocado — conferido na imagem, vira */
-  const own=e.G.getChildMeshes(false).some(m=>m.isEnabled()&&m.isVisible&&/^A?WeaponL/.test(m.name)&&!m.sourceMesh);
+  /* arco comum do próprio modelo da classe: a corda tem o lado medido trocado — conferido na imagem, vira */
+  const own=e.G.getChildMeshes(false).some(m=>m.isEnabled()&&m.isVisible&&/^WeaponL/.test(m.name)&&!m.sourceMesh);   /* v4.15.15: o arco Astral/Sombrio/Vento (AWeaponL) já sai certo na medida — só o arco comum da classe vira */
   return e.bwF={sig:ax.sig+'|'+e.bwSig,A,D:(sR!==own)?D0:D0.scale(-1)};},
  /* flecha da pose de mira (1 m de comprimento no eixo y, centro na origem) — criada uma vez por personagem */
  arrow(W){if(W.ar&&!W.ar.isDisposed())return W.ar;const B_=BABYLON,MB=B_.MeshBuilder,sc=W.top.getScene(),root=new B_.TransformNode('nbArrow',sc);root.parent=W.top;
