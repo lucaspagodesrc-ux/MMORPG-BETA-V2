@@ -721,6 +721,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.10** — Celular deitado: a caixa de mensagens do jogo fica um pouco à esquerda e mais estreita — o botão de voar/pular cobria o fim das linhas.
 - **v4.15.11** — Criação: ao escolher ♀ Feminino, o cabelo padrão passa a ser o Longo (15) em vez do Repartido curto (2), que deixava a personagem com cara masculina; se o jogador escolher outro cabelo, a escolha dele fica.
 - **v4.15.12** — Escolha/criação de personagem: some o selo "🌐 conectando…" do topo (ali ainda não existe conexão com o mundo, ele ficava parado e parecia erro). No jogo continua igual.
+- **v4.15.13** — Entrada no jogo: os avisos grandes do Evento de Natal (com rolar até o fim) e da Caça aos Baús aparecem 1 vez por dia em cada navegador, não mais a cada entrada/troca de personagem. O calendário continua aparecendo enquanto o prêmio do dia não for pego.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
