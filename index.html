@@ -5495,13 +5495,13 @@ const NBW={
   {const eR=W.lh&&W.cls==='guerreiro'&&o.gap&&o.gap.gm?W.g.find(x=>x.hk!==W.lh.hk):null,on=!!eR&&W.st==='hand'&&!act&&now-(sa||0)>650,dt2=Math.min(.1,(now-(W.lt2||now))/1000);W.lt2=now;
    W.tw=Math.max(0,Math.min(1,(W.tw||0)+(on?dt2/.3:-dt2/.1)));const g=ss(W.tw);
    if(eR&&g>1e-3&&(eR.G.parent===eR.hb||eR.guard)){const topW=this.wm(W.top),sx=eR.hk==='R'?1:-1;
-    this.ik(eR,V3.TransformCoordinates(new V3(sx*.07,1.02,.3),topW),V3.TransformNormal(new V3(sx*.9,-.3,-.3),topW).normalize(),g);
+    const GD={x:-.03,y:1.05,z:.55,p:[1.2,.3,0]};   /* v4.13.7: mãos mais à frente e cotovelos para fora (braços afastados do corpo) */this.ik(eR,V3.TransformCoordinates(new V3(sx*GD.x,GD.y,GD.z),topW),V3.TransformNormal(new V3(sx*GD.p[0],GD.p[1],GD.p[2]),topW).normalize(),g);
     const ax=eR.ax||this.axes(eR);if(ax){eR.ax=ax;const iTop=M.Invert(topW),handT=eR.Lh.multiply(this.wm(eR.hb)).multiply(iTop),q=this.rot(ax.ax,ax.th,this.V([-sx*.12,.8,.75]),this.V([1,0,0]));
      const gp=V3.TransformCoordinates(eR.grip,handT),off=V3.TransformCoordinates(eR.grip.scale(eR.k),M.Compose(new V3(1,1,1),q,V3.Zero())),tgt=M.Compose(new V3(eR.k,eR.k,eR.k),q,gp.subtract(off));
      const s1=new V3(),q1=new Q(),p1=new V3(),s2=new V3(),q2=new Q(),p2=new V3();handT.decompose(s1,q1,p1);tgt.decompose(s2,q2,p2);
      eR.G.parent=W.top;eR.G.scaling.copyFrom(V3.Lerp(s1,s2,g));eR.G.rotationQuaternion=Q.Slerp(q1,q2,g);eR.G.position.copyFrom(V3.Lerp(p1,p2,g));eR.guard=1;
      const Gw=eR.G.computeWorldMatrix(true),gW=V3.TransformCoordinates(eR.grip,Gw),aW=V3.TransformNormal(ax.ax,Gw).normalize();
-     this.ik(W.lh,gW.subtract(aW.scale(.12)),V3.TransformNormal(new V3(-sx*.9,-.3,-.3),topW).normalize(),g*.97);}}
+     this.ik(W.lh,gW.subtract(aW.scale(.12)),V3.TransformNormal(new V3(-sx*GD.p[0],GD.p[1],GD.p[2]),topW).normalize(),g*.97);}}
    else if(eR&&eR.guard&&g<=1e-3){eR.guard=0;if(W.st==='hand'){eR.G.parent=eR.hb;const sc=new V3(),q=new Q(),p=new V3();eR.Lh.decompose(sc,q,p);eR.G.scaling.copyFrom(sc);eR.G.rotationQuaternion=q;eR.G.position.copyFrom(p);}}}
   const rs=W.st==='hand'||W.st==='back'?0:W.st==='in'?1:W.st==='out'?ss((now-W.t0)/450):1-ss((now-W.t0)/150);   /* mago/arqueiro: só gira para o repouso */
   for(const e of W.g){if(W.cls==='arqueiro'&&e.G.parent===e.hb&&now-(e.bwT||0)>700){e.bwT=now;this.bowFit(o,e);}
