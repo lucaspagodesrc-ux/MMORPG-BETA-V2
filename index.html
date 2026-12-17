@@ -5487,6 +5487,15 @@ const NBW={
   mago:{dy:.07,yaw:-12,fL:[-.22,.14],fR:[.21,-.1],sp:[6,4,0],hd:[6,-4,0],R:{o:[-.02,-.46,.3],q:[.3,-1,-.5],d:[.02,1,.08]},L:{o:[.18,-.25,.42],q:[-.8,-.8,-.2]}},
   tanque:{dy:.12,yaw:-10,fL:[-.28,.12],fR:[.28,-.1],sp:[4,6,0],hd:[4,-4,0],R:{o:[-.1,-.05,.2],q:[.3,-1,.2],d:[.12,.45,-.88]},L:{o:[.06,-.5,.15],q:[-1,-.2,-.3]}},
   pierrot:{dy:.14,yaw:-28,fL:[-.2,-.22],fR:[.18,.3],sp:[14,4,0],hd:[18,-4,0],R:{o:[-.14,-.12,.42],q:[.7,-1,0],d:[-.05,.35,.95]},L:{o:[.12,.3,-.08],q:[-1,.1,0]}}},
+ /* v4.14.6: eixo e lado da corda medidos na geometria como ela está agora (espaço de G) — não depende do giro feito pelo bowFit */
+ bowFrame(e){const V3=BABYLON.Vector3,M=BABYLON.Matrix,ax=this.axes(e);if(!ax)return null;if(e.bwF&&e.bwF.sig===ax.sig+'|'+e.bwSig)return e.bwF;
+  const iG=M.Invert(e.G.computeWorldMatrix(true)),pts=[];for(const m of e.G.getChildMeshes(false)){if(!m.isEnabled()||!m.isVisible||!m.getTotalVertices||!m.getTotalVertices())continue;const P0=(m.sourceMesh||m).getVerticesData('position');if(!P0)continue;const r=m.computeWorldMatrix(true).multiply(iG);for(let i=0;i<P0.length;i+=3)pts.push(V3.TransformCoordinates(new V3(P0[i],P0[i+1],P0[i+2]),r));}
+  if(pts.length<8)return null;const A=ax.ax.normalizeToNew(),D0=V3.Cross(A,ax.th).normalize();let lo=1e9,hi=-1e9,t1=null,t2=null;for(const q of pts){const a=V3.Dot(q,A);if(a<lo){lo=a;t1=q;}if(a>hi){hi=a;t2=q;}}
+  const mid=(lo+hi)/2,ds=[];for(const q of pts)if(Math.abs(V3.Dot(q,A)-mid)<(hi-lo)*.08)ds.push(V3.Dot(q,D0));if(!ds.length)return null;const mn=Math.min(...ds),mx=Math.max(...ds),sd=V3.Dot(V3.Lerp(t1,t2,.5),D0);
+  const strung=(mx-mn)>(hi-lo)*.1,nearMx=Math.abs(sd-mx)<Math.abs(sd-mn),sR=strung?nearMx:!nearMx;   /* com corda: a corda está na linha entre as pontas; sem corda: a barriga fica do lado oposto às pontas */
+  /* arco do próprio modelo da classe (sem arma/Astral/Sombrio/Vento): a corda tem o lado medido trocado — conferido na imagem, vira */
+  const own=e.G.getChildMeshes(false).some(m=>m.isEnabled()&&m.isVisible&&/^A?WeaponL/.test(m.name)&&!m.sourceMesh);
+  return e.bwF={sig:ax.sig+'|'+e.bwSig,A,D:(sR!==own)?D0:D0.scale(-1)};},
  /* flecha da pose de mira (1 m de comprimento no eixo y, centro na origem) — criada uma vez por personagem */
  arrow(W){if(W.ar&&!W.ar.isDisposed())return W.ar;const B_=BABYLON,MB=B_.MeshBuilder,sc=W.top.getScene(),root=new B_.TransformNode('nbArrow',sc);root.parent=W.top;
   const mt=(n,c)=>{const m=new B_.StandardMaterial(n,sc);m.diffuseColor=B_.Color3.FromHexString(c);m.specularColor=new B_.Color3(.1,.1,.1);return m;};
@@ -5520,8 +5529,8 @@ const NBW={
    const tgt=AIM&&sd==='R'&&bowG?bowG.p.subtract(bowG.a.scale(bowG.depth+(A.dr||.06))):A.o?sh.getAbsolutePosition().add(V3.TransformNormal(new V3(A.o[0],A.o[1],A.o[2]),topW)):null;if(!tgt)continue;
    this.ik(e,tgt,dW(A.q),w);   /* alvo da mão = ombro + deslocamento (acompanha o corpo agachado) */
    /* arco apontando para baixo: eixo do arco perpendicular à mira, corda virada para o arqueiro */
-   if(A.aim&&e.G&&e.G.parent===e.hb&&e.bw){const G=e.G;if(!e.g0)e.g0={p:G.position.clone(),q:(G.rotationQuaternion||Q.FromEulerVector(G.rotation)).clone()};G.position.copyFrom(e.g0.p);G.rotationQuaternion=e.g0.q.clone();
-    const Gw=this.wm(G),gp0=V3.TransformCoordinates(e.grip,Gw),rT=C.R&&C.R.o&&B['upperarm.R']?B['upperarm.R'].getAbsolutePosition().add(V3.TransformNormal(new V3(C.R.o[0],C.R.o[1],C.R.o[2]),topW)):null,aW=rT?gp0.subtract(rT).normalize():dW(A.aim),cA=V3.TransformNormal(e.bw.A,Gw).normalize(),cD=V3.TransformNormal(e.bw.D,Gw).normalize(),up=UP.subtract(aW.scale(V3.Dot(UP,aW))).normalize(),wA=V3.Dot(cA,up)<0?up.scale(-1):up;
+   const bF=A.aim&&e.G&&e.G.parent===e.hb?this.bowFrame(e):null;if(bF){const G=e.G;if(!e.g0)e.g0={p:G.position.clone(),q:(G.rotationQuaternion||Q.FromEulerVector(G.rotation)).clone()};G.position.copyFrom(e.g0.p);G.rotationQuaternion=e.g0.q.clone();
+    const Gw=this.wm(G),gp0=V3.TransformCoordinates(e.grip,Gw),rT=C.R&&C.R.o&&B['upperarm.R']?B['upperarm.R'].getAbsolutePosition().add(V3.TransformNormal(new V3(C.R.o[0],C.R.o[1],C.R.o[2]),topW)):null,aW=rT?gp0.subtract(rT).normalize():dW(A.aim),cA=V3.TransformNormal(bF.A,Gw).normalize(),cD=V3.TransformNormal(bF.D,Gw).normalize(),up=UP.subtract(aW.scale(V3.Dot(UP,aW))).normalize(),wA=V3.Dot(cA,up)<0?up.scale(-1):up;
     const q=this.rot(cA,cD,wA,aW.scale(-1)),R=new M();M.FromQuaternionToRef(q,R);const gp=V3.TransformCoordinates(e.grip,Gw),nw=Gw.multiply(M.Translation(-gp.x,-gp.y,-gp.z)).multiply(R).multiply(M.Translation(gp.x,gp.y,gp.z)),loc=nw.multiply(M.Invert(this.wm(e.hb)));
     const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);G.position.copyFrom(V3.Lerp(e.g0.p,ps,w));G.rotationQuaternion=Q.Slerp(e.g0.q,qq,w);const Gw2=this.wm(G);
     bowG={p:V3.TransformCoordinates(e.grip,Gw2),a:aW,depth:e.bw.depth*V3.TransformNormal(new V3(1,0,0),Gw2).length()};}
