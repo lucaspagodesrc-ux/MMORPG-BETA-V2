@@ -671,7 +671,8 @@
   body.mob.mobChat #chatBox{display:flex}
   body.mob #chatBox .cwk{display:none}
   body.mob #log{left:50%;right:auto;transform:translateX(-50%);bottom:6px;top:auto;width:min(380px,44vw);height:auto;max-height:46px;background:rgba(8,10,18,.45);border:0;box-shadow:none;pointer-events:none;display:flex}
-  body.mob #log .cwh{display:none}
+  body.mob #log{left:calc(50% - 215px);transform:none;width:min(330px,40vw)}   /* v4.15.10: mensagens um pouco à esquerda — o botão de voar/pular cobria o fim das linhas */
+body.mob #log .cwh{display:none}
   body.mob #log .cwb{display:block!important;font-size:10.5px;line-height:1.35;padding:3px 8px;max-height:46px;overflow:hidden}
   body.mob #tutBox{top:6px;left:50%;transform:translateX(-50%);width:min(330px,42vw);padding:7px 10px;font-size:11px;z-index:28}
   body.mob #tutBox *{font-size:11px;line-height:1.3}
