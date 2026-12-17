@@ -717,6 +717,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.6** — Celular deitado: o painel de Missões fica logo abaixo do quadro de vida/mana (antes cobria a última linha — ouro e abates); o nível das habilidades (R20) nos botões redondos fica centralizado embaixo (antes era cortado pela borda).
 - **v4.15.7** — Esc fecha o Calendário de login de qualquer lugar (antes só fechava com o foco dentro dele, e ele ficava por cima da mochila, mapa e outras janelas).
 - **v4.15.8** — Rostos: as camadas rosto2/rosto3 (olhos, sobrancelhas, bocas) passam a ser baixadas em WebP sem perda (pixels visíveis idênticos; ~0,8 MB a menos no total). Os .png continuam no repositório.
+- **v4.15.9** — Câmera: dá para aproximar bem mais (roda do mouse/pinça até 4,5; antes o mínimo era 7) para ver o personagem, armas e roupas de perto; o zoom muda em passos suaves (roda e touchpad) e fica lembrado no navegador entre sessões. Na tela de escolha a roda não mexe mais no zoom do jogo.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

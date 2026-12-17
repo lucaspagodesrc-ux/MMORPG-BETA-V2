@@ -1749,10 +1749,11 @@ function give(it){if(!addItem(it))spawnDrop(it,P.pos);}
 /* =================== CÂMERA / LUZES =================== */
 const camera=new BABYLON.ArcRotateCamera("cam",-Math.PI/4,.95,70,new V3(0,0,0),scene);
 camera.mode=BABYLON.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=1;camera.maxZ=125;   /* v2.1.5: era 300; a câmera olha para baixo e tudo além de ~100 está debaixo do chão (menos coisas testadas por quadro) */
-let zoom=MOB?9:11;   // celular: câmera um pouco mais perto (tela pequena)
+const zoomPref=()=>{try{const v=+localStorage.getItem('mmo_zoom');if(v>=4.5&&v<=18)return v;}catch(e){}return MOB?9:11;},zoomSave=()=>{clearTimeout(zoomSave.t);zoomSave.t=setTimeout(()=>{try{localStorage.setItem('mmo_zoom',zoom.toFixed(2));}catch(e){}},400);};   /* v4.15.9: zoom lembrado no navegador */
+let zoom=zoomPref();   // celular: câmera um pouco mais perto (tela pequena)
 function setOrtho(){const a=engine.getRenderWidth()/engine.getRenderHeight();const h=a<1?zoom/a*.8:zoom;camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a;}
 setOrtho();
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(7,Math.min(18,zoom+(e.deltaY>0?1:-1)));setOrtho();},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(typeof PV!=='undefined'&&PV.on)return;const dy=Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*33:e.deltaY));zoom=Math.max(4.5,Math.min(18,zoom*Math.exp(dy*.0012)));setOrtho();zoomSave();},{passive:false});   /* v4.15.9: aproxima mais (até 4,5; antes 7) e em passos suaves (roda e touchpad) */
 const hemi=new BABYLON.HemisphericLight("hemi",new V3(0,1,0),scene);hemi.intensity=.85;hemi.groundColor=new C3(.25,.28,.32);
 const sun=new BABYLON.DirectionalLight("sun",new V3(-.5,-1,.4),scene);sun.position=new V3(8,15,-8);sun.intensity=.9;
 /** clima da luz: a Cripta é mais baixa e fria (a luz quente vem das tochas pintadas no chão) */
@@ -8733,7 +8734,7 @@ const MOBUI=(()=>{
  /* pinça com 2 dedos no mapa = zoom */
  const tp=new Map();let pd=0;
  canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const[a,b]=[...tp.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);held=false;P.moveTo=null;}});
- canvas.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2&&pd){const[a,b]=[...tp.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(Math.abs(d-pd)>28){zoom=Math.max(6,Math.min(16,zoom+(d<pd?1:-1)));setOrtho();pd=d;}}});
+ canvas.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2&&pd){const[a,b]=[...tp.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(Math.abs(d-pd)>14){zoom=Math.max(4.5,Math.min(16,zoom*Math.pow(pd/d,.9)));setOrtho();zoomSave();pd=d;}}});
  const tu=e=>{tp.delete(e.pointerId);if(tp.size<2)pd=0;};canvas.addEventListener('pointerup',tu);canvas.addEventListener('pointercancel',tu);
  /* celular em pé: aviso para girar */
  B.appendChild(mk('div','mRot','<b>📱</b><div>Gire o celular para jogar deitado</div>'));
@@ -10367,7 +10368,7 @@ function pvCam(){const nar=window.innerWidth<860,ar=engine.getRenderWidth()/engi
  const crt=typeof SEL!=='undefined'&&SEL.mode==='create';if(por){zoom=(PV.face?2.1:crt?4.6:4)*ar/.8;}   /* v4.15.5: celular em pé — personagem maior e no espaço livre de cima (antes ficava atrás do botão Entrar) */
  setOrtho();camera.target.copyFromFloats(PV.x,PV.face?(nar?1.75:1.68):(nar?.5:.7),PV.z);
  try{if(camera.targetScreenOffset)camera.targetScreenOffset.set(0,por?(crt?.42:PVOFF)*camera.orthoTop:0);}catch(e){}scene.clearColor=new BABYLON.Color4(.03,.05,.09,1);}
-let PVOFF=.3;function pvHide(){try{if(camera.targetScreenOffset)camera.targetScreenOffset.set(0,0);}catch(e){}PV.on=false;PV.face=false;if(PV.o){try{PV.o.root.dispose();}catch(e){}PV.o=null;}zoom=MOB?9:11;setOrtho();scene.clearColor=new BABYLON.Color4(.16,.4,.62,1);}
+let PVOFF=.3;function pvHide(){try{if(camera.targetScreenOffset)camera.targetScreenOffset.set(0,0);}catch(e){}PV.on=false;PV.face=false;if(PV.o){try{PV.o.root.dispose();}catch(e){}PV.o=null;}zoom=zoomPref();setOrtho();scene.clearColor=new BABYLON.Color4(.16,.4,.62,1);}
 /* ===== v2.0: duas telas — CRIAÇÃO (classe à esquerda, personagem no meio, visual à direita) e ESCOLHA (personagem no meio, lista à direita) ===== */
 const SEL={mode:'pick',t:null,id:null,fem:0,edit:null,nofz:0,helm:0,lk:RULES.lkParse(RULES.LK_DEF)};
 const clsName=k=>CLASSES[k].n;
