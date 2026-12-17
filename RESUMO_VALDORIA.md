@@ -714,6 +714,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.3** — Criação/edição do visual: os botões de Olhos, Sobrancelha e Boca agora mostram a miniatura de cada opção (sobre a cor de pele escolhida, clareada) em vez de só o número. Miniaturas em lk_thumbs_m.webp / lk_thumbs_f.webp (~200 KB e ~125 KB, geradas das camadas rosto2/rosto3); o pages-build.sh copia para modelos/.
 - **v4.15.4** — Criação/edição do visual: botões de Cabelo e Barba com a foto de cada opção (renderizadas do próprio jogo, 56 px; lk_hair_m/f.webp ~62 KB cada, lk_beard_m.webp 30 KB). pages-build.sh copia os novos arquivos.
 - **v4.15.5** — Celular em pé (escolha e criação de personagem): o personagem da prévia ficava escondido atrás do botão Entrar/Criar — agora a parte de cima é maior (64% da tela), a câmera centraliza o personagem no espaço livre e ele aparece maior (no modo Rosto também). PC e celular deitado sem mudança.
+- **v4.15.6** — Celular deitado: o painel de Missões fica logo abaixo do quadro de vida/mana (antes cobria a última linha — ouro e abates); o nível das habilidades (R20) nos botões redondos fica centralizado embaixo (antes era cortado pela borda).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

@@ -686,6 +686,7 @@
   body.mob #skillbar .sbrow{display:block;position:static}
   body.mob #skillbar .sk{position:absolute;display:none;width:50px;height:50px;border-radius:50%;margin:0;font-size:23px;pointer-events:auto;touch-action:manipulation}
   body.mob #skillbar .sk .key{display:none}
+body.mob #skillbar .sk .rk{right:auto;left:50%;transform:translateX(-50%);bottom:3px;font-size:9px;line-height:1}   /* v4.15.6: nível da habilidade (R20) no centro de baixo — no botão redondo ficava cortado */
   body.mob #skillbar .sk.pot{display:grid;place-items:center;width:42px;height:42px;font-size:19px;left:12px}
   body.mob #skillbar .sk.pot[data-pot="hp"]{top:148px}body.mob #skillbar .sk.pot[data-pot="mp"]{top:99px}
   body.mob #skillbar .sk.mtb{display:grid;place-items:center;width:42px;height:42px;font-size:19px;left:12px;top:50px}
@@ -8777,6 +8778,8 @@ const PIXM=(()=>{
 /* =================== v2.1.4: PAINEL DE MISSÕES ARRASTÁVEL (PC e celular) =================== */
 (()=>{
  const T=$('tracker'),KEY='mmo_trk_'+(MOB?'m':'d');let st=null;
+ /* v4.15.6: no celular o painel fica logo abaixo do quadro de vida/mana (com mais barras ele cobria o quadro) */
+ if(MOB)setInterval(()=>{try{if(T.classList.contains('moved')||!T.getClientRects().length)return;const h=$('hud');if(!h||!h.getClientRects().length)return;const y=Math.round(h.getBoundingClientRect().bottom+6)+'px';if(T.style.top!==y)T.style.top=y;}catch(e){}},1000);
  const clamp=(x,y)=>[Math.max(0,Math.min(innerWidth-T.offsetWidth,x)),Math.max(0,Math.min(innerHeight-Math.min(T.offsetHeight,60),y))];
  const place=(x,y)=>{[x,y]=clamp(x,y);T.classList.add('moved');T.style.left=x+'px';T.style.top=y+'px';};
  try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p)requestAnimationFrame(()=>place(p[0],p[1]));}catch(e){}
