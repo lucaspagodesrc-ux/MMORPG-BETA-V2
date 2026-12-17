@@ -10541,6 +10541,7 @@ $('calGo').onclick=()=>{if(CAL.st&&!CAL.st.done&&NET.room){$('calGo').disabled=t
 $('calX').onclick=()=>{$('calBox').style.display='none';};
 $('oCal').onclick=()=>{calOpen();if(NET.room)NET.room.send('cal',{});};
 $('calBox').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('calX').click();});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('calBox').style.display==='flex'){$('calX').click();e.stopImmediatePropagation();e.preventDefault();}},true);   /* v4.15.7: Esc fecha o calendário de qualquer lugar (antes só com o foco dentro dele) */
 $('oRefCopy').onclick=()=>{const el=$('oRefLink');try{navigator.clipboard.writeText(el.value).then(()=>toast('🔗 Link copiado!'),()=>{el.select();});}catch(e){el.select();}};
 $('lgP').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth('login');});
 async function startFlow(){
