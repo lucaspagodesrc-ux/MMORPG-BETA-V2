@@ -1,6 +1,6 @@
 /* monta nb_<classe>.glb: copia o .glb da classe e troca as malhas pelo resultado do gerador + acrescenta o corpo (NBody0) */
 import {NodeIO} from '@gltf-transform/core';import {copyToDocument} from '@gltf-transform/functions';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import fs from 'fs';
-const [,,src,json,dst,impFile]=process.argv;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const doc=await io.read(src);const R=doc.getRoot(),O=JSON.parse(fs.readFileSync(json,'utf8'));
+const [,,src,json,dst,impFile]=process.argv;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);try{const {MeshoptEncoder,MeshoptDecoder}=await import('meshoptimizer');await MeshoptEncoder.ready;await MeshoptDecoder.ready;io.registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});}catch(e){} /* v4.14.8: os .glb do jogo agora são comprimidos com meshopt (npm i meshoptimizer) */const doc=await io.read(src);const R=doc.getRoot(),O=JSON.parse(fs.readFileSync(json,'utf8'));
 const skin=R.listSkins()[0],joints=skin.listJoints().map(j=>j.getName()),JI=n=>{const i=joints.indexOf(n);if(i<0)throw new Error('osso '+n);return i;};
 const buf=R.listBuffers()[0];
 const acc=(arr,type,C)=>doc.createAccessor().setType(type).setArray(new C(arr)).setBuffer(buf);
