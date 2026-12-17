@@ -522,6 +522,7 @@
   #login.art{background:#07060a var(--lg) left center/cover no-repeat;align-items:flex-end;padding-right:max(16px,6vw)}
   #login.art .vbg,#login.art .vlogo{display:none}
   #login.art .vfoot{position:absolute;bottom:10px;left:auto;right:max(16px,6vw);text-shadow:0 1px 3px #000}
+  @media (min-aspect-ratio:16/10){#login.art .lgHero{align-items:flex-end;padding-right:max(16px,4vw)}}   /* v4.15.2: em telas largas a caixa de entrada fica na parte escura da arte (à direita), sem cobrir o cavaleiro e o castelo */
   @media (max-aspect-ratio:1/1){#login.art{align-items:center;padding-right:16px;background-position:12% center}#login.art .vfoot{left:0;right:0}}
   #loadScr{display:none;position:fixed;inset:0;z-index:9000;background:#06080f var(--lb) center/cover no-repeat;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 16px 5vh;gap:12px}
   #loadScr::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,rgba(6,8,16,.92) 100%);pointer-events:none}
