@@ -104,6 +104,13 @@ async function main() {
     r.type("audio/mpeg").sendFile(file, { maxAge: "1d" });
   });
 
+  // v4.15.0: efeitos sonoros gravados também no servidor próprio (antes só o site do Cloudflare tinha /audio/sfx.mp3)
+  app.get("/audio/sfx.mp3", (_q, r) => {
+    const file = path.join(__dirname, "sfx.mp3");
+    if (!fs.existsSync(file)) { r.status(404).end(); return; }
+    r.type("audio/mpeg").sendFile(file, { maxAge: "7d" });
+  });
+
   const server = http.createServer(app);
   // v1.67: mensagens do jogo comprimidas (permessage-deflate) — corta bastante o tráfego de saída
   const game = new Server({ transport: new WebSocketTransport({ server, perMessageDeflate: { threshold: 256, zlibDeflateOptions: { level: 3 } } } as any) });

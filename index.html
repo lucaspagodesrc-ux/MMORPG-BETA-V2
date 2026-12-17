@@ -958,6 +958,7 @@
   <div class="muted ohint" id="oFxoH"></div>
   <div class="arow osep" id="oDarkRow"><span>🕯️ Luz de masmorra <small class="muted">(PC: calabouços e Terras Mortas)</small></span><button id="oDark" class="amute" title="Escuro com tocha, sombras, visão limitada e relevo nas pedras. Desligue se o PC ficar lento.">✔</button></div>
  <div class="arow osep" id="oPixRow"><span>🟫 Modo Pixel</span><button id="oPix" class="amute" style="min-width:86px" title="Visual levemente pixelado, com contorno. Liga/desliga">Desligado</button></div>
+ <div class="arow osep"><span>👤 Silhueta atrás de casas</span><button id="oGhost" class="amute" title="Mostra o contorno do seu personagem quando uma casa, muro ou árvore fica na frente dele">✔</button></div>
  <div class="arow" id="oFpsRow"><span>🎞️ FPS no celular</span><button id="oFps" class="amute" title="30 FPS esquenta menos e não oscila; 60 FPS é mais suave">30</button></div>
   <div class="arow osep"><span>🌐 Idioma / Language</span><span class="olang" data-notr><button class="alang" data-lang="pt">🇧🇷 PT</button><button class="alang" data-lang="en">🇺🇸 EN</button></span></div>
   <div class="arow" style="margin-top:8px;display:none"><span>✒️ Contorno de tinta</span><button id="gInk" class="amute" title="Liga/desliga o contorno desenhado à mão (desligar melhora o desempenho)">✔</button></div>
@@ -11921,6 +11922,30 @@ function octAddTree(root){
  OCT.st=st;OCT.snap=new Float32Array(st.length*4);for(let i=0;i<st.length;i++)octSnap(st[i],i);OCT.i=0;
 }
 function octSnap(m,i){const w=m.getWorldMatrix().m;OCT.snap[i*4]=w[12];OCT.snap[i*4+1]=w[13];OCT.snap[i*4+2]=w[14];OCT.snap[i*4+3]=w[0]+w[5]*3+w[10]*7+w[1]*11+w[8]*13;}
+/* v4.15.0: silhueta do jogador atrás de casas, muros, árvores e bichos (contorno azul claro só onde algo o esconde; o próprio corpo não conta) — ?ghost=0 desliga */
+const GHO={on:!/[?&]ghost=0/.test(location.search)&&(()=>{try{return localStorage.getItem('mmo_ghost')!=='0';}catch(e){return true;}})(),t:0,map:new Map(),pm:new Set(),GR:/^(ground|wTerr|wSea|wc_g_|ghostM)/};
+function ghostSt(mat,ref){try{if(!mat||!mat.stencil)return;const K=BABYLON.Constants,s=mat.stencil;s.enabled=true;s.func=K.ALWAYS;s.funcRef=ref;s.funcMask=0xff;s.mask=0xff;s.opStencilDepthPass=K.REPLACE;s.opStencilFail=K.KEEP;s.opDepthFail=K.KEEP;}catch(e){}}
+function ghostInit(){if(GHO.mat||!GHO.on)return;if(engine&&engine.isStencilEnable===false){GHO.on=false;return;}const B=BABYLON,K=B.Constants,gm=new B.StandardMaterial('ghostM',scene);if(!gm.stencil){GHO.on=false;gm.dispose();return;}
+ gm.disableLighting=true;gm.emissiveColor=B.Color3.FromHexString('#8fd8ff');gm.diffuseColor=B.Color3.Black();gm.specularColor=B.Color3.Black();gm.alpha=.45;gm.disableDepthWrite=true;gm.depthFunction=K.GREATER;gm.backFaceCulling=true;
+ const s=gm.stencil;s.enabled=true;s.func=K.EQUAL;s.funcRef=1;s.funcMask=0xff;s.mask=0;s.opStencilDepthPass=K.KEEP;s.opStencilFail=K.KEEP;s.opDepthFail=K.KEEP;GHO.mat=gm;
+ const mk=mt=>{if(mt&&mt!==gm&&!GHO.pm.has(mt)&&!GHO.GR.test(mt.name||''))ghostSt(mt,1);};
+ for(const mt of scene.materials)mk(mt);scene.onNewMaterialAddedObservable.add(mt=>mk(mt));}
+function ghostOk(m){return m.isEnabled()&&m.isVisible&&m.visibility>.9&&m.name!=='__root__'&&!m.__gh&&!m.billboardMode&&m.getTotalVertices&&m.getTotalVertices()>0&&!(m.sourceMesh&&/^sh/.test(m.name))&&m.material!==GHO.mat&&!(m.material&&/^(fx|shadow|shd)/i.test(m.material.name||''));}
+{const gb=document.getElementById('oGhost'),gs=()=>{if(gb){gb.textContent=GHO.on?'✔':'✖';gb.classList.toggle('off',!GHO.on);}};gs();
+ if(gb)gb.addEventListener('click',()=>{GHO.on=!GHO.on;try{localStorage.setItem('mmo_ghost',GHO.on?'1':'0');}catch(e){}if(!GHO.on)for(const g of GHO.map.values())g.setEnabled(false);GHO.t=0;gs();});}
+function ghostTick(now){
+ if(!GHO.on||now<GHO.t)return;GHO.t=now+250;
+ try{ghostInit();if(!GHO.mat)return;const R=P&&P.root;const seen=new Set();
+  if(R&&!R.isDisposed()){for(const m of R.getChildMeshes(false)){if(m.__gh)continue;
+   if(!ghostOk(m)){const g=GHO.map.get(m);if(g&&g.isEnabled())g.setEnabled(false);continue;}
+   seen.add(m);const mt=m.sourceMesh?m.sourceMesh.material:m.material;for(const x of (mt&&mt.subMaterials)||[mt])if(x&&!GHO.pm.has(x)){GHO.pm.add(x);ghostSt(x,0);}
+   let g=GHO.map.get(m);
+   if(!g){const src=m.sourceMesh||m;g=src.clone(m.name+'_gh',m.parent,true);if(!g)continue;g.__gh=1;g.material=GHO.mat;g.alphaIndex=1e5;g.isPickable=false;g.renderOutline=false;g.receiveShadows=false;g.alwaysSelectAsActiveMesh=true;g.doNotSyncBoundingInfo=true;
+    if(m.sourceMesh){g.skeleton=m.sourceMesh.skeleton;}GHO.map.set(m,g);}
+   if(m.sourceMesh){g.position.copyFrom(m.position);if(m.rotationQuaternion){g.rotationQuaternion=g.rotationQuaternion||new BABYLON.Quaternion();g.rotationQuaternion.copyFrom(m.rotationQuaternion);}else g.rotation.copyFrom(m.rotation);g.scaling.copyFrom(m.scaling);}
+   if(g.parent!==m.parent)g.parent=m.parent;if(!g.isEnabled())g.setEnabled(true);}}
+  for(const [m,g] of GHO.map)if(!seen.has(m)){if(m.isDisposed()||!R||!m.isDescendantOf(R)){g.dispose(false,false);GHO.map.delete(m);}else if(g.isEnabled())g.setEnabled(false);}
+ }catch(e){console.warn('ghost',e);GHO.on=false;}}
 function octTick(now){
  if(OCT.off||!S)return;
  if(!OCT.o){if(!OCT.at)OCT.at=now+2500;if(now>=OCT.at)try{octBuild();}catch(e){console.warn('octree',e);OCT.off=true;scene._selectionOctree=null;}return;}
@@ -11961,7 +11986,7 @@ engine.runRenderLoop(()=>{
   const t=camera.target;t.x+=(P.pos.x-t.x)*.15;t.y=.6;t.z+=(P.pos.z-t.z)*.15;
  }
  if(!S&&PV.on&&PV.o){if(!PV.drag&&!PV.face)PV.rot+=dt*.55;PV.o.root.rotation.y=PV.rot;const L_=PV.o.limbs;if(L_&&L_.glb)try{GLB.anim(PV.o,PV.x,PV.z,now,0);}catch(e){}}   /* v1.87: prévia com a pose parada (arma na mão, para a frente) */
- if(S)try{petsTick(Math.min((now-(PETM.t||now))/1000,.1),now);}catch(e){console.warn('pets',e);}PETM.t=now;updateFx(now);pf('fx');updateGear(now);pf('equip');updateClones(now);lodUpdate(now);octTick(now);inkLOD(now);perfWatch(now);pf('lod');
+ if(S)try{petsTick(Math.min((now-(PETM.t||now))/1000,.1),now);}catch(e){console.warn('pets',e);}PETM.t=now;updateFx(now);pf('fx');updateGear(now);pf('equip');updateClones(now);lodUpdate(now);octTick(now);ghostTick(now);inkLOD(now);perfWatch(now);pf('lod');
  scene.render();pf('render');if(MOB)mobGov(performance.now());
  if(S){updateLabels(now);updateSkillbar(now);}
  if(PROF){pf('ui');PROF.n=(PROF.n||0)+1;}
