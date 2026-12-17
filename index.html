@@ -6391,7 +6391,12 @@ function updWeaponVisual(){if(!S||!P.root)return;applyGear(P,apLocal());}
 
 /* =================== FX / UI helpers =================== */
 const ID=BABYLON.Matrix.Identity();
-function scr(x,y,z){const w=engine.getRenderWidth(),h=engine.getRenderHeight();const p=V3.Project(new V3(x,y,z),ID,scene.getTransformMatrix(),camera.viewport.toGlobal(w,h));return {x:p.x*canvas.clientWidth/w,y:p.y*canvas.clientHeight/h};}
+/* v4.15.1: posição na tela sem ler o tamanho da página a cada chamada (ler clientWidth depois de mover os nomes forçava o navegador a recalcular a página dezenas de vezes por quadro) */
+const SCR={f:-1,cw:0,ch:0,ct:0,v:new V3(),o:new V3(),vp:null,kx:1,ky:1};
+function scrSize(){SCR.cw=canvas.clientWidth;SCR.ch=canvas.clientHeight;SCR.ct=performance.now();}
+addEventListener('resize',()=>{SCR.ct=0;},{passive:true});try{new ResizeObserver(()=>{SCR.ct=0;}).observe(canvas);}catch(e){}
+function scr(x,y,z){const fi=engine.frameId;if(SCR.f!==fi){SCR.f=fi;const w=engine.getRenderWidth(),h=engine.getRenderHeight();if(!SCR.ct||performance.now()-SCR.ct>2000)scrSize();SCR.vp=camera.viewport.toGlobal(w,h);SCR.kx=SCR.cw/w;SCR.ky=SCR.ch/h;}
+ SCR.v.set(x,y,z);V3.ProjectToRef(SCR.v,ID,scene.getTransformMatrix(),SCR.vp,SCR.o);return {x:SCR.o.x*SCR.kx,y:SCR.o.y*SCR.ky};}
 /* v2.2.6: só escreve no estilo quando muda (escrever todo quadro força o navegador a recalcular a página) */
 /* v2.3.3: nomes de jogadores empilhados não se sobrepõem — o de trás sobe um pouco */
 let HOVP=null,HOVT=0;
@@ -7635,7 +7640,7 @@ function renderPartyBar(){
 const BFEL=new Map();
 function renderBuffs(now){
  const bb=$('buffbar'),hud=$('hud'),bw=$('buffwrap');if(!bb||!hud)return;
- const top=hud.offsetTop+hud.offsetHeight+8;if(bw.style.top!==top+'px')bw.style.top=top+'px';
+ if(!renderBuffs.t||now-renderBuffs.t>500){renderBuffs.t=now;const top=hud.offsetTop+hud.offsetHeight+8;if(bw.style.top!==top+'px')bw.style.top=top+'px';}   /* v4.15.1: mede o painel 2x por segundo (não todo quadro) */
  renderPartyBar();
  const items=new Map();
  for(const k in P.buffs){const b=P.buffs[k];if(b.until<=now)continue;const key=b.nm||k,left=b.until-now,ex=items.get(key);
@@ -7644,8 +7649,9 @@ function renderBuffs(now){
  for(const [k,el] of BFEL)if(!items.has(k)){el.remove();BFEL.delete(k);}
  for(const [k,it] of items){let el=BFEL.get(k);
   if(!el){el=document.createElement('div');el.className='bf';el.innerHTML='<span class="bi"></span><div class="bm"></div><span class="bt"></span>';el.title=it.nm+(it.d?' — '+it.d:'');el.querySelector('.bi').textContent=it.i;el.style.borderColor=it.col;if(/^cc|^ddown$/.test(k))el.classList.add('deb');bb.appendChild(el);BFEL.set(k,el);}   /* v3.9.9: debuff = vermelho */
-  const tx=it.left>=60000?Math.ceil(it.left/60000)+'m':Math.ceil(it.left/1000)+'s',bt=el.querySelector('.bt');if(bt.textContent!==tx)bt.textContent=tx;
-  el.querySelector('.bm').style.height=Math.max(0,Math.min(100,(1-it.left/it.dur)*100)).toFixed(1)+'%';}
+  if(!el.__bt){el.__bt=el.querySelector('.bt');el.__bm=el.querySelector('.bm');}   /* v4.15.1: guarda os elementos e só escreve quando muda */
+  const tx=it.left>=60000?Math.ceil(it.left/60000)+'m':Math.ceil(it.left/1000)+'s',bt=el.__bt;if(el.__tx!==tx){bt.textContent=tx;el.__tx=tx;}
+  const hg=Math.max(0,Math.min(100,(1-it.left/it.dur)*100)).toFixed(0)+'%';if(el.__hg!==hg){el.__bm.style.height=hg;el.__hg=hg;}}
 }
 
 /* =================== BUFF DO GM: estrelas girando com rastro =================== */
@@ -10153,9 +10159,9 @@ function updateLabels(now){
  if(S&&P.root){if(!LBL_ME)LBL_ME=mkLabel('','plate');{const me=NET.room&&NET.room.state&&NET.room.state.players&&NET.room.state.players.get(NET.room.sessionId);dbPlate(LBL_ME,me&&!P.dead?(me.db|0):0);}   /* v3.9.9 */const myGt=GU.st?GU.st.tag:'',sig=S.title+'|'+S.level+'|'+S.name+'|'+myGt+'|'+(S.spec||'')+'|'+(S.nat||0);if(sig!==LBL_SIG){LBL_SIG=sig;LBL_ME.innerHTML=plateHtml(S.name,S.level,S.title,myGt,S.spec,S.nat);}if(S.hp===0||P.dead||window.OPT_HIDENAME)LBL_ME.style.display='none';else place(LBL_ME,P.pos,3.0);}   /* v1.94: opção Esconder meu nome */
  for(const m of monsters){
   const show=m.alive&&!m.hid&&(m===P.sel||m===hover||now-m.lastHit<4000||(m.T.boss&&hyp(m.pos,P.pos)<22));
-  if(!show){m.plate.style.display='none';continue;}
+  if(!show){if(m.plate.__d!=='none'){m.plate.style.display='none';m.plate.__d='none';}continue;}   /* v4.15.1: não reescreve o estilo de ~3 mil plaquinhas escondidas todo quadro */
   if(S&&!m.T.chest&&!m.T.dummy){const ck=m.lvl+'|'+S.level;if(m._pc!==ck){m._pc=ck;const c=mobLvCol(m.lvl);m.pn.style.color=c[0];m.pn.style.textShadow=c[1];}}
-  m.pf.style.width=(m.hp/m.maxHp*100)+'%';place(m.plate,m.pos,m.T.h);
+  {const pw=(m.hp/m.maxHp*100).toFixed(1)+'%';if(m._pw!==pw){m.pf.style.width=pw;m._pw=pw;}}place(m.plate,m.pos,m.T.h);
  }
  for(const n of NPCS){const t=`${n.mark?`<span style="font-size:18px">${n.mark}</span><br>`:''}${n.name}`;if(n.lastHtml!==t){n.label.innerHTML=t;n.lastHtml=t;}place(n.label,n.pos,n.portal?5.4:2.6);}
  for(const d of drops)place(d.label,{x:d.x,y:0,z:d.z},1.1);
