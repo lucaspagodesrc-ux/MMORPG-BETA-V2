@@ -5269,7 +5269,7 @@ function respawn(m){
  m.pn.innerHTML=T.dummy?T.n:`${T.n} <span>Nv ${m.lvl}</span>`;m.pf.style.width='100%';
 }
 const tintCache=new Map();
-function tintModel(root,hex,key){if(key==='barbaro')return;const t=C3.FromHexString(hex);root.getChildMeshes().forEach(m=>{const mt=m.material;if(!mt||mt.noTint||mt.disableLighting)return;const kk=mt.name+hex;let c=tintCache.get(kk);if(!c){c=mt.clone(kk);if(mt.diffuseTexture){const od=c.diffuseTexture;c.diffuseTexture=mt.diffuseTexture;if(od&&od!==mt.diffuseTexture)od.dispose();}if(c.diffuseColor){const d=C3.Lerp(c.diffuseColor,t,.62),mx=Math.max(d.r,d.g,d.b);if(mx>.74)d.scaleInPlace(.74/mx);else if(mx<.36)d.scaleInPlace(.36/Math.max(mx,.04));c.diffuseColor=d;}c.emissiveColor=t.scale(.16);tintCache.set(kk,c);}m.material=c;});}
+function tintModel(root,hex,key){if(key==='barbaro')return;const t=C3.FromHexString(hex);root.getChildMeshes().forEach(m=>{if(m.sourceMesh)return;const mt=m.material;if(!mt||mt.noTint||mt.disableLighting)return;const kk=mt.name+hex;let c=tintCache.get(kk);if(!c){c=mt.clone(kk);if(mt.diffuseTexture){const od=c.diffuseTexture;c.diffuseTexture=mt.diffuseTexture;if(od&&od!==mt.diffuseTexture)od.dispose();}if(c.diffuseColor){const d=C3.Lerp(c.diffuseColor,t,.62),mx=Math.max(d.r,d.g,d.b);if(mx>.74)d.scaleInPlace(.74/mx);else if(mx<.36)d.scaleInPlace(.36/Math.max(mx,.04));c.diffuseColor=d;}c.emissiveColor=t.scale(.16);tintCache.set(kk,c);}m.material=c;});}
 /* v2.3.3: iPhone — o boneco do monstro só é montado quando o jogador chega perto (antes eram todos os monstros do mundo
    montados na abertura: ~6.700 peças, a maior parte da memória). Longe ele existe (vida, posição, rede), só sem o modelo. */
 const MLAZY=[];
@@ -5539,7 +5539,7 @@ const NBW={
     const Mw=M.FromValues(xv.x*L_,xv.y*L_,xv.z*L_,0,yv.x*L_,yv.y*L_,yv.z*L_,0,zv.x*L_,zv.y*L_,zv.z*L_,0,c.x,c.y,c.z,1).multiply(M.Invert(this.wm(W.top)));const sc=new V3(),qq=new Q(),ps=new V3();Mw.decompose(sc,qq,ps);ar.scaling.copyFrom(sc);ar.rotationQuaternion=qq;ar.position.copyFrom(ps);ar.setEnabled(w>.55);W.arOn=1;}
    /* a arma gira dentro do punho (em volta do ponto de pegada) para apontar para d — o pulso fica reto */
    if(A.d&&e.G&&e.G.parent===e.hb){const G=e.G;if(!e.g0)e.g0={p:G.position.clone(),q:(G.rotationQuaternion||Q.FromEulerVector(G.rotation)).clone()};
-    G.position.copyFrom(e.g0.p);G.rotationQuaternion=e.g0.q.clone();const ax=e.ax||this.axes(e);if(ax){e.ax=ax;const Gw=this.wm(G),cur=V3.TransformNormal(ax.ax,Gw).normalize(),want=dW(A.d),gp=V3.TransformCoordinates(e.grip,Gw),q=new Q();Q.FromUnitVectorsToRef(cur,want,q);const R=new M();M.FromQuaternionToRef(q,R);
+    G.position.copyFrom(e.g0.p);G.rotationQuaternion=e.g0.q.clone();const ax=e.ax&&now-(e.axT||0)<500?e.ax:this.axes(e);if(ax){e.ax=ax;e.axT=now;const Gw=this.wm(G),cur=V3.TransformNormal(ax.ax,Gw).normalize(),want=dW(A.d),gp=V3.TransformCoordinates(e.grip,Gw),q=new Q();Q.FromUnitVectorsToRef(cur,want,q);const R=new M();M.FromQuaternionToRef(q,R);
      const nw=Gw.multiply(M.Translation(-gp.x,-gp.y,-gp.z)).multiply(R).multiply(M.Translation(gp.x,gp.y,gp.z)),loc=nw.multiply(M.Invert(this.wm(e.hb)));const sc=new V3(),qq=new Q(),ps=new V3();loc.decompose(sc,qq,ps);
      G.position.copyFrom(V3.Lerp(e.g0.p,ps,w));G.rotationQuaternion=Q.Slerp(e.g0.q,qq,w);this.wm(G);}}}
   return w;},
@@ -5570,7 +5570,7 @@ const NBW={
   {const eR=W.lh&&W.cls==='guerreiro'?W.g.find(x=>x.hk!==W.lh.hk):null;const g=eR?stw:0;   /* v4.14.0: a guarda de duas mãos agora é a pose de combate do guerreiro (todos), parado com a espada na mão */
    if(eR&&g>1e-3&&(eR.G.parent===eR.hb||eR.guard)){const topW=this.wm(W.top),sx=eR.hk==='R'?1:-1;
     const GD=this.ST.guerreiro.gd;this.ik(eR,V3.TransformCoordinates(new V3(sx*GD.x,GD.y,GD.z),topW),V3.TransformNormal(new V3(sx*GD.p[0],GD.p[1],GD.p[2]),topW).normalize(),g);
-    const ax=eR.ax||this.axes(eR);if(ax){eR.ax=ax;const iTop=M.Invert(topW),handT=eR.Lh.multiply(this.wm(eR.hb)).multiply(iTop),q=this.rot(ax.ax,ax.th,this.V([sx*GD.d[0],GD.d[1],GD.d[2]]),this.V([1,0,0]));
+    const ax=eR.ax&&now-(eR.axT||0)<500?eR.ax:this.axes(eR);if(ax){eR.ax=ax;eR.axT=now;const iTop=M.Invert(topW),handT=eR.Lh.multiply(this.wm(eR.hb)).multiply(iTop),q=this.rot(ax.ax,ax.th,this.V([sx*GD.d[0],GD.d[1],GD.d[2]]),this.V([1,0,0]));
      const gp=V3.TransformCoordinates(eR.grip,handT),off=V3.TransformCoordinates(eR.grip.scale(eR.k),M.Compose(new V3(1,1,1),q,V3.Zero())),tgt=M.Compose(new V3(eR.k,eR.k,eR.k),q,gp.subtract(off));
      const s1=new V3(),q1=new Q(),p1=new V3(),s2=new V3(),q2=new Q(),p2=new V3();handT.decompose(s1,q1,p1);tgt.decompose(s2,q2,p2);
      eR.G.parent=W.top;eR.G.scaling.copyFrom(V3.Lerp(s1,s2,g));eR.G.rotationQuaternion=Q.Slerp(q1,q2,g);eR.G.position.copyFrom(V3.Lerp(p1,p2,g));eR.guard=1;

@@ -75,7 +75,15 @@ async function main() {
   // v2.4.2: spritesheets dos efeitos das habilidades (fx_*.webp na mesma pasta, feitos no Estúdio de Efeitos) — cache de 7 dias
   app.get("/fx/:f", (q, r) => {
     const f = String(q.params.f || "");
-    if (!/^fx_[a-z0-9_-]+\.webp$/i.test(f)) { r.status(404).end(); return; }
+    if (!/^(fx|sx)_[a-z0-9_-]+\.webp$/i.test(f)) { r.status(404).end(); return; }   // v4.14.7: também as folhas sx_* (efeitos 2D das habilidades)
+    const file = path.join(__dirname, f);
+    if (!fs.existsSync(file)) { r.status(404).end(); return; }
+    r.type("image/webp").sendFile(file, { maxAge: "7d" });
+  });
+  // v4.14.7: pranchas 2.5D dos monstros (goblin_/yeti_/elemental_/orc_/guerreiro_*.webp) — no site ficam na raiz do dist
+  app.get("/:f", (q, r, next) => {
+    const f = String(q.params.f || "");
+    if (!/^(goblin|yeti|elemental|orc|guerreiro)_[a-z0-9_-]+\.webp$/i.test(f)) { next(); return; }
     const file = path.join(__dirname, f);
     if (!fs.existsSync(file)) { r.status(404).end(); return; }
     r.type("image/webp").sendFile(file, { maxAge: "7d" });
