@@ -704,6 +704,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.14.2** — Pose de combate: Cavaleiro com o braço da espada esticado à frente (espada não sai mais do ombro); Mago com o braço do cajado mais esticado; Arqueiro mirando para baixo — arco inclinado perpendicular à mira com a corda virada para ele, mão direita na corda e uma flecha (NBW.arrow, criada uma vez por personagem) passando pelo arco, apontada para o chão à frente. Vale para qualquer arco (usa o eixo e o lado da corda calculados pelo bowFit).
 - **v4.14.3** — A pose de combate dura 20 s parado (antes 5 s); depois o personagem volta à posição reta e guarda a arma. Guardada, continua guardada ao andar, voar e montar, e só volta à mão ao usar um ataque/habilidade.
 - **v4.14.4** — Arqueiro: a mira agora vai da mão direita (à frente do peito, do lado direito) até o arco (baixo, à frente do lado esquerdo) — o braço direito não passa mais por dentro da barriga; a mão fica na corda. Lado da corda de arcos com corda passa a ser detectado pelo meio do arco (a corda é fina e o punho é grosso) — arcos recurvos ficavam ao contrário (mão na corda); vale também para o arco na mão fora da pose.
+- **v4.14.5** — Lado da corda do arco: procura a linha reta entre as duas pontas (a própria corda) no meio do arco; o arco Astral/Sombrio/Vento do arqueiro ficava com a corda para fora. Conferido com os arcos 25–32, 69, 70, 107 e 108: todos com a corda virada para a mão direita.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

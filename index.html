@@ -5446,7 +5446,11 @@ const NBW={
   const D0=V3.Cross(A,ax.th).normalize(),ds=sl.map(q=>V3.Dot(q,D0)),mn=Math.min(...ds),mx=Math.max(...ds),nb=12,bw=((mx-mn)||1)/nb,hist=new Array(nb).fill(0);for(const d of ds)hist[Math.min(nb-1,Math.floor((d-mn)/bw))]++;
   /* v4.13.6: lado da corda = lado das pontas (a corda liga as pontas em linha reta; sem corda, as pontas ficam desse lado); o punho é o outro extremo */
   let tsum=0,tn=0;for(const q of pts){const a=V3.Dot(q,A);if(a<lo+(hi-lo)*.04||a>hi-(hi-lo)*.04){tsum+=V3.Dot(q,D0);tn++;}}const tipD=tn?tsum/tn:(mn+mx)/2,nos=(mx-mn)<(hi-lo)*.1;let sR=(Math.abs(tipD-mx)<Math.abs(tipD-mn))!==nos;
-  if(!nos){let nA=0,nB=0;const r4=(mx-mn)*.25;for(const d of ds){if(d<mn+r4)nA++;else if(d>mx-r4)nB++;}if(nA!==nB)sR=nB<nA;}   /* v4.14.4: arco com corda: o lado da corda é o que tem menos pontos no meio (a corda é fina, o punho é grosso) */   /* nos = arco sem corda: a barriga fica do lado oposto às pontas */
+  if(!nos){let nA=0,nB=0;const r4=(mx-mn)*.25;for(const d of ds){if(d<mn+r4)nA++;else if(d>mx-r4)nB++;}if(nA!==nB)sR=nB<nA;
+   /* v4.14.5: a corda é a linha reta entre as duas pontas: no meio do arco, o lado que tem pontos em cima dessa linha é o da corda */
+   let t1=null,t2=null,a1=1e9,a2=-1e9;for(const q of pts){const a=V3.Dot(q,A);if(a<a1){a1=a;t1=q;}if(a>a2){a2=a;t2=q;}}
+   if(t1&&t2){const sd=V3.Dot(V3.Lerp(t1,t2,.5),D0),tol=(mx-mn)*.12;let on=0;for(const d of ds)if(Math.abs(d-sd)<tol)on++;
+    if(on>0&&on<ds.length*.5){sR=Math.abs(sd-mx)<Math.abs(sd-mn);}}}   /* nos = arco sem corda: a barriga fica do lado oposto às pontas */
   const D=sR?D0:D0.scale(-1),rD=sR?mn+bw*.5:mx-bw*.5;   /* D aponta do punho do arco para a corda */
   const c=new V3(0,0,0);let n=0;for(let i=0;i<sl.length;i++)if(Math.abs(ds[i]-rD)<bw*1.5){c.addInPlace(sl[i]);n++;}if(!n)return;c.scaleInPlace(1/n);
   /* antebraço no espaço de G (do pulso para o cotovelo) e frente do corpo */
