@@ -712,6 +712,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.1** — Menos travadas na interface: a conta de posição na tela (nomes, plaquinhas, números de dano) não lê mais o tamanho da página a cada chamada (isso forçava o navegador a recalcular a página dezenas de vezes por quadro — era a função de JavaScript mais cara do jogo); as ~3 mil plaquinhas de monstros escondidas não são reescritas todo quadro; barra de buffs só escreve quando muda e mede o painel 2x por segundo.
 - **v4.15.2** — Tela de login: em telas largas (16:10 ou mais) a caixa de entrar fica na parte escura à direita da arte, sem cobrir os heróis e o castelo (as 4 artes têm o lado direito escuro feito para isso). Telas quadradas/celular continuam como antes.
 - **v4.15.3** — Criação/edição do visual: os botões de Olhos, Sobrancelha e Boca agora mostram a miniatura de cada opção (sobre a cor de pele escolhida, clareada) em vez de só o número. Miniaturas em lk_thumbs_m.webp / lk_thumbs_f.webp (~200 KB e ~125 KB, geradas das camadas rosto2/rosto3); o pages-build.sh copia para modelos/.
+- **v4.15.4** — Criação/edição do visual: botões de Cabelo e Barba com a foto de cada opção (renderizadas do próprio jogo, 56 px; lk_hair_m/f.webp ~62 KB cada, lk_beard_m.webp 30 KB). pages-build.sh copia os novos arquivos.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
