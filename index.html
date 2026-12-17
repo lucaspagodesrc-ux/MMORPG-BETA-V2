@@ -517,6 +517,7 @@
   #danceMenu button{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:#132033;color:#e6eef7;font-weight:700;cursor:pointer;text-align:left}
   #danceMenu button span{font-size:18px}#danceMenu button:hover{border-color:#f3d27a;background:#1d2a40}
   #saveBtn{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:7;display:none;padding:5px 12px;border-radius:14px;border:1px solid #f3d27a;background:linear-gradient(180deg,#ffe9a8,#d79c38);color:#2a1a06;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 0 12px rgba(255,200,90,.35)}
+  body:has(#select[style*="grid"]) #netInfo{display:none}   /* v4.15.12: na escolha de personagem ainda não há conexão com o mundo — o "conectando…" parado confundia */
   body:has(#select[style*="grid"]) #saveBtn{left:auto;right:136px;top:28px;transform:none;z-index:40}
   #login .vbg{position:absolute;inset:0;z-index:0;pointer-events:none}
   /* v1.85: login com arte sorteada (o logo já está na arte; sem brasas/neblina animadas = mais leve) */

@@ -720,6 +720,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.9** — Câmera: dá para aproximar bem mais (roda do mouse/pinça até 4,5; antes o mínimo era 7) para ver o personagem, armas e roupas de perto; o zoom muda em passos suaves (roda e touchpad) e fica lembrado no navegador entre sessões. Na tela de escolha a roda não mexe mais no zoom do jogo.
 - **v4.15.10** — Celular deitado: a caixa de mensagens do jogo fica um pouco à esquerda e mais estreita — o botão de voar/pular cobria o fim das linhas.
 - **v4.15.11** — Criação: ao escolher ♀ Feminino, o cabelo padrão passa a ser o Longo (15) em vez do Repartido curto (2), que deixava a personagem com cara masculina; se o jogador escolher outro cabelo, a escolha dele fica.
+- **v4.15.12** — Escolha/criação de personagem: some o selo "🌐 conectando…" do topo (ali ainda não existe conexão com o mundo, ele ficava parado e parecia erro). No jogo continua igual.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
