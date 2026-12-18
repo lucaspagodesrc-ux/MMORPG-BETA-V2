@@ -7765,11 +7765,13 @@ window.GMPINT={on:false,meshes:[],hidden:[],
   if(this.meshes.length)return;
   const RX=40.87*2048/1664,RZ=40.98*2048/1664,DX=39.67*1152/930,DZ=-39.53*1152/930,NX=24,NY=14;
   for(const [id,cx,cz] of this.TILES){
-   const tex=new BABYLON.Texture('mapa_pintado_'+id+'.webp?v=1',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
-   tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+   /* v4.16.1: textura como diffuse (emissive saía branco no celular) e reserva em modelos/ se a raiz falhar */
    const mt=new BABYLON.StandardMaterial('gmp_'+id,scene);
-   mt.diffuseColor=C3.Black();mt.specularColor=C3.Black();mt.emissiveColor=C3.White();mt.emissiveTexture=tex;
-   mt.disableLighting=true;mt.backFaceCulling=false;mt.zOffset=-2;
+   const mkTex=(url,fb)=>{const t=new BABYLON.Texture(url,scene,false,true,BABYLON.Texture.BILINEAR_SAMPLINGMODE,null,fb?()=>{mt.diffuseTexture=mkTex('modelos/mapa_pintado_'+id+'.webp?v=2',false);}:null);
+    t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;return t;};
+   mt.diffuseTexture=mkTex('mapa_pintado_'+id+'.webp?v=2',true);
+   mt.diffuseColor=C3.White();mt.specularColor=C3.Black();mt.emissiveColor=C3.Black();
+   mt.disableLighting=true;mt.backFaceCulling=false;mt.zOffset=-2;mt.fogEnabled=false;
    const pos=[],uv=[],ind=[],nor=[];
    for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
     const u=i/NX,v=j/NY,x=cx+(u-.5)*RX+(v-.5)*DX,z=cz+(u-.5)*RZ+(v-.5)*DZ;
