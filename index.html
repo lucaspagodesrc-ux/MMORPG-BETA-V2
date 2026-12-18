@@ -7763,10 +7763,12 @@ window.GMPINT={on:false,meshes:[],hidden:[],
  save(){try{localStorage.setItem('gmmp',this.on?'1':'0');}catch(e){}},
  build(){
   if(this.meshes.length)return;
-  const RX=40.87*2048/1664,RZ=40.98*2048/1664,DX=39.67*1152/930,DZ=-39.53*1152/930,NX=24,NY=14;
+  /* v4.16.3: desenha só a parte central de cada tile (sem a faixa de sobreposição de 6 m):
+     vizinhos se encontram na borda exata, sem imagem dupla pipocando na junção */
+  const RX=40.87,RZ=40.98,DX=39.67,DZ=-39.53,NX=24,NY=14,U0=192/2048,U1=1856/2048,V0=111/1152,V1=1041/1152;
   for(const [id,cx,cz] of this.TILES){
    /* v4.16.1: textura como diffuse (emissive saía branco no celular) e reserva em modelos/ se a raiz falhar */
-   const mt=new BABYLON.StandardMaterial('gmp_'+id,scene);
+   const mt=new BABYLON.StandardMaterial('ground_gmp_'+id,scene);
    const mkTex=(url,fb)=>{const t=new BABYLON.Texture(url,scene,false,true,BABYLON.Texture.BILINEAR_SAMPLINGMODE,null,fb?()=>{mt.diffuseTexture=mkTex('modelos/mapa_pintado_'+id+'.webp?v=3',false);}:null);
     t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;return t;};
    mt.diffuseTexture=mkTex('mapa_pintado_'+id+'.webp?v=3',true);
@@ -7778,7 +7780,7 @@ window.GMPINT={on:false,meshes:[],hidden:[],
     const u=i/NX,v=j/NY,x=cx+(u-.5)*RX+(v-.5)*DX,z=cz+(u-.5)*RZ+(v-.5)*DZ;
     let y=0;try{y=WLD.hAt(x,z);}catch(e){}
     y=Math.max(-.12,Math.min(y,14))+.12;
-    pos.push(x,y,z);uv.push(u,1-v);nor.push(0,1,0);
+    pos.push(x,y,z);uv.push(U0+(U1-U0)*u,1-(V0+(V1-V0)*v));nor.push(0,1,0);
    }
    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;ind.push(a,c,b,b,c,d);}
    const m=new BABYLON.Mesh('gmp_'+id,scene),vd=new BABYLON.VertexData();
@@ -7787,11 +7789,59 @@ window.GMPINT={on:false,meshes:[],hidden:[],
    this.meshes.push(m);
   }
  },
+ PROPS:{"MAR-C04R10":[[0.4289,0.0053,0],[0.5182,0.0467,0],[0.3966,0.1086,0],[0.5636,0.1345,0],[0.8678,0.1797,0],[0.6372,0.2076,0],[0.3955,0.2468,0],[0.0477,0.2764,0],[0.111,0.3378,0],[0.4094,0.3444,0],[0.1393,0.343,0],[0.3467,0.3548,0],[0.0489,0.3947,0],[0.4436,0.4832,0],[0.623,0.5055,0],[0.3515,0.5079,0],[0.6117,0.5924,0],[0.3317,0.6168,0],[0.3505,0.6269,0],[0.7891,0.6326,0],[0.2672,0.638,0],[0.2918,0.6495,0],[0.4031,0.6576,0],[0.2561,0.6583,0],[0.5755,0.6922,0],[0.5591,0.7562,0],[0.1682,0.7835,0],[0.1842,0.7923,0],[0.9961,0.8361,0],[0.6102,0.8639,0],[0.4842,0.9482,0],[0.7078,0.9708,0],[0.2758,0.9754,0],[0.0978,0.9757,0],[0.9359,0.9947,0],[0.3648,0.4153,1],[0.2266,0.6062,1],[0.7117,0.8299,1]],"MAR-C03R11":[[0.9954,0.0729,0],[0.9728,0.1594,0],[0.438,0.1988,0],[0.9367,0.2264,0],[0.6109,0.2576,0],[0.6547,0.3353,0],[0.5259,0.3705,0],[0.4977,0.1444,1],[0.5586,0.1708,1],[0.6734,0.1868,1]],"MAR-C04R11":[[0.4886,0.0524,0],[0.7078,0.0674,0],[0.2794,0.0827,0],[0.0978,0.0728,0],[0.9446,0.1045,0],[0.3125,0.1208,0],[0.0668,0.1598,0],[0.2017,0.1523,0],[0.7586,0.1701,0],[0.1876,0.1746,0],[0.8457,0.2307,0],[0.0305,0.2264,0],[0.8766,0.24,0],[0.8469,0.3049,0],[0.8781,0.416,0],[0.987,0.4333,0],[0.7865,0.4555,0]],"MAR-C05R11":[[0.0379,0.1044,0],[0.5489,0.2147,0],[0.6338,0.258,0],[0.331,0.3225,0],[0.7061,0.3535,0],[0.8196,0.3757,0],[0.6492,0.4306,0],[0.081,0.4333,0],[0.2932,0.4662,0],[0.3964,0.4816,0],[0.2107,0.4816,0],[0.9296,0.54,0],[0.8188,0.5523,0],[0.5148,0.562,0],[0.8211,0.7153,0],[0.6821,0.7819,0]],"MAR-C06R12":[[0.6873,0.5123,0],[0.3383,0.2125,1],[0.6258,0.2437,1]],"MAR-C07R12":[[0.5156,0.0094,0],[0.2468,0.7135,0],[0.2606,0.7111,0]],"MAR-C06R13":[[0.64,0.1316,0],[0.6088,0.129,0],[0.4309,0.2781,0],[0.45,0.1729,1]],"MAR-C07R13":[[0.735,0.1508,0],[0.9432,0.2692,0]],"MAR-C08R13":[[0.1995,0.0843,0],[0.9501,0.1328,0],[0.6352,0.184,0],[0.0351,0.2686,0],[0.3274,0.3063,0],[0.4462,0.304,0],[0.2547,0.3535,0],[0.2971,0.4478,0],[0.1665,0.4658,0],[0.3484,0.5172,0],[0.7522,0.572,0],[0.224,0.6139,0],[0.8586,0.4813,1]],"MAR-C08R14":[[0.9865,0.1661,0],[0.9535,0.2781,0],[0.7268,0.5298,0],[0.7931,0.8272,0],[0.7562,0.8771,0],[0.3554,0.901,0],[0.8898,0.7958,1]],"MAR-C08R15":[[0.5242,0.1428,0],[0.463,0.1636,0]],"MAR-C09R15":[[0.2854,0.4199,0],[0.2537,0.4216,0],[0.6609,0.4396,0],[0.6299,0.4377,0],[0.6927,0.6781,0],[0.4437,0.2236,1]]},
+ COLL:{"MAR-C06R12":[[0.3805,0.3014,2.52],[0.4206,0.2814,1.8],[0.3391,0.3369,1.8]]},
+ propMeshes:[],
+ /* v4.16.3: cópias dos objetos pequenos (moitas/props dos pontos da guia) por cima da pintura,
+    em pé: o personagem passa por trás/por dentro e a silhueta azul aparece, igual atrás de casa */
+ buildProps(){
+  if(this.propMeshes.length)return;
+  const mkTex=(kind)=>{const dt=new BABYLON.DynamicTexture('gmpPropTex'+kind,{width:256,height:256},scene,false),c=dt.getContext();
+   c.clearRect(0,0,256,256);
+   if(kind===0){ /* moita pintada: bolhas de folha com luz no canto superior esquerdo */
+    const blobs=[[128,150,78],[70,175,52],[186,175,52],[95,105,48],[165,100,50],[128,80,42]];
+    for(const [x,y,r] of blobs){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);g.addColorStop(0,'#7fae4e');g.addColorStop(.55,'#4d7d33');g.addColorStop(1,'#2e5423');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+    c.fillStyle='rgba(190,220,130,.8)';for(let i=0;i<26;i++){const x=45+((i*67)%165),y=55+((i*41)%120);c.beginPath();c.ellipse(x,y,9,5,-.6,0,7);c.fill();}
+    c.fillStyle='rgba(30,50,20,.35)';c.beginPath();c.ellipse(128,238,86,14,0,0,7);c.fill();
+   }else{ /* barril/caixote de madeira */
+    c.fillStyle='rgba(30,20,10,.35)';c.beginPath();c.ellipse(128,240,70,12,0,0,7);c.fill();
+    const g=c.createLinearGradient(60,0,196,0);g.addColorStop(0,'#a9743f');g.addColorStop(.5,'#c98d4e');g.addColorStop(1,'#7d5228');c.fillStyle=g;
+    c.beginPath();c.moveTo(72,70);c.quadraticCurveTo(52,150,72,232);c.lineTo(184,232);c.quadraticCurveTo(204,150,184,70);c.closePath();c.fill();
+    c.fillStyle='#e0aa63';c.beginPath();c.ellipse(128,70,56,16,0,0,7);c.fill();
+    c.strokeStyle='rgba(70,45,20,.55)';c.lineWidth=4;for(const x of [96,128,160]){c.beginPath();c.moveTo(x,76);c.quadraticCurveTo(x+(x-128)*.25,150,x,230);c.stroke();}
+    c.fillStyle='#5a4632';for(const y of [104,196])c.fillRect(58,y,140,13);
+   }
+   dt.update();dt.hasAlpha=true;return dt;};
+  const mats=[0,1].map(kind=>{const mt=new BABYLON.StandardMaterial('gmpPropM'+kind,scene);
+   mt.diffuseTexture=mkTex(kind);mt.useAlphaFromDiffuseTexture=true;mt.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;mt.alphaCutOff=.45;
+   mt.diffuseColor=C3.Black();mt.emissiveColor=C3.White();mt.specularColor=C3.Black();mt.disableLighting=true;mt.backFaceCulling=false;mt.fogEnabled=false;return mt;});
+  const RX=40.87*2048/1664,RZ=40.98*2048/1664,DX=39.67*1152/930,DZ=-39.53*1152/930;
+  for(const [id,cx,cz] of this.TILES)for(const [u,v,kind] of (this.PROPS[id]||[])){
+   const x=cx+(u-.5)*RX+(v-.5)*DX,z=cz+(u-.5)*RZ+(v-.5)*DZ;
+   let y=0;try{y=WLD.hAt(x,z);}catch(e){} y=Math.max(-.12,Math.min(y,14));
+   const w=kind?1.5:2.7,h=kind?1.5:2.3;
+   const m=BABYLON.MeshBuilder.CreatePlane('gmpProp',{width:w,height:h},scene);
+   m.position.set(x,y+h/2-.08,z);m.billboardMode=BABYLON.Mesh.BILLBOARDMODE_Y;m.material=mats[kind];
+   m.isPickable=false;m.setEnabled(false);this.propMeshes.push(m);
+  }
+ },
+ /* v4.16.3: colisão dos objetos grandes pintados (pegadas de prédio da guia): empurra o jogador
+    para fora do círculo, dando a impressão de bater na construção */
+ collide(){
+  if(!this.on||typeof P==='undefined'||!P||!P.pos)return;
+  const RX=40.87*2048/1664,RZ=40.98*2048/1664,DX=39.67*1152/930,DZ=-39.53*1152/930;
+  for(const [id,cx,cz] of this.TILES)for(const [u,v,r] of (this.COLL[id]||[])){
+   const x=cx+(u-.5)*RX+(v-.5)*DX,z=cz+(u-.5)*RZ+(v-.5)*DZ;
+   const dx=P.pos.x-x,dz=P.pos.z-z,d2=dx*dx+dz*dz;
+   if(d2<r*r&&d2>1e-6){const d=Math.sqrt(d2);P.pos.x=x+dx/d*r;P.pos.z=z+dz/d*r;}
+  }
+ },
  inArea(x,z){return x>-340&&x<230&&z>-430&&z<-140;},
  apply(){
   const ok=this.on&&typeof S!=='undefined'&&S&&S.gm;
-  if(ok)this.build();
+  if(ok){this.build();this.buildProps();}
   for(const m of this.meshes)m.setEnabled(!!ok);
+  for(const m of this.propMeshes)m.setEnabled(!!ok);
   /* esconde os objetos em imagem e o piso da cidade dentro da área pintada (a pintura já os mostra) */
   for(const m of this.hidden)m.setEnabled(true);
   this.hidden=[];
@@ -7813,6 +7863,7 @@ window.GMPINT={on:false,meshes:[],hidden:[],
 };
 GMPINT.load();
 setInterval(()=>{try{if(GMPINT.on&&S&&S.gm&&!GMPINT.meshes.length)GMPINT.apply();}catch(e){}},2000);
+setInterval(()=>{try{if(GMPINT.on&&S&&S.gm)GMPINT.collide();}catch(e){}},90);
 
 window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
