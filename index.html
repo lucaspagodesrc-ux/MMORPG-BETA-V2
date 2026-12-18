@@ -7767,10 +7767,11 @@ window.GMPINT={on:false,meshes:[],hidden:[],
   for(const [id,cx,cz] of this.TILES){
    /* v4.16.1: textura como diffuse (emissive saía branco no celular) e reserva em modelos/ se a raiz falhar */
    const mt=new BABYLON.StandardMaterial('gmp_'+id,scene);
-   const mkTex=(url,fb)=>{const t=new BABYLON.Texture(url,scene,false,true,BABYLON.Texture.BILINEAR_SAMPLINGMODE,null,fb?()=>{mt.diffuseTexture=mkTex('modelos/mapa_pintado_'+id+'.webp?v=2',false);}:null);
+   const mkTex=(url,fb)=>{const t=new BABYLON.Texture(url,scene,false,true,BABYLON.Texture.BILINEAR_SAMPLINGMODE,null,fb?()=>{mt.diffuseTexture=mkTex('modelos/mapa_pintado_'+id+'.webp?v=3',false);}:null);
     t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;return t;};
-   mt.diffuseTexture=mkTex('mapa_pintado_'+id+'.webp?v=2',true);
-   mt.diffuseColor=C3.White();mt.specularColor=C3.Black();mt.emissiveColor=C3.Black();
+   mt.diffuseTexture=mkTex('mapa_pintado_'+id+'.webp?v=3',true);
+   /* v4.16.2: mesmo material sem luz dos objetos em imagem do mundo (wPropM): diffuse preto + emissive branco */
+   mt.diffuseColor=C3.Black();mt.specularColor=C3.Black();mt.emissiveColor=C3.White();
    mt.disableLighting=true;mt.backFaceCulling=false;mt.zOffset=-2;mt.fogEnabled=false;
    const pos=[],uv=[],ind=[],nor=[];
    for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
