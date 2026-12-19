@@ -744,6 +744,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.18.6** — Teste GM: ícones pintados das 12 habilidades do Assassino (`props_skw_assassino.webp`, atlas 5×3).
 - **v4.18.7** — Teste GM: ícones pintados das 10 habilidades do Pierrot (`props_skw_pierrot.webp`, atlas 5×2).
 - **v4.18.8** — Teste GM: ícones pintados das 9 habilidades do Tanque (`props_skw_tanque.webp`, atlas 5×2). Todas as 7 classes têm ícones pintados na conta GM.
+- **v4.18.9** — Teste GM: poções de Vida/Mana (normal e Superior) e as 7 montarias com ícones pintados (`props_skw_itens.webp`, 4×3, fundo transparente): `GMSKF.itI(chave)` no `qi()` (barra, mochila, lojas) e no ícone das montarias (mochila e botão 🐎).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
