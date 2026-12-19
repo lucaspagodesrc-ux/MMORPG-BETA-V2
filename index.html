@@ -7968,7 +7968,7 @@ void main(){vec2 uv=vec2((vW.x-G.x)/G.z,(G.y-vW.y)/G.w);vec4 m=texture2D(dMap,uv
 };
 window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){return false;}})(),gold:(()=>{try{return localStorage.getItem('gmgold')==='1';}catch(e){return false;}})(),iron:(()=>{try{return localStorage.getItem('gmiron')==='1';}catch(e){return false;}})(),T:new Map(),SC:{},
  /* conjuntos: 5 Dracônico (vermelho → escamas) • 1 Dourado (dourado → relevos solares, uma textura por peça) */
- SET:{'5':{f:'on',m:'red',t:()=>'drac_escamas'},'1':{f:'gold',m:'gold',t:n=>/^Helmet/.test(n)?'gold_capacete':/^Boots/.test(n)?'gold_joelho':/^Mail/.test(n)?'gold_ombro':/^Armor\d/.test(n)?'gold_peitoral':/Trim|Visor/.test(n)?'gold_solar':null},
+ SET:{'5':{f:'on',m:'red',t:n=>/^Helmet/.test(n)?'drac_capacete':/^Boots/.test(n)?'drac_joelho':/^Mail/.test(n)?'drac_ombro':/^Armor\d/.test(n)?'drac_peitoral':'drac_escamas'},'1':{f:'gold',m:'gold',t:n=>/^Helmet/.test(n)?'gold_capacete':/^Boots/.test(n)?'gold_joelho':/^Mail/.test(n)?'gold_ombro':/^Armor\d/.test(n)?'gold_peitoral':/Trim|Visor/.test(n)?'gold_solar':null},
   '2':{f:'iron',m:'grey',t:n=>/^Helmet/.test(n)?'iron_capacete':/^Boots/.test(n)?'iron_joelho':/^Mail/.test(n)?'iron_ombro':/^Armor\d/.test(n)?'iron_peitoral':null}},
  scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV;}));},
  /* troca só a cor-alvo do atlas pela textura: mantém o sombreado (brilho do pixel ÷ brilho médio da cor) e a cor média; o resto fica igual */
@@ -7980,8 +7980,8 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
     if(k_>0){W[q]=k_;sr+=r;sg+=g;sb+=b;sv+=mx;n++;}}
    if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;
    const cl=v=>Math.min(1.35,Math.max(.75,v)),dm=mode==='red'?.9:1,gr=cl(sr/tr),gg=cl(sg/tg)*dm,gb=cl(sb/tb)*dm;
-   /* v4.19.5 (teste GM): padrao 2x maior, mistura mais suave e sombreado contido — textura nao fica embolada no personagem pequeno */
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0*.78,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.35,Math.max(.55,mx/sv)),j=(((y>>1)%sc.h)*sc.w+((x>>1)%sc.w))*4;
+   /* v4.19.5 (teste GM): uma textura detalhada por peca (capacete/peitoral/ombro/joelho) nas 3 armaduras, detalhes pequenos em cada parte */
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0*.88,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.35,Math.max(.55,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4;
     d[i]=d[i]*(1-k_)+Math.min(255,S_[j]*gr*sh)*k_;d[i+1]=d[i+1]*(1-k_)+Math.min(255,S_[j+1]*gg*sh)*k_;d[i+2]=d[i+2]*(1-k_)+Math.min(255,S_[j+2]*gb*sh)*k_;}
    const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' '+k;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
   this.T.set(ck,pr);return pr;},
