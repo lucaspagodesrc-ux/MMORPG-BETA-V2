@@ -3187,7 +3187,7 @@ function wTerrain(px){
   A[k*4]=w[0];A[k*4+1]=w[1];A[k*4+2]=w[2];A[k*4+3]=w[3];Bw[k*4]=w[4];Bw[k*4+1]=w[5];Bw[k*4+2]=w[6];Bw[k*4+3]=w[7];}
  wBlur4(A,IW,IH,2);wBlur4(Bw,IW,IH,2);WLD.H=H;WLD.F=F;
  const T=k=>PAINT.tex(k),tm=new BABYLON.StandardMaterial('wTerr',scene);tm.diffuseTexture=wTexCopy('g_meadow');tm.diffuseTexture.uScale=tm.diffuseTexture.vScale=1;tm.specularColor=C3.Black();tm.backFaceCulling=false;
- new WSplat(tm,[T('g_desert'),T('g_snow'),T('g_volc'),T('g_mech'),T('g_sandpath'),T('rock'),T('g_dirt')]);WLD.tm=tm;
+ WLD.splat=new WSplat(tm,[T('g_desert'),T('g_snow'),T('g_volc'),T('g_mech'),T('g_sandpath'),T('rock'),T('g_dirt')]);WLD.tm=tm;
  const CS=40;
  for(let i0=0;i0<IH-1;i0+=CS)for(let j0=0;j0<IW-1;j0+=CS){const i1=Math.min(IH-1,i0+CS),j1=Math.min(IW-1,j0+CS),nw=j1-j0+1,nh=i1-i0+1,nv=nw*nh;
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),a0=new Float32Array(nv*4),a1=new Float32Array(nv*4),ind=new Uint32Array((nw-1)*(nh-1)*6);let q=0,ii=0;
@@ -3264,6 +3264,7 @@ const PTREE=/^(d?birch|burnt|ddead|dwillow|spine|ctree|willow|palm|sbirch|stree|
 const PTOMB=/^tomb\d*$/,PTOMB_K=1.6;   /* v4.9.3: lápides do cemitério das Terras Mortas maiores */
 const propSc=(id,s)=>PTREE.test(id)?s*PTREE_K:PTOMB.test(id)?s*PTOMB_K:s;
 function wProps(D){
+ WLD.D=D;   /* v4.17.0: guardado para o teste GM dos assets Muse */
  const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
  const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
  const pm=new BABYLON.StandardMaterial('wPropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
@@ -7887,6 +7888,131 @@ setInterval(()=>{try{GMPINT.collide();}catch(e){}},90);
 
 
 
+/* v4.17.0: ASSETS MUSE (teste só para GM) — em vez de colar quadros pintados (que não emendavam), troca as PEÇAS:
+   texturas de chão tiradas das pinturas (grama, areia, neve, cinza vulcânica, ferrugem, praia, mar, gelo e pisos das cidades)
+   e objetos recortados (casas, lojas, poços, bancas, árvores, pinheiros, palmeiras, pedras, portais) nas mesmas posições e com a
+   mesma colisão dos objetos atuais; os acampamentos de monstros ganham enfeites do tema. Atlas: props_muse.webp; texturas: mapa_tx_*.webp. */
+window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
+ IMG:{"w":4096,"h":2048,"n":{"gaur_obelisco":[0,0,285,300,3,3.158,0.5,0.275],"nev_casa4":[287,0,299,300,9,9.03,0.5,0.289],"maq_casa3":[588,0,285,300,9,9.474,0.5,0.275],"gsol_obelisco":[875,0,289,299,3,3.104,0.5,0.28],"gvul_fortaleza":[1166,0,286,297,9,9.346,0.5,0.279],"gaur_pinheiro":[1454,0,177,295,4,6.667,0.514,0.06],"gsol_palmeira":[1633,0,268,295,3,3.302,0.481,0.06],"gaur_estandarte":[1903,0,149,294,1.4,2.762,0.577,0.06],"gnev_casa":[2054,0,299,293,9,8.819,0.5,0.296],"gaur_arvore":[2355,0,262,287,4,4.382,0.443,0.06],"gnev_lampiao":[2619,0,169,287,4,6.793,0.497,0.06],"gnev_obelisco":[2790,0,248,285,3,3.448,0.5,0.252],"gvul_casa":[3040,0,283,285,9,9.064,0.5,0.288],"gaur_forja":[3325,0,300,284,9,8.52,0.5,0.306],"gnev_pinheiro":[3627,0,238,284,4,4.773,0.5,0.06],"gvul_forja":[0,302,300,283,9,8.49,0.5,0.307],"vul_casa1":[302,302,291,282,9,8.722,0.5,0.299],"vul_casa4":[595,302,300,282,9,8.46,0.5,0.309],"gvul_arvore_morta":[897,302,231,282,4,4.883,0.487,0.06],"gaur_portal":[1130,302,300,281,3,2.81,0.5,0.31],"gvul_portao":[1432,302,287,280,3,2.927,0.5,0.297],"gnev_poco":[1721,302,253,278,3,3.296,0.5,0.264],"gaur_fonte":[1976,302,300,276,3,2.76,0.5,0.315],"gnev_pilar_gelo":[2278,302,295,276,3,2.807,0.5,0.31],"gaur_banca":[2575,302,293,275,3,2.816,0.5,0.309],"gvul_portal":[2870,302,264,275,3,3.125,0.5,0.278],"gvul_cristais":[3136,302,273,275,3,3.022,0.5,0.288],"gnev_arvore_seca":[3411,302,238,273,4,4.588,0.542,0.06],"gvul_banca":[3651,302,287,273,3,2.854,0.5,0.305],"nev_casa5":[0,587,290,272,9,8.441,0.5,0.309],"gvul_obelisco":[292,587,249,272,3,3.277,0.5,0.265],"mar_casa2":[543,587,266,272,9,9.203,0.5,0.284],"gsol_cacto":[811,587,294,271,3,2.765,0.509,0.06],"gvul_bigorna":[1107,587,298,270,3,2.718,0.5,0.32],"gvul_cranio_dragao":[1407,587,300,269,3,2.69,0.5,0.323],"gaur_casa_grande":[1709,587,300,266,9,7.98,0.5,0.327],"gaur_coluna":[2011,587,270,264,3,2.933,0.5,0.297],"gsol_banca":[2283,587,300,264,3,2.64,0.5,0.33],"gnev_portal":[2585,587,262,264,3,3.023,0.5,0.288],"vul_loja":[2849,587,300,264,9,7.92,0.5,0.33],"gnev_banca":[3151,587,300,263,3,2.63,0.5,0.331],"gsol_poco":[3453,587,273,260,3,2.857,0.5,0.304],"gsol_ruina_arco":[3728,587,300,260,3,2.6,0.5,0.335],"gnev_cristal":[0,861,258,260,3,3.023,0.5,0.288],"gaur_casa":[260,861,270,256,9,8.533,0.5,0.306],"mar_casa3":[532,861,257,252,9,8.825,0.5,0.296],"gnev_cabana":[791,861,279,251,9,8.097,0.5,0.322],"gvul_colunas":[1072,861,279,251,3,2.699,0.5,0.322],"maq_casa1":[1353,861,300,249,9,7.47,0.5,0.349],"maq_casa4":[1655,861,300,247,9,7.41,0.5,0.352],"nev_casa7":[1957,861,238,246,9,9.303,0.5,0.281],"gaur_poco":[2197,861,226,244,3,3.239,0.5,0.269],"gnev_lobo_gelo":[2425,861,247,243,3,2.951,0.5,0.295],"sol_casa2":[2674,861,300,241,9,7.23,0.5,0.361],"gsol_portal":[2976,861,300,240,3,2.4,0.5,0.362],"gvul_braseiro":[3278,861,212,240,3,3.396,0.5,0.256],"gsol_casa":[3492,861,300,238,9,7.14,0.5,0.366],"gsol_arbusto_seco":[3794,861,300,236,3,2.36,0.5,0.369],"gnev_rocha":[0,1123,297,233,3,2.354,0.5,0.37],"gvul_rocha_lava":[299,1123,230,233,3,3.039,0.5,0.286],"mar_casa1":[531,1123,247,233,9,8.49,0.5,0.307],"gsol_casa_tapetes":[780,1123,300,232,9,6.96,0.5,0.375],"nev_casa1":[1082,1123,262,232,9,7.969,0.5,0.327],"vul_casa2":[1346,1123,241,232,9,8.664,0.5,0.301],"aur_estalagem":[1589,1123,222,229,9,9.284,0.5,0.281],"nev_casa3":[1813,1123,235,224,9,8.579,0.5,0.304],"sol_casa":[2050,1123,300,220,9,6.6,0.5,0.395],"gaur_caixas":[2352,1123,275,216,3,2.356,0.5,0.369],"gvul_arbusto_cinza":[2629,1123,265,216,3,2.445,0.5,0.356],"gsol_carroca":[2896,1123,300,215,3,2.15,0.5,0.405],"gsol_rochas":[3198,1123,297,215,3,2.172,0.5,0.401],"gsol_rocha_manto":[3497,1123,300,214,3,2.14,0.5,0.407],"gsol_jarros":[0,1358,300,212,3,2.12,0.5,0.41],"gnev_fogueira":[302,1358,300,211,3,2.11,0.5,0.412],"gaur_moita":[604,1358,296,210,2,1.419,0.5,0.409],"sol_forja":[902,1358,300,204,9,6.12,0.5,0.426],"gnev_lenha":[1204,1358,300,203,3,2.03,0.5,0.429],"gaur_rochas":[1506,1358,277,202,3,2.188,0.5,0.398],"gsol_tenda":[1785,1358,300,202,3,2.02,0.5,0.431],"gaur_cerca":[2087,1358,235,195,3,2.489,0.5,0.349],"gvul_caixas":[2324,1358,300,190,3,1.9,0.5,0.458],"gsol_esfinge":[2626,1358,300,188,3,1.88,0.5,0.463],"maq_serraria":[2928,1358,300,188,9,5.64,0.5,0.463],"sol_tenda2":[3230,1358,176,181,3,3.085,0.5,0.282],"aur_casa_c":[3408,1358,186,176,9,8.516,0.5,0.306],"gnev_treno":[3596,1358,291,175,3,1.804,0.5,0.482],"aur_casa_g":[3889,1358,132,157,9,10.705,0.5,0.244],"nev_pinheiro":[0,1572,130,150,4,4.615,0.492,0.06],"aur_casa_e":[132,1572,136,140,9,9.265,0.5,0.282],"nev_pinheiro3":[270,1572,81,139,4,6.864,0.494,0.06],"aur_arvore":[353,1572,137,128,4,3.737,0.518,0.06],"aur_casa_d":[492,1572,116,115,9,8.922,0.5,0.293],"aur_arvore3":[610,1572,140,115,4,3.286,0.521,0.06],"aur_arvore4":[752,1572,116,98,4,3.379,0.397,0.06],"aur_moita":[870,1572,69,57,2,1.652,0.5,0.351]}},
+ /* região (RULES.WORLD.regAt) -> tipo do objeto atual -> opções de asset */
+ MAP:{
+  '0':{house1:['gaur_casa','aur_casa_e'],house2:['aur_casa_c','gaur_casa'],house3:['aur_casa_g','aur_casa_d'],house4:['gaur_casa_grande'],inn:['aur_estalagem','gaur_casa_grande'],blacksmith:['gaur_forja'],stable:['aur_casa_d'],
+   well:['gaur_poco'],marketstand_1:['gaur_banca'],marketstand_2:['gaur_banca'],
+   ctree1:['gaur_arvore','aur_arvore','aur_arvore3','aur_arvore4'],ctree2:['aur_arvore','gaur_arvore'],ctree3:['aur_arvore3','aur_arvore4'],ctree4:['aur_arvore4','gaur_arvore'],ctree5:['aur_arvore','aur_arvore3'],
+   birch1:['gaur_arvore','aur_arvore'],birch2:['aur_arvore3'],birch3:['aur_arvore4'],willow1:['gaur_arvore'],mkpine1:['gaur_pinheiro'],mkpine2:['gaur_pinheiro'],
+   bush1:['gaur_moita','aur_moita'],bush2:['aur_moita','gaur_moita'],berry1:['gaur_moita'],mrock3:['gaur_rochas'],mrock4:['gaur_rochas']},
+  '300':{house1:['gsol_casa','sol_casa'],house2:['gsol_casa_tapetes','sol_casa2'],inn:['sol_casa','gsol_casa_tapetes'],stable:['sol_casa2'],sawmill:['sol_forja'],well:['gsol_poco'],
+   marketstand_1:['gsol_banca'],marketstand_2:['sol_tenda2','gsol_banca'],cart:['gsol_carroca'],
+   palm1:['gsol_palmeira'],palm2:['gsol_palmeira'],palm3:['gsol_palmeira'],palm4:['gsol_palmeira'],cact1:['gsol_cacto'],cact5:['gsol_cacto'],
+   mkdead1:['gsol_arbusto_seco'],mkdead2:['gsol_arbusto_seco'],srock3:['gsol_rochas'],srock4:['gsol_rocha_manto']},
+  '-300':{house1:['gnev_casa','nev_casa1'],house2:['gnev_cabana','nev_casa3'],inn:['nev_casa4'],stable:['nev_casa5','nev_casa7'],well:['gnev_poco'],cart:['gnev_treno'],bonfire_lit:['gnev_fogueira'],
+   spine1:['gnev_pinheiro','nev_pinheiro'],spine2:['nev_pinheiro3','gnev_pinheiro'],spine3:['nev_pinheiro','nev_pinheiro3'],spine4:['gnev_pinheiro'],spine5:['nev_pinheiro3'],
+   stree1:['gnev_arvore_seca'],stree2:['gnev_arvore_seca'],snrock3:['gnev_rocha'],snrock4:['gnev_rocha'],slog:['gnev_lenha']},
+  '-600':{house1:['gvul_casa','vul_casa1'],house2:['vul_casa2'],house3:['vul_casa1','gvul_casa'],house4:['vul_casa4'],blacksmith:['gvul_forja'],marketstand_2:['gvul_banca','vul_loja'],
+   bonfire_lit:['gvul_braseiro'],cart:['gvul_caixas'],vdead1:['gvul_arvore_morta'],vdead2:['gvul_arvore_morta'],vdead4:['gvul_arvore_morta'],
+   vrock3:['gvul_rocha_lava'],vrock4:['gvul_cristais'],vwillow1:['gvul_arbusto_cinza']},
+  '-900':{house3:['maq_casa1','maq_casa3'],house4:['maq_casa4'],sawmill:['maq_serraria']},
+  '1200':{house1:['mar_casa2'],house2:['mar_casa3'],palm1:['gsol_palmeira'],palm2:['gsol_palmeira'],palm3:['gsol_palmeira'],palm4:['gsol_palmeira']}},
+ /* objetos maiores que o original quando o asset tem a base de chão desenhada junto */
+ K:{gaur_casa:1.15,gaur_casa_grande:1.1,gaur_forja:1.15,gsol_casa:1.2,gsol_casa_tapetes:1.2,gnev_casa:1.15,gnev_cabana:1.15,gvul_casa:1.15,gvul_forja:1.15,gsol_palmeira:1.2,gsol_cacto:1.5,gaur_moita:1.3,aur_moita:1.2,gaur_rochas:1.4,gsol_rochas:1.5,gsol_rocha_manto:1.5,gnev_rocha:1.5,gvul_rocha_lava:1.5,gvul_cristais:1.6,gsol_arbusto_seco:1.4,gvul_arbusto_cinza:1.4,gnev_lenha:1.3},
+ /* enfeites dos acampamentos (por monstro; senão pela região) — [asset, largura em m] */
+ DECO:{goblin:['gaur_caixas','gaur_estandarte','gaur_cerca'],orc:['gaur_estandarte','gaur_caixas','gaur_cerca'],au_orc:['gaur_estandarte','gaur_caixas'],barbaro:['gnev_fogueira','gnev_lenha','gnev_treno'],
+  esqueleto:['gaur_coluna','gaur_obelisco'],espectro:['gnev_obelisco','gnev_pilar_gelo'],au_esp:['gaur_coluna','gaur_obelisco'],golem:['gaur_rochas','gaur_obelisco'],espantalho:['gaur_cerca','gaur_caixas'],
+  mumia:['gsol_jarros','gsol_obelisco','gsol_ruina_arco'],farao:['gsol_esfinge','gsol_obelisco','gsol_jarros'],sacerdote:['gsol_tenda','gsol_obelisco'],colosso:['gsol_ruina_arco','gsol_rochas'],
+  escorpiao:['gsol_rochas','gsol_arbusto_seco'],cobra:['gsol_rocha_manto','gsol_arbusto_seco'],chacal:['gsol_tenda','gsol_jarros'],elemental:['gsol_obelisco','gsol_rochas'],
+  lobo_polar:['gnev_lobo_gelo','gnev_rocha'],yeti:['gnev_rocha','gnev_lenha'],yeti_anciao:['gnev_rocha','gnev_cristal'],yeti_rei:['gnev_cristal','gnev_rocha','gnev_lobo_gelo'],esq_gelo:['gnev_obelisco','gnev_pilar_gelo'],
+  aranha_cristal:['gnev_cristal','gnev_cristal'],golem_gelo:['gnev_pilar_gelo','gnev_cristal'],dragao_gelo:['gnev_cristal','gnev_pilar_gelo','gnev_obelisco'],
+  vc_dragao:['gvul_cranio_dragao','gvul_cristais'],vc_dem:['gvul_obelisco','gvul_colunas'],vc_cav:['gvul_portao','gvul_colunas'],vc_colosso:['gvul_colunas','gvul_rocha_lava'],vc_ifrit:['gvul_braseiro','gvul_obelisco'],vc_ele:['gvul_braseiro','gvul_cristais']},
+ DECOREG:{'0':['gaur_rochas','gaur_moita'],'300':['gsol_rochas','gsol_obelisco'],'-300':['gnev_rocha','gnev_cristal'],'-600':['gvul_rocha_lava','gvul_cristais','gvul_obelisco'],'-900':['gvul_caixas','gaur_caixas']},
+ PORT:{'0':'gaur_portal','300':'gsol_portal','1200':'gsol_portal','-300':'gnev_portal','-600':'gvul_portal','-900':'gvul_portal'},
+ load(){try{this.on=localStorage.getItem('gmmu')==='1';}catch(e){}},
+ save(){try{localStorage.setItem('gmmu',this.on?'1':'0');}catch(e){}},
+ ok(){return this.on&&typeof S!=='undefined'&&S&&S.gm;},
+ h(x,z){const v=Math.sin(x*12.9898+z*78.233)*43758.5453;return v-Math.floor(v);},
+ tx(k,sc){const t=new BABYLON.Texture(WLD.base()+'mapa_tx_'+k+'.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=4;if(sc)t.uScale=t.vScale=sc;return t;},
+ ground(on){
+  if(!WLD.tm||!WLD.splat)return;
+  if(on){
+   if(!this.T)this.T={meadow:this.tx('meadow'),desert:this.tx('desert'),snow:this.tx('snow'),volc:this.tx('volc'),mech:this.tx('mech'),beach:this.tx('beach'),sea:this.tx('sea'),ice:this.tx('ice',.75),plazaA:this.tx('plazaA'),plazaS:this.tx('plazaS'),plazaN:this.tx('plazaN')};
+   if(!this.orig){const o={tm:WLD.tm.diffuseTexture,sp:WLD.splat.tx.slice(),cities:[]};
+    if(WLD.sea)o.sea=[WLD.sea.diffuseTexture,WLD.sea.diffuseColor.clone(),WLD.sea.emissiveColor.clone()];
+    if(WLD.ice)o.ice=[WLD.ice.diffuseTexture,WLD.ice.alpha];
+    for(const m of scene.materials){const k=m.name&&m.name.slice(3);if(m.name&&m.name.indexOf('wc_g_')===0&&({g_cobble:1,g_cobbleS:1,g_cobbleN:1})[k]&&m.diffuseTexture)o.cities.push([m,m.diffuseTexture,k]);}
+    this.orig=o;}
+   const T=this.T,o=this.orig;
+   WLD.tm.diffuseTexture=T.meadow;WLD.splat.tx=[T.desert,T.snow,T.volc,T.mech,T.beach,o.sp[5],o.sp[6]];
+   if(WLD.sea){const sx=o.sea[0]&&o.sea[0].uScale||1;T.sea.uScale=T.sea.vScale=sx;WLD.sea.diffuseTexture=T.sea;WLD.sea.diffuseColor=new C3(1,1,1);WLD.sea.emissiveColor=new C3(.05,.07,.1);}
+   if(WLD.ice){WLD.ice.diffuseTexture=T.ice;}
+   for(const [m,,k] of o.cities){const t=k==='g_cobbleS'?T.plazaS:k==='g_cobbleN'?T.plazaN:T.plazaA;m.diffuseTexture=t;}
+  }else if(this.orig){const o=this.orig;
+   WLD.tm.diffuseTexture=o.tm;WLD.splat.tx=o.sp.slice();
+   if(WLD.sea&&o.sea){WLD.sea.diffuseTexture=o.sea[0];WLD.sea.diffuseColor=o.sea[1];WLD.sea.emissiveColor=o.sea[2];}
+   if(WLD.ice&&o.ice){WLD.ice.diffuseTexture=o.ice[0];}
+   for(const [m,t] of o.cities)m.diffuseTexture=t;}
+ },
+ mats(){
+  if(this.pm)return;
+  const tex=new BABYLON.Texture(WLD.base()+'props_muse.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+  const pm=new BABYLON.StandardMaterial('muPropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
+  const sm=new BABYLON.StandardMaterial('muPropS',scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.3;sm.backFaceCulling=false;sm.zOffset=-2;
+  this.pm=pm;this.sm=sm;
+ },
+ /* monta os objetos: os trocados (atlas novo) e os que continuam (atlas antigo), em blocos de 64 m como o wProps */
+ buildProps(){
+  const D=WLD.D;if(!D)return false;this.mats();
+  const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
+  const CK={},reg=(x,z)=>{try{return String(RULES.WORLD.regAt(x,z));}catch(e){return '0';}};
+  const quad=(c,I,AW,AH,x,y,z,ww,hh,shadow)=>{const ax=I[0],ay=I[1],aw=I[2],ah=I[3],fx=I[6],fy=I[7],b=c.p.length/3;
+   for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
+   c.i.push(b,b+2,b+1,b+1,b+2,b+3);
+   if(shadow&&hh>1.2){const sb=c.sp.length/3,w2=ww*.85,ln=hh*.6,ys=y+.06;
+    for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*w2;c.sp.push(x+Rh.x*dx+L.x*ln*v,ys,z+Rh.z*dx+L.z*ln*v);c.su.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
+    c.si.push(sb,sb+2,sb+1,sb+1,sb+2,sb+3);}};
+  const ck=(x,z,k)=>{const key=k+Math.floor(x/64)+','+Math.floor(z/64);return CK[key]||(CK[key]={k,p:[],u:[],i:[],sp:[],su:[],si:[]});};
+  const N=this.IMG.n,AW=this.IMG.w,AH=this.IMG.h;let nNew=0;
+  for(const p of D.props){const id=D.types[p[0]],I=PROPIMG.n[id];if(!I)continue;const x=p[1],z=p[2],y=p[3],s=propSc(id,p[4]);
+   if(thin&&I[5]<3&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
+   const opts=(this.MAP[reg(x,z)]||{})[id];
+   if(opts&&opts.length){const a=opts[Math.floor(this.h(x,z)*opts.length)%opts.length],J=N[a];
+    if(J){const ww=Math.min(I[4]*s*(this.K[a]||1),J[4]>5?12.5:99),hh=ww*J[3]/J[2];quad(ck(x,z,'n'),J,AW,AH,x,y,z,ww,hh,true);nNew++;continue;}}
+   quad(ck(x,z,'o'),I,PROPIMG.w,PROPIMG.h,x,y,z,I[4]*s,I[5]*s,true);}
+  /* enfeites dos acampamentos de monstros (sem colisão: só decoração em volta da área) */
+  for(const zn of (RULES.ZONES||[])){const r0=reg(zn.x,zn.z);if(!(r0 in this.DECOREG))continue;if(zn.z<-480||zn.x>450)continue;
+   const L_=this.DECO[zn.t]||this.DECOREG[r0],n=Math.min(5,L_.length+1),a0=this.h(zn.x,zn.z)*6.283;
+   for(let i=0;i<n;i++){const a=a0+i*6.283/n,rr=(zn.r||9)*(.85+.25*this.h(i,zn.x)),x=zn.x+Math.cos(a)*rr,z=zn.z+Math.sin(a)*rr;
+    try{if(!RULES.WORLD.walk(x,z))continue;}catch(e){}
+    const id=L_[i%L_.length],J=N[id];if(!J)continue;const ww=J[4]*(this.K[id]||1)*1.1,hh=ww*J[3]/J[2];let y=0;try{y=WLD.hAt(x,z);}catch(e){}
+    quad(ck(x,z,'n'),J,AW,AH,x,y,z,ww,hh,true);nNew++;}}
+  const mk=(name,p,u,i,mt)=>{if(!p.length)return;const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=i;vd.applyToMesh(m,false);m.material=mt;m.parent=WLD.root;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;this.own.push(m);};
+  for(const key in CK){const c=CK[key],n_=c.k==='n';mk(n_?'muSh':'moSh',c.sp,c.su,c.si,n_?this.sm:WLD.sm);mk(n_?'muPr':'moPr',c.p,c.u,c.i,n_?this.pm:WLD.pm);}
+  this.nNew=nNew;return true;
+ },
+ /* portais: imagem do portal do tema no lugar do arco 3D (o clique continua no mesmo NPC) */
+ buildPortals(){
+  const N=this.IMG.n,AW=this.IMG.w,AH=this.IMG.h,{R,U,F}=nimpAxes(),CD=F.scale(-1);
+  for(const P_ of PORTALS){const r=P_.sp&&P_.sp.parent;if(!r)continue;let rg='0';try{rg=String(RULES.WORLD.regAt(r.position.x,r.position.z));}catch(e){}
+   const id=this.PORT[rg];const J=N[id];if(!J)continue;
+   const fr=r.getChildMeshes(false).find(m=>/^portalF/.test(m.name));const meta=fr&&fr.metadata;
+   for(const m of r.getChildMeshes(false))if(m.isEnabled()){m.setEnabled(false);this.hidden.push(m);}
+   const ww=7.2,hh=ww*J[3]/J[2],fx=J[6],fy=J[7],p=[],u=[];
+   for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(a-fx)*ww,dy=(b-fy)*hh,t=b<fy?((fy-b)*hh*U.y+.15)/CD.y:0;p.push(R.x*dx+U.x*dy+CD.x*t,R.y*dx+U.y*dy+CD.y*t,R.z*dx+U.z*dy+CD.z*t);u.push((J[0]+a*J[2])/AW,1-(J[1]+(1-b)*J[3])/AH);}
+   const m=new BABYLON.Mesh('muPortal',scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=[0,2,1,1,2,3];vd.applyToMesh(m,false);
+   m.position.copyFrom(r.position);m.material=this.pm;m.isPickable=!!meta;if(meta)m.metadata=meta;this.own.push(m);}
+ },
+ apply(){
+  const ok=this.ok();
+  for(const m of this.own)try{m.dispose();}catch(e){}
+  this.own=[];for(const m of this.hidden)m.setEnabled(true);this.hidden=[];this.built=false;
+  this.ground(ok);
+  if(ok){if(!(WLD.ready&2)||!WLD.D){this.save();return;}
+   if(this.buildProps()){for(const m of scene.meshes)if((m.name==='wPr'||m.name==='wSh')&&m.isEnabled()){m.setEnabled(false);this.hidden.push(m);}
+    try{this.buildPortals();}catch(e){console.warn('portais muse',e);}this.built=true;}}
+  this.save();
+ }
+};
+GMMUSE.load();
+setInterval(()=>{try{if(GMMUSE.ok()&&!GMMUSE.built&&(WLD.ready&3)===3&&WLD.D)GMMUSE.apply();}catch(e){console.warn('muse',e);}},1200);
+
 window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
  hairName(i){const L=RULES.LOOK;return i<RULES.LKX.h?(L.hairs[i]||'?'):(L.x.hairs[i-RULES.LKX.h]||'?');},
@@ -7897,7 +8023,7 @@ window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:
  render(){const el=$('gmT4');if(!el)return;const b=(k,v,t,on)=>`<button data-gmnb="${k}" data-v="${v}"${on?' style="background:#3a5a8a;color:#fff"':''}>${t}</button>`,row=(k,from)=>{let s='';for(let i=from;i<=8;i++)s+=b(k,i,i?this.SN[i]:'Sem',this[k]===i);return s;};
   el.innerHTML=`<p class="muted" style="margin:0 0 6px">Corpo novo (uma peça só, mãos e pés ligados) com as armaduras encaixadas. Todos os jogadores usam o corpo novo. Aqui você troca a classe e os conjuntos <b>só na sua tela</b>, sem precisar ter o item.</p>
   <div style="display:grid;gap:6px">${b('on',this.on?0:1,this.on?'✅ Visualizando — clique para voltar ao seu equipamento':'👁️ Ativar visualização',this.on)}
-  ${b('gd',this.gd?0:1,this.gd?'⚔️ Guerreiro Dourado 2.5D: LIGADO (clique para desligar)':'⚔️ Testar Guerreiro Dourado 2.5D (andar, espada nas costas)',this.gd)}${b('mp',GMPINT.on?0:1,GMPINT.on?'🗺️ Mapa pintado inteiro: LIGADO (clique para desligar)':'🗺️ Testar mapa pintado inteiro (só na sua tela)',GMPINT.on)}<b style="margin-top:4px">Sexo (só na sua tela)</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${b('sx','','Meu',this.sx==='')}${b('sx','m','♂ Masculino',this.sx==='m')}${b('sx','f','♀ Feminino',this.sx==='f')}</div>
+  ${b('gd',this.gd?0:1,this.gd?'⚔️ Guerreiro Dourado 2.5D: LIGADO (clique para desligar)':'⚔️ Testar Guerreiro Dourado 2.5D (andar, espada nas costas)',this.gd)}${b('mp',GMPINT.on?0:1,GMPINT.on?'🗺️ Mapa pintado inteiro: LIGADO (clique para desligar)':'🗺️ Testar mapa pintado inteiro (só na sua tela)',GMPINT.on)}${b('mu',GMMUSE.on?0:1,GMMUSE.on?'🏘️ Assets Muse (chão + objetos): LIGADO (clique para desligar)':'🏘️ Testar assets Muse: chão e objetos novos (só na sua tela)',GMMUSE.on)}<b style="margin-top:4px">Sexo (só na sua tela)</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${b('sx','','Meu',this.sx==='')}${b('sx','m','♂ Masculino',this.sx==='m')}${b('sx','f','♀ Feminino',this.sx==='f')}</div>
   <b>Cabelo (só na sua tela)</b><div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center">${b('hr','prev','◀',0)}<span style="text-align:center">${this.hr<0?'Meu cabelo':this.hr+' · '+esc(this.hairName(this.hr))}</span>${b('hr','next','▶',0)}${b('hr','own','Meu',this.hr<0)}</div>
   <b style="margin-top:4px">⚔️ Arma de teste (nº da lista "Armas do Valdoria")</b><div style="display:grid;grid-template-columns:auto 4.5em auto auto;gap:6px;align-items:center">${b('w','prev','◀',0)}<input id="gmnbW" type="number" min="0" max="119" value="${this.w||''}" placeholder="nº" style="font-size:16px;width:100%">${b('w','next','▶',0)}${b('w','0','Nenhuma',!this.w)}</div><span class="muted">${this.w?this.w+' · '+esc(WT.list()[this.w].nm):'Usando a arma equipada'}</span>
   <b>🛡️ Escudo / aljava extra (além da arma)</b><div style="display:grid;grid-template-columns:auto 4.5em auto auto;gap:6px;align-items:center">${b('x','prev','◀',0)}<input id="gmnbX" type="number" min="0" max="119" value="${this.x||''}" placeholder="nº" style="font-size:16px;width:100%">${b('x','next','▶',0)}${b('x','0','Nenhum',!this.x)}</div><span class="muted">${this.x?this.x+' · '+esc(WT.list()[this.x].nm)+(WT.list()[this.x].k==='e'?' (mão esquerda)':' (costas)'):'Nenhuma peça extra'}</span>
@@ -7916,7 +8042,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='gmnbW'&&
 GMNB.load();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-gmnb]');if(!t||!S||!S.gm)return;const k=t.dataset.gmnb,v=t.dataset.v;
  if(k==='w'||k==='x'){GMNB.pick(k,v);return;}
- if(k==='sx'){GMNB.sx=v;}else if(k==='hr'){const M=GMNB.hairMax(),cur=GMNB.hr<0?0:GMNB.hr;GMNB.hr=v==='own'?-1:v==='next'?(cur>=M?0:cur+1):(cur<=0?M:cur-1);}else if(k==='gd')GMNB.gd=v==='1';else if(k==='mp'){GMPINT.on=v==='1';GMPINT.apply();}else if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else if(k==='dc'){GMNB.dc=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
+ if(k==='sx'){GMNB.sx=v;}else if(k==='hr'){const M=GMNB.hairMax(),cur=GMNB.hr<0?0:GMNB.hr;GMNB.hr=v==='own'?-1:v==='next'?(cur>=M?0:cur+1):(cur<=0?M:cur-1);}else if(k==='gd')GMNB.gd=v==='1';else if(k==='mp'){GMPINT.on=v==='1';GMPINT.apply();}else if(k==='mu'){GMMUSE.on=v==='1';GMMUSE.apply();}else if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else if(k==='dc'){GMNB.dc=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
 function gmTab(n){document.querySelectorAll('#win-gm [data-gmtab]').forEach(b=>b.classList.toggle('on',b.dataset.gmtab==n));$('gmT1').style.display=n==1?'':'none';$('gmT2').style.display=n==2?'':'none';$('gmT3').style.display=n==3?'':'none';$('gmT4').style.display=n==4?'':'none';if(n==3)GMMOD.list();if(n==4)GMNB.render();GMW.on=n==2;clearInterval(GMW.iv);if(GMW.on){gmWhoAsk();GMW.iv=setInterval(()=>{if(GMW.on&&$('win-gm').style.display!=='none'&&getComputedStyle($('win-gm')).display!=='none')gmWhoAsk();},10000);}}
 document.addEventListener('click',e=>{const t=e.target.closest('#win-gm [data-gmtab]');if(t){gmTab(+t.dataset.gmtab);return;}const f=e.target.closest('#win-gm [data-gmwf]');if(f){GMW.f=f.dataset.gmwf;document.querySelectorAll('#win-gm [data-gmwf]').forEach(b=>b.classList.toggle('on',b===f));gmWhoRender();return;}if(e.target.closest('#gmWhoRf'))gmWhoAsk();});
 function botStRender(){const d=BOTS_ST.d,el=$('botSt');if(!el||!d)return;const left=Math.max(0,d.left-(Date.now()-BOTS_ST.t)),m=Math.floor(left/60000);el.innerHTML=d.busy?'Chamando os bots...':d.on?`<b style="color:#7fe07f">${d.n} bots no jogo</b>${d.pend?` · ${d.pend} a caminho (próximo em ${Math.max(0,Math.ceil((d.next-(Date.now()-BOTS_ST.t))/60000))} min)`:''} — o último sai em ${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}<br>${(d.names||[]).map(esc).join('<br>')}`:`Nenhum bot seu no jogo.`;if(d.total!=null)el.innerHTML+=`<br>🤖 <b>${d.total}</b> de ${d.max} bots no servidor`;}

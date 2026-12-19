@@ -724,6 +724,8 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.15.13** — Entrada no jogo: os avisos grandes do Evento de Natal (com rolar até o fim) e da Caça aos Baús aparecem 1 vez por dia em cada navegador, não mais a cada entrada/troca de personagem. O calendário continua aparecendo enquanto o prêmio do dia não for pego.
 - **v4.15.14** — Criação de personagem: a tela já abre com a primeira classe (Guerreiro) escolhida, mostrando o personagem, a descrição e as opções de visual — antes o jogador novo via um palco vazio e o painel da direita em branco.
 - **v4.15.15** — Arqueiro: Arco Astral, Arco Sombrio e Arco do Vento (malha AWeaponL do modelo da classe) estavam com a corda para fora na pose de mira — a correção de lado da v4.14.6 valia também para eles e os invertia. Agora só o arco comum da classe é virado.
+- **v4.16.0–v4.16.5** — Teste GM “Mapa pintado inteiro”: os 193 quadros do Muse colados sobre o terreno nas coordenadas reais (carrega por proximidade, emendas suaves). Ficou como opção, mas os quadros não emendam bem.
+- **v4.17.0** — Teste GM “Assets Muse” (botão 🏘️ no painel do GM, só na tela do GM): em vez dos quadros, troca as peças. Chão com texturas tiradas das pinturas (grama, areia, neve, cinza vulcânica, ferrugem, praia, mar, gelo, pisos de Aurora/Solara/Nevasca) em `mapa_tx_*.webp`; casas, lojas, poços, bancas, árvores, pinheiros, palmeiras, pedras e portais recortados (fundo verde das folhas do usuário + recortes das pinturas) no atlas `props_muse.webp` (95 peças), nas mesmas posições e colisão dos objetos atuais (`GMMUSE.MAP` região→tipo); acampamentos de monstros com enfeites do tema (`GMMUSE.DECO`).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
