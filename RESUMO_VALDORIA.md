@@ -769,6 +769,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.20.6** — Correção: na tela de escolha de personagem (sem sessão `S`) as armaduras e as capas ainda saíam com a pintura/capa antigas; `GMDRC` e `GMCAPE` não dependem mais de `S`.
 - **v4.20.7** — Texturas novas das armaduras retiradas (pedido do usuário): todos voltam à pintura original; `GMDRC` fica só como teste na conta GM (desligado por padrão). Atlas Muse pela metade só no celular (`MOB`); se o arquivo _h falhar, carrega o inteiro. Mapa novo: a escolha do GM passa a ser salva em `gmmu2` (zera um 'mapa antigo' que tenha ficado ligado sem querer).
 - **v4.20.8** — Guerra das Nações com os assets novos (Muse): `NWC.sprites` usa `GMMUSE.buildSet` por bioma (neve→Nevasca, areia→Solara, lava→Vulcânia, resto→Aurora), tipos sem asset novo trocados pelo vizinho mais parecido (`AL`); malhas fora de `GMMUSE.own` (refazer o mapa novo não apaga a guerra). Com o mapa antigo ligado, a guerra continua com props_1.
+- **v4.20.9** — Guerra das Nações: a cor da nação pinta só as peças de armadura (nós Armor/Helm/Boots/Shield ou materiais de armadura), com menos intensidade (overlay 0,42 → 0,26); rosto, pele, cabelo e capa ficam normais.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
