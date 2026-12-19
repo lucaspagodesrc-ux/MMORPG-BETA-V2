@@ -8047,7 +8047,7 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')!=='0';}catch(e){
    if(EM)for(let q=0;q<w*h;q++){if(LBL[q]!==2)continue;const eu=EMC[q*2],ev=EMC[q*2+1];if(!(eu>=0&&eu<=1&&ev>=0&&ev<=1))continue;const i=q*4,ej=(Math.min(EM.h-1,(ev*EM.h)|0)*EM.w+Math.min(EM.w-1,(eu*EM.w)|0))*4,ea=EM.d[ej+3]/255*.92;if(ea<=0)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),es=Math.min(1.3,Math.max(.8,(mx/sv)*1.05));for(let c=0;c<3;c++)d[i+c]=d[i+c]*(1-ea)+Math.min(255,EM.d[ej+c]*es)*ea;}
    const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' partes';nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
   this.T.set(key,pr);return pr;},
- apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=typeof S!=='undefined'&&!!S;   /* v4.20.0: para todos os jogadores */
+ apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=true;   /* v4.20.0: para todos os jogadores; v4.20.6: também na tela de escolha de personagem (sem sessão) */
   for(const sid in this.SET){const C=this.SET[sid],want=gm&&this[C.f],re=new RegExp(sid+'$'),L=[],G=new Map();
    for(const k in P_){const ns=P_[k][sid];if(!ns)continue;for(const n of ns){const ms=n.getChildMeshes?n.getChildMeshes(false):[];if(n.getTotalVertices)ms.push(n);
     for(const m of ms){L.push({m,kind:k});const mt=m.material;if(!mt||!re.test(mt.name||''))continue;const key='albedoTexture' in mt?'albedoTexture':'diffuseTexture';
@@ -8066,7 +8066,7 @@ window.GMCAPE={on:(()=>{try{return localStorage.getItem('gmcape')!=='0';}catch(e
  mat(k,pl,tile){const key=k+'|'+pl+'|'+tile;let m=this.M[key];if(m)return m;const t=new BABYLON.Texture(WLD.base()+'props_cape_'+k+'.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);if(tile){t.uScale=t.vScale=1.5;t.vOffset=.3;}else{t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;}
   m=new BABYLON.StandardMaterial('capeTx'+key,scene);m.diffuseTexture=t;m.diffuseColor=new C3(.85,.85,.85);m.emissiveTexture=t;m.emissiveColor=new C3(1,1,1).scale(.12+GLOW(pl));m.specularColor=new C3(.06,.06,.06);m.backFaceCulling=false;m.twoSidedLighting=true;this.M[key]=m;return m;},
  /* capa/estola/manto: o pano principal recebe a textura inteira (barra bordada embaixo); a faixa de barra antiga some; capuz/ombreira/cachecol usam a textura repetida */
- apply(o){const g=o&&o.gear;if(!g||g.__ck===undefined)return;const want=this.on&&typeof S!=='undefined'&&!!S&&g.__ck;
+ apply(o){const g=o&&o.gear;if(!g||g.__ck===undefined)return;const want=this.on&&g.__ck;   /* v4.20.6: vale também na tela de escolha de personagem */
   for(const cl of o.cloth||[]){if(cl.m.parent!==g||cl.m.isDisposed())continue;if(!cl.__m0){cl.__m0=cl.m.material;cl.__uv0=cl.m.getVerticesData('uv');}
    if(want){if(cl.y0>=.85){cl.m.setEnabled(false);continue;}cl.m.setEnabled(true);const main=cl.y0===0&&cl.y1===1&&cl.ny>4,mini=cl.ny===4;cl.m.material=this.mat(g.__ck,g.__pl,!(main||mini));if(mini){const uv=[];for(let j=0;j<=cl.ny;j++)for(let i=0;i<=cl.nx;i++)uv.push(i/cl.nx,1-j/cl.ny*.55);cl.m.setVerticesData('uv',uv,true);}else if(main){const uv=[];for(let j=0;j<=cl.ny;j++)for(let i=0;i<=cl.nx;i++)uv.push(i/cl.nx,1-j/cl.ny*.985);cl.m.setVerticesData('uv',uv,true);}}
    else{cl.m.setEnabled(!cl.__nw);cl.m.material=cl.__m0;if(cl.__uv0)cl.m.setVerticesData('uv',cl.__uv0,true);}}
