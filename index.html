@@ -8072,7 +8072,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
      /* v4.17.4: tamanho proporcional ao personagem: casas 35% maiores mas no máximo 13 m de altura e sem invadir a vizinha;
         o resto fica perto do tamanho do objeto antigo (no máximo 1,5x) */
      const ar=J[3]/J[2];let ww,hh,nd=hs?near(x,z):99;
-     if(hs){const bw=I[4]*s*1.35*(this.K[a]||1);ww=Math.max(Math.min(bw,15,nd*1.12),Math.min(bw,15)*.7);hh=ww*ar;const hm=Math.min(12,Math.max(I[5]*s*1.25,7));if(hh>hm){ww*=hm/hh;hh=hm;}}
+     if(hs){const bw=Math.max(I[4]*s,7)*1.35*(this.K[a]||1);   /* v4.17.5: casas pequenas demais (ruínas das Terras Mortas) sobem para o tamanho de casa */ww=Math.max(Math.min(bw,15,nd*1.12),Math.min(bw,15)*.7);hh=ww*ar;const hm=Math.min(12,Math.max(I[5]*s*1.25,7));if(hh>hm){ww*=hm/hh;hh=hm;}}
      else{ww=Math.min(I[4]*s*(this.K[a]||1),I[4]*s*1.5,J[4]>5?12.5:99);hh=ww*ar;const hm=Math.max(I[5]*s*1.5,1.6);if(hh>hm){ww*=hm/hh;hh=hm;}}
      quad(ck(x,z,(hs?'h':'n')+ai),J,AW,HS[ai],x,y,z,ww,hh,true,fl);nNew++;
      if(hs)this.coll.push([x,z,Math.min(ww*.3,nd*.45)]);continue;}}
@@ -8105,9 +8105,45 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   n+=this.buildSet(D,WLD.root,null,false,false);
   for(const rk of ['0','300','-300','-600','-900','1200']){this._rk=rk;n+=this.deco();}
   this.flush(WLD.root);
-  if(UMR.D){n+=this.buildSet(UMR.D,UMR.root,'um',true,false);this._rk='um';n+=this.deco();this.flush(UMR.root);}
+  if(UMR.D){n+=this.buildSet(UMR.D,UMR.root,'um',true,false);this._rk='um';n+=this.deco();this.flush(UMR.root);try{this.umLights();}catch(e){console.warn('luzes TM',e);}}
   if(CER.D){n+=this.buildSet(CER.D,CER.root,'ce',false,true);this._rk='ce';n+=this.deco();this.flush(CER.root);}
   this.nNew=n;return true;
+ },
+ /* v4.17.5: TERRAS MORTAS mais claras — postes nas estradas (alguns estragados, piscando) e cristais que brilham perto dos spots */
+ glowMat(nm,c0,c1){const g=document.createElement('canvas');g.width=g.height=128;const x=g.getContext('2d'),gr=x.createRadialGradient(64,64,2,64,64,62);gr.addColorStop(0,c0);gr.addColorStop(.5,c1);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+  const t=new BABYLON.DynamicTexture(nm+'T',{width:128,height:128},scene,true);t.getContext().drawImage(g,0,0);t.hasAlpha=true;t.update(false);
+  const m=new BABYLON.StandardMaterial(nm,scene);m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new C3(1,1,1);m.disableLighting=true;m.specularColor=C3.Black();m.zOffset=-3;m.backFaceCulling=false;m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.fogEnabled=false;return m;},
+ umLights(){const D=UMR.D;if(!D||!UMR.H)return;const hAt=UMR.hAt,N=this.IMG.n,AW=this.IMG.w,HS=this.IMG.hs,{R,U}=nimpAxes();
+  if(!this._lm){this._lm=[this.glowMat('tmLampOk','rgba(255,216,150,.78)','rgba(255,180,100,.30)'),this.glowMat('tmLampF1','rgba(255,216,150,.78)','rgba(255,180,100,.30)'),this.glowMat('tmLampF2','rgba(255,216,150,.78)','rgba(255,180,100,.30)'),this.glowMat('tmLampF3','rgba(255,216,150,.78)','rgba(255,180,100,.30)')];
+   this._cm=this.glowMat('tmCrys','rgba(140,225,255,.80)','rgba(90,170,255,.30)');
+   const fl=[0,0,0],nx=[0,0,0],t0=performance.now();
+   scene.onBeforeRenderObservable.add(()=>{if(!this._lm)return;const t=performance.now();this._lm[0].alpha=.72;
+    for(let i=0;i<3;i++){if(t>nx[i]){const r=Math.random();fl[i]=r<.55?.75:r<.8?.06:.35;nx[i]=t+(fl[i]<.1?40+Math.random()*160:fl[i]<.5?30+Math.random()*90:300+Math.random()*1800);}this._lm[i+1].alpha+=(fl[i]-this._lm[i+1].alpha)*.6;}
+    this._cm.alpha=.62+.12*Math.sin((t-t0)*.0019);});}
+  const drape=(pts,sz,mt)=>{if(!pts.length)return;const G=10,pos=[],uv=[],ind=[];let b=0;
+   for(const [cx,cz] of pts){for(let i=0;i<=G;i++)for(let j=0;j<=G;j++){const u=j/G,v=i/G,x=cx+(u-.5)*sz,z=cz+(v-.5)*sz;pos.push(x,hAt(x,z)+.1,z);uv.push(u,v);}
+    for(let i=0;i<G;i++)for(let j=0;j<G;j++){const a0=b+i*(G+1)+j;ind.push(a0,a0+G+1,a0+1,a0+1,a0+G+1,a0+G+2);}b+=(G+1)*(G+1);}
+   const m=new BABYLON.Mesh('tmPool',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m);m.material=mt;m.isPickable=false;m.parent=UMR.root;this.own.push(m);};
+  const heads=(pts,sz,mt)=>{if(!pts.length)return;const pos=[],uv=[],ind=[];
+   for(const [x,y,z] of pts){const b=pos.length/3;for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){pos.push(x+R.x*(u-.5)*sz+U.x*(v-.5)*sz,y+R.y*(u-.5)*sz+U.y*(v-.5)*sz,z+R.z*(u-.5)*sz+U.z*(v-.5)*sz);uv.push(u,v);}ind.push(b,b+2,b+1,b+1,b+2,b+3);}
+   const m=new BABYLON.Mesh('tmHead',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m);m.material=mt;m.isPickable=false;m.parent=UMR.root;this.own.push(m);};
+  const walk=(x,z)=>{try{return RULES.WORLD.walk(x,z);}catch(e){return true;}};
+  this._ck={};const LJ=N.gtm_lampiao,CJ=N.gnev2_cristal2||N.gnev_cristal,P0=[[],[],[],[]],H0=[[],[],[],[]],CP=[],CH=[];let k=0;
+  /* postes: a cada ~20 m das estradas, um de cada lado alternando; 1 em cada 4 estragado (pisca) */
+  for(const L of (D.paths||[])){let acc=10;for(let i=1;i<L.length;i++){const [x0,z0]=L[i-1],[x1,z1]=L[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.01)continue;
+   let t=acc;while(t<len){const px=x0+dx*t/len,pz=z0+dz*t/len,sd=(k%2?1:-1)*2.8,x=px-dz/len*sd,z=pz+dx/len*sd;k++;
+    if(walk(x,z)&&LJ){const y=hAt(x,z),hh=3.9,ww=hh*LJ[2]/LJ[3],ai=LJ[8]||0,c=this._ck['n'+ai+'|L']||(this._ck['n'+ai+'|L']={k:'n'+ai,p:[],u:[],i:[],sp:[],su:[],si:[]});
+     this._quad(c,LJ,AW,HS[ai],x,y,z,ww,hh,true,false);const g=(k%4===0)?1+(k>>2)%3:0;P0[g].push([x,z]);
+     H0[g].push([x+R.x*(LJ[6]-.5)*0+R.x*-.28*ww,y+.78*hh,z+R.z*-.28*ww]);}
+    t+=20;}acc=t-len;}}
+  /* cristais: 2 perto de cada spot de monstro */
+  for(const zn of (RULES.ZONES||[])){if(!(zn.z<-480&&zn.z>=-1095&&zn.x<450)||!CJ)continue;const a0=this.h(zn.x,zn.z)*6.283;
+   for(const da of [0,2.6]){const a=a0+da,rr=(zn.r||9)+2.5,x=zn.x+Math.cos(a)*rr,z=zn.z+Math.sin(a)*rr;if(!walk(x,z))continue;
+    const y=hAt(x,z),hh=2.7,ww=hh*CJ[2]/CJ[3],ai=CJ[8]||0,c=this._ck['n'+ai+'|C']||(this._ck['n'+ai+'|C']={k:'n'+ai,p:[],u:[],i:[],sp:[],su:[],si:[]});
+    this._quad(c,CJ,AW,HS[ai],x,y,z,ww,hh,true,false);CP.push([x,z]);CH.push([x,y+1.3,z]);}}
+  this.flush(UMR.root);
+  for(let g=0;g<4;g++){drape(P0[g],12,this._lm[g]);heads(H0[g],1.4,this._lm[g]);}
+  drape(CP,9,this._cm);heads(CH,2.4,this._cm);this.nLamps=k;
  },
  /* colisão das casas novas (maiores que a pegada antiga) */
  collide(){if(!this.built||!this.coll||typeof P==='undefined'||!P||!P.pos)return;
