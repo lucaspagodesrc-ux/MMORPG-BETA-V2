@@ -11915,7 +11915,14 @@ NWC.build=()=>{
  for(const k in M_)if(k!=='lava')try{M_[k].freeze();}catch(e){}   /* materiais parados: a Babylon não recalcula o shader a cada quadro */
  root.setEnabled(false);return root;};
 /* imagens paradas (mesmo atlas e material do mapa do mundo): junta tudo em poucas malhas por quadrado de 64 m */
-NWC.sprites=list=>{const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
+NWC.sprites=list=>{
+ /* v4.20.8: Guerra das Nações com os assets novos (Muse) quando o mapa novo está ligado: cada árvore/pedra vira o asset da região do bioma (neve→Nevasca, areia→Solara, lava→Vulcânia, resto→Aurora) */
+ if(window.GMMUSE&&GMMUSE.ok()){try{GMMUSE.mats();NWC.sprRoot=new BABYLON.TransformNode('nwspr',scene);NWC.sprRoot.parent=NWC.root;NWC.sprRoot.position.set(-NWL.x,0,-NWL.z);
+  const rg=id=>/^(spine|snrock|sbirch|sstump|sbush)/.test(id)?'-300':/^(palm|cact|srock)/.test(id)?'300':/^(vdead|vwillow|vrock)/.test(id)?'-600':'0',G={};
+  const AL={stree1:'ctree1',stree2:'ctree2',mrockg1:'mrock1',mrockg2:'mrock2',log:'stump',cactf2:'cact3',cactf3:'cact4',spine3:'spine1',sstump:'snrock1',sbush:'snrock2'};   /* tipos sem asset novo usam o vizinho mais parecido */
+  for(const [id0,x,z,s0] of list){const k=rg(id0),id=(GMMUSE.MAP[k]||{})[id0]?id0:(AL[id0]||id0),g=G[k]||(G[k]={types:[],ix:{},props:[]});if(g.ix[id]==null){g.ix[id]=g.types.length;g.types.push(id);}g.props.push([g.ix[id],x,z,0,s0]);}
+  const sv=GMMUSE.coll,so=GMMUSE.own;GMMUSE.coll=[];GMMUSE.own=[];try{for(const k in G){GMMUSE.buildSet(G[k],NWC.sprRoot,k,false,false);GMMUSE.flush(NWC.sprRoot);}}finally{GMMUSE.coll=sv;GMMUSE.own=so;}return;}   /* malhas da guerra ficam fora de GMMUSE.own (refazer o mapa novo não apaga a guerra) */catch(e){console.warn('guerra muse',e);try{NWC.sprRoot&&NWC.sprRoot.dispose();}catch(_){}}}
+ const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
  let pm=WLD.pm,sm=WLD.sm;if(!pm){const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
   pm=new BABYLON.StandardMaterial('nwPropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
   sm=new BABYLON.StandardMaterial('nwPropS',scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.34;sm.backFaceCulling=false;sm.zOffset=-2;}
