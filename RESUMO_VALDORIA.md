@@ -737,6 +737,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.17.10** — Casas: largura mínima 82% (era 70%) e altura máxima 13 m; torres finas das folhas (aur_04, maq_05, vul_07, sol_05, nev_11, tm_05, mar_08) saíram da lista de casas, porque o limite de altura as deixava miúdas.
 - **v4.18.0** — **Mapa novo para todos os jogadores** (`GMMUSE.ok()` vale para todos; o GM pode desligar só na própria tela para comparar): objetos e casas Muse, chão sem repetição, pisos das cidades, água nova, luzes das Terras Mortas, ilhas do Celeste.
 - **v4.18.1** — Teste GM: 4 molduras para a barra de habilidades (Natureza, Sombria, Pedra rúnica, Dourada), escolhidas no painel GM (só na tela do GM, fica salvo no navegador). Arquivos `props_skf_*.webp`; no celular a barra fica como estava.
+- **v4.18.2** — Teste GM: ícones pintados das 10 habilidades do Guerreiro (`props_skw_guerreiro.webp`, atlas 5×2 de 128 px) na barra, no editor de barras e na janela de habilidades; `GMSKF.ico(s,i)` (outras classes e jogadores continuam com o emoji).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
