@@ -734,6 +734,8 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.17.7** — Assets Muse (GM): casas com base mínima de 8 m e altura mínima permitida de 9,5 m (as casas espalhadas das Terras Mortas ainda ficavam pequenas).
 - **v4.17.8** — Assets Muse (GM): casas da Vila da Maré 45% maiores; a casa com píer pintado na água saiu (ficava em cima da areia).
 - **v4.17.9** — Voo: a colisão com obstáculos pequenos (`collide`, cercas e postes) não vale mais voando; era ela que barrava na cerca da Vila da Maré (a regra do mapa já deixava passar). Casas, muralhas e torres continuam barrando pelo `flyAt`.
+- **v4.17.10** — Casas: largura mínima 82% (era 70%) e altura máxima 13 m; torres finas das folhas (aur_04, maq_05, vul_07, sol_05, nev_11, tm_05, mar_08) saíram da lista de casas, porque o limite de altura as deixava miúdas.
+- **v4.18.0** — **Mapa novo para todos os jogadores** (`GMMUSE.ok()` vale para todos; o GM pode desligar só na própria tela para comparar): objetos e casas Muse, chão sem repetição, pisos das cidades, água nova, luzes das Terras Mortas, ilhas do Celeste.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
