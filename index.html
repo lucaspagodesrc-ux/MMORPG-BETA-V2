@@ -7973,7 +7973,7 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
   '1':{f:'gold',m:'gold',tx:{h:'gold_capacete',c:'gold_peitoral',s:'gold_ombro',l:'gold_joelho'}},
   '2':{f:'iron',m:'grey',tx:{h:'iron_capacete',c:'iron_peitoral',s:'iron_ombro',l:'iron_joelho'}}},
  LB:['','h','c','s','l'],
- scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.9';}));},
+ scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.10';}));},
  /* L = [{m:malha, kind:'Armor'|'Helm'|'Boots'|'Shield'}]: devolve rótulo por pixel (w×h) nas duas orientações de V */
  labels(L,w,h){const pts=[];let y0=1e9,y1=-1e9,cx=0,cz=0,cn=0;const V=BABYLON.Vector3;
   for(const it of L){const m=it.m.sourceMesh||it.m,pos=m.getVerticesData&&m.getVerticesData('position'),uv=m.getVerticesData&&m.getVerticesData('uv'),ix=m.getIndices&&m.getIndices();if(!pos||!uv||!ix)continue;const W=it.m.computeWorldMatrix(true),P=new Float32Array(pos.length);
