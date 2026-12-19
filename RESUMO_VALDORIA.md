@@ -745,6 +745,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.18.7** — Teste GM: ícones pintados das 10 habilidades do Pierrot (`props_skw_pierrot.webp`, atlas 5×2).
 - **v4.18.8** — Teste GM: ícones pintados das 9 habilidades do Tanque (`props_skw_tanque.webp`, atlas 5×2). Todas as 7 classes têm ícones pintados na conta GM.
 - **v4.18.9** — Teste GM: poções de Vida/Mana (normal e Superior) e as 7 montarias com ícones pintados (`props_skw_itens.webp`, 4×3, fundo transparente): `GMSKF.itI(chave)` no `qi()` (barra, mochila, lojas) e no ícone das montarias (mochila e botão 🐎).
+- **v4.19.0** — **Ícones pintados e molduras para todos os jogadores**: habilidades das 7 classes, poções e montarias. Moldura padrão Dourada; cada jogador troca em Opções ⚙️ → 🖼️ Moldura das habilidades (Padrão, Natureza, Sombria, Pedra rúnica, Dourada), salvo no navegador (`gmskf`). No celular a barra redonda continua sem moldura.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
