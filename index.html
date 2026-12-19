@@ -7979,8 +7979,9 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
     else{let hu=mx===r?60*((g-b)/dl):mx===g?60*(2+(b-r)/dl):60*(4+(r-g)/dl);if(hu<0)hu+=360;if(hu>=28&&hu<=62&&sa>.3)k_=Math.min(1,(sa-.3)/.12)*Math.min(1,(hu-28)/5,(62-hu)/5);}
     if(k_>0){W[q]=k_;sr+=r;sg+=g;sb+=b;sv+=mx;n++;}}
    if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;
-   const cl=v=>Math.min(1.6,Math.max(.6,v)),dm=mode==='red'?.85:1,gr=cl(sr/tr),gg=cl(sg/tg)*dm,gb=cl(sb/tb)*dm;
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k_=W[q];if(!k_)continue;const i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.7,Math.max(.35,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4;
+   const cl=v=>Math.min(1.35,Math.max(.75,v)),dm=mode==='red'?.9:1,gr=cl(sr/tr),gg=cl(sg/tg)*dm,gb=cl(sb/tb)*dm;
+   /* v4.19.5 (teste GM): padrao 2x maior, mistura mais suave e sombreado contido — textura nao fica embolada no personagem pequeno */
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0*.78,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.35,Math.max(.55,mx/sv)),j=(((y>>1)%sc.h)*sc.w+((x>>1)%sc.w))*4;
     d[i]=d[i]*(1-k_)+Math.min(255,S_[j]*gr*sh)*k_;d[i+1]=d[i+1]*(1-k_)+Math.min(255,S_[j+1]*gg*sh)*k_;d[i+2]=d[i+2]*(1-k_)+Math.min(255,S_[j+2]*gb*sh)*k_;}
    const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' '+k;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
   this.T.set(ck,pr);return pr;},
