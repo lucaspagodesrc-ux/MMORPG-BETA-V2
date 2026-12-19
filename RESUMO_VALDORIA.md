@@ -755,6 +755,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.19.10** — Teste GM: Dracônica com as 4 texturas novas do usuário (capacete escamas com nervura, peitoral com o dragão dourado, ombros escamas com borda dourada, joelhos escamas em espiral). Cache `?v=WBV.10`.
 - **v4.19.11** — Teste GM: dragão dourado em destaque no peito da Dracônica. `props_drac_emblema.webp` (RGBA, só o dourado). A frente do corpo vem da posição do Visor em relação ao centro; os triângulos do peito voltados para a frente recebem coordenadas planas (lateral × altura, emblema de 46% da altura do corpo centrado no peito) e o emblema entra com 92% por cima, com o sombreado do modelo.
 - **v4.19.12** — Teste GM: Dourada com 1 elemento por parte (capacete leque solar, ombros sol com rosto, joelhos flor; peitoral = ouro liso) e o sol grande em destaque no centro do peito (`props_gold_emblema.webp`, RGBA recortado pelo relevo). Cache `?v=WBV.12`.
+- **v4.19.13** — Teste GM: Ferro com 1 elemento por parte (capacete placa com 2 rebites, ombros faixa curva com rebites, joelhos roseta; peitoral = ferro liso) e o escudo gravado em destaque no centro do peito (`props_iron_emblema.webp`, recortado pelo contorno). Cache `?v=WBV.13`.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
