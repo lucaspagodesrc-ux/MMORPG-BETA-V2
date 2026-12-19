@@ -7925,8 +7925,11 @@ window.GMWATER={m:null,on:false,
   const dW=dist(wat),dL=dist(land);   /* dW: distância até a água (em terra); dL: distância até a terra (na água) */
   /* mar = água ligada ao bit 32 (num raio de 3 células) */
   const sea=new Uint8Array(N);for(let k=0;k<N;k++)if(F[k]&32)sea[k]=1;
+  /* distância com sinal suavizada (margem sem degraus de 2 m) */
+  const SD=new Float32Array(N);for(let k=0;k<N;k++)SD[k]=wat[k]?dL[k]-.5:-(dW[k]-.5);
+  for(let pass=0;pass<2;pass++){const T2=SD.slice();for(let i=1;i<IH-1;i++)for(let j=1;j<IW-1;j++){const k=i*IW+j;SD[k]=(T2[k]*4+T2[k-1]+T2[k+1]+T2[k-IW]+T2[k+IW])/8;}}
   const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const c=cv.getContext('2d'),im=c.createImageData(IW,IH);
-  for(let i=0;i<IH;i++)for(let j=0;j<IW;j++){const k=i*IW+j,sd=wat[k]?dL[k]-.5:-(dW[k]-.5),o=k*4;let se=0;
+  for(let i=0;i<IH;i++)for(let j=0;j<IW;j++){const k=i*IW+j,sd=SD[k],o=k*4;let se=0;
    for(let di=-3;di<=3&&!se;di++)for(let dj=-3;dj<=3;dj++){const ii=i+di,jj=j+dj;if(ii>=0&&jj>=0&&ii<IH&&jj<IW&&sea[ii*IW+jj]){se=1;break;}}
    im.data[o]=Math.round(Math.max(0,Math.min(255,(sd+4)/12*255)));im.data[o+1]=se?255:0;im.data[o+2]=(F[k]&(8|16))?255:0;im.data[o+3]=255;}
   c.putImageData(im,0,0);
