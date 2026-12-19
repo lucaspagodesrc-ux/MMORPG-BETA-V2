@@ -7969,7 +7969,7 @@ void main(){vec2 uv=vec2((vW.x-G.x)/G.z,(G.y-vW.y)/G.w);vec4 m=texture2D(dMap,uv
  set(on){on=!!on;if(on)this.build();if(!this.m)return;this.on=on;this.m.setEnabled(on);
   const sea=scene.getMeshByName('wSea');if(sea){if(this._sy===undefined)this._sy=sea.position.y;sea.unfreezeWorldMatrix();sea.position.y=on?-8:this._sy;sea.freezeWorldMatrix();}}
 };
-window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')!=='0';}catch(e){return true;}})(),gold:(()=>{try{return localStorage.getItem('gmgold')!=='0';}catch(e){return true;}})(),iron:(()=>{try{return localStorage.getItem('gmiron')!=='0';}catch(e){return true;}})(),dark:(()=>{try{return localStorage.getItem('gmdark')!=='0';}catch(e){return true;}})(),sol:(()=>{try{return localStorage.getItem('gmsol')!=='0';}catch(e){return true;}})(),ast:(()=>{try{return localStorage.getItem('gmast')!=='0';}catch(e){return true;}})(),T:new Map(),SC:{},
+window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){return false;}})(),gold:(()=>{try{return localStorage.getItem('gmgold')==='1';}catch(e){return false;}})(),iron:(()=>{try{return localStorage.getItem('gmiron')==='1';}catch(e){return false;}})(),dark:(()=>{try{return localStorage.getItem('gmdark')==='1';}catch(e){return false;}})(),sol:(()=>{try{return localStorage.getItem('gmsol')==='1';}catch(e){return false;}})(),ast:(()=>{try{return localStorage.getItem('gmast')==='1';}catch(e){return false;}})(),T:new Map(),SC:{},
  /* v4.19.9: uma textura por PARTE do corpo (capacete h, peitoral c, ombros/braços s, pernas/joelhos l). O atlas mistura peças de todas as partes,
     então cada triângulo das malhas do conjunto é classificado pela posição no corpo e pintado num mapa de rótulos no espaço UV; cada ilha do atlas recebe só a textura da sua parte */
  SET:{'5':{f:'on',m:'red',em:'drac_emblema',tx:{h:'drac_capacete',c:'drac_peitoral',s:'drac_ombro',l:'drac_joelho'}},
@@ -8047,7 +8047,7 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')!=='0';}catch(e){
    if(EM)for(let q=0;q<w*h;q++){if(LBL[q]!==2)continue;const eu=EMC[q*2],ev=EMC[q*2+1];if(!(eu>=0&&eu<=1&&ev>=0&&ev<=1))continue;const i=q*4,ej=(Math.min(EM.h-1,(ev*EM.h)|0)*EM.w+Math.min(EM.w-1,(eu*EM.w)|0))*4,ea=EM.d[ej+3]/255*.92;if(ea<=0)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),es=Math.min(1.3,Math.max(.8,(mx/sv)*1.05));for(let c=0;c<3;c++)d[i+c]=d[i+c]*(1-ea)+Math.min(255,EM.d[ej+c]*es)*ea;}
    const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' partes';nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
   this.T.set(key,pr);return pr;},
- apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=true;   /* v4.20.0: para todos os jogadores; v4.20.6: também na tela de escolha de personagem (sem sessão) */
+ apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=typeof S!=='undefined'&&S&&S.gm;   /* v4.20.7: desligado para os jogadores (volta à pintura original); só teste na conta GM */
   for(const sid in this.SET){const C=this.SET[sid],want=gm&&this[C.f],re=new RegExp(sid+'$'),L=[],G=new Map();
    for(const k in P_){const ns=P_[k][sid];if(!ns)continue;for(const n of ns){const ms=n.getChildMeshes?n.getChildMeshes(false):[];if(n.getTotalVertices)ms.push(n);
     for(const m of ms){L.push({m,kind:k});const mt=m.material;if(!mt||!re.test(mt.name||''))continue;const key='albedoTexture' in mt?'albedoTexture':'diffuseTexture';
@@ -8116,8 +8116,8 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   b_cara:['gmar_concha','gmar_coral'],b_pir:['gmar_naufragio','gmar_ancora','gmar_bau'],b_ser:['gmar_coral','gmar_ruina_torre'],b_sapo:['gmar_moita','gmar_coral'],b_gol:['gmar_coral','gmar_coral','gmar_concha'],b_sac:['gmar_ruina_torre','gmar_lampiao'],b_boss1:['gmar_naufragio','gmar_bau','gmar_ancora'],b_boss2:['gmar_concha','gmar_bau']},
  DECOREG:{'0':['gaur_rochas','gaur_moita'],'300':['gsol_rochas','gsol_obelisco'],'-300':['gnev_rocha','gnev_cristal'],'-600':['gvul_rocha_lava','gvul_cristais','gvul_obelisco'],'-900':['gmaq_engrenagem','gmaq_sucata','gmaq_canos','gmaq_vagonete'],'1200':['gmar_ancora','gmar_caixas','gmar_coral']},
  PORT:{'1500':'gtm_portal','2100':'gce_portal','0':'gaur_portal','300':'gsol_portal','1200':'gmar_portal','-300':'gnev_portal','-600':'gvul_portal','-900':'gmaq_portal'},
- load(){this.on=true;try{this.on=localStorage.getItem('gmmu')!=='0';}catch(e){}},   /* v4.18.0: ligado para todos; o GM ainda pode desligar na própria tela para comparar */
- save(){try{localStorage.setItem('gmmu',this.on?'1':'0');}catch(e){}},
+ load(){this.on=true;try{this.on=localStorage.getItem('gmmu2')!=='0';}catch(e){}},   /* v4.18.0: ligado para todos; o GM ainda pode desligar na própria tela para comparar */
+ save(){try{localStorage.setItem('gmmu2',this.on?'1':'0');}catch(e){}},
  ok(){return typeof S!=='undefined'&&!!S&&(S.gm?this.on:true);},
  h(x,z){const v=Math.sin(x*12.9898+z*78.233)*43758.5453;return v-Math.floor(v);},
  tx(k,sc){const t=new BABYLON.Texture(WLD.base()+'mapa_tx_'+k+'.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=4;if(sc)t.uScale=t.vScale=sc;return t;},
@@ -8161,8 +8161,8 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  mats(){
   if(this.pm)return;
   this.PM=[];this.SM=[];this.HM=[];
-  this.ATL.forEach((f,i)=>{if(MOB||PERFLOW())f=f.replace('.webp','_h.webp');   /* v4.20.5: celular/PC fraco usa os atlas pela metade (¼ da memória de vídeo) */
-  const tex=new BABYLON.Texture(WLD.base()+f+'?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+  this.ATL.forEach((f,i)=>{const f0=f;if(MOB)f=f.replace('.webp','_h.webp');   /* v4.20.5: celular usa os atlas pela metade (¼ da memória de vídeo); v4.20.7: se faltar, volta ao atlas inteiro */
+  const tex=new BABYLON.Texture(WLD.base()+f+'?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,null,()=>{if(f!==f0)try{tex.updateURL(WLD.base()+f0+'?v='+WBV);}catch(e){}});tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    const pm=new BABYLON.StandardMaterial('muPropM'+i,scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
    const sm=new BABYLON.StandardMaterial('muPropS'+i,scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.3;sm.backFaceCulling=false;sm.zOffset=-2;
    this.PM.push(pm);this.SM.push(sm);this.HM.push(pm.clone('muHouseM'+i));});

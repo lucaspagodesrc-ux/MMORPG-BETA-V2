@@ -767,6 +767,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.20.4** — Calabouços: as placas de pressão ficam acesas 20 s quando o jogador está sozinho e 10 s em grupo (antes 9 s); `plateHold(inst, st)` no servidor (dungeon.ts), textos atualizados.
 - **v4.20.5** — Otimização: (1) texturas das 6 armaduras já prontas em arquivo para os 14 modelos (`props_ar_<modelo>_<conjunto>.webp`, 84 arquivos 1024²; `GMDRC.baked`) — antes o navegador gerava cada uma na hora (1–2 s travado, e repetia para cada material do conjunto); gerar no navegador fica só de reserva (fantasias). (2) Celular usa os atlas Muse pela metade (`props_muse*_h.webp`, ¼ da memória de vídeo). (3) Moldura das habilidades não reescreve o estilo da página a cada 1,5 s.
 - **v4.20.6** — Correção: na tela de escolha de personagem (sem sessão `S`) as armaduras e as capas ainda saíam com a pintura/capa antigas; `GMDRC` e `GMCAPE` não dependem mais de `S`.
+- **v4.20.7** — Texturas novas das armaduras retiradas (pedido do usuário): todos voltam à pintura original; `GMDRC` fica só como teste na conta GM (desligado por padrão). Atlas Muse pela metade só no celular (`MOB`); se o arquivo _h falhar, carrega o inteiro. Mapa novo: a escolha do GM passa a ser salva em `gmmu2` (zera um 'mapa antigo' que tenha ficado ligado sem querer).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
