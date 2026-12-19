@@ -1383,7 +1383,7 @@ DUNGEONS.push({ id: 'gruta', name: 'Gruta das Marés', icon: '🐚', reg: 1200, 
       spawn: { every: 6500, t: ['dg_gd', 'dg_ga'], n: [2, 3], cap: 8 }, text: 'A gruta respira: suba nas pedras quando a maré subir' },
     { k: 'boss', t: 'dg_gm1', at: [0, 43 + ZO], room: zr([-14, 32, 14, 54]), chest: { slot: 190, tier: 1 }, text: 'Derrote o Golem de Coral Ancião',
       mech: { shield: { at: [0.5], t: 'dg_gb', n: 4, text: 'O Golem se fechou em coral! Derrote os Golens Jovens!' }, big: { at: [0.75, 0.25], r: 8, mult: 2.5, delay: 2600, c: '#ff5a7a', name: 'Coral Explosivo' }, whirl: { every: 13000, r: 10, pull: 6, mult: 1.6, delay: 2000, c: '#3ab8ff', name: 'Corrente' } } },
-    { k: 'plates', objs: ['gp1', 'gp2', 'gp3', 'gp4'], r: 2.6, hold: 9000, room: zr([-22, 62, 22, 90]), waves: { every: 9000, t: ['dg_gb', 'dg_gc'], n: [2, 3] }, text: 'Acenda as 4 placas ao mesmo tempo (cada uma fica acesa por 9 s depois que você sai)' },
+    { k: 'plates', objs: ['gp1', 'gp2', 'gp3', 'gp4'], r: 2.6, hold: 9000, room: zr([-22, 62, 22, 90]), waves: { every: 9000, t: ['dg_gb', 'dg_gc'], n: [2, 3] }, text: 'Acenda as 4 placas ao mesmo tempo (ficam acesas 20 s sozinho ou 10 s em grupo depois que você sai)' },
     { k: 'memory', objs: ['gs1', 'gs2', 'gs3', 'gs4', 'gs5', 'gs6'], rounds: [4, 5, 6], show: 800, room: zr([-20, 96, 20, 120]), fail: { r: 5, mult: 1.7, delay: 800, c: '#ff4aa8' }, text: 'Conchas da Memória: repita o canto das conchas' },
     { k: 'boss', t: 'dg_gm2', at: [0, 140 + ZO], room: zr([-16, 128, 16, 152]), chest: { slot: 191, tier: 2 }, text: 'Derrote o Kraken Jovem',
       mech: { whirl: { every: 10000, r: 11, pull: 7, mult: 1.8, delay: 1800, c: '#7a3aff', name: 'Tentáculos' }, rain: { n: 4, per: 3, every: 9000, r: 3, mult: 1.3, delay: 2000, c: '#2a1a4a', name: 'Jato de Tinta' }, adds: { at: [0.7, 0.35], t: 'dg_gd', n: 4 } } },
@@ -1652,7 +1652,7 @@ NPCS.push(
       dg_gm1: ['Lorde Ossudo', 'un_lord', 'um_lord', 1.3], dg_gm2: ['Bobo da Corte Morta', 'un_bobo', 'um_bobo', 1.6], dg_gboss: ['Rei Caveira Eterno', 'un_b3', 'um_b3', 1.1] },
     objn: ['Espelho de Prata I', 'Espelho de Prata II', 'Espelho de Prata III', 'Espelho de Prata IV', 'Espelho de Prata V', 'Espelho de Prata VI', 'Luz da Lua', 'Olho da Tumba', 'Placa Norte', 'Placa Leste', 'Placa Oeste', 'Placa Sul'],
     texts: [T_('Elimine os Guardas do Mausoléu'), T_('Gire os espelhos para levar a luz da lua até o Olho da Tumba'), T_('A maré de almas sobe: suba nas pedras'), T_('Derrote o Lorde Ossudo'),
-      T_('Acenda as 4 placas ao mesmo tempo (cada uma fica acesa por 9 s depois que você sai)'), T_('Sinos de Sepultura: repita o canto'), T_('Derrote o Bobo da Corte Morta'), T_('Resista à corte do Rei'), T_('Derrote o Rei Caveira Eterno')] });
+      T_('Acenda as 4 placas ao mesmo tempo (ficam acesas 20 s sozinho ou 10 s em grupo depois que você sai)'), T_('Sinos de Sepultura: repita o canto'), T_('Derrote o Bobo da Corte Morta'), T_('Resista à corte do Rei'), T_('Derrote o Rei Caveira Eterno')] });
   for (const k in MT) MT[k].id = k; }
 NPCS.push(
   { id: 'um_dg', name: 'Guardiã das Tumbas', icon: '🗝️', x: -32, z: -978, col: '#4a4a5a', tabs: ['dungeon'], greet: 'Cinco portas levam para baixo destas terras. Vendo o ingresso de cada uma. O que tem lá embaixo, eu não vendo — você descobre.', hat: '#2a2a32' },
@@ -1849,7 +1849,7 @@ const CE_REG = 2100, CEP = {};   /* CEP = pontos do mapa (ilhas, ilhotas…) par
       dg_gm1: ['Arquimago Real', 'ce_arch', 'ce_arch', 1.35], dg_gm2: ['Colosso do Trono', 'ce_col', 'ce_col', 1.6], dg_gboss: ['Imperador dos Céus', 'ce_pal', 'ce_pal', 1.7] },
     objn: ['Espelho Celeste I', 'Espelho Celeste II', 'Espelho Celeste III', 'Espelho Celeste IV', 'Espelho Celeste V', 'Espelho Celeste VI', 'Luz do Sol', 'Olho do Dragão', 'Placa Norte', 'Placa Leste', 'Placa Oeste', 'Placa Sul'],
     texts: [T_('Elimine os Guardas do Palácio'), T_('Gire os espelhos para levar a luz do sol até o Olho do Dragão'), T_('A maré de nuvens sobe: suba nas pedras'), T_('Derrote o Arquimago Real'),
-      T_('Acenda as 4 placas ao mesmo tempo (cada uma fica acesa por 9 s depois que você sai)'), T_('Sinos de Cristal: repita o canto'), T_('Derrote o Colosso do Trono'), T_('Resista à corte do Imperador'), T_('Derrote o Imperador dos Céus')] });
+      T_('Acenda as 4 placas ao mesmo tempo (ficam acesas 20 s sozinho ou 10 s em grupo depois que você sai)'), T_('Sinos de Cristal: repita o canto'), T_('Derrote o Colosso do Trono'), T_('Resista à corte do Imperador'), T_('Derrote o Imperador dos Céus')] });
   for (const k in MT) MT[k].id = k;
   NPCS.push(
     { id: 'dg_torrevento', name: '🌪️ Torre dos Ventos (Nv 300+)', icon: '🌪️', x: P.dg.i2[0], z: P.dg.i2[1], col: '#9fe7ff', tabs: [], greet: '', dungeon: 'torrevento' },

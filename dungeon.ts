@@ -176,7 +176,7 @@ export class Dungeons {
       else if (st.k === "bells") { cur = (ss.lit || []).filter((v: number) => v).length; need = st.objs.length; fx = { bells: ss.lit }; }
       else if (st.k === "memory") { cur = ss.round || 0; need = st.rounds.length; text += ` — rodada ${Math.min(st.rounds.length, (ss.round || 0) + 1)}/${st.rounds.length}` + (ss.showUntil > Date.now() ? " (ouça!)" : ` • ${ss.prog || 0}/${(ss.seq || []).length}`); fx = { mem: { prog: ss.prog || 0, len: (ss.seq || []).length, sh: ss.showUntil > Date.now() ? 1 : 0 } }; }
       else if (st.k === "mirrors") { const b = this.beam(inst, st); cur = b.hit ? 1 : 0; need = 1; fx = { mir: ss.rot, beam: b.pts }; }
-      else if (st.k === "plates") { const now2 = Date.now(), L: any = {}; for (const id of st.objs) L[id] = Math.max(0, (ss.lit[id] || 0) - now2); cur = st.objs.filter((id: string) => L[id] > 0).length; need = st.objs.length; fx = { pl: L, hold: st.hold }; }
+      else if (st.k === "plates") { const now2 = Date.now(), L: any = {}; for (const id of st.objs) L[id] = Math.max(0, (ss.lit[id] || 0) - now2); cur = st.objs.filter((id: string) => L[id] > 0).length; need = st.objs.length; fx = { pl: L, hold: this.plateHold(inst, st) }; }
       else if (st.k === "escort" && ss.cart) { cur = Math.round((ss.prog || 0) * 100); need = 100; text += ` — núcleo ${Math.max(0, Math.round(ss.hp))}%`; fx = { cart: { x: Math.round(ss.cart.x * 10) / 10, z: Math.round(ss.cart.z * 10) / 10, hp: Math.max(0, Math.round(ss.hp)), mv: ss.moving ? 1 : 0 } }; }
       else if (st.k === "boss" && ss.boss && ss.boss.immune) { if (ss.ovEnd) text += ` — ⚡ SOBRECARGA: ${Math.max(0, Math.ceil((ss.ovEnd - Date.now()) / 1000))}s`; else text += " — 🛡️ escudo ativo!"; fx = { sh: 1 }; }
     }
@@ -294,7 +294,7 @@ export class Dungeons {
       if (this.beam(inst, st).hit) { this.say(inst, `<span style="color:#ffd27a">👁️ O raio chegou ao Olho do Recife! A parede de coral se abriu.</span>`); this.advance(inst); return; }
       this.sendState(inst);
     } else if (o.kind === "plate") {
-      msg(st && st.k === "plates" ? `⬜ <b>${o.name}</b>: fique em cima dela para acender. Ela continua acesa por ${Math.round(st.hold / 1000)} s depois que você sai — acenda as ${st.objs.length} ao mesmo tempo.` : `⬜ ${o.name}: apagada.`);
+      msg(st && st.k === "plates" ? `⬜ <b>${o.name}</b>: fique em cima dela para acender. Ela continua acesa por ${Math.round(this.plateHold(inst, st) / 1000)} s depois que você sai — acenda as ${st.objs.length} ao mesmo tempo.` : `⬜ ${o.name}: apagada.`);
     } else if (o.kind === "beamsrc" || o.kind === "beamtgt") {
       msg(st && st.k === "mirrors" ? `${o.sym} <b>${o.name}</b>: gire os espelhos (clique neles) para o raio de luz chegar ao Olho do Recife.` : `${o.sym} ${o.name}`);
     } else if (o.kind === "altar") {
@@ -423,9 +423,11 @@ export class Dungeons {
     }
     return { hit: false, pts };
   }
+  /* v4.20.4: placas ficam acesas 20 s sozinho e 10 s em grupo (antes 9 s para todos) */
+  private plateHold(inst: Inst, st: any) { return inst.members.size <= 1 ? 20000 : Math.max(10000, st.hold || 0); }
   private platesTick(inst: Inst, st: any, now: number, mem: [string, any][]) {
     const ss = inst.ss, def = inst.def;
-    for (const id of st.objs) { const o = def.objs.find((q: any) => q.id === id); if (mem.some(([, p]) => Math.hypot(p.x - (def.cx + o.at[0]), p.z - o.at[1]) <= st.r)) { if (!(ss.lit[id] > now)) this.fx(inst, { k: "plate", id }); ss.lit[id] = now + st.hold; } }
+    for (const id of st.objs) { const o = def.objs.find((q: any) => q.id === id); if (mem.some(([, p]) => Math.hypot(p.x - (def.cx + o.at[0]), p.z - o.at[1]) <= st.r)) { if (!(ss.lit[id] > now)) this.fx(inst, { k: "plate", id }); ss.lit[id] = now + this.plateHold(inst, st); } }
     if (st.objs.every((id: string) => ss.lit[id] > now)) { this.say(inst, `<span style="color:#ffd27a">⬜ As quatro placas brilham juntas! A porta de coral se abriu.</span>`); this.advance(inst); return; }
     if (now >= ss.waveAt) { ss.waveAt = now + st.waves.every; const r = st.room, k = Math.min(10 - this.lazyAlive(inst), Math.round(rnd(st.waves.n[0], st.waves.n[1])) + Math.floor(mem.length / 3));
       for (let i = 0; i < k; i++) this.spawnLazy(inst, pick(st.waves.t), def.cx + rnd(r[0] + 2, r[2] - 2), rnd(r[1] + 2, r[3] - 2)); }
