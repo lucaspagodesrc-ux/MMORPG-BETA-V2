@@ -7967,34 +7967,61 @@ void main(){vec2 uv=vec2((vW.x-G.x)/G.z,(G.y-vW.y)/G.w);vec4 m=texture2D(dMap,uv
   const sea=scene.getMeshByName('wSea');if(sea){if(this._sy===undefined)this._sy=sea.position.y;sea.unfreezeWorldMatrix();sea.position.y=on?-8:this._sy;sea.freezeWorldMatrix();}}
 };
 window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){return false;}})(),gold:(()=>{try{return localStorage.getItem('gmgold')==='1';}catch(e){return false;}})(),iron:(()=>{try{return localStorage.getItem('gmiron')==='1';}catch(e){return false;}})(),T:new Map(),SC:{},
- /* conjuntos: 5 Dracônico (vermelho → escamas) • 1 Dourado (dourado → relevos solares, uma textura por peça) */
- SET:{'5':{f:'on',m:'red',t:n=>/^Helmet/.test(n)?'drac_capacete':/^Boots/.test(n)?'drac_joelho':/^Mail/.test(n)?'drac_ombro':/^Armor\d/.test(n)?'drac_peitoral':'drac_escamas'},'1':{f:'gold',m:'gold',t:n=>/^Helmet/.test(n)?'gold_capacete':/^Boots/.test(n)?'gold_joelho':/^Mail/.test(n)?'gold_ombro':/^Armor\d/.test(n)?'gold_peitoral':/Trim|Visor/.test(n)?'gold_solar':null},
-  '2':{f:'iron',m:'grey',t:n=>/^Helmet/.test(n)?'iron_capacete':/^Boots/.test(n)?'iron_joelho':/^Mail/.test(n)?'iron_ombro':/^Armor\d/.test(n)?'iron_peitoral':null}},
- scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.8';}));},
- /* troca só a cor-alvo do atlas pela textura: mantém o sombreado (brilho do pixel ÷ brilho médio da cor) e a cor média; o resto fica igual */
- conv(t,k,mode){const ck=t.uniqueId+'|'+k;if(this.T.has(ck))return this.T.get(ck);const pr=Promise.all([t.readPixels(),this.scale(k)]).then(([px,sc])=>{if(!px||!sc)return null;const sz=t.getSize(),w=sz.width,h=sz.height,d=new Uint8Array(px.buffer.slice(0)),W=new Float32Array(w*h);
+ /* v4.19.9: uma textura por PARTE do corpo (capacete h, peitoral c, ombros/braços s, pernas/joelhos l). O atlas mistura peças de todas as partes,
+    então cada triângulo das malhas do conjunto é classificado pela posição no corpo e pintado num mapa de rótulos no espaço UV; cada ilha do atlas recebe só a textura da sua parte */
+ SET:{'5':{f:'on',m:'red',tx:{h:'drac_capacete',c:'drac_peitoral',s:'drac_ombro',l:'drac_joelho'}},
+  '1':{f:'gold',m:'gold',tx:{h:'gold_capacete',c:'gold_peitoral',s:'gold_ombro',l:'gold_joelho'}},
+  '2':{f:'iron',m:'grey',tx:{h:'iron_capacete',c:'iron_peitoral',s:'iron_ombro',l:'iron_joelho'}}},
+ LB:['','h','c','s','l'],
+ scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.9';}));},
+ /* L = [{m:malha, kind:'Armor'|'Helm'|'Boots'|'Shield'}]: devolve rótulo por pixel (w×h) nas duas orientações de V */
+ labels(L,w,h){const pts=[];let y0=1e9,y1=-1e9,cx=0,cz=0,cn=0;const V=BABYLON.Vector3;
+  for(const it of L){const m=it.m.sourceMesh||it.m,pos=m.getVerticesData&&m.getVerticesData('position'),uv=m.getVerticesData&&m.getVerticesData('uv'),ix=m.getIndices&&m.getIndices();if(!pos||!uv||!ix)continue;const W=it.m.computeWorldMatrix(true),P=new Float32Array(pos.length);
+   for(let a=0;a<pos.length;a+=3){const v=V.TransformCoordinates(new V(pos[a],pos[a+1],pos[a+2]),W);P[a]=v.x;P[a+1]=v.y;P[a+2]=v.z;if(v.y<y0)y0=v.y;if(v.y>y1)y1=v.y;if(it.kind==='Armor'){cx+=v.x;cz+=v.z;cn++;}}
+   pts.push({P,uv,ix,kind:it.kind});}
+  if(!pts.length)return null;cx/=cn||1;cz/=cn||1;const H=Math.max(.01,y1-y0),A=new Uint8Array(w*h),B=new Uint8Array(w*h);
+  const tri=(D,ax,ay,bx,by,qx,qy,lab)=>{const mnx=Math.max(0,Math.floor(Math.min(ax,bx,qx))),mxx=Math.min(w-1,Math.ceil(Math.max(ax,bx,qx))),mny=Math.max(0,Math.floor(Math.min(ay,by,qy))),mxy=Math.min(h-1,Math.ceil(Math.max(ay,by,qy)));
+   const d=(by-qy)*(ax-qx)+(qx-bx)*(ay-qy);if(Math.abs(d)<1e-9){for(let y=mny;y<=mxy;y++)for(let x=mnx;x<=mxx;x++)D[y*w+x]=lab;return;}
+   for(let y=mny;y<=mxy;y++)for(let x=mnx;x<=mxx;x++){const px=x+.5,py=y+.5,l1=((by-qy)*(px-qx)+(qx-bx)*(py-qy))/d,l2=((qy-ay)*(px-qx)+(ax-qx)*(py-qy))/d,l3=1-l1-l2,e=-.02;if(l1>=e&&l2>=e&&l3>=e)D[y*w+x]=lab;}};
+  for(const g of pts){const {P,uv,ix,kind}=g;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2];
+    const my=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,yn=(my-y0)/H,mx_=(P[a*3]+P[b*3]+P[c*3])/3-cx,mz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3-cz,r=Math.hypot(mx_,mz)/H;
+    const lab=kind==='Helm'?1:kind==='Boots'?4:kind==='Shield'?2:(yn<.36?4:r>.17?3:2);
+    tri(A,uv[a*2]*w,uv[a*2+1]*h,uv[b*2]*w,uv[b*2+1]*h,uv[c*2]*w,uv[c*2+1]*h,lab);
+    tri(B,uv[a*2]*w,(1-uv[a*2+1])*h,uv[b*2]*w,(1-uv[b*2+1])*h,uv[c*2]*w,(1-uv[c*2+1])*h,lab);}}
+  /* alarga 3 px para cobrir a borda das ilhas */
+  for(const D of [A,B])for(let it=0;it<3;it++){const C=D.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const q=y*w+x;if(C[q])continue;const v=C[q-1]||C[q+1]||C[q-w]||C[q+w];if(v)D[q]=v;}}
+  return [A,B];},
+ /* mistura: o relevo da textura modula o brilho do original (não substitui); 30% da cor da textura; brilho alto amaciado */
+ conv(t,C,L,key){if(this.T.has(key))return this.T.get(key);const K=C.tx,mode=C.m;
+  const pr=Promise.all([t.readPixels(),this.scale(K.h),this.scale(K.c),this.scale(K.s),this.scale(K.l)]).then(([px,...SS])=>{if(!px||SS.some(x=>!x))return null;const sz=t.getSize(),w=sz.width,h=sz.height,d=new Uint8Array(px.buffer.slice(0)),W=new Float32Array(w*h);
    let sr=0,sg=0,sb=0,sv=0,n=0;for(let i=0,q=0;q<w*h;q++,i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),dl=mx-mn;if(mx<=30||dl<=0)continue;const sa=dl/mx;let k_=0;
     if(mode==='red'){if(mx===r){const hh=Math.abs(g-b)/dl;if(hh<.3&&sa>.42)k_=Math.min(1,(sa-.42)/.12)*Math.min(1,(.3-hh)/.08);}}
     else if(mode==='grey'){if(sa<.3&&mx>70)k_=Math.min(1,(.3-sa)/.08)*Math.min(1,(mx-70)/20);}
     else{let hu=mx===r?60*((g-b)/dl):mx===g?60*(2+(b-r)/dl):60*(4+(r-g)/dl);if(hu<0)hu+=360;if(hu>=28&&hu<=62&&sa>.3)k_=Math.min(1,(sa-.3)/.12)*Math.min(1,(hu-28)/5,(62-hu)/5);}
     if(k_>0){W[q]=k_;sr+=r;sg+=g;sb+=b;sv+=mx;n++;}}
-   if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;
-   const cl=v=>Math.min(1.35,Math.max(.75,v)),gr=cl(sr/tr),gg=cl(sg/tg),gb=cl(sb/tb),tl=tr*.3+tg*.59+tb*.11;
-   /* v4.19.5 (teste GM): uma textura detalhada por peca (capacete/peitoral/ombro/joelho) nas 3 armaduras, detalhes pequenos, nitidos e marcados em cada parte (512px, contraste e nitidez reforcados) */
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.25,Math.max(.7,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4,lu=(S_[j]*.3+S_[j+1]*.59+S_[j+2]*.11)/tl,f=Math.min(1.4,Math.max(.55,1+(lu-1)*.9));
-    /* v4.19.8: o relevo da textura modula o brilho do original (não substitui): a cor e o sombreado do modelo ficam; 30% da cor da textura por cima; brilho alto amaciado para não estourar */
-    for(let c=0;c<3;c++){const o_=d[i+c],G=c===0?gr:c===1?gg:gb,v_=o_*f*.7+S_[j+c]*G*sh*.3,s_=v_>190?190+(v_-190)*.4:v_;d[i+c]=o_*(1-k_)+Math.min(255,s_)*k_;}}
-   const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' '+k;nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
-  this.T.set(ck,pr);return pr;},
+   if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;
+   const LL=this.labels(L,w,h);if(!LL)return null;let ca=0,cb=0;for(let q=0;q<w*h;q++)if(W[q]>0){if(LL[0][q])ca++;if(LL[1][q])cb++;}const LBL=ca>=cb?LL[0]:LL[1];
+   const ST=SS.map(sc=>{let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;const cl=v=>Math.min(1.35,Math.max(.75,v));return {sc,g:[cl(sr/tr),cl(sg/tg),cl(sb/tb)],tl:tr*.3+tg*.59+tb*.11};});
+   /* v4.19.9: cada ilha do atlas (pedaço da peça) recebe a textura INTEIRA uma vez, ajustada ao tamanho dela — nada de repetição embolada */
+   const ID=new Int32Array(w*h).fill(-1),BX=[],stk=[];for(let q0=0;q0<w*h;q0++){if(!(W[q0]>0)||!LBL[q0]||ID[q0]>=0)continue;const id=BX.length,lb0=LBL[q0];let x0=1e9,y0=1e9,x1=-1,y1=-1;stk.length=0;stk.push(q0);ID[q0]=id;
+    while(stk.length){const q=stk.pop(),x=q%w,y=(q-x)/w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const nq of [x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1])if(nq>=0&&ID[nq]<0&&W[nq]>0&&LBL[nq]===lb0){ID[nq]=id;stk.push(nq);}}
+    const sd=Math.max(x1-x0+1,y1-y0+1);BX.push([(x0+x1+1)/2-sd/2,(y0+y1+1)/2-sd/2,sd]);}
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k_=W[q],lb=LBL[q];if(!k_||!lb||ID[q]<0)continue;const T_=ST[lb-1],sc=T_.sc,S_=sc.d,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.25,Math.max(.7,mx/sv)),bx=BX[ID[q]],tu=Math.min(sc.w-1,Math.max(0,((x-bx[0])/bx[2]*sc.w)|0)),tv=Math.min(sc.h-1,Math.max(0,((y-bx[1])/bx[2]*sc.h)|0)),j=(tv*sc.w+tu)*4,lu=(S_[j]*.3+S_[j+1]*.59+S_[j+2]*.11)/T_.tl,f=Math.min(1.4,Math.max(.55,1+(lu-1)*.9));
+    for(let c=0;c<3;c++){const o_=d[i+c],v_=o_*f*.7+S_[j+c]*T_.g[c]*sh*.3,s_=v_>190?190+(v_-190)*.4:v_;d[i+c]=o_*(1-k_)+Math.min(255,s_)*k_;}}
+   const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' partes';nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
+  this.T.set(key,pr);return pr;},
  apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=typeof S!=='undefined'&&S&&S.gm;
-  for(const sid in this.SET){const C=this.SET[sid],want=gm&&this[C.f],re=new RegExp(sid+'$');
-   for(const k in P_){const ns=P_[k][sid];if(!ns)continue;for(const n of ns){const L=n.getChildMeshes?n.getChildMeshes(false):[];if(n.material)L.push(n);
-    for(const m of L){const mt=m.material;if(!mt||!re.test(mt.name||''))continue;const tk=C.t(mt.name);if(!tk)continue;const key='albedoTexture' in mt?'albedoTexture':'diffuseTexture';
+  for(const sid in this.SET){const C=this.SET[sid],want=gm&&this[C.f],re=new RegExp(sid+'$'),L=[],G=new Map();
+   for(const k in P_){const ns=P_[k][sid];if(!ns)continue;for(const n of ns){const ms=n.getChildMeshes?n.getChildMeshes(false):[];if(n.getTotalVertices)ms.push(n);
+    for(const m of ms){L.push({m,kind:k});const mt=m.material;if(!mt||!re.test(mt.name||''))continue;const key='albedoTexture' in mt?'albedoTexture':'diffuseTexture';
      if(!mt.__drc0){if(!mt[key])continue;mt.__drc0=mt[key];}
      if(!want){if(mt[key]!==mt.__drc0)mt[key]=mt.__drc0;continue;}
      if(mt.__drc1){if(mt[key]!==mt.__drc1)mt[key]=mt.__drc1;continue;}
-     if(mt.__drcW)continue;mt.__drcW=1;this.conv(mt.__drc0,tk,C.m).then(nt=>{mt.__drcW=0;if(!nt)return;mt.__drc1=nt;if(this[C.f]&&S&&S.gm)mt[key]=nt;});}}}}},
- all(){try{this.apply(P);for(const o of NET.others.values())this.apply(o);}catch(e){}}};   /* v4.19.2/v4.19.3: texturas pintadas nas armaduras (teste GM), geradas no navegador a partir do atlas de cada personagem */
+     const t0=mt.__drc0;if(!G.has(t0))G.set(t0,[]);G.get(t0).push([mt,key]);}}}
+   if(!want)continue;
+   for(const [t0,arr] of G){if(arr.some(([mt])=>mt.__drcW))continue;arr.forEach(([mt])=>mt.__drcW=1);
+    this.conv(t0,C,L,t0.uniqueId+'|'+sid).then(nt=>{arr.forEach(([mt,key])=>{mt.__drcW=0;if(!nt)return;mt.__drc1=nt;if(this[C.f]&&S&&S.gm)mt[key]=nt;});});}}},
+ all(){try{this.apply(P);for(const o of NET.others.values())this.apply(o);}catch(e){}}};   /* v4.19.2–v4.19.9: texturas pintadas nas armaduras (teste GM), uma por parte do corpo */
 window.GMSKF={L:{nat:'🌿 Natureza',somb:'💀 Sombria',runa:'🔷 Pedra rúnica',our:'👑 Dourada'},k:(()=>{try{const v=localStorage.getItem('gmskf');return v==null?'our':v;}catch(e){return 'our';}})(),   /* v4.19.0: para todos; padrão Dourada */
  set(k){this.k=k;try{localStorage.setItem('gmskf',k);}catch(e){}this.ap();},
  IC:{guerreiro:[10,2],cavaleiro:[13,3],arqueiro:[12,3],mago:[11,3],assassino:[12,3],pierrot:[10,2],tanque:[9,2]},
