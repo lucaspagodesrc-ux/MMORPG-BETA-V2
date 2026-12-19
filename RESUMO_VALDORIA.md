@@ -749,6 +749,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.19.1** — Correção: à noite no PC (Luz de masmorra), os objetos antigos passam a usar luz real (tocha + luar, emissivo ~0,05) e os assets novos, que só copiavam o emissivo, ficavam pretos. Agora os materiais Muse acompanham o modo aceso (normais + luz igual aos antigos; casas +0,1).
 - **v4.19.2** — Teste GM: textura de escamas na armadura Dracônica (conjunto 5). O navegador lê o atlas 5 de cada personagem (`readPixels`) e troca o vermelho pela textura `props_drac_escamas.webp` (mantém sombreado, dourado e couro). Botão 🐉 no painel GM; `GMDRC.apply(o)` no `showSets`.
 - **v4.19.3** — Teste GM: relevos solares na armadura Dourada (conjunto 1): o dourado do atlas vira textura pintada, uma por peça (elmo `gold_capacete`, botas `gold_joelho`, cota/ombros `gold_ombro`, peitoral `gold_peitoral`, bordas `gold_solar`). Botão ☀️ no painel GM. `GMDRC.SET` generaliza por conjunto (máscara vermelha ou dourada).
+- **v4.19.4** — Teste GM: placas e rebites na armadura de Ferro (conjunto 2): o cinza do atlas vira textura pintada por peça (`iron_capacete`, `iron_joelho`, `iron_ombro`, `iron_peitoral`); máscara 'grey' (saturação < 0,3). Botão ⛓️ no painel GM.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
