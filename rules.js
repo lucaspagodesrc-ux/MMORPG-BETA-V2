@@ -1240,7 +1240,12 @@ R.FLY = { h: 5, spd: 1.5, reg: 2100 };   /* v4.8.7: 5 m (passa por cima dos muro
 /** v4.8.3: dá para sobrevoar esta célula? (andável, ou baixa: rio, lago, mar, lava, cerca, vazio do Arquipélago). Marca 128 = casa, muralha, torre, morro: bloqueia o voo */
 R.flyAt = (x, z) => { const i = WORLD.cell(x, z); return i >= 0 && (!!(WORLD.G[i] & 8) || !(WORLD.G[i] & 128)); };
 /** pode ir de (ax,az) para (bx,bz) voando? Sobre o que não é andável não troca de região (não dá para pular a divisa entre mapas/regiões voando) */
-R.flyOk = (ax, az, bx, bz, reg) => R.flyAt(bx, bz) && ((WORLD.walk(ax, az) && WORLD.walk(bx, bz)) || WORLD.regAt(bx, bz) === reg);
+/* v4.17.6: cercas finas na divisa interna (ex.: Vila da Maré, cujas células da cerca são marcadas com outra região) também dão para sobrevoar:
+   vale se houver chão andável da MESMA região a até 2,5 m (não deixa atravessar a divisa entre regiões) */
+R.flyNear = (x, z, reg) => { for (const r of [1.25, 2.5]) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (WORLD.walk(px, pz) && WORLD.regAt(px, pz) === reg) return true; } return false; };
+R.flyOk = (ax, az, bx, bz, reg) => R.flyAt(bx, bz) && ((WORLD.walk(ax, az) && WORLD.walk(bx, bz)) || WORLD.regAt(bx, bz) === reg || (R.FLY_MAIN.has(reg) && R.FLY_MAIN.has(WORLD.regAt(bx, bz))) || (!WORLD.walk(bx, bz) && R.flyNear(bx, bz, reg)));
+/* regiões do mapa principal (ligadas por terra): voando, a cerca/rio entre elas não barra; Terras Mortas, Arquipélago e o vazio continuam separados */
+R.FLY_MAIN = new Set([0, 300, -300, -600, -900, 1200]);
 R.townFor = (x, z) => { const rg = WORLD.regAt(x, z || 0), L = WORLD.CITY.filter((c) => c.safe), SEP = [1500, 2100], pool = SEP.includes(rg) ? L.filter((c) => c.reg === rg) : L.filter((c) => !SEP.includes(c.reg));
   let b = null, bd = 1e18; for (const c of (pool.length ? pool : L)) { const d = Math.hypot(c.sp[0] - x, c.sp[1] - z); if (d < bd) { bd = d; b = c; } } return { x: b.sp[0], z: b.sp[1], name: b.name }; };
 

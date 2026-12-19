@@ -8005,7 +8005,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
    if(!this.orig){const o={tm:WLD.tm.diffuseTexture,sp:WLD.splat.tx.slice(),cities:[]};
     if(WLD.sea)o.sea=[WLD.sea.diffuseTexture,WLD.sea.diffuseColor.clone(),WLD.sea.emissiveColor.clone()];
     if(WLD.ice)o.ice=[WLD.ice.diffuseTexture,WLD.ice.alpha];
-    for(const m of scene.materials){const k=m.name&&m.name.slice(3);if(m.name&&m.name.indexOf('wc_g_')===0&&({g_cobble:1,g_cobbleS:1,g_cobbleN:1,g_plazaM:1})[k]&&m.diffuseTexture)o.cities.push([m,m.diffuseTexture,k]);}
+    for(const m of scene.materials){const k=m.name&&m.name.slice(3);if(m.name&&m.name.indexOf('wc_g_')===0&&({g_cobble:1,g_cobbleS:1,g_cobbleN:1,g_plazaM:1})[k]&&m.diffuseTexture&&!m.getBindedMeshes().some(x=>CER.root&&x.isDescendantOf(CER.root)))o.cities.push([m,m.diffuseTexture,k]);}
     this.orig=o;}
    const T=this.T,o=this.orig;
    WLD.tm.diffuseTexture=T.meadow;WLD.splat.tx=[T.desert,T.snow,T.volc,T.mech,T.beach,o.sp[5],o.sp[6]];
@@ -8021,11 +8021,11 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  },
  /* v4.17.4: chão menos repetitivo, pisos das cidades que se misturam ao terreno e a água nova (rios transparentes, ondas na praia) */
  extra(on){
-  for(const sp of [WLD.splat,UMR.splat,CER.splat])if(sp&&sp.setMac)sp.setMac(on);
+  for(const sp of [WLD.splat,UMR.splat])if(sp&&sp.setMac)sp.setMac(on);
   if(!this._fade){const S=128,dt=new BABYLON.DynamicTexture('cityFade',{width:S,height:S},scene,false),c=dt.getContext(),im=c.createImageData(S,S);
    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const e=Math.min(x,y,S-1-x,S-1-y)/(S*.16),f=Math.max(0,Math.min(1,e)),o=(y*S+x)*4;im.data[o]=im.data[o+1]=im.data[o+2]=255;im.data[o+3]=Math.round(255*f*f*(3-2*f));}
    c.putImageData(im,0,0);dt.update();dt.hasAlpha=true;dt.coordinatesIndex=1;dt.wrapU=dt.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;this._fade=dt;}
-  for(const m of scene.meshes){if(m.name!=='wcity'||!m._cid)continue;const mt=m.material;if(!mt)continue;
+  for(const m of scene.meshes){if(m.name!=='wcity'||!m._cid||m.getAbsolutePosition().z<-1095)continue;const mt=m.material;if(!mt)continue;
    if(m._o0===undefined)m._o0={en:m.isEnabled(),op:mt.opacityTexture,tm:mt.transparencyMode,dc:mt.diffuseColor.clone()};
    if(on){if(m._cid==='s'||m._cid==='p'){m.setEnabled(false);continue;}   /* cidades de areia: o mesmo chão de areia do mapa */
     mt.opacityTexture=this._fade;mt.transparencyMode=BABYLON.Material.MATERIAL_ALPHABLEND;mt.diffuseColor=new C3(.93,.92,.9);
@@ -8106,7 +8106,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   for(const rk of ['0','300','-300','-600','-900','1200']){this._rk=rk;n+=this.deco();}
   this.flush(WLD.root);
   if(UMR.D){n+=this.buildSet(UMR.D,UMR.root,'um',true,false);this._rk='um';n+=this.deco();this.flush(UMR.root);try{this.umLights();}catch(e){console.warn('luzes TM',e);}}
-  if(CER.D){n+=this.buildSet(CER.D,CER.root,'ce',false,true);this._rk='ce';n+=this.deco();this.flush(CER.root);}
+  if(CER.D){n+=this.buildSet(CER.D,CER.root,'ce',false,true);this.flush(CER.root);try{this.ceIslands();}catch(e){console.warn('ilhas',e);}}
   this.nNew=n;return true;
  },
  /* v4.17.5: TERRAS MORTAS mais claras — postes nas estradas (alguns estragados, piscando) e cristais que brilham perto dos spots */
@@ -8145,6 +8145,13 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   for(let g=0;g<4;g++){drape(P0[g],12,this._lm[g]);heads(H0[g],1.4,this._lm[g]);}
   drape(CP,9,this._cm);heads(CH,2.4,this._cm);this.nLamps=k;
  },
+ /* v4.17.6: ilhas flutuantes no céu em volta do Arquipélago Celeste (só enfeite, fora da área andável) */
+ ceIslands(){const J=this.IMG.n.gce_ilha;if(!J||!CER.H)return;const ai=J[8]||0,X0=CER.X0,Z1=CER.Z1,W=CER.IW*2,Hh=CER.IH*2;
+  const walk=(x,z)=>{try{return RULES.WORLD.walk(x,z);}catch(e){return false;}},hasLandNear=(x,z,r)=>{for(let a=0;a<6.28;a+=.785)if(walk(x+Math.cos(a)*r,z+Math.sin(a)*r))return true;return walk(x,z);};
+  this._ck={};const c={k:'n'+ai,p:[],u:[],i:[],sp:[],su:[],si:[]};this._ck['n'+ai+'|I']=c;let n=0;
+  for(let i=0;i<600&&n<48;i++){const x=X0+this.h(i*3.1,7.7)*W,z=Z1-this.h(5.3,i*2.7)*Hh;if(hasLandNear(x,z,14))continue;if(!hasLandNear(x,z,60))continue;
+   const sc=.6+this.h(i,i*1.7)*.9,ww=14*sc,hh=ww*J[3]/J[2],y=-3-this.h(i*.7,3)*6;this._quad(c,J,this.IMG.w,this.IMG.hs[ai],x,y,z,ww,hh,false,true);n++;}
+  this.flush(CER.root);this.nIsl=n;},
  /* colisão das casas novas (maiores que a pegada antiga) */
  collide(){if(!this.built||!this.coll||typeof P==='undefined'||!P||!P.pos)return;
   for(const [x,z,r] of this.coll){const dx=P.pos.x-x,dz=P.pos.z-z,d2=dx*dx+dz*dz;if(d2<r*r&&d2>1e-6){const d=Math.sqrt(d2);P.pos.x=x+dx/d*r;P.pos.z=z+dz/d*r;}}},
@@ -8217,9 +8224,8 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  for(const r in RG){const m=G.MAP[r]||(G.MAP[r]={}),L=hc(RG[r]);for(const t of HT){const keep=(m[t]||[]).filter(k=>/forja|fornalha|casa_grande/.test(k));m[t]=L.concat(keep);}}
  G.MAP.um={rhouse1:hc('tm'),rhouse2:hc('tm'),rhouse3:hc('tm'),mausoleum:['gtm_mausoleu','ghc_tm_03'],burnt0:['gtm_arvore'],burnt1:['gtm_arvore'],burnt2:['gtm_arvore'],burnt3:['gtm_arvore'],tomb1:['gtm_lapides'],tomb4:['gtm_lapides'],tomb6:['gtm_lapides'],ddead1:['gtm_arvore'],ddead3:['gtm_arvore'],vdead1:['gtm_arvore'],
   deadbush:['gtm_arbusto'],bones:['gtm_ossos'],rcart:['gtm_carroca_funebre'],candles:['gtm_altar'],wellruin:['gsp_tm_14'],brokencol:['gtm_estatua'],rarch:['gtm_portao'],tomb3:['gtm_lapides']};
- G.MAP.ce={house1:hc('ce'),house2:hc('ce'),house3:hc('ce'),house4:hc('ce'),inn:hc('ce'),blacksmith:hc('ce'),bell_tower:['gce_templo','ghc_ce_05'],mill:['gce_moinho','ghc_ce_09'],well:['gce_fonte'],
-  marketstand_1:['gce_banca'],marketstand_2:['gce_banca'],gazebo:['gce_templo'],ctree1:['gce_arvore'],ctree2:['gce_arvore'],ctree3:['gce_arvore'],mrockg3:['gce_cristal'],mcol:['gce_arco'],mstag:['gce_estatua']};
- Object.assign(G.K,{gtm_lapides:1.3,gtm_ossos:1.2,gtm_arbusto:1.3,gce_cristal:1.4,gtm_arvore:1.1,gce_arvore:1.2});
+ G.MAP.ce={ctree1:['gce_arvore'],ctree2:['gce_arvore'],ctree3:['gce_arvore'],ctree4:['gce_arvore'],ctree5:['gce_arvore'],birch1:['gce_arvore'],birch2:['gce_arvore'],birch3:['gce_arvore'],willow1:['gce_arvore'],mstag:['gce_estatua'],rcol2:['gce_estatua']};   /* v4.17.6: Celeste volta ao original; só árvores, estátuas e portal novos */
+ Object.assign(G.K,{gtm_lapides:1.3,gtm_ossos:1.2,gtm_arbusto:1.3,gce_cristal:1.4,gtm_arvore:1.1,gce_arvore:1.5,gce_estatua:1.3});
  const T_=(r,ids,l)=>{for(const t of ids.split(' '))G.MAP[r][t]=l;};
  T_('0','ctree1 ctree2 ctree4 birch1',['gaur_arvore','gaur_arvore','gaur2_macieira']);T_('0','ctree3 ctree5 birch2 birch3',['gaur_arvore','gaur_arvore']);T_('0','willow1',['gaur2_salgueiro']);T_('0','mrock1 mrock2 mrock3 mrock4',['gaur_rochas']);
  T_('300','srock1 srock2',['gsol_rochas']);T_('-300','snrock1 snrock2',['gnev_rocha']);T_('-300','sbirch',['gnev_arvore_seca']);T_('-600','vrock1 vrock2',['gvul_rocha_lava']);T_('1200','srock1 srock2 srock3 srock4',['gsol_rochas']);
@@ -8229,6 +8235,12 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
 GMMUSE.load();
 setInterval(()=>{try{if(GMMUSE.ok()&&(WLD.ready&3)===3&&WLD.D&&(!GMMUSE.built||GMMUSE._umD!==!!UMR.D||GMMUSE._ceD!==!!CER.D))GMMUSE.apply();}catch(e){console.warn('muse',e);}},1200);
 setInterval(()=>{try{if(GMMUSE.ok())GMMUSE.collide();}catch(e){}},90);
+/* v4.17.6: garante que os objetos antigos e as janelas antigas (posições das casas velhas) continuam escondidos — à noite
+   outros sistemas (luzes da noite / mapa pintado) podiam ligar de novo e misturar casas e árvores velhas com as novas */
+setInterval(()=>{try{if(!GMMUSE.ok()||!GMMUSE.built)return;
+ if(NITE.win&&NITE.win.isEnabled()){NITE.win.setEnabled(false);if(GMMUSE.hidden.indexOf(NITE.win)<0)GMMUSE.hidden.push(NITE.win);}
+ const wp=scene.getMeshByName('winPoolM');if(wp&&wp.isEnabled()){wp.setEnabled(false);if(GMMUSE.hidden.indexOf(wp)<0)GMMUSE.hidden.push(wp);}
+ for(const m of scene.meshes)if((m.name==='wPr'||m.name==='wSh'||m.name==='umPr'||m.name==='umSh'||m.name==='cePr'||m.name==='ceSh')&&m.isEnabled()){m.setEnabled(false);if(GMMUSE.hidden.indexOf(m)<0)GMMUSE.hidden.push(m);}}catch(e){}},700);
 
 window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
@@ -12374,7 +12386,7 @@ const DKM=(()=>{
   const cv=engine.getRenderingCanvas(),cw=cv.clientWidth,ch=cv.clientHeight;
   const sp=BABYLON.Vector3.Project(new V3(p.x,(p.y||0)+1,p.z),BABYLON.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(cw,ch));
   const ppu=ch/(camera.orthoTop*2),rx=(dg?16:nk?21:18)*ppu,ry=rx*Math.cos(camera.beta);
-  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${((nk?.18:.55)*nf*(1-.9*lz)).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.32:.93)*nf*(1-.9*lz)).toFixed(2)}) 100%)`;   /* v4.10.12: à noite a vinheta é bem fraca — dá para ver as luminárias acesas ao longe */if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
+  const vb=`radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${sp.x.toFixed(0)}px ${sp.y.toFixed(0)}px,rgba(0,0,0,0) 45%,rgba(0,0,0,${((nk?.18:.55)*nf*(1-.9*lz)*(kind==='um'&&GMMUSE.ok()?.35:1)).toFixed(2)}) 80%,rgba(0,0,0,${((nk?.32:.93)*nf*(1-.9*lz)*(kind==='um'&&GMMUSE.ok()?.4:1)).toFixed(2)}) 100%)`;   /* v4.10.12: à noite a vinheta é bem fraca — dá para ver as luminárias acesas ao longe */if(vb!==vig.__b){vig.__b=vb;vig.style.background=vb;}   /* v4.10.5: só mexe no estilo quando muda */
   if(sg&&PERF.low){sg.dispose();sg=null;}}   /* PC ficou lento: tira a sombra da tocha */
  scene.onBeforeRenderObservable.add(()=>{try{frame();}catch(e){console.warn('modo masmorra',e);}});
  const b=$('oDark');if(b){const pb=()=>{b.textContent=pref?'✔':'✖';b.classList.toggle('off',!pref);};pb();b.addEventListener('click',()=>{pref=pref?0:1;try{localStorage.setItem('mmo_dark',pref?'1':'0');}catch(e){}pb();});}
