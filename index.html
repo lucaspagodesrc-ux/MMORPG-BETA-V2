@@ -7964,7 +7964,7 @@ void main(){vec2 uv=vec2((vW.x-G.x)/G.z,(G.y-vW.y)/G.w);vec4 m=texture2D(dMap,uv
 };
 window.GMSKF={L:{nat:'🌿 Natureza',somb:'💀 Sombria',runa:'🔷 Pedra rúnica',our:'👑 Dourada'},k:(()=>{try{return localStorage.getItem('gmskf')||'';}catch(e){return '';}})(),
  set(k){this.k=k;try{localStorage.setItem('gmskf',k);}catch(e){}this.ap();},
- IC:{guerreiro:[10,2],cavaleiro:[13,3],arqueiro:[12,3],mago:[11,3],assassino:[12,3]},
+ IC:{guerreiro:[10,2],cavaleiro:[13,3],arqueiro:[12,3],mago:[11,3],assassino:[12,3],pierrot:[10,2]},
  ico(s,si){try{const c=S&&S.gm&&this.IC[S.cls];if(c&&si>=0&&si<c[0]){const R=c[1];return `<i class="skimg" style="background-image:url(${WLD.base()}props_skw_${S.cls}.webp?v=${WBV});background-size:500% ${R*100}%;background-position:${(si%5)*25}% ${R>1?(si/5|0)/(R-1)*100:0}%"></i>`;}}catch(e){}return s.i;},   /* v4.18.2: ícones pintados das habilidades (teste GM: Guerreiro) */
  ap(){const on=!!this.k&&typeof S!=='undefined'&&S&&S.gm&&this.L[this.k];document.body.classList.toggle('skf',!!on);if(on)document.body.style.setProperty('--skf',`url(${WLD.base()}props_skf_${this.k}.webp?v=${WBV})`);}};   /* v4.18.1: molduras das habilidades (teste GM, só na tela do GM) */
 setInterval(()=>{try{GMSKF.ap();}catch(e){}},1500);
