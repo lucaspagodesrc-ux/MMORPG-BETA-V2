@@ -8072,7 +8072,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
      /* v4.17.4: tamanho proporcional ao personagem: casas 35% maiores mas no máximo 13 m de altura e sem invadir a vizinha;
         o resto fica perto do tamanho do objeto antigo (no máximo 1,5x) */
      const ar=J[3]/J[2];let ww,hh,nd=hs?near(x,z):99;
-     if(hs){const bw=Math.max(I[4]*s,7)*1.35*(this.K[a]||1);   /* v4.17.5: casas pequenas demais (ruínas das Terras Mortas) sobem para o tamanho de casa */ww=Math.max(Math.min(bw,15,nd*1.12),Math.min(bw,15)*.7);hh=ww*ar;const hm=Math.min(12,Math.max(I[5]*s*1.25,7));if(hh>hm){ww*=hm/hh;hh=hm;}}
+     if(hs){const bw=Math.max(I[4]*s,8)*1.35*(this.K[a]||1);   /* v4.17.5: casas pequenas demais (ruínas das Terras Mortas) sobem para o tamanho de casa */ww=Math.max(Math.min(bw,15,nd*1.12),Math.min(bw,15)*.7);hh=ww*ar;const hm=Math.min(12,Math.max(I[5]*s*1.25,9.5));if(hh>hm){ww*=hm/hh;hh=hm;}}
      else{ww=Math.min(I[4]*s*(this.K[a]||1),I[4]*s*1.5,J[4]>5?12.5:99);hh=ww*ar;const hm=Math.max(I[5]*s*1.5,1.6);if(hh>hm){ww*=hm/hh;hh=hm;}}
      quad(ck(x,z,(hs?'h':'n')+ai),J,AW,HS[ai],x,y,z,ww,hh,true,fl);nNew++;
      if(hs)this.coll.push([x,z,Math.min(ww*.3,nd*.45)]);continue;}}
