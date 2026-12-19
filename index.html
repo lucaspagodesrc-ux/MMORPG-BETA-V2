@@ -7970,7 +7970,7 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
  /* conjuntos: 5 Dracônico (vermelho → escamas) • 1 Dourado (dourado → relevos solares, uma textura por peça) */
  SET:{'5':{f:'on',m:'red',t:n=>/^Helmet/.test(n)?'drac_capacete':/^Boots/.test(n)?'drac_joelho':/^Mail/.test(n)?'drac_ombro':/^Armor\d/.test(n)?'drac_peitoral':'drac_escamas'},'1':{f:'gold',m:'gold',t:n=>/^Helmet/.test(n)?'gold_capacete':/^Boots/.test(n)?'gold_joelho':/^Mail/.test(n)?'gold_ombro':/^Armor\d/.test(n)?'gold_peitoral':/Trim|Visor/.test(n)?'gold_solar':null},
   '2':{f:'iron',m:'grey',t:n=>/^Helmet/.test(n)?'iron_capacete':/^Boots/.test(n)?'iron_joelho':/^Mail/.test(n)?'iron_ombro':/^Armor\d/.test(n)?'iron_peitoral':null}},
- scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV;}));},
+ scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.8';}));},
  /* troca só a cor-alvo do atlas pela textura: mantém o sombreado (brilho do pixel ÷ brilho médio da cor) e a cor média; o resto fica igual */
  conv(t,k,mode){const ck=t.uniqueId+'|'+k;if(this.T.has(ck))return this.T.get(ck);const pr=Promise.all([t.readPixels(),this.scale(k)]).then(([px,sc])=>{if(!px||!sc)return null;const sz=t.getSize(),w=sz.width,h=sz.height,d=new Uint8Array(px.buffer.slice(0)),W=new Float32Array(w*h);
    let sr=0,sg=0,sb=0,sv=0,n=0;for(let i=0,q=0;q<w*h;q++,i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),dl=mx-mn;if(mx<=30||dl<=0)continue;const sa=dl/mx;let k_=0;
@@ -7979,10 +7979,11 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
     else{let hu=mx===r?60*((g-b)/dl):mx===g?60*(2+(b-r)/dl):60*(4+(r-g)/dl);if(hu<0)hu+=360;if(hu>=28&&hu<=62&&sa>.3)k_=Math.min(1,(sa-.3)/.12)*Math.min(1,(hu-28)/5,(62-hu)/5);}
     if(k_>0){W[q]=k_;sr+=r;sg+=g;sb+=b;sv+=mx;n++;}}
    if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;
-   const cl=v=>Math.min(1.35,Math.max(.75,v)),dm=mode==='red'?.9:1,gr=cl(sr/tr),gg=cl(sg/tg)*dm,gb=cl(sb/tb)*dm;
+   const cl=v=>Math.min(1.35,Math.max(.75,v)),gr=cl(sr/tr),gg=cl(sg/tg),gb=cl(sb/tb),tl=tr*.3+tg*.59+tb*.11;
    /* v4.19.5 (teste GM): uma textura detalhada por peca (capacete/peitoral/ombro/joelho) nas 3 armaduras, detalhes pequenos, nitidos e marcados em cada parte (512px, contraste e nitidez reforcados) */
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.25,Math.max(.7,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4;
-    d[i]=d[i]*(1-k_)+Math.min(255,S_[j]*gr*sh)*k_;d[i+1]=d[i+1]*(1-k_)+Math.min(255,S_[j+1]*gg*sh)*k_;d[i+2]=d[i+2]*(1-k_)+Math.min(255,S_[j+2]*gb*sh)*k_;}
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.25,Math.max(.7,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4,lu=(S_[j]*.3+S_[j+1]*.59+S_[j+2]*.11)/tl,f=Math.min(1.4,Math.max(.55,1+(lu-1)*.9));
+    /* v4.19.8: o relevo da textura modula o brilho do original (não substitui): a cor e o sombreado do modelo ficam; 30% da cor da textura por cima; brilho alto amaciado para não estourar */
+    for(let c=0;c<3;c++){const o_=d[i+c],G=c===0?gr:c===1?gg:gb,v_=o_*f*.7+S_[j+c]*G*sh*.3,s_=v_>190?190+(v_-190)*.4:v_;d[i+c]=o_*(1-k_)+Math.min(255,s_)*k_;}}
    const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' '+k;nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
   this.T.set(ck,pr);return pr;},
  apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=typeof S!=='undefined'&&S&&S.gm;
