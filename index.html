@@ -8230,6 +8230,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  T_('0','ctree1 ctree2 ctree4 birch1',['gaur_arvore','gaur_arvore','gaur2_macieira']);T_('0','ctree3 ctree5 birch2 birch3',['gaur_arvore','gaur_arvore']);T_('0','willow1',['gaur2_salgueiro']);T_('0','mrock1 mrock2 mrock3 mrock4',['gaur_rochas']);
  T_('300','srock1 srock2',['gsol_rochas']);T_('-300','snrock1 snrock2',['gnev_rocha']);T_('-300','sbirch',['gnev_arvore_seca']);T_('-600','vrock1 vrock2',['gvul_rocha_lava']);T_('1200','srock1 srock2 srock3 srock4',['gsol_rochas']);
  G.MAP['-900'].mwall=['gmaq_canos','gsp_maq_10'];G.MAP['-900'].mrockg1=['gmaq_rocha_metal'];G.MAP['-900'].mrockg2=['gmaq_rocha_metal'];
+ for(const k of hc('mar'))G.K[k]=1.45;for(const t in G.MAP['1200'])G.MAP['1200'][t]=G.MAP['1200'][t].filter(k=>k!=='ghc_mar_11');   /* a casa com píer na água fica estranha em cima da areia */   /* v4.17.8: casas da Vila da Maré maiores (só 2 casas, com espaço em volta) */
  G.DECO.espantalho=['gaur_caixas','gaur_estandarte','gaur_caixas','gaur_estandarte'];G.NOSPOT={espantalho:1};
  G.SPOT={'0':sp('aur'),'300':sp('sol'),'-300':sp('nev'),'-600':sp('vul'),'-900':sp('maq'),'1200':sp('mar'),um:sp('tm'),ce:sp('ce')};})();
 GMMUSE.load();

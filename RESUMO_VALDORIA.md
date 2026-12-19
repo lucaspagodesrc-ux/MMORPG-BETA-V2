@@ -732,6 +732,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.17.5** — Terras Mortas (teste GM): casas com no mínimo 7 m de base (as ruínas `rhouse*` ficavam minúsculas); `GMMUSE.umLights`: 57 postes nas estradas (a cada ~20 m, lados alternados) com poça de luz quente e brilho na lanterna; 1 em cada 4 estragado, piscando em 3 ritmos diferentes; 2 cristais azuis por spot de monstro com luz azulada pulsando.
 - **v4.17.6** — Arquipélago Celeste (GM) volta ao original: só árvores (1,5×), estátuas e portal novos, sem enfeites de spot, sem ondulação do chão e sem borda no piso da cidade; 48 ilhas flutuantes no céu em volta (`GMMUSE.ceIslands`). Terras Mortas: com o teste GM a vinheta escura fica bem mais fraca, para os postes e cristais aparecerem de longe. Objetos e janelas antigos não voltam mais à noite (verificação a cada 0,7 s). Voo: `R.flyOk` deixa sobrevoar cercas entre regiões do mapa principal (`R.FLY_MAIN`; ex.: cerca norte da Vila da Maré, marcada como Aurora) e cercas finas da própria região (`R.flyNear`); Terras Mortas, Arquipélago e o vazio seguem separados.
 - **v4.17.7** — Assets Muse (GM): casas com base mínima de 8 m e altura mínima permitida de 9,5 m (as casas espalhadas das Terras Mortas ainda ficavam pequenas).
+- **v4.17.8** — Assets Muse (GM): casas da Vila da Maré 45% maiores; a casa com píer pintado na água saiu (ficava em cima da areia).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
