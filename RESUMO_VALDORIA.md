@@ -754,6 +754,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.19.9** — Teste GM: textura única por parte do corpo nas armaduras Ferro/Dourada/Dracônica. Cada triângulo das malhas do conjunto é classificado pela posição (Helm→capacete, Boots→joelho, Armor: abaixo de 36% da altura→joelho, afastado do centro→ombro, resto→peitoral) e rasterizado num mapa de rótulos no UV (`GMDRC.labels`, escolhe a orientação de V pela sobreposição). Cada ilha do atlas recebe a textura inteira uma vez, ajustada ao tamanho dela (sem repetição). Texturas 384 px; cache `?v=WBV.9`.
 - **v4.19.10** — Teste GM: Dracônica com as 4 texturas novas do usuário (capacete escamas com nervura, peitoral com o dragão dourado, ombros escamas com borda dourada, joelhos escamas em espiral). Cache `?v=WBV.10`.
 - **v4.19.11** — Teste GM: dragão dourado em destaque no peito da Dracônica. `props_drac_emblema.webp` (RGBA, só o dourado). A frente do corpo vem da posição do Visor em relação ao centro; os triângulos do peito voltados para a frente recebem coordenadas planas (lateral × altura, emblema de 46% da altura do corpo centrado no peito) e o emblema entra com 92% por cima, com o sombreado do modelo.
+- **v4.19.12** — Teste GM: Dourada com 1 elemento por parte (capacete leque solar, ombros sol com rosto, joelhos flor; peitoral = ouro liso) e o sol grande em destaque no centro do peito (`props_gold_emblema.webp`, RGBA recortado pelo relevo). Cache `?v=WBV.12`.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
