@@ -8056,8 +8056,11 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')!=='0';}catch(e){
      if(mt.__drc1){if(mt[key]!==mt.__drc1)mt[key]=mt.__drc1;continue;}
      const t0=mt.__drc0;if(!G.has(t0))G.set(t0,[]);G.get(t0).push([mt,key]);}}}
    if(!want)continue;
+   const mk=String(o.glbKey||o.cls||'').replace(/^nb_/,''),bk=/^fz_/.test(mk)?null:mk;
    for(const [t0,arr] of G){if(arr.some(([mt])=>mt.__drcW))continue;arr.forEach(([mt])=>mt.__drcW=1);
-    this.conv(t0,C,L,t0.uniqueId+'|'+sid).then(nt=>{arr.forEach(([mt,key])=>{mt.__drcW=0;if(!nt)return;mt.__drc1=nt;if(this[C.f])mt[key]=nt;});});}}},
+    (bk?this.baked(bk,sid,t0).then(nt=>nt||this.conv(t0,C,L,t0.uniqueId+'|'+sid)):this.conv(t0,C,L,t0.uniqueId+'|'+sid)).then(nt=>{arr.forEach(([mt,key])=>{mt.__drcW=0;if(!nt)return;mt.__drc1=nt;if(this[C.f])mt[key]=nt;});});}}},
+ /* v4.20.5: texturas já prontas em arquivo (props_ar_<modelo>_<conjunto>.webp) — sem gerar no navegador (gerar travava 1–2 s a cada armadura nova na tela) */
+ BK:new Map(),baked(k,sid,t0){const key=k+'_'+sid;if(this.BK.has(key))return this.BK.get(key);const pr=new Promise(res=>{const t=new BABYLON.Texture(WLD.base()+'props_ar_'+key+'.webp?v='+WBV,scene,false,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,()=>{t.name='ar '+key;t.wrapU=t0.wrapU;t.wrapV=t0.wrapV;t.coordinatesIndex=t0.coordinatesIndex;t.anisotropicFilteringLevel=8;res(t);},()=>{try{t.dispose();}catch(e){}res(null);});});this.BK.set(key,pr);return pr;},
  all(){try{this.apply(P);for(const o of NET.others.values())this.apply(o);}catch(e){}}};   /* v4.19.2–v4.19.9: texturas pintadas nas armaduras (teste GM), uma por parte do corpo */
 window.GMCAPE={on:(()=>{try{return localStorage.getItem('gmcape')!=='0';}catch(e){return true;}})(),   /* v4.20.2: para todos */M:{},
  mat(k,pl,tile){const key=k+'|'+pl+'|'+tile;let m=this.M[key];if(m)return m;const t=new BABYLON.Texture(WLD.base()+'props_cape_'+k+'.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);if(tile){t.uScale=t.vScale=1.5;t.vOffset=.3;}else{t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;}
@@ -8075,7 +8078,7 @@ window.GMSKF={L:{nat:'🌿 Natureza',somb:'💀 Sombria',runa:'🔷 Pedra rúnic
  IT:{Potion1_Filled_Red:0,Potion1_Filled_Blue:1,Potion6_Filled:2,Potion5_Filled:3,cavalo:4,veado:5,cavalo2:6,lobo:7,porco:8,ave:9,urso:10},
  itI(k){try{const i=this.IT[k];if(i==null||!S)return null;return `<i class="gmit" style="background-image:url(${WLD.base()}props_skw_itens.webp?v=${WBV});background-position:${(i%4)/3*100}% ${(i/4|0)/2*100}%"></i>`;}catch(e){return null;}},   /* v4.18.9: poções e montarias pintadas (teste GM) */
  ico(s,si){try{const c=S&&this.IC[S.cls];if(c&&si>=0&&si<c[0]){const R=c[1];return `<i class="skimg" style="background-image:url(${WLD.base()}props_skw_${S.cls}.webp?v=${WBV});background-size:500% ${R*100}%;background-position:${(si%5)*25}% ${R>1?(si/5|0)/(R-1)*100:0}%"></i>`;}}catch(e){}return s.i;},   /* v4.18.2: ícones pintados das habilidades (teste GM: Guerreiro) */
- ap(){const on=!!this.k&&typeof S!=='undefined'&&S&&this.L[this.k];{const b=document.getElementById('oSkf');if(b){const t=this.k&&this.L[this.k]?this.L[this.k]:'Padrão';if(b.textContent!==t)b.textContent=t;}}document.body.classList.toggle('skf',!!on);if(on)document.body.style.setProperty('--skf',`url(${WLD.base()}props_skf_${this.k}.webp?v=${WBV})`);}};   /* v4.18.1: molduras das habilidades (teste GM, só na tela do GM) */
+ ap(){const on=!!this.k&&typeof S!=='undefined'&&S&&this.L[this.k];{const b=document.getElementById('oSkf');if(b){const t=this.k&&this.L[this.k]?this.L[this.k]:'Padrão';if(b.textContent!==t)b.textContent=t;}}if(document.body.classList.contains('skf')!==!!on)document.body.classList.toggle('skf',!!on);if(on&&this._v!==this.k){this._v=this.k;document.body.style.setProperty('--skf',`url(${WLD.base()}props_skf_${this.k}.webp?v=${WBV})`);}}};   /* v4.18.1: molduras das habilidades (teste GM, só na tela do GM) */
 setInterval(()=>{try{GMSKF.ap();}catch(e){}},1500);
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='oSkf'){const K=['',...Object.keys(GMSKF.L)],i=K.indexOf(GMSKF.k);GMSKF.set(K[(i+1)%K.length]);}});
 window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
@@ -8158,7 +8161,8 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  mats(){
   if(this.pm)return;
   this.PM=[];this.SM=[];this.HM=[];
-  this.ATL.forEach((f,i)=>{const tex=new BABYLON.Texture(WLD.base()+f+'?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+  this.ATL.forEach((f,i)=>{if(MOB||PERFLOW())f=f.replace('.webp','_h.webp');   /* v4.20.5: celular/PC fraco usa os atlas pela metade (¼ da memória de vídeo) */
+  const tex=new BABYLON.Texture(WLD.base()+f+'?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    const pm=new BABYLON.StandardMaterial('muPropM'+i,scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
    const sm=new BABYLON.StandardMaterial('muPropS'+i,scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.3;sm.backFaceCulling=false;sm.zOffset=-2;
    this.PM.push(pm);this.SM.push(sm);this.HM.push(pm.clone('muHouseM'+i));});

@@ -765,6 +765,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.20.2** — **Tecido novo das capas para todos os jogadores** (`gmcape` ≠ '0'). Estola azul e manto preto ficam só com o pano das costas, igual à capa vermelha: a gola redonda (`mantle`/`scarf`) e a aba do capuz (pano ny=4) somem com o tecido novo.
 - **v4.20.3** — Capas (tecido novo): a mini capa dos ombros volta na estola azul e no manto e passa a existir também na capa vermelha (pano ny=4, parte de cima da textura, sem a barra); presilhas douradas nas três.
 - **v4.20.4** — Calabouços: as placas de pressão ficam acesas 20 s quando o jogador está sozinho e 10 s em grupo (antes 9 s); `plateHold(inst, st)` no servidor (dungeon.ts), textos atualizados.
+- **v4.20.5** — Otimização: (1) texturas das 6 armaduras já prontas em arquivo para os 14 modelos (`props_ar_<modelo>_<conjunto>.webp`, 84 arquivos 1024²; `GMDRC.baked`) — antes o navegador gerava cada uma na hora (1–2 s travado, e repetia para cada material do conjunto); gerar no navegador fica só de reserva (fantasias). (2) Celular usa os atlas Muse pela metade (`props_muse*_h.webp`, ¼ da memória de vídeo). (3) Moldura das habilidades não reescreve o estilo da página a cada 1,5 s.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
