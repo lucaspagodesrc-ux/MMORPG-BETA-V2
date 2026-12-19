@@ -7980,10 +7980,10 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
     if(k_>0){W[q]=k_;sr+=r;sg+=g;sb+=b;sv+=mx;n++;}}
    if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;
    const cl=v=>Math.min(1.35,Math.max(.75,v)),dm=mode==='red'?.9:1,gr=cl(sr/tr),gg=cl(sg/tg)*dm,gb=cl(sb/tb)*dm;
-   /* v4.19.5 (teste GM): uma textura detalhada por peca (capacete/peitoral/ombro/joelho) nas 3 armaduras, detalhes pequenos em cada parte */
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0*.88,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.35,Math.max(.55,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4;
+   /* v4.19.5 (teste GM): uma textura detalhada por peca (capacete/peitoral/ombro/joelho) nas 3 armaduras, detalhes pequenos, nitidos e marcados em cada parte (512px, contraste e nitidez reforcados) */
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k0=W[q];if(!k0)continue;const k_=k0,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.25,Math.max(.7,mx/sv)),j=((y%sc.h)*sc.w+(x%sc.w))*4;
     d[i]=d[i]*(1-k_)+Math.min(255,S_[j]*gr*sh)*k_;d[i+1]=d[i+1]*(1-k_)+Math.min(255,S_[j+1]*gg*sh)*k_;d[i+2]=d[i+2]*(1-k_)+Math.min(255,S_[j+2]*gb*sh)*k_;}
-   const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' '+k;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
+   const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' '+k;nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
   this.T.set(ck,pr);return pr;},
  apply(o){const P_=o&&o.glbParts;if(!P_)return;const gm=typeof S!=='undefined'&&S&&S.gm;
   for(const sid in this.SET){const C=this.SET[sid],want=gm&&this[C.f],re=new RegExp(sid+'$');
