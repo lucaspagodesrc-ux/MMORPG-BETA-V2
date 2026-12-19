@@ -743,6 +743,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.18.5** — Teste GM: ícones pintados das 11 habilidades do Mago (`props_skw_mago.webp`, atlas 5×3).
 - **v4.18.6** — Teste GM: ícones pintados das 12 habilidades do Assassino (`props_skw_assassino.webp`, atlas 5×3).
 - **v4.18.7** — Teste GM: ícones pintados das 10 habilidades do Pierrot (`props_skw_pierrot.webp`, atlas 5×2).
+- **v4.18.8** — Teste GM: ícones pintados das 9 habilidades do Tanque (`props_skw_tanque.webp`, atlas 5×2). Todas as 7 classes têm ícones pintados na conta GM.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
