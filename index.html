@@ -8060,7 +8060,14 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
    this.PM.push(pm);this.SM.push(sm);this.HM.push(pm.clone('muHouseM'+i));});
   this.pm=this.PM[0];this.sm=this.SM[0];
   /* noite: acompanha o escurecimento dos objetos antigos (WLD.pm); casas escurecem menos */
-  scene.onBeforeRenderObservable.add(()=>{if(!WLD.pm)return;const e=WLD.pm.emissiveColor;for(const m of this.PM)m.emissiveColor.copyFrom(e);for(const m of this.HM)m.emissiveColor.set(e.r+(1-e.r)*.45,e.g+(1-e.g)*.42,e.b+(1-e.b)*.3);if(this._ptm)this._ptm.emissiveColor.set(1,1,1);});
+  /* v4.19.1: à noite no PC o 'Luz de masmorra' passa os objetos antigos para luz real (tocha + luar, emissivo ~0); os novos seguiam só o emissivo e ficavam pretos. Agora acompanham o modo aceso: recebem normais e luz igual aos antigos */
+  const MS=new Set([...this.PM,...this.HM]);let fr=0;
+  const nrm=()=>{const cd=camera.position.subtract(camera.target).normalize(),n=new BABYLON.Vector3(cd.x,cd.y+.35,cd.z).normalize();for(const m of scene.meshes)if(MS.has(m.material)&&!m.isVerticesDataPresent(BABYLON.VertexBuffer.NormalKind)){const k=m.getTotalVertices(),a=new Float32Array(k*3);for(let i=0;i<k;i++){a[i*3]=n.x;a[i*3+1]=n.y;a[i*3+2]=n.z;}m.setVerticesData(BABYLON.VertexBuffer.NormalKind,a,false);}};
+  scene.onBeforeRenderObservable.add(()=>{if(!WLD.pm)return;const e=WLD.pm.emissiveColor,lit=!WLD.pm.disableLighting;
+   if(lit!==this._lit){this._lit=lit;if(lit)nrm();for(const m of MS){m.disableLighting=!lit;m.diffuseColor=lit?new C3(1,1,1):C3.Black();}}
+   if(lit){if(++fr%90===0)nrm();for(const m of this.PM)m.emissiveColor.copyFrom(e);for(const m of this.HM)m.emissiveColor.set(e.r+.1,e.g+.1,e.b+.1);}
+   else{for(const m of this.PM)m.emissiveColor.copyFrom(e);for(const m of this.HM)m.emissiveColor.set(e.r+(1-e.r)*.45,e.g+(1-e.g)*.42,e.b+(1-e.b)*.3);}
+   if(this._ptm)this._ptm.emissiveColor.set(1,1,1);});
  },
  HOUSE:/^(house\d|inn|blacksmith|stable|sawmill|rhouse\d|mausoleum)$/,
  /* monta os objetos de um mapa: os trocados (atlas novos) e os que continuam (atlas antigos), em blocos de 64 m */
