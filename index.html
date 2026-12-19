@@ -7976,18 +7976,22 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
   '6':{f:'ast',m:'astral',em:'ast_emblema',tx:{h:'ast_capacete',c:'ast_peitoral',s:'ast_ombro',l:'ast_joelho'}},
   '2':{f:'iron',m:'grey',em:'iron_emblema',tx:{h:'iron_capacete',c:'iron_peitoral',s:'iron_ombro',l:'iron_joelho'}}},
  LB:['','h','c','s','l'],
- scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.17';}));},
+ scale(k){return this.SC[k]||(this.SC[k]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d0=x.getImageData(0,0,im.width,im.height).data;x.filter='blur('+Math.round(im.width/10)+'px)';x.drawImage(im,-im.width*.15,-im.height*.15,im.width*1.3,im.height*1.3);x.filter='none';res({w:im.width,h:im.height,d:d0,b:x.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>res(null);im.src=WLD.base()+'props_'+k+'.webp?v='+WBV+'.19';}));},
  /* L = [{m:malha, kind:'Armor'|'Helm'|'Boots'|'Shield'}]: devolve rótulo por pixel (w×h) nas duas orientações de V */
  labels(L,w,h){const pts=[];let y0=1e9,y1=-1e9,cx=0,cz=0,cn=0;const V=BABYLON.Vector3;
   for(const it of L){const m=it.m.sourceMesh||it.m,pos=m.getVerticesData&&m.getVerticesData('position'),uv=m.getVerticesData&&m.getVerticesData('uv'),ix=m.getIndices&&m.getIndices();if(!pos||!uv||!ix)continue;const W=it.m.computeWorldMatrix(true),P=new Float32Array(pos.length);
    for(let a=0;a<pos.length;a+=3){const v=V.TransformCoordinates(new V(pos[a],pos[a+1],pos[a+2]),W);P[a]=v.x;P[a+1]=v.y;P[a+2]=v.z;if(v.y<y0)y0=v.y;if(v.y>y1)y1=v.y;if(it.kind==='Armor'){cx+=v.x;cz+=v.z;cn++;}}
    pts.push({P,uv,ix,kind:it.kind,vis:/Visor/.test((it.m.material&&it.m.material.name)||'')});}
-  if(!pts.length)return null;cx/=cn||1;cz/=cn||1;const H=Math.max(.01,y1-y0),A=new Uint8Array(w*h),B=new Uint8Array(w*h),EA=new Float32Array(w*h*2).fill(-1),EB=new Float32Array(w*h*2).fill(-1);
+  if(!pts.length)return null;cx/=cn||1;cz/=cn||1;const H=Math.max(.01,y1-y0),A=new Uint8Array(w*h),B=new Uint8Array(w*h),EA=new Float32Array(w*h*2).fill(-1),EB=new Float32Array(w*h*2).fill(-1),PA=new Float32Array(w*h*3).fill(-1),PB=new Float32Array(w*h*3).fill(-1);
   /* v4.19.11: frente do corpo = lado do visor (peça Visor do capacete) em relação ao centro; o emblema vai no peito, de frente */
   let fx=0,fz=1;{let vx=0,vz=0,vn=0;for(const g of pts)if(g.vis){for(let a=0;a<g.P.length;a+=3){vx+=g.P[a];vz+=g.P[a+2];vn++;}}if(vn){vx=vx/vn-cx;vz=vz/vn-cz;const l=Math.hypot(vx,vz);if(l>1e-4){fx=vx/l;fz=vz/l;}}}
   const lx=fz,lz=-fx;let ey=0,en=0;
   for(const g of pts){if(g.kind!=='Armor')continue;const {P,ix}=g;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],my=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,yn=(my-y0)/H,ox=(P[a*3]+P[b*3]+P[c*3])/3-cx,oz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3-cz,r=Math.hypot(ox,oz)/H;if(yn>=.36&&r<=.17&&ox*fx+oz*fz>0){ey+=my;en++;}}}
   ey=en?ey/en:y0+H*.55;const HS=H*.23;
+  /* v4.19.17: um elemento só por peça: capacete (frente), ombro esq./dir. (de lado) e joelho esq./dir. (de frente) — centro = média dos triângulos da peça */
+  const DC=[null,{s:[0,0,0,0]},{s:[0,0,0,0]},{s:[0,0,0,0]},{s:[0,0,0,0]},{s:[0,0,0,0]}],dOf=(lab,yn,ox,oz)=>{const fr=ox*fx+oz*fz,sd=ox*lx+oz*lz;if(lab===1)return fr>0?1:0;if(lab===3)return yn>.6?(sd>0?2:3):0;if(lab===4)return fr>0&&yn<.34?(sd>0?4:5):0;return 0;};
+  for(const g of pts){const {P,ix,kind}=g;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],X=(P[a*3]+P[b*3]+P[c*3])/3,Y=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,Z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,yn=(Y-y0)/H,ox=X-cx,oz=Z-cz,r=Math.hypot(ox,oz)/H,lab=kind==='Helm'?1:kind==='Boots'?4:kind==='Shield'?2:(yn<.36?4:r>.17?3:2),di=dOf(lab,yn,ox,oz);if(di){const S_=DC[di].s;S_[0]+=X;S_[1]+=Y;S_[2]+=Z;S_[3]++;}}}
+  for(let i=1;i<6;i++){const S_=DC[i].s;if(S_[3]){DC[i].c=[S_[0]/S_[3],S_[1]/S_[3],S_[2]/S_[3]];}DC[i].hs=H*(i===1?.12:i<4?.1:.075);const sd=i===2||i===4?1:-1;DC[i].u=i===2||i===3?[fx*(i===2?-1:1),fz*(i===2?-1:1)]:[lx,lz];}
   const emb=(E,ax,ay,bx,by,qx,qy,ua,va,ub,vb,uc,vc)=>{const mnx=Math.max(0,Math.floor(Math.min(ax,bx,qx))),mxx=Math.min(w-1,Math.ceil(Math.max(ax,bx,qx))),mny=Math.max(0,Math.floor(Math.min(ay,by,qy))),mxy=Math.min(h-1,Math.ceil(Math.max(ay,by,qy)));const d=(by-qy)*(ax-qx)+(qx-bx)*(ay-qy);if(Math.abs(d)<1e-9)return;
    for(let y=mny;y<=mxy;y++)for(let x=mnx;x<=mxx;x++){const px=x+.5,py=y+.5,l1=((by-qy)*(px-qx)+(qx-bx)*(py-qy))/d,l2=((qy-ay)*(px-qx)+(ax-qx)*(py-qy))/d,l3=1-l1-l2,e=-.05;if(l1>=e&&l2>=e&&l3>=e){const q=(y*w+x)*2;E[q]=ua*l1+ub*l2+uc*l3;E[q+1]=va*l1+vb*l2+vc*l3;}}};
   const tri=(D,ax,ay,bx,by,qx,qy,lab)=>{const mnx=Math.max(0,Math.floor(Math.min(ax,bx,qx))),mxx=Math.min(w-1,Math.ceil(Math.max(ax,bx,qx))),mny=Math.max(0,Math.floor(Math.min(ay,by,qy))),mxy=Math.min(h-1,Math.ceil(Math.max(ay,by,qy)));
@@ -7998,11 +8002,15 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
     const lab=kind==='Helm'?1:kind==='Boots'?4:kind==='Shield'?2:(yn<.36?4:r>.17?3:2);
     tri(A,uv[a*2]*w,uv[a*2+1]*h,uv[b*2]*w,uv[b*2+1]*h,uv[c*2]*w,uv[c*2+1]*h,lab);
     tri(B,uv[a*2]*w,(1-uv[a*2+1])*h,uv[b*2]*w,(1-uv[b*2+1])*h,uv[c*2]*w,(1-uv[c*2+1])*h,lab);
+    {const di=dOf(lab,yn,mx_,mz),D_=di&&DC[di];if(D_&&D_.c){const U_=k=>.5+((P[k*3]-D_.c[0])*D_.u[0]+(P[k*3+2]-D_.c[2])*D_.u[1])/(2*D_.hs),V_=k=>.5-(P[k*3+1]-D_.c[1])/(2*D_.hs);
+      const pr=(E,ax,ay,bx,by,qx,qy)=>{const mnx=Math.max(0,Math.floor(Math.min(ax,bx,qx))),mxx=Math.min(w-1,Math.ceil(Math.max(ax,bx,qx))),mny=Math.max(0,Math.floor(Math.min(ay,by,qy))),mxy=Math.min(h-1,Math.ceil(Math.max(ay,by,qy)));const d=(by-qy)*(ax-qx)+(qx-bx)*(ay-qy);if(Math.abs(d)<1e-9)return;
+       for(let y=mny;y<=mxy;y++)for(let x=mnx;x<=mxx;x++){const px=x+.5,py=y+.5,l1=((by-qy)*(px-qx)+(qx-bx)*(py-qy))/d,l2=((qy-ay)*(px-qx)+(ax-qx)*(py-qy))/d,l3=1-l1-l2,e=-.05;if(l1>=e&&l2>=e&&l3>=e){const q=(y*w+x)*3;E[q]=U_(a)*l1+U_(b)*l2+U_(c)*l3;E[q+1]=V_(a)*l1+V_(b)*l2+V_(c)*l3;E[q+2]=lab;}}};
+      pr(PA,uv[a*2]*w,uv[a*2+1]*h,uv[b*2]*w,uv[b*2+1]*h,uv[c*2]*w,uv[c*2+1]*h);pr(PB,uv[a*2]*w,(1-uv[a*2+1])*h,uv[b*2]*w,(1-uv[b*2+1])*h,uv[c*2]*w,(1-uv[c*2+1])*h);}}
     if(lab===2&&kind==='Armor'&&mx_*fx+mz*fz>0){const U_=k=>.5+((P[k*3]-cx)*lx+(P[k*3+2]-cz)*lz)/(2*HS),V_=k=>.5-(P[k*3+1]-ey)/(2*HS);
      if(Math.abs(U_(a)-.5)<.75||Math.abs(U_(b)-.5)<.75){emb(EA,uv[a*2]*w,uv[a*2+1]*h,uv[b*2]*w,uv[b*2+1]*h,uv[c*2]*w,uv[c*2+1]*h,U_(a),V_(a),U_(b),V_(b),U_(c),V_(c));emb(EB,uv[a*2]*w,(1-uv[a*2+1])*h,uv[b*2]*w,(1-uv[b*2+1])*h,uv[c*2]*w,(1-uv[c*2+1])*h,U_(a),V_(a),U_(b),V_(b),U_(c),V_(c));}}}}
   /* alarga 3 px para cobrir a borda das ilhas */
   for(const D of [A,B])for(let it=0;it<3;it++){const C=D.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const q=y*w+x;if(C[q])continue;const v=C[q-1]||C[q+1]||C[q-w]||C[q+w];if(v)D[q]=v;}}
-  return [A,B,EA,EB];},
+  return [A,B,EA,EB,PA,PB];},
  /* mistura: o relevo da textura modula o brilho do original (não substitui); 30% da cor da textura; brilho alto amaciado */
  conv(t,C,L,key){if(this.T.has(key))return this.T.get(key);const K=C.tx,mode=C.m;
   const pr=Promise.all([t.readPixels(),this.scale(K.h),this.scale(K.c),this.scale(K.s),this.scale(K.l),C.em?this.scale(C.em):null]).then(([px,...SS])=>{const EM=SS.pop();if(!px||SS.some(x=>!x))return null;const sz=t.getSize(),w=sz.width,h=sz.height,d=new Uint8Array(px.buffer.slice(0)),W=new Float32Array(w*h);
@@ -8015,16 +8023,23 @@ window.GMDRC={on:(()=>{try{return localStorage.getItem('gmdrc')==='1';}catch(e){
     else{let hu=mx===r?60*((g-b)/dl):mx===g?60*(2+(b-r)/dl):60*(4+(r-g)/dl);if(hu<0)hu+=360;if(hu>=28&&hu<=62&&sa>.3)k_=Math.min(1,(sa-.3)/.12)*Math.min(1,(hu-28)/5,(62-hu)/5);}
     if(k_>0){W[q]=k_;sr+=r;sg+=g;sb+=b;sv+=mx;n++;}}
    if(!n)return null;sr/=n;sg/=n;sb/=n;sv/=n;
-   const LL=this.labels(L,w,h);if(!LL)return null;let ca=0,cb=0;for(let q=0;q<w*h;q++)if(W[q]>0){if(LL[0][q])ca++;if(LL[1][q])cb++;}const LBL=ca>=cb?LL[0]:LL[1],EMC=ca>=cb?LL[2]:LL[3];
+   const LL=this.labels(L,w,h);if(!LL)return null;let ca=0,cb=0;for(let q=0;q<w*h;q++)if(W[q]>0){if(LL[0][q])ca++;if(LL[1][q])cb++;}const LBL=ca>=cb?LL[0]:LL[1],EMC=ca>=cb?LL[2]:LL[3],PRC=ca>=cb?LL[4]:LL[5];
+   /* v4.19.17: sombreado SUAVE do original (média borrada só dentro da cor-alvo) — a textura nova substitui a pintura, sem misturar os pincéis/ruído do atlas antigo */
+   const BL=(()=>{const N=new Float32Array(w*h),D=new Float32Array(w*h),T1=new Float32Array(w*h),T2=new Float32Array(w*h),R_=7;for(let q=0;q<w*h;q++){const k=W[q];if(k>0){const i=q*4;N[q]=Math.max(d[i],d[i+1],d[i+2])*k;D[q]=k;}}
+    const pass=(src,dst,hor)=>{for(let y=0;y<h;y++){let acc=0;const L=hor?w:h;for(let t=-R_;t<L+R_;t++){const ad=t+R_,rm=t-R_-1;if(ad<L)acc+=hor?src[y*w+ad]:src[ad*w+y];if(rm>=0)acc-=hor?src[y*w+rm]:src[rm*w+y];if(t>=0&&t<L){if(hor)dst[y*w+t]=acc;else dst[t*w+y]=acc;}}}};
+    pass(N,T1,true);pass(T1,N,false);pass(D,T2,true);pass(T2,D,false);for(let q=0;q<w*h;q++)N[q]=D[q]>1e-3?N[q]/D[q]:0;return N;})();
    const ST=SS.map(sc=>{let tr=0,tg=0,tb=0;const S_=sc.d,SN=sc.w*sc.h;for(let i=0;i<SN*4;i+=4){tr+=S_[i];tg+=S_[i+1];tb+=S_[i+2];}tr/=SN;tg/=SN;tb/=SN;const cl=v=>Math.min(1.35,Math.max(.75,v));return {sc,g:[cl(sr/tr),cl(sg/tg),cl(sb/tb)],tl:tr*.3+tg*.59+tb*.11};});
    /* v4.19.9: cada ilha do atlas (pedaço da peça) recebe a textura INTEIRA uma vez, ajustada ao tamanho dela — nada de repetição embolada */
    const ID=new Int32Array(w*h).fill(-1),BX=[],stk=[];for(let q0=0;q0<w*h;q0++){if(!(W[q0]>0)||!LBL[q0]||ID[q0]>=0)continue;const id=BX.length,lb0=LBL[q0];let x0=1e9,y0=1e9,x1=-1,y1=-1;stk.length=0;stk.push(q0);ID[q0]=id;
     while(stk.length){const q=stk.pop(),x=q%w,y=(q-x)/w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const nq of [x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1])if(nq>=0&&ID[nq]<0&&W[nq]>0&&LBL[nq]===lb0){ID[nq]=id;stk.push(nq);}}
     const sd=Math.max(x1-x0+1,y1-y0+1);BX.push([(x0+x1+1)/2-sd/2,(y0+y1+1)/2-sd/2,sd]);}
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,k_=W[q],lb=LBL[q];if(!k_||!lb||ID[q]<0)continue;const T_=ST[lb-1],sc=T_.sc,S_=sc.d,i=q*4,mx=Math.max(d[i],d[i+1],d[i+2]),sh=Math.min(1.25,Math.max(.7,mx/sv)),bx=BX[ID[q]],tu=Math.min(sc.w-1,Math.max(0,((x-bx[0])/bx[2]*sc.w)|0)),tv=Math.min(sc.h-1,Math.max(0,((y-bx[1])/bx[2]*sc.h)|0)),j=(tv*sc.w+tu)*4,lu=(S_[j]*.3+S_[j+1]*.59+S_[j+2]*.11)/T_.tl,f=Math.min(1.4,Math.max(.55,1+(lu-1)*.9));
-    for(let c=0;c<3;c++){const o_=d[i+c],v_=o_*f*.7+S_[j+c]*T_.g[c]*sh*.3,s_=v_>190?190+(v_-190)*.4:v_;d[i+c]=o_*(1-k_)+Math.min(255,s_)*k_;}
+    const sh2=Math.min(1.3,Math.max(.6,(BL[q]||sv)/sv)),sh3=sh2*.75+Math.min(1.3,Math.max(.6,mx/sv))*.25;const SB=sc.b||S_;for(let c=0;c<3;c++){const o_=d[i+c],v_=SB[j+c]*T_.g[c]*sh3,s_=v_>200?200+(v_-200)*.35:v_;d[i+c]=o_*(1-k_)+Math.min(255,s_)*k_;}
     /* v4.19.11: emblema do dragão em destaque no peito (dourado forte por cima, com o sombreado do modelo) */
 }
+   /* v4.19.17: elemento da peça, uma vez só, centralizado (meio da textura, borda esfumada) */
+   for(let q=0;q<w*h;q++){const lb=PRC[q*3+2];if(!(lb>0)||!(W[q]>0)||LBL[q]!==lb)continue;const u=PRC[q*3],v=PRC[q*3+1],rr=Math.hypot(u-.5,v-.5);if(rr>=.5)continue;const T_=ST[lb-1],sc=T_.sc,tu=Math.min(sc.w-1,Math.max(0,((.12+.76*u)*sc.w)|0)),tv=Math.min(sc.h-1,Math.max(0,((.12+.76*v)*sc.h)|0)),j=(tv*sc.w+tu)*4,ea=Math.min(1,(.5-rr)/.14)*.95*W[q];
+    const i=q*4,sh2=Math.min(1.3,Math.max(.6,(BL[q]||sv)/sv));for(let c=0;c<3;c++){const v_=sc.d[j+c]*T_.g[c]*sh2,s_=v_>205?205+(v_-205)*.35:v_;d[i+c]=d[i+c]*(1-ea)+Math.min(255,s_)*ea;}}
    /* v4.19.15: emblema por cima de tudo que é peito de frente (também sobre enfeites antigos do modelo, para não ficar dobrado) */
    if(EM)for(let q=0;q<w*h;q++){if(LBL[q]!==2)continue;const eu=EMC[q*2],ev=EMC[q*2+1];if(!(eu>=0&&eu<=1&&ev>=0&&ev<=1))continue;const i=q*4,ej=(Math.min(EM.h-1,(ev*EM.h)|0)*EM.w+Math.min(EM.w-1,(eu*EM.w)|0))*4,ea=EM.d[ej+3]/255*.92;if(ea<=0)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),es=Math.min(1.3,Math.max(.8,(mx/sv)*1.05));for(let c=0;c<3;c++)d[i+c]=d[i+c]*(1-ea)+Math.min(255,EM.d[ej+c]*es)*ea;}
    const nt=BABYLON.RawTexture.CreateRGBATexture(d,w,h,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);nt.name=t.name+' partes';nt.anisotropicFilteringLevel=8;nt.wrapU=t.wrapU;nt.wrapV=t.wrapV;nt.coordinatesIndex=t.coordinatesIndex;return nt;}).catch(e=>{console.warn('textura teste',e);return null;});
