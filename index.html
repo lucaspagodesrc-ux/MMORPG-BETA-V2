@@ -6041,8 +6041,9 @@ function CAPE(o,parent,ap,A){
   if(kind==='a'){   // manto: capuz caído nas costas e pano sobre os ombros
    const sh=add(BABYLON.MeshBuilder.CreateSphere('mantle',{diameter:1,segments:12,slice:.5},scene),0,A.sy-.06,-.02,s1);sh.scaling.set(A.sx*2.3,.42,A.sx*1.7);
    mkCloth(o,g,0,A.sy+.18,A.bz-.04,A.sx*1.1,.5,4,4,m1,0,1,{fl:.1,amp:.1,cv:.06,noR:1});
-   for(const sx of[-1,1]){const c_=add(BABYLON.MeshBuilder.CreateSphere('claspT',{diameter:.13,segments:8},scene),sx*A.sx*.62,A.sy+.02,A.bz+.1,gmat(kind0==='m'?'#cfd8e6':'#8a6bd8',pl,0,'metal'));c_.setEnabled(false);}   /* v4.20.2: presilhas (só com o tecido novo, no lugar da gola) */
+   for(const sx of[-1,1]){const c_=add(BABYLON.MeshBuilder.CreateSphere('claspT',{diameter:.13,segments:8},scene),sx*A.sx*.62,A.sy+.02,A.bz+.1,gmat('#e8b84a',pl,0,'metal'));c_.setEnabled(false);}   /* v4.20.2: presilhas (só com o tecido novo, no lugar da gola) */
   }else{   // capa: presilhas douradas nos ombros
+   {const fl=mkCloth(o,g,0,A.sy+.18,A.bz-.04,A.sx*1.1,.5,4,4,m1,0,1,{fl:.1,amp:.1,cv:.06,noR:1});fl.__nw=1;fl.m.setEnabled(false);}   /* v4.20.3: mini capa nos ombros (só com o tecido novo) */
    for(const sx of[-1,1])add(BABYLON.MeshBuilder.CreateSphere('clasp',{diameter:.13,segments:8},scene),sx*A.sx*.62,A.sy+.02,A.bz+.1,gmat('#e8b84a',pl,0,'metal'));
   }
  }
@@ -8064,8 +8065,8 @@ window.GMCAPE={on:(()=>{try{return localStorage.getItem('gmcape')!=='0';}catch(e
  /* capa/estola/manto: o pano principal recebe a textura inteira (barra bordada embaixo); a faixa de barra antiga some; capuz/ombreira/cachecol usam a textura repetida */
  apply(o){const g=o&&o.gear;if(!g||g.__ck===undefined)return;const want=this.on&&typeof S!=='undefined'&&!!S&&g.__ck;
   for(const cl of o.cloth||[]){if(cl.m.parent!==g||cl.m.isDisposed())continue;if(!cl.__m0){cl.__m0=cl.m.material;cl.__uv0=cl.m.getVerticesData('uv');}
-   if(want){if(cl.y0>=.85||cl.ny===4){cl.m.setEnabled(false);continue;}const main=cl.y0===0&&cl.y1===1&&cl.ny>4;cl.m.material=this.mat(g.__ck,g.__pl,!main);if(main){const uv=[];for(let j=0;j<=cl.ny;j++)for(let i=0;i<=cl.nx;i++)uv.push(i/cl.nx,1-j/cl.ny*.985);cl.m.setVerticesData('uv',uv,true);}}
-   else{cl.m.setEnabled(true);cl.m.material=cl.__m0;if(cl.__uv0)cl.m.setVerticesData('uv',cl.__uv0,true);}}
+   if(want){if(cl.y0>=.85){cl.m.setEnabled(false);continue;}cl.m.setEnabled(true);const main=cl.y0===0&&cl.y1===1&&cl.ny>4,mini=cl.ny===4;cl.m.material=this.mat(g.__ck,g.__pl,!(main||mini));if(mini){const uv=[];for(let j=0;j<=cl.ny;j++)for(let i=0;i<=cl.nx;i++)uv.push(i/cl.nx,1-j/cl.ny*.55);cl.m.setVerticesData('uv',uv,true);}else if(main){const uv=[];for(let j=0;j<=cl.ny;j++)for(let i=0;i<=cl.nx;i++)uv.push(i/cl.nx,1-j/cl.ny*.985);cl.m.setVerticesData('uv',uv,true);}}
+   else{cl.m.setEnabled(!cl.__nw);cl.m.material=cl.__m0;if(cl.__uv0)cl.m.setVerticesData('uv',cl.__uv0,true);}}
   for(const m of o.gx||[]){if(m.isDisposed())continue;if(m.name==='claspT'){m.setEnabled(!!want);continue;}if(!/mantle|scarf/.test(m.name))continue;if(!m.__m0)m.__m0=m.material;m.material=m.__m0;m.setEnabled(!want);}},   /* v4.20.2: com o tecido novo, estola e manto ficam só com o pano das costas (sem a gola redonda nem o capuz), igual à capa vermelha */
  all(){try{this.apply(P);for(const x of NET.others.values())this.apply(x);}catch(e){}}};   /* v4.20.1: teste GM — tecido pintado nas capas (vermelha física, estola azul mágica, manto preto) */
 window.GMSKF={L:{nat:'🌿 Natureza',somb:'💀 Sombria',runa:'🔷 Pedra rúnica',our:'👑 Dourada'},k:(()=>{try{const v=localStorage.getItem('gmskf');return v==null?'our':v;}catch(e){return 'our';}})(),   /* v4.19.0: para todos; padrão Dourada */

@@ -763,6 +763,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.20.0** — **Texturas novas das 6 armaduras (Ferro, Dourada, Sombria, Solar, Dracônica, Astral) para todos os jogadores**, em todas as classes (testado em Guerreiro, Cavaleiro Pesado e Tanque). `GMDRC` ligado por padrão (`gmdrc/gmgold/gmiron/gmdark/gmsol/gmast` ≠ '0'); o GM ainda desliga cada uma na própria tela para comparar. A textura é gerada uma vez por modelo (classe/sexo) no navegador.
 - **v4.20.1** — Teste GM: tecido pintado nas capas (`props_cape_p/m/a.webp`: capa vermelha física, estola azul mágica, manto preto). `GMCAPE.apply(o)` no fim do `CAPE`: o pano principal recebe a textura inteira (UV 0–1, barra bordada embaixo), a faixa de barra antiga some, capuz/ombreira/cachecol usam a textura repetida. Capa rasgada do Sombrio tingido fica igual. Botão 🧥 no painel GM (`gmcape`).
 - **v4.20.2** — **Tecido novo das capas para todos os jogadores** (`gmcape` ≠ '0'). Estola azul e manto preto ficam só com o pano das costas, igual à capa vermelha: a gola redonda (`mantle`/`scarf`) e a aba do capuz (pano ny=4) somem com o tecido novo.
+- **v4.20.3** — Capas (tecido novo): a mini capa dos ombros volta na estola azul e no manto e passa a existir também na capa vermelha (pano ny=4, parte de cima da textura, sem a barra); presilhas douradas nas três.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
