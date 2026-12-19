@@ -9037,7 +9037,7 @@ function updatePlayer(dt,now){
   }
  }
  if(!P.dead&&P.pos.y<.5)collideMobs(P.pos,P._lp);
- collide(P.pos,.4);clampMap(P.pos);P._lp={x:P.pos.x,z:P.pos.z};
+ if(!P.fly)collide(P.pos,.4);clampMap(P.pos);P._lp={x:P.pos.x,z:P.pos.z};   /* v4.17.9: voando não bate nos obstáculos baixos (cercas, postes): casas e muralhas o voo já barra pela grade */
  // animação
  const sw=(now-P.swingAt)/260;
  if(P.fly)P.pos.y=RULES.FLY.h+Math.sin(now*.003)*.15;else if(P.jumpAt&&now-P.jumpAt<600&&!P.mnt)P.pos.y=1.3*Math.sin(Math.PI*(now-P.jumpAt)/600);   /* v4.8.2: voo e pulo */
