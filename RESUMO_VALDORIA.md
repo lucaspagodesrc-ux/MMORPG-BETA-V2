@@ -741,6 +741,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.18.3** — Teste GM: ícones pintados das 13 habilidades do Cavaleiro Pesado (`props_skw_cavaleiro.webp`, atlas 5×3); `GMSKF.IC` guarda [quantidade, linhas] por classe.
 - **v4.18.4** — Teste GM: ícones pintados das 12 habilidades do Arqueiro (`props_skw_arqueiro.webp`, atlas 5×3).
 - **v4.18.5** — Teste GM: ícones pintados das 11 habilidades do Mago (`props_skw_mago.webp`, atlas 5×3).
+- **v4.18.6** — Teste GM: ícones pintados das 12 habilidades do Assassino (`props_skw_assassino.webp`, atlas 5×3).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
