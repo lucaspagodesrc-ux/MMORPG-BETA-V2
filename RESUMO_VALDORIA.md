@@ -757,6 +757,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.19.12** — Teste GM: Dourada com 1 elemento por parte (capacete leque solar, ombros sol com rosto, joelhos flor; peitoral = ouro liso) e o sol grande em destaque no centro do peito (`props_gold_emblema.webp`, RGBA recortado pelo relevo). Cache `?v=WBV.12`.
 - **v4.19.13** — Teste GM: Ferro com 1 elemento por parte (capacete placa com 2 rebites, ombros faixa curva com rebites, joelhos roseta; peitoral = ferro liso) e o escudo gravado em destaque no centro do peito (`props_iron_emblema.webp`, recortado pelo contorno). Cache `?v=WBV.13`.
 - **v4.19.14** — Teste GM: armadura Sombria (conjunto 3) com 1 elemento por parte (capacete runa roxa, ombros lua crescente, joelhos gema redonda; peitoral = preto liso) e a gema-losango em destaque no centro do peito (`props_dark_emblema.webp`). Máscara 'dark' (metal escuro, saturação < 0,4; roxo dos enfeites fica igual). Botão 🌑 no painel GM (`gmdark`).
+- **v4.19.15** — Teste GM: armadura Solar (conjunto 4) com 1 elemento por parte (capacete gota solar, ombros estrela solar, joelhos medalhão com cruz; peitoral = branco liso) e a cruz vermelha em destaque no peito (`props_sol_emblema.webp`). Máscara 'white' (branco/prata). O emblema do peito agora é aplicado por cima de tudo que é peito de frente (também sobre enfeites antigos do modelo, sem ficar dobrado). Botão ✝️ (`gmsol`).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
