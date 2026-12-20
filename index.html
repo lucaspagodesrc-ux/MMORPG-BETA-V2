@@ -2760,8 +2760,26 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;h.scaling.setAll(this.H/CR.defs[n].sz);this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.top.getChildMeshes(false))if(/(^|[^a-z])w_/.test(m.name||''))m.setEnabled(false);   /* GM aba Modelos: sem as armas genéricas (espada/escudo/adagas/cajado) que não são dos modelos */for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);};
    if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}this.list();},
   btn(){let b=document.getElementById('gmModBack');if(!this.cur){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='gmModBack';b.textContent='↩️ Voltar ao modelo original';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;padding:6px 12px;border-radius:8px;background:#2a3a5a;color:#fff;border:1px solid #8ab4ff;font-size:13px';b.onclick=()=>this.set('');document.body.appendChild(b);}},
+  gear(){/* capa e arma equipadas aparecem no modelo de teste (clones presos nos ossos dele) */
+   const sig=(P.gear?P.gear.uniqueId:0)+'|'+(P._wpn?P._wpn.key:'')+'|'+(P.nbw?P.nbw.g.map(e=>e.G.uniqueId).join(','):'');
+   if(sig===this.gearSig)return;this.gearSig=sig;
+   if(this.gearClones)for(const c of this.gearClones)try{c.dispose();}catch(e){}
+   this.gearClones=[];
+   const all=this.C.top.getDescendants(false),by=n=>all.find(x=>x.name===n),M=BABYLON.Matrix;
+   const place=(clone,parent,world)=>{clone.parent=parent;const loc=world.multiply(M.Invert(parent.computeWorldMatrix(true)));
+    const sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();loc.decompose(sc,q,ps);
+    clone.scaling.copyFrom(sc);clone.rotationQuaternion=q;clone.position.copyFrom(ps);this.gearClones.push(clone);};
+   const chest=by('mixamorigSpine2');
+   if(P.gear&&chest){const c=P.gear.clone('gmCape',null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;}
+    place(c,chest,this.h.computeWorldMatrix(true));}
+   if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
+    const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
+    /* mesma pegada relativa à mão do personagem normal */
+    c.parent=hand;c.position.copyFrom(e.G.position);c.scaling.copyFrom(e.G.scaling);
+    c.rotationQuaternion=e.G.rotationQuaternion?e.G.rotationQuaternion.clone():BABYLON.Quaternion.FromEulerVector(e.G.rotation);
+    this.gearClones.push(c);}},
   tick(){if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
-   if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;const now=performance.now(),p=P.pos;
+   if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;try{this.gear();}catch(e){}const now=performance.now(),p=P.pos;
    const sp=this.lp?Math.hypot(p.x-this.lp.x,p.z-this.lp.z)/Math.max(.05,(now-this.lt)/1000):0;this.lp={x:p.x,z:p.z};this.lt=now;
    /* GM: habilidade do Guerreiro toca o clipe mapeado do modelo (knight_character_1) */
    const SKMAP=['Attack','GiroDeLamina','Investida','GritoDeGuerra','Terremoto','SangueDeGuerra','FuriaDoBarbaro','Trovao','LaminaDoDragao','Cataclismo'];
