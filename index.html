@@ -2763,6 +2763,13 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
   tick(){if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
    if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;const now=performance.now(),p=P.pos;
    const sp=this.lp?Math.hypot(p.x-this.lp.x,p.z-this.lp.z)/Math.max(.05,(now-this.lt)/1000):0;this.lp={x:p.x,z:p.z};this.lt=now;
+   /* GM: habilidade do Guerreiro toca o clipe mapeado do modelo (knight_character_1) */
+   const SKMAP=['Attack','GiroDeLamina','Investida','GritoDeGuerra','Terremoto','SangueDeGuerra','FuriaDoBarbaro','Trovao','LaminaDoDragao','Cataclismo'];
+   if(S&&S.cls==='guerreiro'&&P.lastSkillAt&&P.lastSkillAt!==this.skAt){this.skAt=P.lastSkillAt;const clip=SKMAP[P.lastSkill];const g=clip&&this.C.G&&this.C.G[clip];
+    if(g){this.sk={clip,until:now+Math.min(2600,Math.max(500,(g.to-g.from)*1000))};this.C.cur='_';}}
+   if(this.sk&&now<this.sk.until&&!P.dead){const g=this.C.G[this.sk.clip];
+    if(this.C.cur!=='sk:'+this.sk.clip){if(this.C.curG&&this.C.curG!==g)this.C.curG.stop();this.C.cur='sk:'+this.sk.clip;this.C.curG=g;g.start(false,1,g.from,g.to);}return;}
+   this.sk=null;
    const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.moving||sp>.5)?(sp>3&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* GM: corrida quando o modelo tem clipe Run */
    const sw=Math.max(P.swingAt||0,P.lastSkillAt||0);if(atk&&sw!==this.lsw){this.lsw=sw;this.n2=(this.n2||0)+1;this.C.cur='_';}   /* cada golpe recomeça; alterna os dois golpes */
    if((st==='walk'||st==='run')&&this.C.curG&&this.C.cur===st)this.C.curG.speedRatio=Math.max(.7,Math.min(1.7,sp/(st==='run'?6:4.2)));   /* passo acompanha a velocidade */
