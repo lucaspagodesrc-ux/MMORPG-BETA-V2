@@ -2761,7 +2761,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}this.list();},
   btn(){let b=document.getElementById('gmModBack');if(!this.cur){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='gmModBack';b.textContent='↩️ Voltar ao modelo original';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;padding:6px 12px;border-radius:8px;background:#2a3a5a;color:#fff;border:1px solid #8ab4ff;font-size:13px';b.onclick=()=>this.set('');document.body.appendChild(b);}},
   gear(){/* capa e arma equipadas aparecem no modelo de teste (clones presos nos ossos dele) */
-   const sig=(P.gear?P.gear.uniqueId:0)+'|'+(P._wpn?P._wpn.key:'')+'|'+(P.nbw?P.nbw.g.map(e=>e.G.uniqueId).join(','):'');
+   const sig=(S&&S.hh?'hh|':'')+(P.gear?P.gear.uniqueId:0)+'|'+(P._wpn?P._wpn.key:'')+'|'+(P.nbw?P.nbw.g.map(e=>e.G.uniqueId).join(','):'');
    if(sig===this.gearSig)return;this.gearSig=sig;
    if(this.gearClones)for(const c of this.gearClones)try{c.dispose();}catch(e){}
    this.gearClones=[];
@@ -2769,13 +2769,22 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    const place=(clone,parent,world)=>{clone.parent=parent;const loc=world.multiply(M.Invert(parent.computeWorldMatrix(true)));
     const sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();loc.decompose(sc,q,ps);
     clone.scaling.copyFrom(sc);clone.rotationQuaternion=q;clone.position.copyFrom(ps);this.gearClones.push(clone);};
-   const chest=by('mixamorigSpine2');
+   const chest=by('mixamorigSpine2'),head=by('mixamorigHead');
+   if(head&&S&&S.hh){const hg=new BABYLON.TransformNode('gmHead',scene);hg.parent=head;
+    const hs=new BABYLON.Vector3(),hq=new BABYLON.Quaternion(),hp=new BABYLON.Vector3();head.computeWorldMatrix(true).decompose(hs,hq,hp);
+    const us=1/Math.max(.01,(Math.abs(hs.x)+Math.abs(hs.y)+Math.abs(hs.z))/3);hg.scaling.setAll(us);
+    const skull=BABYLON.MeshBuilder.CreateSphere('gmSkull',{diameter:.34,segments:16},scene);skull.parent=hg;skull.position.set(0,.16,.01);
+    skull.material=new BABYLON.StandardMaterial('gmSkin',scene);skull.material.diffuseColor=new BABYLON.Color3(.85,.62,.48);skull.isPickable=false;
+    const hair=BABYLON.MeshBuilder.CreateSphere('gmHair',{diameter:.36,segments:16,slice:.55},scene);hair.parent=hg;hair.position.set(0,.2,-.02);hair.rotation.x=.5;
+    hair.material=new BABYLON.StandardMaterial('gmHairM',scene);hair.material.diffuseColor=new BABYLON.Color3(.16,.1,.06);hair.isPickable=false;
+    this.gearClones.push(hg);}
+   for(const m of this.C.ms)if(/^Helm/.test(m.name||''))m.setEnabled(!(S&&S.hh));
    if(P.gear&&chest){const c=P.gear.clone('gmCape',null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/^clasp/.test(m.name||''))m.setEnabled(false);}   /* sem as bolas amarelas das presilhas */
     place(c,chest,BABYLON.Matrix.Translation(0,0,-.07).multiply(this.h.computeWorldMatrix(true)));/* topo estreito vem do taper do tecido */}
    if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
     const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
     /* pegada no punho do modelo de teste: posição zero na mão, escala compensada */
-    const GRIP={'knight_character_1':{p:[0,.18,.02],r:[-1.22,0,0]},'armadura_amarela':{p:[0,.09,.01],r:[-1.22,0,0]}}[this.cur]||{p:[0,.09,.01],r:[-1.22,0,0]};   /* cabo na palma (osso da mão é o pulso; palma fica adiante), ajuste por modelo */
+    const GRIP={'knight_character_1':{p:[0,.18,.02],r:[0,0,-1.22]},'armadura_amarela':{p:[0,.09,.01],r:[0,0,-1.22]}}[this.cur]||{p:[0,.09,.01],r:[0,0,-1.22]};   /* cabo na palma (osso da mão é o pulso; palma fica adiante), ajuste por modelo */
     for(const ch of c.getChildren(null,false))if(ch.position)ch.position.set(0,0,0);   /* cabo no punho, sem o deslocamento do corpo novo */
     c.parent=hand;c.position.set(GRIP.p[0],GRIP.p[1],GRIP.p[2]);
     const hs=new BABYLON.Vector3(),hq=new BABYLON.Quaternion(),hp=new BABYLON.Vector3();
