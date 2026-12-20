@@ -2751,7 +2751,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
 /* v3.4: GM — modelos de personagem de teste (mp_*.glb), só na tela do GM */
 {const GA=['armadura_amarela','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
  const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
- for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:k==='knight_character_1'?'mp_knight_character_1_rig_novo':'mp_'+k,   /* knight_character_1 com rig Mixamo novo */sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
+ for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
  window.GMMOD={cur:null,C:null,h:null,GA,
   list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button>`;},
   hp(){/* altura do personagem normal (para o modelo de teste ficar do mesmo tamanho) */try{const t=P.glbTop;if(!t)return 2.1;const was=t.isEnabled();t.setEnabled(true);const b=t.getHierarchyBoundingVectors(true),hh=b.max.y-b.min.y;t.setEnabled(was);return hh>.8&&hh<6?hh:2.1;}catch(e){return 2.1;}},
@@ -2827,7 +2827,7 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':D.f==='mp_knight_character_1_rig_novo'?'225':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':D.f==='mp_knight_character_1'?'226':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);
