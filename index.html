@@ -2771,7 +2771,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    if(this.sk&&now<this.sk.until&&!P.dead){const g=this.C.G[this.sk.clip];
     if(this.C.cur!=='sk:'+this.sk.clip){if(this.C.curG&&this.C.curG!==g)this.C.curG.stop();this.C.cur='sk:'+this.sk.clip;this.C.curG=g;g.start(false,this.sk.spd,g.from,g.to);}return;}
    this.sk=null;
-   if(sp>4.5)this.loco='run';else if(sp<2.5)this.loco='walk';   /* histerese: não alterna walk/run a cada tick */
+   if(sp>5.2)this.loco='run';else if(sp<4.8)this.loco='walk';   /* histerese: não alterna walk/run a cada tick */
    const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.moving||sp>.5)?(this.loco==='run'&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* GM: corrida quando o modelo tem clipe Run */
    const dbg=document.getElementById('gmModBack');if(dbg&&now-(this.dbgAt||0)>400){this.dbgAt=now;dbg.textContent='↩️ '+this.cur+' • clipe: '+(this.C.cur||'-')+' • '+Object.keys(this.C.G||{}).length+' clipes no arquivo';}
    if(st!==this.stWant){this.stWant=st;this.stAt=now;}
@@ -2839,7 +2839,7 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(D.f==='mp_knight_character_1'||D.f==='mp_armadura_amarela')?'229':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(D.f==='mp_knight_character_1'||D.f==='mp_armadura_amarela')?'230':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);
@@ -9149,7 +9149,7 @@ function updatePlayer(dt,now){
  if(now<PKS.cc.stun){P.moving=false;P.moveTo=null;return;}
  if(P.fall){const t=(now-P.fall.t0)/1000;P.pos.y=P.fall.y0-14*t*t;if(t>.95){P.fall=null;P.pos.y=0;die();}if(P.limbs&&P.limbs.glb)animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,false);return;}   /* v4.8.2: caindo do céu */
  if(P.fly&&(NET.inst||P.pos.x>450||!S.wg||P.mnt))flyStop();
- const walkF=(!keys.shift&&!P.mnt&&!P.fly)?.53:1;   /* andar por padrão; correr segurando Shift */
+ const walkF=(!keys.shift&&!P.mnt&&!P.fly)?.72:1;   /* andar por padrão; correr segurando Shift */
  const spd=6*walkF*(SVV.on()?1:1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(SVV.on()?SVV.spd:(P.mnt?1+P.mnt.spd:1))*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;   /* v2.2.9: montado anda mais rápido */
  const f=camera.target.subtract(camera.position);f.y=0;f.normalize();const rt=new V3(f.z,0,-f.x);
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(JOY.x||JOY.y){ix=JOY.x;iy=JOY.y;}
