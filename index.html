@@ -2784,7 +2784,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
     const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
     /* pegada no punho do modelo de teste: posição zero na mão, escala compensada */
-    const GRIP={'knight_character_1':{p:[0,.18,.02],r:[0,0,1.92]},'armadura_amarela':{p:[0,.09,.01],r:[0,0,1.92]}}[this.cur]||{p:[0,.09,.01],r:[0,0,1.92]};   /* cabo na palma (osso da mão é o pulso; palma fica adiante), ajuste por modelo */
+    const GRIP={p:[0,.09,.01],r:[3.49,0,0]};   /* ajuste único: todos os modelos têm o mesmo tamanho (referência celeste, sz 2.0); cabo na palma, lâmina para frente e levemente para baixo */
     for(const ch of c.getChildren(null,false))if(ch.position)ch.position.set(0,0,0);   /* cabo no punho, sem o deslocamento do corpo novo */
     c.parent=hand;c.position.set(GRIP.p[0],GRIP.p[1],GRIP.p[2]);
     const hs=new BABYLON.Vector3(),hq=new BABYLON.Quaternion(),hp=new BABYLON.Vector3();
