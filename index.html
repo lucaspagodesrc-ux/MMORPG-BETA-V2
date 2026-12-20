@@ -2854,7 +2854,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
  for(const m of top.getChildMeshes(false)){if(!m.getTotalVertices())continue;
   if(m.material instanceof BABYLON.MultiMaterial){const mm=new BABYLON.MultiMaterial('crmm',scene);mm.subMaterials=m.material.subMaterials.map(x=>CR.mat(n,key,x,tint));m.material=mm;}
   else m.material=CR.mat(n,key,m.material,tint);
-  m.isPickable=!!meta;if(meta)m.metadata=meta;ms.push(m);}
+  m.isPickable=!!meta;if(meta)m.metadata=meta;if(/^gp_/.test(n))m.alwaysSelectAsActiveMesh=true;   /* GM: modelo de teste nunca some por frustum culling */ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
  const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
