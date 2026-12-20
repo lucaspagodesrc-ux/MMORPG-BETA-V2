@@ -2770,7 +2770,9 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    if(this.sk&&now<this.sk.until&&!P.dead){const g=this.C.G[this.sk.clip];
     if(this.C.cur!=='sk:'+this.sk.clip){if(this.C.curG&&this.C.curG!==g)this.C.curG.stop();this.C.cur='sk:'+this.sk.clip;this.C.curG=g;g.start(false,1,g.from,g.to);}return;}
    this.sk=null;
-   const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.moving||sp>.5)?(sp>3&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* GM: corrida quando o modelo tem clipe Run */
+   if(sp>4.5)this.loco='run';else if(sp<2.5)this.loco='walk';   /* histerese: não alterna walk/run a cada tick */
+   const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.moving||sp>.5)?(this.loco==='run'&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* GM: corrida quando o modelo tem clipe Run */
+   const dbg=document.getElementById('gmModBack');if(dbg&&now-(this.dbgAt||0)>400){this.dbgAt=now;dbg.textContent='↩️ '+this.cur+' • clipe: '+(this.C.cur||'-')+' • '+Object.keys(this.C.G||{}).length+' clipes no arquivo';}
    const sw=Math.max(P.swingAt||0,P.lastSkillAt||0);if(atk&&sw!==this.lsw){this.lsw=sw;this.n2=(this.n2||0)+1;this.C.cur='_';}   /* cada golpe recomeça; alterna os dois golpes */
    if((st==='walk'||st==='run')&&this.C.curG&&this.C.cur===st)this.C.curG.speedRatio=Math.max(.7,Math.min(1.7,sp/(st==='run'?6:4.2)));   /* passo acompanha a velocidade */
    CR.play(this.C,st==='atk'&&this.n2%2&&this.C.D.clips.atk2?'atk2':st,st!=='atk'&&st!=='die');}};
