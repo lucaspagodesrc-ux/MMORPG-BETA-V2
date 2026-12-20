@@ -2775,11 +2775,13 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
     const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
     /* pegada no punho do modelo de teste: posição zero na mão, escala compensada */
-    c.parent=hand;c.position.set(0,0,0);
+    const GRIP={'knight_character_1':{p:[0,0,0],r:[0,0,0]},'armadura_amarela':{p:[0,0,0],r:[0,0,0]}}[this.cur]||{p:[0,0,0],r:[0,0,0]};   /* ajuste de pegada por modelo */
+    for(const ch of c.getChildren(null,false))if(ch.position)ch.position.set(0,0,0);   /* cabo no punho, sem o deslocamento do corpo novo */
+    c.parent=hand;c.position.set(GRIP.p[0],GRIP.p[1],GRIP.p[2]);
     const hs=new BABYLON.Vector3(),hq=new BABYLON.Quaternion(),hp=new BABYLON.Vector3();
     hand.computeWorldMatrix(true).decompose(hs,hq,hp);
     const us=e.G.scaling.x/Math.max(.01,(Math.abs(hs.x)+Math.abs(hs.y)+Math.abs(hs.z))/3);c.scaling.setAll(us);   /* escala uniforme: não estica a lâmina */
-    c.rotationQuaternion=e.G.rotationQuaternion?e.G.rotationQuaternion.clone():BABYLON.Quaternion.FromEulerVector(e.G.rotation);
+    c.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(GRIP.r[0],GRIP.r[1],GRIP.r[2]);
     this.gearClones.push(c);}},
   tick(){if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
    if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;try{this.gear();}catch(e){}const now=performance.now(),p=P.pos;
