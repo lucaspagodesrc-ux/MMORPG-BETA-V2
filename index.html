@@ -2770,8 +2770,8 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
     const sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();loc.decompose(sc,q,ps);
     clone.scaling.copyFrom(sc);clone.rotationQuaternion=q;clone.position.copyFrom(ps);this.gearClones.push(clone);};
    const chest=by('mixamorigSpine2');
-   if(P.gear&&chest){const c=P.gear.clone('gmCape',null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;}
-    place(c,chest,BABYLON.Matrix.Translation(0,0,-.16).multiply(this.h.computeWorldMatrix(true)));/* topo estreito vem do taper do tecido */}
+   if(P.gear&&chest){const c=P.gear.clone('gmCape',null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/^clasp/.test(m.name||''))m.setEnabled(false);}   /* sem as bolas amarelas das presilhas */
+    place(c,chest,BABYLON.Matrix.Translation(0,0,-.07).multiply(this.h.computeWorldMatrix(true)));/* topo estreito vem do taper do tecido */}
    if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
     const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
     /* pegada no punho do modelo de teste: posição zero na mão, escala compensada */
