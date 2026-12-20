@@ -2839,7 +2839,7 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':D.f==='mp_knight_character_1'?'228':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(D.f==='mp_knight_character_1'||D.f==='mp_armadura_amarela')?'229':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);
@@ -2868,7 +2868,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   else m.material=CR.mat(n,key,m.material,tint);
   m.isPickable=!!meta;if(meta)m.metadata=meta;if(/^gp_/.test(n))m.alwaysSelectAsActiveMesh=true;   /* GM: modelo de teste nunca some por frustum culling */ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
- const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_)/.test(D.f)&&D.f!=='mp_knight_character_1')for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
+ const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_)/.test(D.f)&&D.f!=='mp_knight_character_1'&&D.f!=='mp_armadura_amarela')for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
  const C_={n,D,top,G,cur:null,ms};if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}
  return C_;};
