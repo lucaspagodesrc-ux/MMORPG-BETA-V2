@@ -357,6 +357,7 @@ export class WorldRoom extends Room<WorldState> {
   private svMsg(s: Sess, m: any) {
     const SV = R.SV, p = this.playerOf(s), c: any = s.c, t = Date.now(); if (!p) return;
     const send = (o: any) => s.client.send("sv", o);
+    if (m.op === "rank") { rankOf("sv").then((rows) => { try { send({ st: "rank", rows }); } catch {} }).catch(() => {}); return; }
     if (m.op === "info") { send({ st: "info", left: this.svLeft(s), gm: !!c.gm, gmOnly: !!SV.gmOnly }); return; }
     if (m.op === "start") {
       if ((s as any).sv) return send({ st: "err", text: "Você já está na Arena da Sobrevivência." });
@@ -376,8 +377,9 @@ export class WorldRoom extends Room<WorldState> {
     if (m.op === "end") {
       const sv = (s as any).sv; if (!sv) return;
       const el = (t - sv.at) / 1000, sec = Math.max(0, Math.min(Number(m.t) || 0, el + 3)), min = Math.floor(sec / 60);
-      const gold = min >= SV.minMin ? Math.min(min, SV.maxMin) * SV.perMin : 0;
+      const gold = min >= SV.minMin ? (SV.maxMin ? Math.min(min, SV.maxMin) : min) * SV.perMin : 0;   // v4.21.1: sem limite de tempo
       if (gold && !c.gm) c.gold += gold;
+      { const b = c.svb || { s: 0, g: 0, tg: 0, n: 0 }; b.n = (b.n || 0) + 1; if (!c.gm) b.tg = (b.tg || 0) + gold; if (sec > (b.s || 0)) { b.s = Math.floor(sec); b.g = c.gm ? 0 : gold; b.at = t; } c.svb = b; s.dirty = true; }   // v4.21.1: recorde para o ranking do NPC
       const h = sv.home && sv.home.x <= 450 ? sv.home : TOWNS[0]; this.svFree(s);
       p.dead = false; p.x = h.x; p.z = h.z; s.budget = 20; s.t = s.tpAt = t; this.touch(s); this.sync(s);
       send({ st: "out", x: h.x, z: h.z, gold, min, sec: Math.floor(sec), left: this.svLeft(s) });
