@@ -8,7 +8,7 @@ const MT: Record<string, any> = R.MT, ZONES: any[] = R.ZONES;
 const W = R.WORLD;   // v3.0.0: mundo único
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const ri = (a: number, b: number) => Math.floor(rnd(a, b + 1));
-const cxOf = (x: number) => (x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);          // v3.0.0: mundo (0), calabouços (600) ou Arena (1800)
+const cxOf = (x: number) => (x > 4500 ? 5000 : x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);          // v3.0.0: mundo (0), calabouços (600) ou Arena (1800)
 const clampX = (x: number, ref: number) => { if (ref > 450) return Math.max(ref - 12, Math.min(ref + 12, x)); return Math.max(W.X0 + 3, Math.min(W.X1 - 3, x)); };
 const clampZ = (v: number) => Math.max(W.Z0 + 3, Math.min(W.Z1 - 3, v));
 const safe = (x: number, z: number) => R.inTown(x, z);

@@ -28,9 +28,10 @@ const clamp = (v: number) => Math.max(W.Z0 + 3, Math.min(W.Z1 - 3, v));
 const DGZ1: number = Math.max(660, ...R.DUNGEONS.filter((d: any) => d.rooms).map((d: any) => Math.max(...d.rooms.map((r: any) => r.b[3]))) ) + 20;
 const clampZ = (v: number, inst: number) => (inst ? Math.max(-120, Math.min(DGZ1, v)) : clamp(v));   // v3.0.0: calabouços da praia ficam em z 320..630
 // O mundo tem duas regiões de 160x160: a Vila Aurora (centro x=0) e Solara (centro x=300).
-const cx = (x: number) => (x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   /* v4.11.0: + Guerra das Nações (3000) */   // v3.0.0: "mesma área" = mundo (0), calabouços (600, separados pelo inst) ou Arena PK (1800)
+const cx = (x: number) => (x > 4500 ? 5000 : x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   /* v4.11.0: + Guerra das Nações (3000) */   // v3.0.0: "mesma área" = mundo (0), calabouços (600, separados pelo inst) ou Arena PK (1800)
 const DGCX: number[] = R.DUNGEONS.map((d: any) => d.cx);
 const clampX = (x: number, ref: number) => {
+  if (ref > 4500) return Math.max(R.SV.x - R.SV.H, Math.min(R.SV.x + R.SV.H, x));   /* v4.21.0: Arena da Sobrevivência */
   if (ref > 2600) return Math.max(R.NW.x - R.NW.H, Math.min(R.NW.x + R.NW.H, x));   /* v4.11.0: Guerra das Nações */
   if (ref > 1650) return Math.max(1760, Math.min(1840, x));                 // Arena PK (o limite redondo é aplicado no "move")
   if (ref > 450) { const c = DGCX.reduce((a, b) => (Math.abs(b - ref) < Math.abs(a - ref) ? b : a)), w = c === 600 ? 12 : 90; return Math.max(c - w, Math.min(c + w, x)); }   // dungeons: a Cripta é um corredor; as outras têm paredes próprias (grade)
@@ -349,13 +350,48 @@ export class WorldRoom extends Room<WorldState> {
   }
   findByName(name: string) { for (const [sid, s] of this.sess) if (this.state.players.get(sid)?.name.toLowerCase() === String(name).toLowerCase()) return s; return undefined; }
 
+  /* ---------- v4.21.0: ARENA DA SOBREVIVÊNCIA ---------- */
+  private svSlots = new Set<number>();
+  private svLeft(s: Sess) { const SV = R.SV; if (s.c.gm) return 99; const d = R.svDay(Date.now()), v = (s.c as any).svd; return Math.max(0, SV.perDay - (v && v.d === d ? v.n : 0)); }
+  svFree(s: Sess) { const sv = (s as any).sv; if (!sv) return; this.svSlots.delete(sv.slot); delete (s as any).sv; }
+  private svMsg(s: Sess, m: any) {
+    const SV = R.SV, p = this.playerOf(s), c: any = s.c, t = Date.now(); if (!p) return;
+    const send = (o: any) => s.client.send("sv", o);
+    if (m.op === "info") { send({ st: "info", left: this.svLeft(s), gm: !!c.gm, gmOnly: !!SV.gmOnly }); return; }
+    if (m.op === "start") {
+      if ((s as any).sv) return send({ st: "err", text: "Você já está na Arena da Sobrevivência." });
+      if (SV.gmOnly && !c.gm) return send({ st: "err", text: "A Arena da Sobrevivência ainda está em teste." });
+      if (p.dead || p.inst || p.x > 450 || (s.pv && s.pv.mode)) return send({ st: "err", text: "Saia do combate e de calabouços antes de entrar." });
+      const npc = R.NPCS.find((n: any) => n.tabs && n.tabs.includes("sobrev") && cx(n.x) === cx(p.x) && Math.hypot(n.x - p.x, n.z - p.z) <= NPC_REACH);
+      if (!npc) return send({ st: "err", text: "Fale com o Mestre da Guerra das Nações para entrar." });
+      if (this.svLeft(s) <= 0) return send({ st: "err", text: "Você já usou as 2 entradas de hoje. Volte amanhã!" });
+      let slot = -1; for (let i = 0; i < SV.slots; i++) if (!this.svSlots.has(i)) { slot = i; break; }
+      if (slot < 0) return send({ st: "err", text: "Todas as arenas estão ocupadas. Tente de novo em alguns minutos." });
+      this.svSlots.add(slot); const z = (slot - SV.slots / 2) * SV.gap, map = Math.floor(Math.random() * 5), seed = Math.floor(Math.random() * 1e9);
+      (s as any).sv = { slot, z, at: t, home: { x: p.x, z: p.z }, map };
+      if (!c.gm) { const d = R.svDay(t); if (!c.svd || c.svd.d !== d) c.svd = { d, n: 0 }; c.svd.n++; }
+      p.x = SV.x; p.z = z; p.mt = ""; s.budget = 20; s.t = s.tpAt = t; this.touch(s);
+      send({ st: "in", x: p.x, z: p.z, map, seed, left: this.svLeft(s) }); return;
+    }
+    if (m.op === "end") {
+      const sv = (s as any).sv; if (!sv) return;
+      const el = (t - sv.at) / 1000, sec = Math.max(0, Math.min(Number(m.t) || 0, el + 3)), min = Math.floor(sec / 60);
+      const gold = min >= SV.minMin ? Math.min(min, SV.maxMin) * SV.perMin : 0;
+      if (gold && !c.gm) c.gold += gold;
+      const h = sv.home && sv.home.x <= 450 ? sv.home : TOWNS[0]; this.svFree(s);
+      p.dead = false; p.x = h.x; p.z = h.z; s.budget = 20; s.t = s.tpAt = t; this.touch(s); this.sync(s);
+      send({ st: "out", x: h.x, z: h.z, gold, min, sec: Math.floor(sec), left: this.svLeft(s) });
+      if (gold) this.sysTo(s, `🏹 Arena da Sobrevivência: ${min} min — +${gold.toLocaleString("pt-BR")} 💰`);
+      return;
+    }
+  }
   private playerOf(s: Sess) { return this.state.players.get(s.client.sessionId)!; }
 
   async save(s: Sess) {
     if (s.saving) return; s.saving = true; s.dirty = false; s.c.seen = Date.now();
     try {
       const p = this.state.players.get(s.client.sessionId);
-      if (p) { const h = R.arenaIn(p.x) ? (s.pv?.home || TOWNS[0]) : p; s.c.pos = { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 }; }   // na Arena PK salva o lugar de onde veio
+      if (p) { const h = p.x > 4500 ? ((s as any).sv?.home || TOWNS[0]) : R.arenaIn(p.x) ? (s.pv?.home || TOWNS[0]) : p; s.c.pos = { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 }; }   // na Arena PK salva o lugar de onde veio
       await saveChar(s.acc.id, s.c); await saveStash(s.acc.id, s.stash);
       if (s.c.level >= REF_LEVEL && !(s as any).refOk) { (s as any).refOk = true; refLevel(s.acc.id, s.c.name, s.c.level).catch((e) => console.error("ref", e)); }   // v4.2.0: prêmio de indicação
     } catch (e) { s.dirty = true; console.error("save", e); } finally { s.saving = false; }
@@ -887,6 +923,11 @@ export class WorldRoom extends Room<WorldState> {
       if (s.tpAt && now - s.tpAt < 450) return;                  // mensagens de movimento ainda do lugar antigo (depois de um teleporte)
       s.budget = Math.min(BURST, s.budget + ((now - s.t) / 1000) * RATE);
       s.t = now;
+      { const sv = (s as any).sv;   /* v4.21.0: Arena da Sobrevivência — só anda dentro da própria faixa */
+        if (sv && p.x > 4500) { const SV = R.SV, cz = sv.z; let x = Math.max(SV.x - SV.H, Math.min(SV.x + SV.H, m.x)), z = Math.max(cz - SV.H, Math.min(cz + SV.H, m.z));
+          const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > s.budget) { const k = s.budget / d; x = p.x + dx * k; z = p.z + dz * k; s.budget = 0; client.send("correct", { x, z }); } else s.budget -= d;
+          p.x = x; p.z = z; return; }
+        if (sv && p.x <= 4500) this.svFree(s); }
       let x = clampX(m.x, p.x), z = clampZ(m.z, p.inst);   // não dá para cruzar de região andando: só pelo portal
       if (p.inst) {
         const I = this.dg.insts.get(p.inst);
@@ -937,6 +978,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("dreq", (client, m) => { const s = this.S(client); if (s && m && this.okRate(s, 2)) this.pvp.request(s, m); });          // desafiar para um duelo
     this.onMessage("dans", (client, m) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.answer(s, m); });             // aceitar / recusar
     this.onMessage("dsurr", (client) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.surrender(s); });              // desistir do duelo
+    this.onMessage("sv", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 0.5)) this.svMsg(s, m); });   /* v4.21.0: Arena da Sobrevivência */
     this.onMessage("nw", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 0.5)) this.nw.msg(s, m); });   /* v4.11.0: Guerra das Nações */
     this.onMessage("pdown", (client) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.down(s); });                   // "minha vida acabou" (PvP)
     this.onMessage("arena", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 2)) this.pvp.arenaMsg(s, m); });
@@ -1317,7 +1359,7 @@ export class WorldRoom extends Room<WorldState> {
     { const so = this.sess.get(client.sessionId); if (so) guildLeave(this, so); }
     const p = this.state.players.get(client.sessionId), s = this.sess.get(client.sessionId);
     if (p) this.broadcast("chat", { kind: "sys", text: `${p.name} saiu do mundo.` }, { except: client });
-    if (s) { this.nw.leaveGame(s); this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) { this.wdIdx(dd, false); dd.owner = ""; this.wdIdx(dd, true); } this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
+    if (s) { this.svFree(s); this.nw.leaveGame(s); this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) { this.wdIdx(dd, false); dd.owner = ""; this.wdIdx(dd, true); } this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
     this.state.players.delete(client.sessionId);
     this.sess.delete(client.sessionId);
     for (const sim of this.sim.list) sim.contrib.delete(client.sessionId);

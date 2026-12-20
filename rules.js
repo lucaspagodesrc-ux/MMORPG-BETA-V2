@@ -865,9 +865,9 @@ const NPCS=[
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_s',name:'Sábia Nefertari dos Caminhos',icon:'🧙',x:310,z:-5,col:'#8a5aa8',tabs:['caminhos'],greet:'Os caminhos do poder se abrem para quem alcança o nível 100 e passa pela Provação.',hat:'#d4a62a',spec:true},
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_n',name:'Ancião Rurik dos Caminhos',icon:'🧙',x:-290,z:-6,col:'#5a78d0',tabs:['caminhos'],greet:'Chegar ao nível 100 é só o começo. Prove seu valor e escolha o seu caminho.',hat:'#dfeaf5',spec:true},
  // ===== Arena PK (zona separada e opcional): um Mestre em cada cidade e o Guardião dentro da arena =====
- {id:'arena_a',name:'Mestre Brutus, da Guerra das Nações',icon:'⚔️',x:10.2,z:-3,col:'#b0452a',tabs:['arena'],greet:'A cada 4 horas as nações se enfrentam na Guerra das Nações. Quer saber como funciona? Eu explico tudo.',hat:'#6a2418',banner:'#d4552a',arena:true},
- {id:'arena_s',name:'Mestra Kalila, da Guerra das Nações',icon:'⚔️',x:311,z:1.5,col:'#c0792a',tabs:['arena'],greet:'Guardiões, cristais e três rotas até a base inimiga. Veja como se vence a Guerra das Nações.',hat:'#7a4a14',banner:'#e08a2a',arena:true},
- {id:'arena_n',name:'Mestre Bjarn, da Guerra das Nações',icon:'⚔️',x:-289.5,z:2.5,col:'#5a78d0',tabs:['arena'],greet:'Nevasca, Solara e Vulcânia viram campo de batalha na Guerra das Nações. Deixe eu te explicar.',hat:'#2a3e6a',banner:'#5a8ad0',arena:true},
+ {id:'arena_a',name:'Mestre Brutus, da Guerra das Nações',icon:'⚔️',x:10.2,z:-3,col:'#b0452a',tabs:['arena','sobrev'],greet:'A cada 4 horas as nações se enfrentam na Guerra das Nações. Quer saber como funciona? Eu explico tudo.',hat:'#6a2418',banner:'#d4552a',arena:true},
+ {id:'arena_s',name:'Mestra Kalila, da Guerra das Nações',icon:'⚔️',x:311,z:1.5,col:'#c0792a',tabs:['arena','sobrev'],greet:'Guardiões, cristais e três rotas até a base inimiga. Veja como se vence a Guerra das Nações.',hat:'#7a4a14',banner:'#e08a2a',arena:true},
+ {id:'arena_n',name:'Mestre Bjarn, da Guerra das Nações',icon:'⚔️',x:-289.5,z:2.5,col:'#5a78d0',tabs:['arena','sobrev'],greet:'Nevasca, Solara e Vulcânia viram campo de batalha na Guerra das Nações. Deixe eu te explicar.',hat:'#2a3e6a',banner:'#5a8ad0',arena:true},
  {id:'arena_g',name:'Guardião da Arena',icon:'🏟️',x:1800,z:-31,col:'#a03a2a',tabs:['arena'],greet:'Quem cai precisa voltar à cidade para renascer, sem perder nada. Para sair, fale comigo (só fora de combate).',hat:'#5a1c14',banner:'#d4552a',arena:true}];
 /* v1.70 — Vulcânia: portal (perto do Ninho do Dragão), acampamento e portais dos dois calabouços */
 NPCS.push(
@@ -3767,6 +3767,11 @@ Object.assign(R, { DAYN, nightF, NIGHT_AGGRO });
    Mapa separado em x > 2600 (centro em NW.x, NW.z). Três rotas: topo (Nevasca), meio (Solara) e baixo (Vulcânia).
    Base inicial de cada nação num canto, com muros e 3 portas de energia; 7 bases neutras com guardião + cristal.
    Coordenadas das listas abaixo são relativas ao centro do mapa. A nação 2 é o espelho (−x, −z) da nação 1. */
+/* v4.21.0: ARENA DA SOBREVIVÊNCIA (estilo Vampire Survivors) — mapa separado em x≈5000, uma arena por jogador (faixas em z). A partida roda no navegador;
+   o servidor só controla entrada (2/dia), a faixa, o tempo real e o prêmio (1 milhão de ouro por minuto a partir de 5 min, teto de 30 min). */
+R.SV = { x: 5000, H: 105, gap: 240, slots: 40, perDay: 2, minMin: 5, perMin: 1e6, maxMin: 30, gmOnly: true };
+R.svDay = (t) => new Date(t - 3 * 3600e3).toISOString().slice(0, 10);
+
 const NW = { x: 3000, z: 0, H: 126, minLv: 100, id0: 3000000, buyP: 5e6, rpP: 1e6, team: 15, every: 4 * 3600e3, off: 3600e3, join: 10 * 60e3, wait: 60e3, fill: 20e3, gateMin: 7 * 60e3, len: 60 * 60e3,
   resp: 20e3, cap: 15e3, capR: 9, actR: 10, wall: 1.1, xpBonus: 0.2, prize: [50e6, 35e6, 20e6, 15e6, 10e6], buffMs: 5 * 60e3,
   pts: { gdmg: 20000, pdmg: 3000, pkill: 2, gkill: 5, cap: 2 } };

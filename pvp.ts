@@ -8,7 +8,7 @@ const R: any = require("./rules.js");
 
 const PV = R.PVP, DU = R.DUEL, AR = R.ARENA, WR = R.WAR;
 const now = () => Date.now();
-const cxOf = (x: number) => (x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   // v3.0.0: área (mundo / calabouço / Arena)
+const cxOf = (x: number) => (x > 4500 ? 5000 : x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   // v3.0.0: área (mundo / calabouço / Arena)
 const wr = (p: any) => !!p && !p.inst && ((p.x <= 450 && R.regAt(p.x, p.z) === -900) || R.nwIn(p.x));   /* v4.11.0: a Guerra das Nações usa o mesmo PK entre nações */
 const nwOf = (p: any) => !!p && R.nwIn(p.x);   // dentro da Cidade das Máquinas (guerra)
 const TOWNS: { x: number; z: number }[] = R.WORLD.CITY.filter((c: any) => c.safe).map((c: any) => ({ x: c.sp[0], z: c.sp[1] }));
