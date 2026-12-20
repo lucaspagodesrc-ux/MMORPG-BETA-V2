@@ -9149,7 +9149,8 @@ function updatePlayer(dt,now){
  if(now<PKS.cc.stun){P.moving=false;P.moveTo=null;return;}
  if(P.fall){const t=(now-P.fall.t0)/1000;P.pos.y=P.fall.y0-14*t*t;if(t>.95){P.fall=null;P.pos.y=0;die();}if(P.limbs&&P.limbs.glb)animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,false);return;}   /* v4.8.2: caindo do céu */
  if(P.fly&&(NET.inst||P.pos.x>450||!S.wg||P.mnt))flyStop();
- const spd=6*(SVV.on()?1:1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(SVV.on()?SVV.spd:(P.mnt?1+P.mnt.spd:1))*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;   /* v2.2.9: montado anda mais rápido */
+ const walkF=(!keys.shift&&!P.mnt&&!P.fly)?.53:1;   /* andar por padrão; correr segurando Shift */
+ const spd=6*walkF*(SVV.on()?1:1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(SVV.on()?SVV.spd:(P.mnt?1+P.mnt.spd:1))*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;   /* v2.2.9: montado anda mais rápido */
  const f=camera.target.subtract(camera.position);f.y=0;f.normalize();const rt=new V3(f.z,0,-f.x);
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(JOY.x||JOY.y){ix=JOY.x;iy=JOY.y;}
  P.moving=false;
