@@ -2752,8 +2752,8 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
 {const GA=['armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
  const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
  for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
- window.GMMOD={cur:null,C:null,h:null,GA,
-  list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button>`;},
+ window.GMMOD={cur:null,C:null,h:null,GA,grip:(()=>{try{return JSON.parse(localStorage.getItem('gmgrip'))||{p:[0,-.13,.01],r:[-.35,3.49,0]};}catch(e){return{p:[0,-.13,.01],r:[-.35,3.49,0]};}})(),
+  list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button><div style="grid-column:1/3;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:12px">⚔️ Altura da espada: <b>${this.grip.p[1].toFixed(3)}</b></span><button data-gmgrip="down">⬇️ descer 0,005</button><button data-gmgrip="up">⬆️ subir 0,005</button><button data-gmgrip="reset">↺ -0.130</button></div>`;},
   hp(){/* altura do personagem normal (para o modelo de teste ficar do mesmo tamanho) */try{const t=P.glbTop;if(!t)return 2.1;const was=t.isEnabled();t.setEnabled(true);const b=t.getHierarchyBoundingVectors(true),hh=b.max.y-b.min.y;t.setEnabled(was);return hh>.8&&hh<6?hh:2.1;}catch(e){return 2.1;}},
   set(k){if(!S||!S.gm)return;this.gearSig=null;this.gearClones=null;if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;try{localStorage.setItem('gmmod',k||'');}catch(e){}this.btn();
    if(!k){if(P.glbTop)P.glbTop.setEnabled(true);this.list();return;}const n='gp_'+k;if(!this.H)this.H=this.hp();
@@ -2784,7 +2784,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
     const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
     /* pegada no punho do modelo de teste: posição zero na mão, escala compensada */
-    const GRIP={p:[0,-.13,.01],r:[-.35,3.49,0]};   /* ajuste único: todos os modelos têm o mesmo tamanho (referência celeste, sz 2.0); cabo na palma, lâmina para frente e levemente para baixo */
+    const GRIP=this.grip;   /* ajuste único: todos os modelos têm o mesmo tamanho (referência celeste, sz 2.0); cabo na palma, lâmina para frente e levemente para baixo */
     for(const ch of c.getChildren(null,false))if(ch.position)ch.position.set(0,0,0);   /* cabo no punho, sem o deslocamento do corpo novo */
     c.parent=hand;c.position.set(GRIP.p[0],GRIP.p[1],GRIP.p[2]);
     const hs=new BABYLON.Vector3(),hq=new BABYLON.Quaternion(),hp=new BABYLON.Vector3();
@@ -2811,6 +2811,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    const sw=Math.max(P.swingAt||0,P.lastSkillAt||0);if(atk&&sw!==this.lsw){this.lsw=sw;this.n2=(this.n2||0)+1;this.C.cur='_';}   /* cada golpe recomeça; alterna os dois golpes */
    if((stUse==='walk'||stUse==='run')&&this.C.curG&&this.C.cur===stUse)this.C.curG.speedRatio=Math.max(.8,Math.min(1.9,sp/(stUse==='run'?5.2:3.6)));   /* passo acompanha a velocidade */
    CR.play(this.C,stUse==='atk'&&this.n2%2&&this.C.D.clips.atk2?'atk2':stUse,stUse!=='atk'&&stUse!=='die');}};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-gmgrip]');if(!b)return;const a=b.dataset.gmgrip;if(a==='down')GMMOD.grip.p[1]=+(GMMOD.grip.p[1]-.005).toFixed(3);else if(a==='up')GMMOD.grip.p[1]=+(GMMOD.grip.p[1]+.005).toFixed(3);else if(a==='reset')GMMOD.grip.p[1]=-.13;try{localStorage.setItem('gmgrip',JSON.stringify(GMMOD.grip));}catch(err){}GMMOD.gearSig=null;GMMOD.list();});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-gmmod]');if(b)GMMOD.set(b.dataset.gmmod);});
  setInterval(()=>{try{GMMOD.tick();}catch(e){}},120);}
 const WGR={L:new Set(),
