@@ -11060,7 +11060,7 @@ function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,
  const tb=(k,i,lab)=>k==='bd'?bb(i,lab):TR[k]?`<s style="height:${TR[k][1]}px;background:url('${TU}') -${i*60}px -${TR[k][0]}px/${TW}px 66px no-repeat"></s><i>${lab}</i>`:lab;
  const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}${TR[k]?' lkT':''}">${tb(k,i,i+1)}</button>`).join('');
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
- const HU=(window.GLB_BASE||'modelos/')+'lk_hair_'+(fem?'f':'m')+'.webp?v=1',hb=(i,lab)=>`<s style="background:url('${HU}') -${i*56}px 0/4144px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura de cada cabelo (lk_hair_m/f.webp, 56 px por id) */
+ const HU=(window.GLB_BASE||'modelos/')+'lk_hair_'+(fem?'f':'m')+'.webp?v=1',hb=(i,lab)=>i>=75?`<s style="background:#3a5a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">💇</s><i>${lab}</i>`:`<s style="background:url('${HU}') -${i*56}px 0/4144px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura de cada cabelo (lk_hair_m/f.webp, 56 px por id) */
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="lkH${v.h===i?' on':''}" title="${esc(x)}">${hb(i,i?i:'✕')}</button>`).join('');
  /* v4.6.0: cabelos em teste (só GM), numerados a partir de 24 */
  const hx=X.hairs.map((x,i)=>((OF.h||[]).includes(KX.h+i)||(KX.h+i>=75&&!lkGM()))?'':`<button data-lk="h:${KX.h+i}" class="lkH${v.h===KX.h+i?' on':''}" title="${esc(x)}">${hb(KX.h+i,KX.h+i)}</button>`).join('');
