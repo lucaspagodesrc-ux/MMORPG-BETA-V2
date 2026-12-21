@@ -2804,7 +2804,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
     if(this.C.cur!=='sk:'+this.sk.clip){if(this.C.curG&&this.C.curG!==g)this.C.curG.stop();this.C.cur='sk:'+this.sk.clip;this.C.curG=g;g.start(false,this.sk.spd,g.from,g.to);}return;}
    this.sk=null;
    if(sp>5.2)this.loco='run';else if(sp<4.8)this.loco='walk';   /* histerese: não alterna walk/run a cada tick */
-   const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.moving||sp>.5)?(this.loco==='run'&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* GM: corrida quando o modelo tem clipe Run */
+   const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.mnt||P.fly)?'idle':(P.moving||sp>.5)?(this.loco==='run'&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* montado/voando: pernas paradas (Idle), sem correr no ar */   /* GM: corrida quando o modelo tem clipe Run */
    const dbg=document.getElementById('gmModBack');if(dbg&&now-(this.dbgAt||0)>400){this.dbgAt=now;dbg.textContent='↩️ '+this.cur+' • clipe: '+(this.C.cur||'-')+' • '+Object.keys(this.C.G||{}).length+' clipes no arquivo';}
    if(st!==this.stWant){this.stWant=st;this.stAt=now;}
    const stUse=st;this.stCur=stUse;   /* troca de locomoção imediata (Shift corre na hora); histerese de velocidade evita piscar */
