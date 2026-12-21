@@ -3769,7 +3769,7 @@ Object.assign(R, { DAYN, nightF, NIGHT_AGGRO });
    Coordenadas das listas abaixo são relativas ao centro do mapa. A nação 2 é o espelho (−x, −z) da nação 1. */
 /* v4.21.0: ARENA DA SOBREVIVÊNCIA (estilo Vampire Survivors) — mapa separado em x≈5000, uma arena por jogador (faixas em z). A partida roda no navegador;
    o servidor só controla entrada (2/dia), a faixa, o tempo real e o prêmio (1 milhão de ouro por minuto a partir de 5 min, teto de 30 min). */
-R.SV = { x: 5000, H: 105, gap: 240, slots: 40, perDay: 2, minMin: 5, perMin: 1e6, maxMin: 0, gmOnly: true };   // v4.21.1: maxMin 0 = sem limite de tempo
+R.SV = { x: 5000, H: 105, gap: 240, slots: 40, perDay: 2, minMin: 5, perMin: 1e6, maxMin: 0, gmOnly: false };   // v4.21.1: maxMin 0 = sem limite de tempo
 R.svDay = (t) => new Date(t - 3 * 3600e3).toISOString().slice(0, 10);
 
 const NW = { x: 3000, z: 0, H: 126, minLv: 100, id0: 3000000, buyP: 5e6, rpP: 1e6, team: 15, every: 4 * 3600e3, off: 3600e3, join: 10 * 60e3, wait: 60e3, fill: 20e3, gateMin: 7 * 60e3, len: 60 * 60e3,
