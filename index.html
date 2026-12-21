@@ -11063,7 +11063,7 @@ function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,
  const HU=(window.GLB_BASE||'modelos/')+'lk_hair_'+(fem?'f':'m')+'.webp?v=1',hb=(i,lab)=>`<s style="background:url('${HU}') -${i*56}px 0/4144px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura de cada cabelo (lk_hair_m/f.webp, 56 px por id) */
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="lkH${v.h===i?' on':''}" title="${esc(x)}">${hb(i,i?i:'✕')}</button>`).join('');
  /* v4.6.0: cabelos em teste (só GM), numerados a partir de 24 */
- const hx=X.hairs.map((x,i)=>(OF.h||[]).includes(KX.h+i)?'':`<button data-lk="h:${KX.h+i}" class="lkH${v.h===KX.h+i?' on':''}" title="${esc(x)}">${hb(KX.h+i,KX.h+i)}</button>`).join('');
+ const hx=X.hairs.map((x,i)=>((OF.h||[]).includes(KX.h+i)||(KX.h+i>=75&&!lkGM()))?'':`<button data-lk="h:${KX.h+i}" class="lkH${v.h===KX.h+i?' on':''}" title="${esc(x)}">${hb(KX.h+i,KX.h+i)}</button>`).join('');
  const beards=L.beards.map((x,i)=>`<button data-lk="bd:${i}" class="lkH${v.bd===i?' on':''}" title="${esc(x)}">${bb(i,i?i:'✕')}</button>`).join('');
  return `<div id="lkBox" style="--sk:${(L.skins[v.s]||L.skins[0])[1]}"><div class="lkTop"><b style="color:#ffe28a">🎨 Visual do personagem</b><span><button data-lkrand="1" title="Sortear tudo">🎲 Sortear</button> <button data-pvz="1" title="Aproximar/afastar a câmera">${PV.face?'🧍 Corpo':'🔍 Rosto'}</button></span></div>
   <div class="lkRow"><b>Olhos</b>${num('e',L.eyesN)}${gx('e',KX.e,fem?X.eyesF:X.eyesM)}</div>
