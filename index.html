@@ -2792,7 +2792,10 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
     const us=e.G.scaling.x/Math.max(.01,(Math.abs(hs.x)+Math.abs(hs.y)+Math.abs(hs.z))/3);c.scaling.setAll(us);   /* escala uniforme: não estica a lâmina */
     c.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(GRIP.r[0],GRIP.r[1],GRIP.r[2]);
     this.gearClones.push(c);}},
-  tick(){if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
+  ridePose(){if(this._rideObs)return;this._rideObs=scene.onAfterAnimationsObservable.add(()=>{if(!P.mnt||!this.C)return;const all=this.C.top.getDescendants(false),by=n=>all.find(x=>x.name===n);
+   const pose=(up,leg,side)=>{const u=by(up),l=by(leg);if(u)u.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(-.9,0,side*.5);if(l)l.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(.9,0,-side*.3);};
+   pose('mixamorigLeftUpLeg','mixamorigLeftLeg',1);pose('mixamorigRightUpLeg','mixamorigRightLeg',-1);});},
+  tick(){this.ridePose();if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
    if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;try{this.gear();}catch(e){}const now=performance.now(),p=P.pos;
    const sp=this.lp?Math.hypot(p.x-this.lp.x,p.z-this.lp.z)/Math.max(.05,(now-this.lt)/1000):0;this.lp={x:p.x,z:p.z};this.lt=now;
    /* GM: habilidade do Guerreiro toca o clipe mapeado do modelo (knight_character_1) */
