@@ -2878,7 +2878,7 @@ CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={
   return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
-  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);
+  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
   e.ok=true;
   setTimeout(()=>{for(const w of CR.wait.slice())if(w.n===n){CR.wait.splice(CR.wait.indexOf(w),1);try{w.fn();}catch(err){console.warn('criatura',n,err);}}},0);
  }).catch(err=>{console.warn('criatura',n,err);e.fail=1;CR.wait=CR.wait.filter(w=>w.n!==n);});};
