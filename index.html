@@ -8221,7 +8221,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
    const pm=new BABYLON.StandardMaterial('muPropM'+i,scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
    const sm=new BABYLON.StandardMaterial('muPropS'+i,scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=this.REAL?0:.3;sm.backFaceCulling=false;sm.zOffset=-2;   /* v4.21.7: sem sombra no modo realista, ja na criacao */
    this.PM.push(pm);this.SM.push(sm);this.HM.push(pm.clone('muHouseM'+i));});
-  this.pm=this.PM[0];this.sm=this.SM[0];
+  this.pm=this.PM[0];this.sm=this.SM[0];this._ptm=null;
   /* noite: acompanha o escurecimento dos objetos antigos (WLD.pm); casas escurecem menos */
   /* v4.19.1: à noite no PC o 'Luz de masmorra' passa os objetos antigos para luz real (tocha + luar, emissivo ~0); os novos seguiam só o emissivo e ficavam pretos. Agora acompanham o modo aceso: recebem normais e luz igual aos antigos */
   const MS=new Set([...this.PM,...this.HM]);let fr=0;
@@ -8230,7 +8230,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
    if(lit!==this._lit){this._lit=lit;if(lit)nrm();for(const m of MS){m.disableLighting=!lit;m.diffuseColor=lit?new C3(1,1,1):C3.Black();}}
    if(lit){if(++fr%90===0)nrm();for(const m of this.PM)m.emissiveColor.copyFrom(e);for(const m of this.HM)m.emissiveColor.set(e.r+.1,e.g+.1,e.b+.1);}
    else{for(const m of this.PM)m.emissiveColor.copyFrom(e);for(const m of this.HM)m.emissiveColor.set(e.r+(1-e.r)*.45,e.g+(1-e.g)*.42,e.b+(1-e.b)*.3);}
-   if(this._ptm)this._ptm.emissiveColor.set(1,1,1);});
+   if(this._ptm)for(const k in this._ptm)this._ptm[k].emissiveColor.set(1,1,1);});
  },
  HOUSE:/^(house\d|inn|blacksmith|stable|sawmill|rhouse\d|mausoleum)$/,
  /* monta os objetos de um mapa: os trocados (atlas novos) e os que continuam (atlas antigos), em blocos de 64 m */
@@ -8351,15 +8351,15 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   for(const [x,z,r] of this.coll){const dx=P.pos.x-x,dz=P.pos.z-z,d2=dx*dx+dz*dz;if(d2<r*r&&d2>1e-6){const d=Math.sqrt(d2);P.pos.x=x+dx/d*r;P.pos.z=z+dz/d*r;}}},
  /* portais: imagem do portal do tema no lugar do arco 3D (o clique continua no mesmo NPC) */
  buildPortals(){
-  const N=this.IMG.n,AW=this.IMG.w,AH=this.IMG.hs[0],{R,U,F}=nimpAxes(),CD=F.scale(-1);
+  const N=this.IMG.n,AW=this.IMG.w,{R,U,F}=nimpAxes(),CD=F.scale(-1);
   for(const P_ of PORTALS){const r=P_.sp&&P_.sp.parent;if(!r)continue;let rg='0';try{rg=String(RULES.WORLD.regAt(r.position.x,r.position.z));}catch(e){}
    const id=this.PORT[rg];const J=N[id];if(!J)continue;
    const fr=r.getChildMeshes(false).find(m=>/^portalF/.test(m.name));const meta=fr&&fr.metadata;
    for(const m of r.getChildMeshes(false))if(m.isEnabled()){m.setEnabled(false);this.hidden.push(m);}
-   const ww=7.2,hh=ww*J[3]/J[2],fx=J[6],fy=J[7],p=[],u=[];
+   const ww=7.2,hh=ww*J[3]/J[2],fx=J[6],fy=J[7],AH=this.IMG.hs[J[8]||0],p=[],u=[];
    for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(a-fx)*ww,dy=(b-fy)*hh,t=b<fy?((fy-b)*hh*U.y+.15)/CD.y:0;p.push(R.x*dx+U.x*dy+CD.x*t,R.y*dx+U.y*dy+CD.y*t,R.z*dx+U.z*dy+CD.z*t);u.push((J[0]+a*J[2])/AW,1-(J[1]+(1-b)*J[3])/AH);}
    const m=new BABYLON.Mesh('muPortal',scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=[0,2,1,1,2,3];vd.applyToMesh(m,false);
-   m.position.copyFrom(r.position);m.material=this.portM();m.isPickable=!!meta;if(meta)m.metadata=meta;this.own.push(m);
+   m.position.copyFrom(r.position);m.material=this.portM(J[8]||0);m.isPickable=!!meta;if(meta)m.metadata=meta;this.own.push(m);
    /* vórtice girando por cima do centro do portal (brilha também à noite) */
    const V=this.PV[id];if(V&&P_.pm&&P_.pm.diffuseTexture){const vm=this.vortM(P_.pm.diffuseTexture),cx=(V[0]-fx)*ww,cy=(V[1]-fy)*hh,rx=V[2]*ww,ry=V[3]*hh,vp=[0,0,0],vu=[.5,.5],vi=[],N=28;
     const o=[R.x*cx+U.x*cy+CD.x*.4,R.y*cx+U.y*cy+CD.y*.4,R.z*cx+U.z*cy+CD.z*.4];vp[0]=o[0];vp[1]=o[1];vp[2]=o[2];
@@ -8368,16 +8368,16 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  },
  /* centro do vórtice em cada imagem de portal: [x, altura a partir de baixo, raio x, raio y] (fração da imagem) */
  PV:{gce_portal:[.483,.52,.22,.24],gtm_portal:[.486,.495,.23,.28],gaur_portal:[.491,.43,.15,.24],gsol_portal:[.48,.508,.15,.25],gmar_portal:[.534,.436,.17,.27],gnev_portal:[.492,.46,.21,.3],gvul_portal:[.468,.524,.18,.23],gmaq_portal:[.468,.465,.17,.25]},
- portM(){if(this._ptm)return this._ptm;const m=this.pm.clone('muPortM');m.emissiveColor=new C3(1,1,1);return this._ptm=m;},
+ portM(ai){ai=ai||0;this._ptm=this._ptm||{};if(this._ptm[ai])return this._ptm[ai];const m=(this.PM[ai]||this.pm).clone('muPortM'+ai);m.emissiveColor=new C3(1,1,1);return this._ptm[ai]=m;},
  vortM(src){if(this._vm)return this._vm;const t=src.clone();t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;const m=new BABYLON.StandardMaterial('muVortM',scene);m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new C3(1,1,1);m.disableLighting=true;m.specularColor=C3.Black();m.backFaceCulling=false;m.alpha=.9;m.fogEnabled=false;
   scene.onBeforeRenderObservable.add(()=>{const now=performance.now();t.wAng=-now*.0016;m.alpha=.8+.15*Math.sin(now*.004);});return this._vm=m;},
  /* barcos da praia (3D simples) viram o barco pintado */
- buildBoats(){const J=this.IMG.n.gmar_barco;if(!J)return;const AW=this.IMG.w,AH=this.IMG.hs[0],{R,U,F}=nimpAxes(),CD=F.scale(-1);
+ buildBoats(){const J=this.IMG.n.gmar_barco;if(!J)return;const AW=this.IMG.w,AH=this.IMG.hs[J[8]||0],{R,U,F}=nimpAxes(),CD=F.scale(-1);
   for(const m of scene.meshes){if(!/^wboat/.test(m.name)||!m.isEnabled()||!m.isVisible||m.getTotalVertices()===0)continue;
    const ww=5.6,hh=ww*J[3]/J[2],fx=J[6],fy=J[7],p=[],u=[];
    for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(a-fx)*ww,dy=(b-fy)*hh,t=b<fy?((fy-b)*hh*U.y+.15)/CD.y:0;p.push(R.x*dx+U.x*dy+CD.x*t,R.y*dx+U.y*dy+CD.y*t,R.z*dx+U.z*dy+CD.z*t);u.push((J[0]+a*J[2])/AW,1-(J[1]+(1-b)*J[3])/AH);}
    const q=new BABYLON.Mesh('muBoat',scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=[0,2,1,1,2,3];vd.applyToMesh(q,false);
-   q.position.set(m.absolutePosition.x,.02,m.absolutePosition.z);q.material=this.pm;q.isPickable=false;this.own.push(q);m.setEnabled(false);this.hidden.push(m);}
+   q.position.set(m.absolutePosition.x,.02,m.absolutePosition.z);q.material=this.PM[J[8]||0]||this.pm;q.isPickable=false;this.own.push(q);m.setEnabled(false);this.hidden.push(m);}
  },
  apply(){
   const ok=this.ok();
