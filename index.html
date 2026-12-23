@@ -8219,7 +8219,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   this.ATL.forEach((f,i)=>{const f0=f;if(MOB)f=f.replace('.webp','_h.webp');   /* v4.20.5: celular usa os atlas pela metade (¼ da memória de vídeo); v4.20.7: se faltar, volta ao atlas inteiro */
   const tex=new BABYLON.Texture((/^https?:/.test(f)?f:WLD.base()+f)+'?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,null,()=>{if(f!==f0)try{tex.updateURL((/^https?:/.test(f0)?f0:WLD.base()+f0)+'?v='+WBV);}catch(e){}});tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    const pm=new BABYLON.StandardMaterial('muPropM'+i,scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
-   const sm=new BABYLON.StandardMaterial('muPropS'+i,scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.3;sm.backFaceCulling=false;sm.zOffset=-2;
+   const sm=new BABYLON.StandardMaterial('muPropS'+i,scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=this.REAL?0:.3;sm.backFaceCulling=false;sm.zOffset=-2;   /* v4.21.7: sem sombra no modo realista, ja na criacao */
    this.PM.push(pm);this.SM.push(sm);this.HM.push(pm.clone('muHouseM'+i));});
   this.pm=this.PM[0];this.sm=this.SM[0];
   /* noite: acompanha o escurecimento dos objetos antigos (WLD.pm); casas escurecem menos */
@@ -8240,7 +8240,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
   const quad=(c,I,AW,AH,x,y,z,ww,hh,shadow,fl)=>{const ax=I[0],ay=I[1],aw=I[2],ah=I[3],fx=I[6],fy=I[7],b=c.p.length/3;
    for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=!fl&&v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
    c.i.push(b,b+2,b+1,b+1,b+2,b+3);
-   if(shadow&&!fl&&hh>1.2){const sb=c.sp.length/3,w2=ww*.85,ln=hh*.6,ys=y+.06;
+   if(shadow&&!this.REAL&&!fl&&hh>1.2){const sb=c.sp.length/3   /* v4.21.7: modo realista nao gera quad de sombra */,w2=ww*.85,ln=hh*.6,ys=y+.06;
     for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*w2;c.sp.push(x+Rh.x*dx+L.x*ln*v,ys,z+Rh.z*dx+L.z*ln*v);c.su.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
     c.si.push(sb,sb+2,sb+1,sb+1,sb+2,sb+3);}};
   const ck=(x,z,k)=>{const key=k+'|'+Math.floor(x/64)+','+Math.floor(z/64);return CK[key]||(CK[key]={k,p:[],u:[],i:[],sp:[],su:[],si:[]});};
@@ -8437,7 +8437,7 @@ setInterval(()=>{try{if(!GMMUSE.ok()||!GMMUSE.built)return;
  const wp=scene.getMeshByName('winPoolM');if(wp&&wp.isEnabled()){wp.setEnabled(false);if(GMMUSE.hidden.indexOf(wp)<0)GMMUSE.hidden.push(wp);}
  for(const m of scene.meshes)if((m.name==='wPr'||m.name==='wSh'||m.name==='umPr'||m.name==='umSh'||m.name==='cePr'||m.name==='ceSh')&&m.isEnabled()){m.setEnabled(false);if(GMMUSE.hidden.indexOf(m)<0)GMMUSE.hidden.push(m);}}catch(e){}},700);
 
-/* v4.21.6: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
+/* v4.21.7: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
    monumentos, ruínas, muros, cercas e texturas de chão) nos MESMOS lugares e com a MESMA colisão dos objetos
    atuais: reaproveita o sistema do mapa novo (GMMUSE.buildSet/ground), trocando atlas, mapa de tipos e chão.
    Só a conta GM vê (localStorage 'gmreal'); para os outros jogadores nada muda e nada é baixado. */
@@ -8456,6 +8456,16 @@ window.GMREAL={on:false,_orig:null,
  ok(){return this.on&&typeof S!=='undefined'&&S&&S.gm;},
  map(){const M={};for(const rk in this.MAPIX){M[rk]={};for(const t in this.MAPIX[rk])M[rk][t]=this.POOLS[this.MAPIX[rk][t]];}return M;},
  chaoTex(){const T={},SC={meadow:2,desert:2,snow:2,volc:2,mech:2,beach:2,sea:1,ice:1.5,plazaA:1.5,plazaS:1.5,plazaN:1.5,plazaM:1.5};for(const k in this.CHAO){const t=new BABYLON.Texture('https://raw.githubusercontent.com/lucaspagodesrc-ux/MMORPG-BETA-V2/main/modelos/realista/'+this.CHAO[k]+'.webp?v=4',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;t.uScale=t.vScale=SC[k]||2;T[k]=t;}return T;},
+ _shHid:null,
+ shadows(off){ /* v4.21.7: TODAS as sombras fora no modo realista; volta ao desligar */
+  try{for(const m of GMMUSE.SM||[])m.alpha=off?0:.3;}catch(e){}
+  try{if(typeof M!=='undefined'&&M.shadow)M.shadow.alpha=off?0:.35;}catch(e){}              /* disco personagem/NPC/monstro/montaria */
+  try{if(typeof NIMP!=='undefined'&&NIMP.sh){NIMP.sh.setEnabled(!off);if(NIMP.sh.material)NIMP.sh.material.alpha=off?0:.36;}}catch(e){}  /* NPC imagem */
+  try{if(typeof SKYSHM!=='undefined'&&SKYSHM)SKYSHM.alpha=off?0:1;}catch(e){}              /* dragao das nuvens */
+  if(off){this._shHid=this._shHid||new Set();
+   try{for(const m of scene.meshes)if(/^(muSh|moSh|wSh|umSh|ceSh|nwSh|npcImgSh|skysh)$/.test(m.name)&&m.isEnabled()){m.setEnabled(false);this._shHid.add(m);}}catch(e){}
+  }else if(this._shHid){for(const m of this._shHid)try{if(m&&!m.isDisposed())m.setEnabled(true);}catch(e){}this._shHid=null;}
+ },
  apply(){
   this.save();
   if(typeof GMMUSE==='undefined')return;
@@ -8467,16 +8477,18 @@ window.GMREAL={on:false,_orig:null,
    GMMUSE.REAL=true;try{if(typeof WLD!=='undefined'&&WLD.splat&&WLD.splat.setMech)WLD.splat.setMech(true);}catch(e){}GMMUSE.on=true;GMMUSE.pm=null;GMMUSE.built=false;
    try{if(typeof GMPINT!=='undefined'&&GMPINT.on){GMPINT.on=false;GMPINT.apply();}}catch(e){}
    GMMUSE.apply();
-   try{for(const m of GMMUSE.SM||[])m.alpha=0;for(const m of [...(GMMUSE.PM||[]),...(GMMUSE.HM||[])])m.alphaCutOff=.22;}catch(e){}
+   try{for(const m of [...(GMMUSE.PM||[]),...(GMMUSE.HM||[])])m.alphaCutOff=.22;}catch(e){}
+   this.shadows(true);
   }else if(this._orig){
    const o=this._orig;GMMUSE.K=o.K;GMMUSE.IMG=o.IMG;GMMUSE.MAP=o.MAP;GMMUSE.DECO=o.DECO;GMMUSE.DECOREG=o.DECOREG;GMMUSE.SPOT=o.SPOT;GMMUSE.PORT=o.PORT;GMMUSE.PV=o.PV;GMMUSE.ATL=o.ATL;GMMUSE.T=o.T;
    GMMUSE.REAL=false;try{if(typeof WLD!=='undefined'&&WLD.splat&&WLD.splat.setMech)WLD.splat.setMech(false);}catch(e){}GMMUSE.pm=null;GMMUSE.built=false;this._orig=null;
-   GMMUSE.apply();
+   GMMUSE.apply();this.shadows(false);
   }
  }
 };
 GMREAL.load();
 setInterval(()=>{try{if(GMREAL.ok()&&!GMREAL._orig&&(WLD.ready&3)===3&&WLD.D)GMREAL.apply();}catch(e){console.warn('realista',e);}},1500);
+setInterval(()=>{try{if(GMREAL.ok()&&GMREAL._orig)GMREAL.shadows(true);}catch(e){}},700);   /* v4.21.7: sombra nao ressuscita em rebuild/spawn tardio */
 
 window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
