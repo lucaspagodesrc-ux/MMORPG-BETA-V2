@@ -8439,7 +8439,7 @@ setInterval(()=>{try{if(!GMMUSE.ok()||!GMMUSE.built)return;
  const wp=scene.getMeshByName('winPoolM');if(wp&&wp.isEnabled()){wp.setEnabled(false);if(GMMUSE.hidden.indexOf(wp)<0)GMMUSE.hidden.push(wp);}
  for(const m of scene.meshes)if((m.name==='wPr'||m.name==='wSh'||m.name==='umPr'||m.name==='umSh'||m.name==='cePr'||m.name==='ceSh')&&m.isEnabled()){m.setEnabled(false);if(GMMUSE.hidden.indexOf(m)<0)GMMUSE.hidden.push(m);}}catch(e){}},700);
 
-/* v4.21.11: casas sumindo corrigido (depthWrite/ordem/culling no realista). v4.21.10: preenchimento GM (casas+floresta densa, so visual) + sombra de arvore colada (atlas _v5). v4.21.9: assets com sombra embutida. v4.21.7: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
+/* v4.21.12: chao de Aurora em pintura unica sem emendas no realista (quad unico, praca na fonte). v4.21.11: casas sumindo corrigido (depthWrite/ordem/culling no realista). v4.21.10: preenchimento GM (casas+floresta densa, so visual) + sombra de arvore colada (atlas _v5). v4.21.9: assets com sombra embutida. v4.21.7: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
    monumentos, ruínas, muros, cercas e texturas de chão) nos MESMOS lugares e com a MESMA colisão dos objetos
    atuais: reaproveita o sistema do mapa novo (GMMUSE.buildSet/ground), trocando atlas, mapa de tipos e chão.
    Só a conta GM vê (localStorage 'gmreal'); para os outros jogadores nada muda e nada é baixado. */
@@ -8460,6 +8460,45 @@ window.GMREAL={on:false,_orig:null,
  chaoTex(){const T={},SC={meadow:2,desert:2,snow:2,volc:2,mech:2,beach:2,sea:1,ice:1.5,plazaA:1.5,plazaS:1.5,plazaN:1.5,plazaM:1.5};for(const k in this.CHAO){const t=new BABYLON.Texture('https://raw.githubusercontent.com/lucaspagodesrc-ux/MMORPG-BETA-V2/main/modelos/realista/'+this.CHAO[k]+'.webp?v=4',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;t.uScale=t.vScale=SC[k]||2;T[k]=t;}return T;},
 
  _fillMeshes:null,fillN:null,
+ /* v4.21.12: chao em pintura unica sem emendas (Lucas: textura juntando varias imagens).
+    Quad unico sobre a cidade, centro da pintura na fonte/praca (6,-6), ruas cardeais
+    da pintura apontando p/ os portoes dos cantos. A textura ja vem desprojetada
+    (chao_unico_v212.py) p/ nao achatar a praca de novo ao deitar no chao; alpha
+    desvanece na borda e funde com o terreno de fora. Outras cidades: acrescentar
+    uma entrada em PINTURAS com a pintura delas (nenhuma inventada agora). */
+ PINTURAS:[{id:'a',file:'chao-aurora-unico.webp',x:6,z:-6,s:132,y:.045}],
+ _paint:null,_paintHid:null,
+ groundPaint(on){
+  try{
+   if(on){
+    if(this._paint&&this._paint.some(m=>m.isDisposed()))this._paint=null;
+    if(!this._paint){this._paint=[];
+     for(const P of this.PINTURAS){
+      const tex=new BABYLON.Texture('https://raw.githubusercontent.com/lucaspagodesrc-ux/MMORPG-BETA-V2/main/modelos/realista/'+P.file+'?v=1',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
+      tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;
+      const mt=new BABYLON.StandardMaterial('gmrealChao'+P.id,scene);
+      mt.diffuseTexture=tex;mt.useAlphaFromDiffuseTexture=true;
+      mt.transparencyMode=BABYLON.Material.MATERIAL_ALPHATESTANDBLEND;mt.alphaCutOff=.18;
+      mt.diffuseColor=new C3(1,1,1);mt.specularColor=C3.Black();mt.backFaceCulling=false;
+      mt.zOffset=-2;mt.depthWrite=true;   /* acima do piso tileado/praca sem z-fight, abaixo dos props */
+      const h=P.s/2,m=new BABYLON.Mesh('gmrealChao'+P.id,scene),vd=new BABYLON.VertexData();
+      vd.positions=[-h,0,-h,h,0,-h,h,0,h,-h,0,h];vd.uvs=[0,0,1,0,1,1,0,1];
+      vd.indices=[0,2,1,0,3,2];vd.normals=[0,1,0,0,1,0,0,1,0,0,1,0];
+      vd.applyToMesh(m,false);m.material=mt;m.position.set(P.x,P.y,P.z);
+      m.parent=WLD.root;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.freezeWorldMatrix();
+      this._paint.push(m);}}
+    for(const m of this._paint)m.setEnabled(true);
+    /* esconde o piso tileado + disco/anel da praca de Aurora (a pintura substitui) */
+    this._paintHid=this._paintHid||[];
+    for(const m of scene.meshes){
+     if((m.name==='wcity'&&m._cid==='a')||((m.name==='wplz'||m.name==='wplr')&&Math.abs(m.position.x-6)<1&&Math.abs(m.position.z+6)<1)){
+      if(m.isEnabled()){m.setEnabled(false);if(this._paintHid.indexOf(m)<0)this._paintHid.push(m);}}}
+   }else{
+    if(this._paint)for(const m of this._paint)if(!m.isDisposed())m.setEnabled(false);
+    if(this._paintHid){for(const m of this._paintHid)try{if(m&&!m.isDisposed())m.setEnabled(true);}catch(e){}this._paintHid=null;}
+   }
+  }catch(e){console.warn('chao unico GM',e);}
+ },
  fill(){ /* v4.21.10: cidade cheia como a imagem de Aurora completa — casas extras nos vazios das quadras/muralha e floresta densa ao redor. SO visual GM: sem colisao nova, posicao/rules.js intocados, mapa normal intacto. Deterministico (hash), reaplica apos rebuild. */
   if(!this.ok()||typeof GMMUSE==='undefined'||!GMMUSE.built||!GMMUSE.REAL||!WLD.D)return;
   if(this._fillMeshes&&this._fillMeshes.length&&!this._fillMeshes[0].isDisposed())return;
@@ -8556,17 +8595,17 @@ window.GMREAL={on:false,_orig:null,
    GMMUSE.apply();
    try{for(const m of [...(GMMUSE.PM||[]),...(GMMUSE.HM||[]),...Object.values(GMMUSE._ptm||{})]){m.alphaCutOff=.22;m.transparencyMode=BABYLON.Material.MATERIAL_ALPHATESTANDBLEND;m.depthWrite=false;}}catch(e){}   /* v4.21.9: sombra embutida semitransparente; v4.21.11: sem depthWrite */
    this._fillMeshes=null;try{this.fill();}catch(e){console.warn('preenchimento GM',e);}
-   this.shadows(true);
+   this.groundPaint(true);this.shadows(true);
   }else if(this._orig){
    const o=this._orig;GMMUSE.K=o.K;GMMUSE.IMG=o.IMG;GMMUSE.MAP=o.MAP;GMMUSE.DECO=o.DECO;GMMUSE.DECOREG=o.DECOREG;GMMUSE.SPOT=o.SPOT;GMMUSE.PORT=o.PORT;GMMUSE.PV=o.PV;GMMUSE.ATL=o.ATL;GMMUSE.T=o.T;
    GMMUSE.REAL=false;try{if(typeof WLD!=='undefined'&&WLD.splat&&WLD.splat.setMech)WLD.splat.setMech(false);}catch(e){}GMMUSE.pm=null;GMMUSE.built=false;this._orig=null;
-   this._fillMeshes=null;this.fillN=null;GMMUSE.apply();this.shadows(false);
+   this._fillMeshes=null;this.fillN=null;GMMUSE.apply();this.groundPaint(false);this.shadows(false);
   }
  }
 };
 GMREAL.load();
 setInterval(()=>{try{if(GMREAL.ok()&&!GMREAL._orig&&(WLD.ready&3)===3&&WLD.D)GMREAL.apply();}catch(e){console.warn('realista',e);}},1500);
-setInterval(()=>{try{if(GMREAL.ok()&&GMREAL._orig){GMREAL.shadows(true);GMREAL.fill();}}catch(e){}},700);   /* v4.21.7: sombra nao ressuscita em rebuild/spawn tardio */
+setInterval(()=>{try{if(GMREAL.ok()&&GMREAL._orig){GMREAL.shadows(true);GMREAL.fill();GMREAL.groundPaint(true);}}catch(e){}},700);   /* v4.21.7: sombra nao ressuscita em rebuild/spawn tardio */
 
 window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:0,SN:['Sem','Dourado','Ferro','Sombrio','Solar','Dracônico','Astral (Máquinas)','Terras Mortas','Arquipélago Celeste'],
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
