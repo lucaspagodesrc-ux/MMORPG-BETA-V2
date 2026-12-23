@@ -2749,15 +2749,34 @@ try{for(const k in RULES.MT){const T=RULES.MT[k];if(T.nw==='g'){const b=k.replac
    Parado: respira devagar • andando: bate • correndo/montado: bate forte. Escondidas (c.wgh) = não aparecem para ninguém. */
 for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',run:'Run'}};
 /* v3.4: GM — modelos de personagem de teste (mp_*.glb), só na tela do GM */
-{const GA=['armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
+{const GA=['armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','assassino_astral','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
  const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
  for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
+ window.GMTRIPO=['knight_character_1','armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','assassino_astral'];
+ /* v4.22.1: BIBLIOTECA DE MOVIMENTOS (gm_anims.glb, só ossos, sem malha): 35 clipes escolhidos do pacote de animações do Assassino Astral
+    + 10 poses do MakeHumanPoses convertidas para o esqueleto Tripo. Escolha feita pela análise do movimento (velocidade e altura das mãos,
+    deslocamento do quadril, giro do corpo, se o clipe fecha em laço), não pelo nome. Ver RESUMO v4.22.1. */
+ window.GMLIB={ct:null,st:0,q:[],
+  load(cb){if(this.ct){cb&&cb();return;}if(cb)this.q.push(cb);if(this.st)return;this.st=1;
+   BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','gm_anims.glb?v=1',scene,null,'.glb').then(ct=>{ct.animationGroups.forEach(g=>g.stop());this.ct=ct;const q=this.q;this.q=[];for(const f of q)try{f();}catch(e){console.warn('gmlib',e);}}).catch(e=>{console.warn('gm_anims',e);this.st=0;});},
+  apply(C){if(!this.ct||!C||C.lib)return;C.lib=[];const by={};for(const n of C.top.getDescendants(false))if(n.name&&!by[n.name])by[n.name]=n;
+   for(const g of this.ct.animationGroups){if(C.G[g.name])continue;const c=g.clone(g.name,t=>by[t.name]||null,true);for(const ta of c.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.12;}C.G[g.name]=c;C.lib.push(c);}},
+  /* habilidades por classe (índice = ordem das habilidades da classe em rules.js) */
+  SK:{guerreiro:['L_atkSword','L_spin','L_dash','P_summon','L_pound','L_focus','L_transform','P_hammer','L_lunge','L_aerial'],
+   arqueiro:['L_aim','P_raise','L_backflip','L_focus','L_cast2','L_throw','P_raise','L_aim','P_raise','P_push',null,null],
+   mago:['L_cast1','P_spread','L_focus','P_raise','L_cast2','L_focus','P_raise','P_armsUp','P_hammer','P_summon',null],
+   assassino:['L_hook','L_slide','L_throw','L_spin','P_point','L_focus','L_focus','L_throw','L_aerial','L_lunge','P_point','P_spread'],
+   cavaleiro:['L_atkSword','L_dash','L_block','P_guard','L_pound','L_focus','L_throw','P_push','P_summon','P_hammer','L_lunge',null,'L_lunge'],
+   tanque:['L_throw','L_pound','L_taunt','L_throw','L_uppercut','L_block','L_roll','L_chop','L_lunge'],
+   pierrot:['L_thrust','L_throw','L_frontflip','P_spread','L_jab','P_armsUp','L_spin','L_throw','L_aerial','P_raise']},
+  BAS:{arqueiro:['L_aim'],mago:['L_cast1'],assassino:['L_hook','L_jab'],pierrot:['L_thrust'],tanque:['L_chop']},
+  MELEE:{guerreiro:1,cavaleiro:1,assassino:1,tanque:1,pierrot:1}};
  window.GMMOD={cur:null,C:null,h:null,GA,grip:(()=>{try{return JSON.parse(localStorage.getItem('gmgrip'))||{p:[0,-.13,.01],r:[-.35,3.49,0]};}catch(e){return{p:[0,-.13,.01],r:[-.35,3.49,0]};}})(),
   list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button><div style="grid-column:1/3;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:12px">⚔️ Altura da espada: <b>${this.grip.p[1].toFixed(3)}</b></span><button data-gmgrip="down">⬇️ descer 0,005</button><button data-gmgrip="up">⬆️ subir 0,005</button><button data-gmgrip="reset">↺ -0.130</button></div>`;},
   hp(){/* altura do personagem normal (para o modelo de teste ficar do mesmo tamanho) */try{const t=P.glbTop;if(!t)return 2.1;const was=t.isEnabled();t.setEnabled(true);const b=t.getHierarchyBoundingVectors(true),hh=b.max.y-b.min.y;t.setEnabled(was);return hh>.8&&hh<6?hh:2.1;}catch(e){return 2.1;}},
-  set(k){if(!S||!S.gm)return;this.gearSig=null;this.gearClones=null;if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;try{localStorage.setItem('gmmod',k||'');}catch(e){}this.btn();
+  set(k){if(!S||!S.gm)return;this.gearSig=null;this.gearClones=null;if(this.C&&this.C.lib)for(const g of this.C.lib)try{g.dispose();}catch(e){}if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;try{localStorage.setItem('gmmod',k||'');}catch(e){}this.btn();
    if(!k){if(P.glbTop)P.glbTop.setEnabled(true);this.list();return;}const n='gp_'+k;if(!this.H)this.H=this.hp();
-   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;h.scaling.setAll(this.H/CR.defs[n].sz);this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.top.getChildMeshes(false))if(/(^|[^a-z])w_/.test(m.name||''))m.setEnabled(false);   /* GM aba Modelos: sem as armas genéricas (espada/escudo/adagas/cajado) que não são dos modelos */for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);};
+   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;h.scaling.setAll(this.H/CR.defs[n].sz);this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.top.getChildMeshes(false))if(/(^|[^a-z])w_/.test(m.name||''))m.setEnabled(false);   /* GM aba Modelos: sem as armas genéricas (espada/escudo/adagas/cajado) que não são dos modelos */for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);if(GMTRIPO.includes(k)){const C=this.C;GMLIB.load(()=>{if(this.C===C)GMLIB.apply(C);});}};
    if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}this.list();},
   btn(){let b=document.getElementById('gmModBack');if(!this.cur){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='gmModBack';b.textContent='↩️ Voltar ao modelo original';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;padding:6px 12px;border-radius:8px;background:#2a3a5a;color:#fff;border:1px solid #8ab4ff;font-size:13px';b.onclick=()=>this.set('');document.body.appendChild(b);}},
   gear(){/* capa e arma equipadas aparecem no modelo de teste (clones presos nos ossos dele) */
@@ -2781,6 +2800,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    for(const m of this.C.ms)if(/^Helm/.test(m.name||''))m.setEnabled(!(S&&S.hh));
    if(P.gear&&chest){const c=P.gear.clone('gmCape',null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/^clasp/.test(m.name||''))m.setEnabled(false);}   /* sem as bolas amarelas das presilhas */
     place(c,chest,BABYLON.Matrix.Translation(0,0,-.07).multiply(this.h.computeWorldMatrix(true)));/* topo estreito vem do taper do tecido */}
+   if(P.nbw&&GMTRIPO.includes(this.cur)){this.fitGear(by);return;}   /* v4.22.1: modelos novos (esqueleto Tripo): arma presa pela anatomia da mão, serve para qualquer arma */
    if(P.nbw)for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
     const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(m.isVisible!==undefined&&m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}
     /* pegada no punho do modelo de teste: posição zero na mão, escala compensada */
@@ -2792,19 +2812,62 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
     const us=e.G.scaling.x/Math.max(.01,(Math.abs(hs.x)+Math.abs(hs.y)+Math.abs(hs.z))/3);c.scaling.setAll(us);   /* escala uniforme: não estica a lâmina */
     c.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(GRIP.r[0],GRIP.r[1],GRIP.r[2]);
     this.gearClones.push(c);}},
+  /* v4.22.1: ENCAIXE ANATÔMICO DA ARMA NA MÃO (modelos novos de teste).
+     Nos esqueletos Tripo a pose de descanso não tem rotação: o eixo local da mão = eixo do modelo. Daí sai, para cada mão:
+     dir = antebraço→mão (para onde os dedos apontam), fwd = +Z (o polegar / furo do punho fechado), pal = normal da palma (para baixo).
+     Da arma vem (NBW): o ponto do punho (grip), a ponta (ax) e o lado fino da lâmina (th). A arma é girada para ax→fwd e th→pal
+     e deslizada para o grip cair no meio da palma. Assim espada, adaga, cajado, machado, arco ou florete encaixam do mesmo jeito. */
+  handFrame(hand){const V3=BABYLON.Vector3;let d=hand.position.clone();if(d.lengthSquared()<1e-8)d=new V3(hand.name.includes('Left')?1:-1,-.6,0);d.normalize();
+   const fwd=new V3(0,0,1);let pal=V3.Cross(d,fwd).normalize();if(pal.y>0)pal=pal.scale(-1);const f2=V3.Cross(pal,d).normalize();   /* fwd ortogonal ao dedo */
+   const fw=V3.Dot(f2,fwd)<0?f2.scale(-1):f2;const L=hand.position.length()||.25;return{d,fwd:fw,pal,palm:d.scale(L*.36).add(pal.scale(L*.12))};},
+  wscale(n){const s=new BABYLON.Vector3();n.computeWorldMatrix(true).decompose(s);return(Math.abs(s.x)+Math.abs(s.y)+Math.abs(s.z))/3;},
+  fitGear(by){const V3=BABYLON.Vector3;
+   for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
+    const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/_gh$/.test(m.name||'')||m.__gh){m.dispose();continue;}m.setEnabled(true);if(m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}   /* sem as cópias paradas do contorno de raio-x */
+    this.unskin(c,e.G);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);c.computeWorldMatrix(true);
+    const ax=NBW.axes({G:c,grip:e.grip});if(!ax){c.dispose();continue;}
+    const F=this.handFrame(hand),bow=S&&S.cls==='arqueiro';
+    let q=NBW.rot(ax.ax,ax.th,F.fwd,F.pal);
+    if(bow){/* arco: a corda fica do lado do corpo (oposto aos dedos) */const mid=this.bowSide(c,e.grip,ax);if(mid){const m=BABYLON.Matrix.Identity();q.toRotationMatrix(m);if(V3.Dot(V3.TransformNormal(mid,m),F.d)>0)q=BABYLON.Quaternion.RotationAxis(F.fwd,Math.PI).multiply(q);}}
+    const sc=this.wscale(e.G)/Math.max(1e-4,this.wscale(hand));
+    c.parent=hand;c.rotationQuaternion=q;c.scaling.setAll(sc);
+    const mq=BABYLON.Matrix.Identity();q.toRotationMatrix(mq);c.position.copyFrom(F.palm.subtract(V3.TransformCoordinates(e.grip.scale(sc),mq)));
+    this.gearClones.push(c);}
+   /* escudo (cavaleiro): no antebraço esquerdo, face para fora (costas da mão) e topo para o polegar */
+   try{const fa=by('mixamorigLeftForeArm'),lh=by('mixamorigLeftHand');const src=P.glbTop?P.glbTop.getDescendants(false).filter(n=>/^Shield\d$/.test(n.name||'')&&n.isEnabled(false)):[];
+    if(fa&&lh&&src.length){const F=this.handFrame(lh);for(const sh of src){const c=sh.clone('gmShield',null,false);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);
+     const ms=c.getChildMeshes(false).concat(c.getTotalVertices?[c]:[]).filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);if(!ms.length){c.dispose();continue;}
+     for(const m of ms){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.setEnabled(true);m.isVisible=true;}
+     c.computeWorldMatrix(true);let mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);for(const m of ms){m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;mn=V3.Minimize(mn,b.minimumWorld);mx=V3.Maximize(mx,b.maximumWorld);}
+     const ex=mx.subtract(mn),ctr=mn.add(mx).scale(.5),k=ex.x<=ex.y&&ex.x<=ex.z?0:ex.y<=ex.z?1:2,thin=[new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)][k],up=k===1?new V3(0,0,1):new V3(0,1,0);
+     const q=NBW.rot(up,thin,F.fwd,F.pal.scale(-1)),sc=this.wscale(sh)/Math.max(1e-4,this.wscale(fa)),mq=BABYLON.Matrix.Identity();q.toRotationMatrix(mq);
+     const at=lh.position.scale(.55).add(F.pal.scale(-(lh.position.length()||.25)*.3));
+     c.parent=fa;c.rotationQuaternion=q;c.scaling.setAll(sc);c.position.copyFrom(at.subtract(V3.TransformCoordinates(ctr.scale(sc),mq)));this.gearClones.push(c);}}}catch(err){console.warn('gm escudo',err);}},
+  /* arma com esqueleto (o arco do arqueiro é "skinned" no corpo antigo): assa a pose atual nos vértices, no espaço da arma (G), e solta do esqueleto */
+  unskin(c,G){const M=BABYLON.Matrix,V3=BABYLON.Vector3,src=G.getChildMeshes(false),dst=c.getChildMeshes(false);const iG=M.Invert(G.computeWorldMatrix(true));
+   for(let i=0;i<dst.length;i++){const m=dst[i];if(!m.skeleton)continue;const base=(m.name||'').split('.').pop(),o=src.find(x=>x.name===base&&!/_gh$/.test(x.name))||src[i];if(!o)continue;try{m.makeGeometryUnique();m.applySkeleton(m.skeleton);const T=o.computeWorldMatrix(true).multiply(iG);
+    const p=m.getVerticesData('position'),n=m.getVerticesData('normal');for(let k=0;k<p.length;k+=3){const v=V3.TransformCoordinates(new V3(p[k],p[k+1],p[k+2]),T);p[k]=v.x;p[k+1]=v.y;p[k+2]=v.z;}
+    m.updateVerticesData('position',p);if(n){for(let k=0;k<n.length;k+=3){const v=V3.TransformNormal(new V3(n[k],n[k+1],n[k+2]),T).normalize();n[k]=v.x;n[k+1]=v.y;n[k+2]=v.z;}m.updateVerticesData('normal',n);}
+    m.skeleton=null;m.removeVerticesData&&(m.removeVerticesData('matricesIndices'),m.removeVerticesData('matricesWeights'));m.parent=c;m.position.set(0,0,0);m.rotationQuaternion=BABYLON.Quaternion.Identity();m.scaling.setAll(1);m.refreshBoundingInfo();}catch(err){console.warn('unskin',err);}}},
+  bowSide(c,grip,ax){/* lado da corda: onde há menos massa da malha em relação ao punho (perpendicular às pontas) */const V3=BABYLON.Vector3;let acc=new V3(0,0,0),n=0;
+   for(const m of c.getChildMeshes(false)){const p=m.getVerticesData&&m.getVerticesData('position');if(!p)continue;const w=m.computeWorldMatrix(true);for(let i=0;i<p.length;i+=27){const v=V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),w).subtract(grip);const a=V3.Dot(v,ax.ax);acc.addInPlace(v.subtract(ax.ax.scale(a)));n++;}}
+   if(!n)return null;const d=acc.scale(1/n);d.subtractInPlace(ax.th.scale(V3.Dot(d,ax.th)));return d.lengthSquared()>1e-8?d.normalize().scale(-1):null;},
   ridePose(){if(this._rideObs)return;this._rideObs=scene.onAfterAnimationsObservable.add(()=>{if(!P.mnt||!this.C)return;const all=this.C.top.getDescendants(false),by=n=>all.find(x=>x.name===n);
+   if(this.C.G&&this.C.G.L_ride&&this.C.curG===this.C.G.L_ride){for(const [n,sd] of [['mixamorigLeftUpLeg',1],['mixamorigRightUpLeg',-1]]){const u=by(n);if(u&&u.rotationQuaternion)u.rotationQuaternion=u.rotationQuaternion.multiply(BABYLON.Quaternion.FromEulerAngles(0,0,sd*.42));}return;}   /* v4.22.1: sentado (biblioteca) + pernas abertas para a sela */
    const pose=(up,leg,side)=>{const u=by(up),l=by(leg);if(u)u.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(-.9,0,side*.5);if(l)l.rotationQuaternion=BABYLON.Quaternion.FromEulerAngles(.9,0,-side*.3);};
    pose('mixamorigLeftUpLeg','mixamorigLeftLeg',1);pose('mixamorigRightUpLeg','mixamorigRightLeg',-1);});},
+  playG(nm,loop,spd){const C=this.C,g=C&&C.G[nm];if(!g)return false;if(C.cur==='g:'+nm&&C.curG===g){if(spd)g.speedRatio=spd;return true;}if(C.curG&&C.curG!==g)C.curG.stop();C.cur='g:'+nm;C.curG=g;g.start(loop,spd||1,g.from,g.to);return true;},
   tick(){this.ridePose();if(!this.cur){if(S&&S.gm&&!this.tried){this.tried=1;let k='';try{k=localStorage.getItem('gmmod')||'';}catch(e){}if(k&&GA.includes(k)&&P.glbTop)this.set(k);}return;}
    if(P.glbTop&&P.glbTop.isEnabled())P.glbTop.setEnabled(false);if(!this.C)return;try{this.gear();}catch(e){}const now=performance.now(),p=P.pos;
    const sp=this.lp?Math.hypot(p.x-this.lp.x,p.z-this.lp.z)/Math.max(.05,(now-this.lt)/1000):0;this.lp={x:p.x,z:p.z};this.lt=now;
    /* GM: habilidade do Guerreiro toca o clipe mapeado do modelo (knight_character_1) */
    const SKMAP=['Attack','GiroDeLamina','Investida','GritoDeGuerra','Terremoto','SangueDeGuerra','FuriaDoBarbaro','Trovao','LaminaDoDragao','Cataclismo'];
-   if(S&&S.cls==='guerreiro'&&P.lastSkillAt&&P.lastSkillAt!==this.skAt){this.skAt=P.lastSkillAt;const clip=SKMAP[P.lastSkill];const g=clip&&this.C.G&&this.C.G[clip];
-    if(g){const clipMs=(g.to-g.from)/60*1000,durMs=Math.min(clipMs,Math.min(2600,Math.max(300,(P.actUntil||now+700)-now)));   /* termina no impacto/fim do movimento, sem sobrar pose parada */
-     this.sk={clip,until:now+durMs,spd:Math.max(1,Math.min(3,clipMs/durMs))};this.C.cur='_';}}
+   if(S&&P.lastSkillAt&&P.lastSkillAt!==this.skAt){this.skAt=P.lastSkillAt;let clip=S.cls==='guerreiro'&&this.C.G&&this.C.G[SKMAP[P.lastSkill]]?SKMAP[P.lastSkill]:null;   /* v4.22.1: as outras classes (e o guerreiro sem clipe próprio) usam a biblioteca */
+    if(!clip){const L=GMLIB.SK[S.cls];clip=L&&L[P.lastSkill];if(clip&&!(this.C.G&&this.C.G[clip]))clip=null;}const g=clip&&this.C.G[clip];
+    if(g){const pose=/^P_/.test(clip),clipMs=(g.to-g.from)/60*1000,want=Math.max(300,(P.actUntil||now+700)-now),durMs=pose?Math.min(1100,Math.max(550,want)):Math.min(clipMs,Math.min(2600,want));   /* termina no impacto/fim do movimento, sem sobrar pose parada; pose parada: entra e segura */
+     this.sk={clip,until:now+durMs,spd:pose?1:Math.max(1,Math.min(3,clipMs/durMs)),loop:pose};this.C.cur='_';}}
    if(this.sk&&now<this.sk.until&&!P.dead){const g=this.C.G[this.sk.clip];
-    if(this.C.cur!=='sk:'+this.sk.clip){if(this.C.curG&&this.C.curG!==g)this.C.curG.stop();this.C.cur='sk:'+this.sk.clip;this.C.curG=g;g.start(false,this.sk.spd,g.from,g.to);}return;}
+    if(this.C.cur!=='sk:'+this.sk.clip){if(this.C.curG&&this.C.curG!==g)this.C.curG.stop();this.C.cur='sk:'+this.sk.clip;this.C.curG=g;g.start(!!this.sk.loop,this.sk.spd,g.from,g.to);}return;}
    this.sk=null;
    if(sp>5.2)this.loco='run';else if(sp<4.8)this.loco='walk';   /* histerese: não alterna walk/run a cada tick */
    const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.mnt||P.fly)?'idle':(P.moving||sp>.5)?(this.loco==='run'&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* montado/voando: pernas paradas (Idle), sem correr no ar */   /* GM: corrida quando o modelo tem clipe Run */
@@ -2813,7 +2876,24 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    const stUse=st;this.stCur=stUse;   /* troca de locomoção imediata (Shift corre na hora); histerese de velocidade evita piscar */
    const sw=Math.max(P.swingAt||0,P.lastSkillAt||0);if(atk&&sw!==this.lsw){this.lsw=sw;this.n2=(this.n2||0)+1;this.C.cur='_';}   /* cada golpe recomeça; alterna os dois golpes */
    if((stUse==='walk'||stUse==='run')&&this.C.curG&&this.C.cur===stUse)this.C.curG.speedRatio=Math.max(.8,Math.min(1.9,sp/(stUse==='run'?5.2:3.6)));   /* passo acompanha a velocidade */
-   CR.play(this.C,stUse==='atk'&&this.n2%2&&this.C.D.clips.atk2?'atk2':stUse,stUse!=='atk'&&stUse!=='die');}};
+   if(this.C.lib&&this.libState(stUse,now,sp,sw))return;
+   CR.play(this.C,stUse==='atk'&&this.n2%2&&this.C.D.clips.atk2?'atk2':stUse,stUse!=='atk'&&stUse!=='die');},
+  /* v4.22.1: estados extras com a biblioteca: voar, montar, beber poção, levar golpe, guarda depois de lutar, olhar em volta parado e ataque básico por classe */
+  libState(st,now,sp,sw){const G=this.C.G,cls=S&&S.cls;
+   if(st==='die')return G.Death?false:this.playG('L_death',false);
+   if(P.fly)return this.playG(sp>.8?'L_fly':'L_flyIdle',true);
+   if(P.mnt)return this.playG('L_ride',true);
+   if(st==='atk'&&now-(P.swingAt||-1e9)<700&&GMLIB.BAS[cls]){const L=GMLIB.BAS[cls],nm=L[(this.n2||0)%L.length],g=G[nm];if(g){const ms=(g.to-g.from)/60*1000;return this.playG(nm,false,Math.max(1,Math.min(2.4,ms/650)));}}
+   if(st==='atk')return false;
+   if((P.potCd||0)!==this.pc0){const was=this.pc0;this.pc0=P.potCd||0;if(was!==undefined&&this.pc0>now)this.drinkU=now+1100;}
+   if(this.drinkU>now&&st==='idle')return this.playG('L_drink',false,1.2);
+   const hp=S?S.hp:0;if(this.hp0!==undefined&&hp<this.hp0-1&&st==='idle'&&!(this.hitU>now))this.hitU=now+330;this.hp0=hp;
+   if(this.hitU>now&&st==='idle')return this.playG('L_hit',false);
+   if(st!=='idle'){this.idleAt=now;return false;}
+   if(!this.idleAt)this.idleAt=now;
+   if(GMLIB.MELEE[cls]&&now-sw<5000&&G.L_swIdle)return this.playG('L_swIdle',true);   /* guarda alta logo depois de lutar */
+   const it=now-this.idleAt;if(it>12000&&it<16600&&G.L_idleLook)return this.playG('L_idleLook',false);if(it>=16600)this.idleAt=now;
+   return false;}};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-gmgrip]');if(!b)return;const a=b.dataset.gmgrip;if(a==='down')GMMOD.grip.p[1]=+(GMMOD.grip.p[1]-.005).toFixed(3);else if(a==='up')GMMOD.grip.p[1]=+(GMMOD.grip.p[1]+.005).toFixed(3);else if(a==='reset')GMMOD.grip.p[1]=-.13;try{localStorage.setItem('gmgrip',JSON.stringify(GMMOD.grip));}catch(err){}GMMOD.gearSig=null;GMMOD.list();});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-gmmod]');if(b)GMMOD.set(b.dataset.gmmod);});
  setInterval(()=>{try{GMMOD.tick();}catch(e){}},120);}
@@ -2875,10 +2955,10 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='mp_assassino_astral'?'1':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
-  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
+  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
   e.ok=true;
   setTimeout(()=>{for(const w of CR.wait.slice())if(w.n===n){CR.wait.splice(CR.wait.indexOf(w),1);try{w.fn();}catch(err){console.warn('criatura',n,err);}}},0);
  }).catch(err=>{console.warn('criatura',n,err);e.fail=1;CR.wait=CR.wait.filter(w=>w.n!==n);});};
