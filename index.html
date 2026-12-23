@@ -1765,7 +1765,7 @@ function setOrtho(){const a=engine.getRenderWidth()/engine.getRenderHeight();con
 setOrtho();
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(typeof PV!=='undefined'&&PV.on)return;const dy=Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*33:e.deltaY));zoom=Math.max(4.5,Math.min(18,zoom*Math.exp(dy*.0012)));setOrtho();zoomSave();},{passive:false});   /* v4.15.9: aproxima mais (até 4,5; antes 7) e em passos suaves (roda e touchpad) */
 const hemi=new BABYLON.HemisphericLight("hemi",new V3(0,1,0),scene);hemi.intensity=.85;hemi.groundColor=new C3(.25,.28,.32);
-const sun=new BABYLON.DirectionalLight("sun",new V3(-.5,-1,.4),scene);sun.position=new V3(8,15,-8);sun.intensity=.9;
+const sun=new BABYLON.DirectionalLight("sun",new V3(.85,-1,-.15),scene);sun.position=new V3(-12,15,2) /* v4.21.3: sol superior esquerdo, sombra inferior direito */;sun.intensity=.9;
 /** clima da luz: a Cripta é mais baixa e fria (a luz quente vem das tochas pintadas no chão) */
 function setMood(dg){if(dg){hemi.intensity=.5;hemi.diffuse=new C3(.8,.82,1);hemi.groundColor=new C3(.14,.12,.16);sun.intensity=.64;sun.diffuse=new C3(1,.88,.72);}else{hemi.intensity=.85;hemi.diffuse=new C3(1,1,1);hemi.groundColor=new C3(.25,.28,.32);sun.intensity=.9;sun.diffuse=new C3(1,1,1);}}
 
@@ -3338,7 +3338,7 @@ const PTOMB=/^tomb\d*$/,PTOMB_K=1.6;   /* v4.9.3: lápides do cemitério das Ter
 const propSc=(id,s)=>PTREE.test(id)?s*PTREE_K:PTOMB.test(id)?s*PTOMB_K:s;
 function wProps(D){
  WLD.D=D;   /* v4.17.0: guardado para o teste GM dos assets Muse */
- const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
+ const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
  const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
  const pm=new BABYLON.StandardMaterial('wPropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
  const sm=new BABYLON.StandardMaterial('wPropS',scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.34;sm.backFaceCulling=false;sm.zOffset=-2;
@@ -3453,7 +3453,7 @@ function umTerrain(px){
 /* objetos em imagem: mesmo esquema do wProps (blocos de 64 m), aceitando os dois atlas (props_2 e o do mundo) */
 function umProps(D){
  UMR.D=D;   /* v4.17.3: teste GM dos assets Muse */
- const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
+ const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
  const tex=new BABYLON.Texture(WLD.base()+'props_2.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
  const mk1=(t,n)=>{const pm=new BABYLON.StandardMaterial(n,scene);pm.diffuseTexture=t;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;return pm;};
  const pm2=mk1(tex,'umPropM'),pm1=WLD.pm;UMR.pm=pm2;
@@ -3568,7 +3568,7 @@ function ceTerrain(px){
 function ceProps(D){
  CER.D=D;   /* v4.17.3: teste GM dos assets Muse */
  if(!WLD.pm){setTimeout(()=>ceProps(D),500);return;}   /* atlas do mundo ainda carregando */
- const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
+ const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
  const pm1=WLD.pm,pm2=UMR.pm||(()=>{const tex=new BABYLON.Texture(WLD.base()+'props_2.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
   const pm=new BABYLON.StandardMaterial('cePropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;CER.pm2=pm;return pm;})();
  const sm=WLD.sm,CK={};
@@ -3952,7 +3952,7 @@ function nimpAxes(){const inv=camera.getViewMatrix(true).clone().invert();const 
 function nimpBuild(){
  if(!NIMP.list.length)return;const {R,U,F}=nimpAxes();NIMP.R=R;NIMP.U=U;
  const AW=NPCIMG.w,AH=NPCIMG.h,CO=3,RO=10,pos=[],uv=[],ind=[],info=[],spos=[],suv=[],sind=[];
- const L=new BABYLON.Vector3(-.5,0,.4).normalize();   // direção da sombra (luz do sol)
+ const L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize();   // direção da sombra (luz do sol)
  for(const e of NIMP.list){const [ax,ay,aw,ah,ww,hh,nk]=e.IM,x0=e.d.x,z0=e.d.z,b=pos.length/3;
   for(let j=0;j<RO;j++)for(let i=0;i<CO;i++){const u=i/(CO-1),v=j/(RO-1),dx=(u-.5)*ww,dy=v*hh;
    pos.push(x0+R.x*dx+U.x*dy,R.y*dx+U.y*dy,z0+R.z*dx+U.z*dy);uv.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);info.push(v,nk);}
@@ -8228,7 +8228,7 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  HOUSE:/^(house\d|inn|blacksmith|stable|sawmill|rhouse\d|mausoleum)$/,
  /* monta os objetos de um mapa: os trocados (atlas novos) e os que continuam (atlas antigos), em blocos de 64 m */
  buildSet(D,root,rk,pref2,floatY){
-  const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
+  const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
   const CK={},reg=rk?()=>rk:(x,z)=>{try{return String(RULES.WORLD.regAt(x,z));}catch(e){return '0';}};
   const quad=(c,I,AW,AH,x,y,z,ww,hh,shadow,fl)=>{const ax=I[0],ay=I[1],aw=I[2],ah=I[3],fx=I[6],fy=I[7],b=c.p.length/3;
    for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=!fl&&v<fy?((fy-v)*hh*U.y+.15)/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
@@ -8422,7 +8422,7 @@ setInterval(()=>{try{if(!GMMUSE.ok()||!GMMUSE.built)return;
  const wp=scene.getMeshByName('winPoolM');if(wp&&wp.isEnabled()){wp.setEnabled(false);if(GMMUSE.hidden.indexOf(wp)<0)GMMUSE.hidden.push(wp);}
  for(const m of scene.meshes)if((m.name==='wPr'||m.name==='wSh'||m.name==='umPr'||m.name==='umSh'||m.name==='cePr'||m.name==='ceSh')&&m.isEnabled()){m.setEnabled(false);if(GMMUSE.hidden.indexOf(m)<0)GMMUSE.hidden.push(m);}}catch(e){}},700);
 
-/* v4.21.2: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
+/* v4.21.3: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
    monumentos, ruínas, muros, cercas e texturas de chão) nos MESMOS lugares e com a MESMA colisão dos objetos
    atuais: reaproveita o sistema do mapa novo (GMMUSE.buildSet/ground), trocando atlas, mapa de tipos e chão.
    Só a conta GM vê (localStorage 'gmreal'); para os outros jogadores nada muda e nada é baixado. */
@@ -12017,7 +12017,7 @@ NWC.sprites=list=>{
   const AL={stree1:'ctree1',stree2:'ctree2',mrockg1:'mrock1',mrockg2:'mrock2',log:'stump',cactf2:'cact3',cactf3:'cact4',spine3:'spine1',sstump:'snrock1',sbush:'snrock2'};   /* tipos sem asset novo usam o vizinho mais parecido */
   for(const [id0,x,z,s0] of list){const k=rg(id0),id=(GMMUSE.MAP[k]||{})[id0]?id0:(AL[id0]||id0),g=G[k]||(G[k]={types:[],ix:{},props:[]});if(g.ix[id]==null){g.ix[id]=g.types.length;g.types.push(id);}g.props.push([g.ix[id],x,z,0,s0]);}
   const sv=GMMUSE.coll,so=GMMUSE.own;GMMUSE.coll=[];GMMUSE.own=[];try{for(const k in G){GMMUSE.buildSet(G[k],NWC.sprRoot,k,false,false);GMMUSE.flush(NWC.sprRoot);}}finally{GMMUSE.coll=sv;GMMUSE.own=so;}return;}   /* malhas da guerra ficam fora de GMMUSE.own (refazer o mapa novo não apaga a guerra) */catch(e){console.warn('guerra muse',e);try{NWC.sprRoot&&NWC.sprRoot.dispose();}catch(_){}}}
- const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(-.5,0,.4).normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
+ const {R,U,F}=nimpAxes(),CD=F.scale(-1),AW=PROPIMG.w,AH=PROPIMG.h,L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize();
  let pm=WLD.pm,sm=WLD.sm;if(!pm){const tex=new BABYLON.Texture(WLD.base()+'props_1.webp?v='+WBV,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
   pm=new BABYLON.StandardMaterial('nwPropM',scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;
   sm=new BABYLON.StandardMaterial('nwPropS',scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.opacityTexture=tex;sm.alpha=.34;sm.backFaceCulling=false;sm.zOffset=-2;}
