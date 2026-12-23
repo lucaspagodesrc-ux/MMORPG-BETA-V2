@@ -8439,7 +8439,7 @@ setInterval(()=>{try{if(!GMMUSE.ok()||!GMMUSE.built)return;
  const wp=scene.getMeshByName('winPoolM');if(wp&&wp.isEnabled()){wp.setEnabled(false);if(GMMUSE.hidden.indexOf(wp)<0)GMMUSE.hidden.push(wp);}
  for(const m of scene.meshes)if((m.name==='wPr'||m.name==='wSh'||m.name==='umPr'||m.name==='umSh'||m.name==='cePr'||m.name==='ceSh')&&m.isEnabled()){m.setEnabled(false);if(GMMUSE.hidden.indexOf(m)<0)GMMUSE.hidden.push(m);}}catch(e){}},700);
 
-/* v4.21.16: sombra translucida de volta em camada separada (atlas _v9s so de sombra, blend sem depthWrite, grupo 0 alphaIndex 10; objeto _v8 alphatest puro depthWrite ligado grupo 1) — nada some nem metade transparente. v4.21.15: sombra embutida removida de todos os sprites (atlas _v8, sem sombra cinza no chao); objeto/K/fx/fy inalterados. v4.21.14: poligono preto de sombra corrigido: sombra embutida bem mais clara/menor (atlas _v7), sombra invertida removida, materiais de sombra antigos zerados no REAL. v4.21.13: pintura unica de Aurora removida (chao tileado de volta); casas sumindo/metade transparente corrigido de vez: alphatest puro + depthWrite ligado + sombra embutida opaca (atlas _v6), sem blend. v4.21.11: ordem tras->frente/culling mantidos. v4.21.10: preenchimento GM (casas+floresta densa, so visual) + sombra de arvore colada (atlas _v5). v4.21.9: assets com sombra embutida. v4.21.7: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
+/* v4.21.17: dia/noite 2h de dia + 20min de noite (cliente; rules.js/servidor pendente p/ agressividade). v4.21.16: sombra translucida de volta em camada separada (atlas _v9s so de sombra, blend sem depthWrite, grupo 0 alphaIndex 10; objeto _v8 alphatest puro depthWrite ligado grupo 1) — nada some nem metade transparente. v4.21.15: sombra embutida removida de todos os sprites (atlas _v8, sem sombra cinza no chao); objeto/K/fx/fy inalterados. v4.21.14: poligono preto de sombra corrigido: sombra embutida bem mais clara/menor (atlas _v7), sombra invertida removida, materiais de sombra antigos zerados no REAL. v4.21.13: pintura unica de Aurora removida (chao tileado de volta); casas sumindo/metade transparente corrigido de vez: alphatest puro + depthWrite ligado + sombra embutida opaca (atlas _v6), sem blend. v4.21.11: ordem tras->frente/culling mantidos. v4.21.10: preenchimento GM (casas+floresta densa, so visual) + sombra de arvore colada (atlas _v5). v4.21.9: assets com sombra embutida. v4.21.7: MODO REALISTA DE MAPA (teste só para GM) — assets realistas estilo dark fantasy (casas, árvores,
    monumentos, ruínas, muros, cercas e texturas de chão) nos MESMOS lugares e com a MESMA colisão dos objetos
    atuais: reaproveita o sistema do mapa novo (GMMUSE.buildSet/ground), trocando atlas, mapa de tipos e chão.
    Só a conta GM vê (localStorage 'gmreal'); para os outros jogadores nada muda e nada é baixado. */
@@ -12548,7 +12548,9 @@ let MOODK='';function updRegionMood(){const k=NET.inst?'dg':P.pos.x>2600?'nw':PK
  else if(was==='mc'&&k==='n'){setMood(false);scene.clearColor=new BABYLON.Color4(NORMAL_CLEAR[0],NORMAL_CLEAR[1],NORMAL_CLEAR[2],1);}}
 
 /* =================== v4.10.1: DIA E NOITE nos mapas abertos + luminárias nas estradas =================== */
-/* O relógio é o mesmo do servidor (RULES.nightF: 48 min = 30 de dia, 3 anoitecendo, 12 de noite, 3 amanhecendo).
+/* v4.21.17: ciclo de 2h20 = 2h de dia (115 min de dia cheio + 5 anoitecendo) e 20 min de noite (15 de noite cheia + 5 amanhecendo).
+   O relógio original é o do servidor (RULES.nightF no rules.js: 48 min); o cliente usa nightF2 local com os tempos novos.
+   ATENÇÃO: a agressividade dos monstros à noite é do servidor — p/ sincronizar, mudar DAYN no rules.js (site + VPS) p/ {cyc:140,day:115,dusk:5,night:15,dawn:5}. Sem isso, visual e agressividade ficam em horários diferentes.
    PC (com '🕯️ Luz de masmorra'): à noite o Modo Masmorra entra aos poucos (tocha com sombras, visão limitada) e a luminária mais perto vira a 2ª luz.
    Celular (ou opção desligada): só escurece a luz do mundo e as luminárias acendem.
    Luminárias: 129 postes de ferro com lanterna ao lado das estradas (posições tiradas do mapa de estradas, a cada ~24 m);
@@ -12608,7 +12610,8 @@ const NITE=(()=>{
   winM=new BABYLON.StandardMaterial('winGlow',scene);winM.diffuseTexture=t;winM.useAlphaFromDiffuseTexture=true;winM.emissiveColor=new C3(1,1,1);winM.disableLighting=true;winM.specularColor=C3.Black();winM.alpha=0;winM.backFaceCulling=false;winM.alphaMode=BABYLON.Engine.ALPHA_ADD;winM.disableDepthWrite=true;winM.fogEnabled=false;
   const m=new BABYLON.Mesh('winGlowM',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m,false);m.material=winM;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.parent=WLD.root;
   winP=poolM.clone('winPool');winP.alpha=0;NITE.drape('winPoolM',pools,10,WLD.hAt,winP,.03).parent=WLD.root;NITE.win=m;}
- function tick(){const n=typeof RULES!=='undefined'&&RULES.nightF?RULES.nightF(Date.now()):0;NITE.f=n;
+ const nightF2=(t)=>{const m=(((t||Date.now())/60000)%140+140)%140;return m<115?0:m<120?(m-115)/5:m<135?1:1-(m-135)/5;};   /* v4.21.17: 115 dia + 5 anoitecendo + 15 noite + 5 amanhecendo = 140 min */
+ function tick(){const n=nightF2(Date.now());NITE.f=n;
   if(typeof S==='undefined'||!S||!P||!P.root)return;build();
   if(glass&&Math.abs(n-lastN)>.004){lastN=n;glass.emissiveColor=new C3(.08+.92*n,.06+.66*n,.03+.33*n);poolM.alpha=Math.min(1,1.15*n);}
   if(built&&!winB&&WLD.D){winB=1;try{buildWin();}catch(e){console.warn('janelas',e);}}
