@@ -811,6 +811,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.34.0** Telas de carregamento e login: 12 artes novas (tela_carregando_<arte>.jpg) + logo à parte com fundo transparente (props_logo.webp, fonte telas/logo.py); portal/calabouço mostram a arte do destino (pré-baixada a 45 m); a primeira tela 'Carregando mundo 3D' também tem arte; correio único aos GMs com as fantasias de arma da classe (gmWeaponSkinGift, flag gm_fzarma_v4340)
 - **v4.34.1** Arqueiro: a mão da corda puxa até o lado de fora da bochecha (antes entrava na cabeça/peito); sem flecha na mão (só a do disparo); arcos de fantasia 92 e 93 30% maiores; pegada na madeira do arco (WT.BX) e corda sempre do lado do corpo; corrigido o giro ignorado das instâncias de arma (rotationQuaternion) que tirava o punho do cabo em todas as armas
 - **v4.34.2** Guardas em imagem 2D dos portões das 5 cidades muradas removidos (e a colisão deles)
+- **v4.35.0** Fantasias de vestir refeitas no corpo novo: 13 x ♂/♀ em ar_fz_<id>[_f].glb (0,4–0,6 MB; geradas por fz/lib.py + pecas.py + fant1-3.py + gt/fzopt.mjs sobre os corpos ar_*); HERO.FZ/fzOf define corpo, chapéu, capa própria (GMCAPA PAL v/r) e asas próprias; o boneco da classe segue por baixo com arma, rosto e cabelo; 🎩 esconder chapéu continua valendo; fz_*/nb_fz_* ficam só como reserva
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
