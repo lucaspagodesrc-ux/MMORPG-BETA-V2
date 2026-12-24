@@ -4913,13 +4913,7 @@ Object.assign(ANI,{horse:{cr:'horse',spd:1.3,sr:.8},pig:{cr:'pig',spd:.8,sr:.5},
 ANI.deer.kind='deer';ANI.rabbit.kind='rabbit';ANI.camel.kind='camel';ANI.reindeer={...ANI.deer,kind:'deer',rein:1,m:mat('rnm','#cfc6bc'),hm:mat('rnh','#8a8078'),spd:1.6};
 const herd=(t,n,hx,hz,hr)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*hr;mkWalker({...ANI[t],x:hx+Math.cos(a)*r,z:hz+Math.sin(a)*r,home:{x:hx,z:hz},hr,cr:ANI[t].cr||.5,crR:.5,build:ANI[t].kind?animal(ANI[t]):null});}};
 
-/* v3.0.0: guardas parados nos portões (andam alguns passos de um lado para o outro) e rebanhos perto das cidades */
-{const GC={a:['#3f5f8f','Guarda de Aurora'],s:['#a8832a','Guarda de Solara'],n:['#3a68a0','Guarda da Nevasca'],v:['#8a3a1a','Guarda de Vulcânia'],m:['#5a5e66','Sentinela das Máquinas']};let gi=0;
- for(const g of WLDD.guards){const c=GC[g[3]];if(!c)continue;const px=Math.cos(g[2])*2.4,pz=-Math.sin(g[2])*2.4;
-  const IM=NPCIMG.n['gd_'+g[3]+(1+gi%3)];   /* v3.1.0: guarda em imagem, parado no portão (1 lança e escudo, 2 duas espadas, 3 arco) */
-  if(IM){const d={id:'gd'+gi,x:g[0]+px*.5,z:g[1]+pz*.5};d.pos={x:d.x,y:0,z:d.z};NIMP.list.push({d,IM});obstacles.push({x:d.x,z:d.z,r:.45});gi++;continue;}
-  mkWalker({x:g[0],z:g[1],spd:1.1,cr:.45,path:[[g[0]+px,g[1]+pz]],name:c[1],build:person(c[0],null,1,gi++%5)});}
- /* v4.28.0: sem bichos soltos (ovelha, vaca, cavalo, porco, lhama, zebra, cachorro) */}
+/* v4.34.2: sem guardas em imagem nos portões das cidades; v4.28.0: sem bichos soltos */
 nimpBuild();
 Math.random=__rW;
 function updateLife(dt,now){
