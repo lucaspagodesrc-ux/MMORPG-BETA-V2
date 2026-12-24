@@ -13028,14 +13028,14 @@ function updateRecall(dt,now){
    Montado: +30/45/60% de velocidade (pela raridade, RULES.MT_SPD). Sai no mesmo botão (desce normal) ou apertando uma habilidade (pulo; a habilidade não sai
    e não entra em recarga). A montaria fica parada 4 s e some. Ela não leva dano — quem leva é o personagem, como sempre. */
 const MTV='231';
-const MTDEF={   /* sc: escala • seat: [frente, altura] da sela no modelo • by: quanto os pés ficam abaixo da origem • voz: [som, tom] • passo: tom do passo • run/walk: velocidade em que a animação casa */
- cavalo:{sc:2.00,seat:[.004,.888],by:.655,legs:4,voz:['shriek2',1.45],pas:.75,run:7.2,walk:4},
- cavalo2:{sc:2.00,seat:[.003,.869],by:.627,legs:4,voz:['shriek2',1.3],pas:.72,run:7.2,walk:4},
- veado:{sc:1.87,seat:[-.109,.925],legs:4,voz:['borb',.7],pas:.95},
- lobo:{sc:1.83,seat:[.085,.953],legs:4,voz:['wargT',1],pas:1},
- porco:{sc:1.83,seat:[-.298,.873],legs:4,voz:['grunt',1.25],pas:.85},
+const MTDEF={   /* v4.25.2: maiores, na proporção dos heróis novos. sc: escala • seat: [frente, altura] da sela no modelo • by: quanto os pés ficam abaixo da origem • voz: [som, tom] • passo: tom do passo • run/walk: velocidade em que a animação casa */
+ cavalo:{sc:2.45,seat:[.004,.888],by:.655,legs:4,voz:['shriek2',1.45],pas:.75,run:7.2,walk:4},
+ cavalo2:{sc:2.45,seat:[.003,.869],by:.627,legs:4,voz:['shriek2',1.3],pas:.72,run:7.2,walk:4},
+ veado:{sc:2.2,seat:[-.109,.925],legs:4,voz:['borb',.7],pas:.95},
+ lobo:{sc:2.3,seat:[.085,.953],legs:4,voz:['wargT',1],pas:1},
+ porco:{sc:2.35,seat:[-.298,.873],legs:4,voz:['grunt',1.25],pas:.85},
  ave:{sc:3.04,seat:[-.02,.90],legs:2,voz:['shriek',1.9],pas:1.25},
- urso:{sc:1.9,seat:[-.132,1.10],legs:4,voz:['giantG',.95],pas:.6}};
+ urso:{sc:2.15,seat:[-.132,1.10],legs:4,voz:['giantG',.95],pas:.6}};
 const MNT={ld:{},pool:{},mats:{},live:new Set(),cast:null,now:0};   /* now: o mesmo relógio do jogo (o do quadro) */
 /* carrega o modelo (uma vez) e já compila o material com esqueleto — para não engasgar quando a montaria aparece */
 MNT.load=function(id){if(!MTDEF[id])return Promise.reject('?');if(MNT.ld[id])return MNT.ld[id];
