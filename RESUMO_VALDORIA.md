@@ -803,6 +803,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.29.0** Bichos novos com esqueleto e animação próprios (2,6 a 4,4 mil triângulos; originais tinham até 5 milhões): cobra, 2 leviatãs, aranha, sapo, sapo-boi e homem-sapo, com 12 pinturas; chefes novos Rainha Aranha (Nv 20, Gruta das Aranhas) e Rei Sapo (Nv 190, Recife dos Sapos)
 - **v4.30.0** Armas da lista 1–123 (sem 11, 47, 50, 58, 85, 86, 87, 91) + 124–127: cada arma nova sorteia um modelo pela classe e raridade (it.mv; escudo do Cavaleiro it.sv); Lança (Cavaleiro) e Foice (Guerreiro); 14 fantasias de arma/escudo que só caem ao concluir calabouço (0,3%), GM pega grátis na janela 💎; painel GM com miniaturas de todas
 - **v4.30.1** Cabeça e cabelo ajustados por dentro do capuz (feminino e masculino, todos os conjuntos leves): nada atravessa o tecido
+- **v4.31.0** Interiores pintados: 95 salas (props_sala_<id>.webp), uma por NPC, já com o NPC; alinhadas à sala 3D, que segue dando colisão e profundidade (personagem passa atrás dos móveis); baixadas só ao entrar
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
