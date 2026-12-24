@@ -203,3 +203,23 @@ export async function gmShadowGift() {
     console.log(`[gm] conjunto Sombrio (3 cores) enviado para ${chars.length} personagem(ns) da conta GM`);
   } catch (e) { console.error("gmShadowGift", e); }
 }
+/** v4.34.0: presente ÚNICO da conta GM — todas as fantasias de arma (e escudo) da classe de CADA personagem, uma carta por personagem. */
+export async function gmWeaponSkinGift() {
+  const key = "gm_fzarma_v4340";
+  try {
+    const f = await pool.query("insert into once_flags(id) values($1) on conflict do nothing returning id", [key]);
+    if (!f.rowCount) return;
+    const gm = (process.env.GM_USER || "GM123").toLowerCase();
+    const acc = (await pool.query("select id from accounts where lower(username)=$1", [gm])).rows[0];
+    if (!acc) { await pool.query("delete from once_flags where id=$1", [key]); return; }
+    const chars = (await pool.query("select name,class from characters where account_id=$1 order by name", [acc.id])).rows;
+    let sent = 0;
+    for (const c of chars) {
+      const items = R.FWK.filter((k: string) => R.FZS[k].cl.includes(String(c.class))).map((k: string) => ({ item: R.newFz(k), qty: 1 }));
+      if (!items.length) continue;   // classe ainda sem fantasia de arma
+      await sendMail(acc.id, { kind: "gift", title: `⚔️ Fantasias de arma — ${c.name}`, body: `Presente para ${c.name}: as ${items.length} fantasias de arma da classe. Receba com este personagem e clique nelas na mochila para usar.`, items });
+      sent++;
+    }
+    console.log(`[gm] fantasias de arma enviadas para ${sent} de ${chars.length} personagem(ns) da conta GM`);
+  } catch (e) { console.error("gmWeaponSkinGift", e); }
+}

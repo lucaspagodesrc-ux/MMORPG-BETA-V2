@@ -808,6 +808,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.32.0** Interiores com a identidade de cada região (gelo, deserto, maré, vulcão, máquinas, terras mortas, celeste): 95 imagens novas em props_sala_<id>.webp?v=2
 - **v4.32.1** Tela de escolha/criação: paisagem ao fundo (props_sel_fundo.webp), plataforma de pedra rúnica (props_sel_base.webp) parada, gira só ao arrastar; palco inclinado, personagem começa de frente; sombra projetada real (luz só da plataforma)
 - **v4.33.0** Dragões novos (bx_dragao1/2/3.glb, 6,5–7 mil triângulos, 33–36 ossos; pescoço e rabo endireitados; fonte bich/dragbase.py + dragao.py): Rubro, Glacial, Vulcânico, Pyraxis, Devorador de Estrelas, Wyrm Ômega (voa) e Celeste; animações Idle, Walk, Attack (mordida), Attack2 (sopro), Hit, Death e Fly; dragao.glb antigo saiu
+- **v4.34.0** Telas de carregamento e login: 12 artes novas (tela_carregando_<arte>.jpg) + logo à parte com fundo transparente (props_logo.webp, fonte telas/logo.py); portal/calabouço mostram a arte do destino (pré-baixada a 45 m); a primeira tela 'Carregando mundo 3D' também tem arte; correio único aos GMs com as fantasias de arma da classe (gmWeaponSkinGift, flag gm_fzarma_v4340)
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
