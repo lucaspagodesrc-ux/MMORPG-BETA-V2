@@ -806,6 +806,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.31.0** Interiores pintados: 95 salas (props_sala_<id>.webp), uma por NPC, já com o NPC; alinhadas à sala 3D, que segue dando colisão e profundidade (personagem passa atrás dos móveis); baixadas só ao entrar
 - **v4.31.1** Colisão das casas pelo contorno do desenho (21 colunas por imagem, vila/contorno.py) com folga de 0,75 m (0,3 no Arquipélago); casa desenhada em faixas na profundidade da própria base: quem está na frente aparece inteiro; porta abre a até 4,2 m
 - **v4.32.0** Interiores com a identidade de cada região (gelo, deserto, maré, vulcão, máquinas, terras mortas, celeste): 95 imagens novas em props_sala_<id>.webp?v=2
+- **v4.32.1** Tela de escolha/criação: paisagem ao fundo (props_sel_fundo.webp), plataforma de pedra rúnica (props_sel_base.webp) parada, gira só ao arrastar; palco inclinado, personagem começa de frente; sombra projetada real (luz só da plataforma)
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
