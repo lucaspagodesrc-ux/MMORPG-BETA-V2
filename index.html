@@ -6338,7 +6338,7 @@ const GLB=(()=>{
  for(const id in RULES.FZS){FILES['fz_'+id]='fz_'+id+'.glb';FILES['fz_'+id+'_f']='fz_'+id+'_f.glb';}   /* v1.82: fantasias (♂ e ♀) */
  for(const c of['cavaleiro','guerreiro','tanque','assassino','arqueiro','mago','pierrot']){FILES['nb_'+c]='nb_'+c+'.glb';FILES['nb_'+c+'_f']='nb_'+c+'_f.glb';}   /* v4.12.0: corpo novo (corpo único + armaduras encaixadas) • v4.13.0: para todos, ♂ e ♀ */
  for(const id in RULES.FZS){FILES['nb_fz_'+id]='nb_fz_'+id+'.glb';FILES['nb_fz_'+id+'_f']='nb_fz_'+id+'_f.glb';}   /* v4.13.0: fantasias no corpo novo (rosto do personagem) */
- const NBV='4132';
+ const NBV='4281';
  const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js'];
  try{if(BABYLON.MeshoptCompression)BABYLON.MeshoptCompression.Configuration={decoder:{url:'https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_decoder.js'}};}catch(er){}   /* v4.14.8: modelos comprimidos (EXT_meshopt_compression) = download 2x menor */
  let ldr=null,IPC=null;const GLBV='219';   /* troque ao atualizar os modelos para o navegador baixar de novo */

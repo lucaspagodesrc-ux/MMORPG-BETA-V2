@@ -799,6 +799,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.27.0** Cidades refeitas: uma casa por NPC (cidades e campo), maiores e sem repetição dentro da cidade; nome em cima da porta (sem placas); interiores novos (casa e capela); baú dentro da mercearia; árvores fora da água, das portas, dos portais, das pontes e do campo de treino; casas novas no Celeste (sem ilhas flutuantes); portais de pedra com vórtice; texturas de chão sem emenda e sem torção
 - **v4.27.1** Guerra das Nações realista (chão, muralhas, ruínas, lava, fogo, portais, mercador); portais com vórtice na cor do destino; tamanho dos monstros revisto por modelo; Sobrevivência com chão realista, monstros 20% maiores e folhas com as pinturas novas; harpias do Celeste sem branco estourado
 - **v4.28.0** Otimização: memória de vídeo de 1.370 para ~560 MB (atlas do mapa por região, carregados só perto; sombras em 1/4; mapa antigo não carrega; texturas do corpo antigo reduzidas), chão com 2–4 leituras em vez de 15, cercas/placas juntas; sem bichos soltos; menos árvores na praia; ver através só com o personagem atrás; casa não cobre quem está na porta; corrida (Shift) pura, sem mistura com a caminhada, giro suave e colisão das casas a cada quadro
+- **v4.28.1** Correção: muros das cidades e corpos-base das classes (arquivos .glb da v4.28.0 estavam corrompidos)
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
