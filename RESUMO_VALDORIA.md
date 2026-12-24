@@ -809,6 +809,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.32.1** Tela de escolha/criação: paisagem ao fundo (props_sel_fundo.webp), plataforma de pedra rúnica (props_sel_base.webp) parada, gira só ao arrastar; palco inclinado, personagem começa de frente; sombra projetada real (luz só da plataforma)
 - **v4.33.0** Dragões novos (bx_dragao1/2/3.glb, 6,5–7 mil triângulos, 33–36 ossos; pescoço e rabo endireitados; fonte bich/dragbase.py + dragao.py): Rubro, Glacial, Vulcânico, Pyraxis, Devorador de Estrelas, Wyrm Ômega (voa) e Celeste; animações Idle, Walk, Attack (mordida), Attack2 (sopro), Hit, Death e Fly; dragao.glb antigo saiu
 - **v4.34.0** Telas de carregamento e login: 12 artes novas (tela_carregando_<arte>.jpg) + logo à parte com fundo transparente (props_logo.webp, fonte telas/logo.py); portal/calabouço mostram a arte do destino (pré-baixada a 45 m); a primeira tela 'Carregando mundo 3D' também tem arte; correio único aos GMs com as fantasias de arma da classe (gmWeaponSkinGift, flag gm_fzarma_v4340)
+- **v4.34.1** Arqueiro: a mão da corda puxa até o lado de fora da bochecha (antes entrava na cabeça/peito); sem flecha na mão (só a do disparo); arcos de fantasia 92 e 93 30% maiores; pegada na madeira do arco (WT.BX) e corda sempre do lado do corpo; corrigido o giro ignorado das instâncias de arma (rotationQuaternion) que tirava o punho do cabo em todas as armas
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
