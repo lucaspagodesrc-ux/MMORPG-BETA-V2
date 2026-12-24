@@ -1542,6 +1542,21 @@ let FPS30=MOB&&(()=>{try{return localStorage.getItem('mmo_fps')!=='60';}catch(e)
 const engine=new BABYLON.Engine(canvas,!IOS,IOS?{powerPreference:'default',preserveDrawingBuffer:false}:{powerPreference:'high-performance'});
 if(IOS){try{const c=engine.getCaps();c.maxTextureSize=Math.min(c.maxTextureSize||4096,512);c.maxCubemapTextureSize=Math.min(c.maxCubemapTextureSize||4096,512);}catch(e){}}   /* texturas maiores são reduzidas ao enviar para a placa de vídeo (4x menos memória) */   /* v2.1.5: antialias também no celular (nas GPUs de celular o MSAA é quase de graça e o serrilhado era o 'gráfico ruim') */
 const scene=new BABYLON.Scene(engine,{useGeometryUniqueIdsMap:true,useMaterialMeshMap:true,useClonedMeshMap:true});   /* v1.83: descartar/criar malhas e materiais sem varrer a cena inteira */
+/* v4.25.3: CLAREIRA — árvores, casas e muros que estão NA FRENTE do jogador ficam vazados num círculo em volta dele, com borda pontilhada; o que está atrás não muda */
+const CLAR={v:[0,0,0,0],r:3.1,on:true};
+try{class ClarPl extends BABYLON.MaterialPluginBase{
+ constructor(m){super(m,'Clareira',210,{CLAREIRA:false});this._enable(true);}
+ prepareDefines(d){d.CLAREIRA=true;}
+ getClassName(){return 'ClarPl';}
+ getUniforms(){return {ubo:[{name:'clarV',size:4,type:'vec4'}],fragment:'uniform vec4 clarV;\n'};}
+ bindForSubMesh(u){const v=CLAR.v;u.updateFloat4('clarV',v[0],v[1],v[2],v[3]);}
+ getCustomCode(t){return t==='fragment'?{CUSTOM_FRAGMENT_MAIN_BEGIN:`if(clarV.z>0.&&gl_FragCoord.z<clarV.w){vec2 cq=(gl_FragCoord.xy-clarV.xy)/clarV.z;float cd=length(cq);if(cd<1.){vec2 cp=mod(floor(gl_FragCoord.xy),4.);float cb=fract(52.9829189*fract(dot(cp,vec2(.06711056,.00583715))*37.));if(smoothstep(.6,1.,cd)<=cb*.98+.01)discard;}}`}:null;}
+}
+BABYLON.RegisterMaterialPlugin('Clareira',m=>{if(/^(mu|w|um|ce|nw)(Prop|House)M|^wMuro/.test(m.name||''))return new ClarPl(m);return null;});
+}catch(e){console.warn('clareira',e);}
+CLAR.upd=()=>{const v=CLAR.v;v[2]=0;try{if(!CLAR.on||!P||!P.root||(typeof INT!=='undefined'&&INT.on))return;const c=scene.activeCamera;if(!c||c.mode!==1)return;const w=engine.getRenderWidth(),h=engine.getRenderHeight(),T=scene.getTransformMatrix(),q=BABYLON.Vector3.TransformCoordinates(new BABYLON.Vector3(P.pos.x,P.pos.y+1.1,P.pos.z),T),f=c.getForwardRay(1).direction,n=BABYLON.Vector3.TransformCoordinates(new BABYLON.Vector3(P.pos.x-f.x*.8,P.pos.y+1.1-f.y*.8,P.pos.z-f.z*.8),T);
+ v[0]=(q.x*.5+.5)*w;v[1]=(q.y*.5+.5)*h;v[2]=CLAR.r/(c.orthoTop-c.orthoBottom)*h;v[3]=engine.isNDCHalfZRange?n.z:n.z*.5+.5;}catch(e){}};
+scene.onBeforeDrawPhaseObservable.add(()=>CLAR.upd());
 scene.clearColor=new BABYLON.Color4(.16,.4,.62,1);   /* v3.0.0: fundo cor do mar (nunca aparece preto) */
 scene.skipPointerMovePicking=true;
 

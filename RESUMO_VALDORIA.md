@@ -794,6 +794,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.25.0** NPCs DENTRO DE CASAS: 34 NPCs de serviço das 6 cidades agora ficam em interiores por função (ferraria, mercearia, joalheria, guilda, leilões, mascotes, arena, torre do mestre, quartel). Módulo INT (INIINT/FIMINT): placa e luz na porta, clique/E/missão entra, sala 3D com móveis e colisão, botão e tapete de saída; o servidor continua vendo o jogador na porta. INT.SPR recebe as imagens futuras de móveis. Fogueiras com fogo por shader.
 - **v4.25.1** Armas realistas nas mãos por classe e raridade (espadas, adagas, arcos, cajados, martelos) e escudos novos, com pinturas diferentes; punho encaixado na mão; armas_j.glb
 - **v4.25.2** Montarias maiores, na proporção dos heróis novos (cavalos, veado, lobo, javali e urso)
+- **v4.25.3** Clareira: árvores, casas e muros na frente do jogador ficam vazados em volta dele, para ver o herói e os monstros
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
