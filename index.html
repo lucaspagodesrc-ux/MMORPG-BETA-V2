@@ -2749,10 +2749,22 @@ try{for(const k in RULES.MT){const T=RULES.MT[k];if(T.nw==='g'){const b=k.replac
    Parado: respira devagar • andando: bate • correndo/montado: bate forte. Escondidas (c.wgh) = não aparecem para ninguém. */
 for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noPx:1,two:1,lin:1,clips:{idle:'Idle',walk:'Walk',run:'Run'}};
 /* v3.4: GM — modelos de personagem de teste (mp_*.glb), só na tela do GM */
-{const GA=['armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','assassino_astral','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
+{const GA0=['armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','assassino_astral','armadura_da_sombra','armadura_vermelha','assassin_amarelo','assassin_sombra','assassin_vermelho','assassin_warrior','ice_warrior_1','jester_character_1','jester_character_2','knight_armor_1','knight_character_1','knight_warrior_2','muscular_male_1','warrior_character_1','wizard_character_3','wizard_character_4','wizard_character_5','wizard_character_6','wizard_character_7','wizard_character_8'];
  const WP={armadura:['sword','shield'],assassin:['dagger','dagger2'],ice:['sword'],knight_armor:['sword','shield'],knight_character:['sword','shield'],warrior:['sword'],wizard:['staff']},AT={assassin:'AtkStab',wizard:'AtkCast'};
- for(const k of GA){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
- window.GMTRIPO=['knight_character_1','armadura_amarela','armadura_celeste','armadura_draconica','armadura_terras_mortas','assassino_astral'];
+ for(const k of GA0){const p=Object.keys(WP).find(q=>k.startsWith(q)),a=Object.keys(AT).find(q=>k.startsWith(q));CR.defs['gp_'+k]={f:'mp_'+k,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:p?WP[p]:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:a?AT[a]:'Attack',atk2:a==='assassin'?null:'Attack2',hit:'Hit',die:'Death'}};}
+ /* v4.22.6: ABA MODELOS = só as armaduras novas (os modelos antigos acima continuam existindo porque alguns monstros usam). [chave, arquivo, nome, tipo, textura]
+    tipo: h pesada (Guerreiro, Cavaleiro, Tanque) • l leve com capuz (Assassino, Arqueiro) • m Mago • p Pierrot
+    Malhas de cada arquivo: Corpo, Helm (capacete, capuz ou chapéu) e Colar (colarinho que tampa o pescoço, só aparece sem capacete ou capuz). */
+ const AR=[['h_cruz','h_cruz','Cruzado de Ouro','h'],['h_dourado','h_dourado','Dourada','h'],['h_celeste','h_celeste','Celeste','h'],['h_draconico','h_draconico','Dracônica','h'],['h_terras','h_terras','Terras Mortas','h'],['h_astral','h_astral','Astral','h'],
+  ['l_ferro','l_ferro','Ferro','l'],['l_dourado','l_dourado','Dourada','l'],['l_draconico','l_draconico','Dracônica','l'],['l_celeste','l_celeste','Celeste','l'],['l_terras','l_terras','Terras Mortas','l'],['l_astral','l_astral','Astral','l'],
+  ['m_ferro','mago','Ferro','m'],...[['dourada','Dourada'],['draconica','Dracônica'],['celeste','Celeste'],['terras','Terras Mortas'],['astral','Astral']].map(([k,n])=>['m_'+k,'mago',n,'m','mago_'+k]),
+  ...[['ferro','Ferro'],['dourada','Dourada'],['draconica','Dracônica'],['celeste','Celeste'],['terras','Terras Mortas'],['astral','Astral']].map(([k,n])=>['p_'+k,'pierrot',n,'p',k==='draconica'?null:'pierrot_'+k])];   /* Dracônica do Pierrot = pintura original do modelo */
+ const GA=AR.map(a=>a[0]);window.GMAR={};
+ /* hy = altura do queixo em relação ao osso da cabeça de cada modelo; hs/hz = tamanho e avanço da cabeça sem capacete; ks/ky/kz = a mesma coisa dentro do capuz ou chapéu */
+ AR.forEach(([k,f,n,t,tx],i)=>{const hy=f==='h_cruz'?-.265:f==='h_dourado'?-.256:t==='h'?-.134:t==='l'?-.174:0;
+  GMAR[k]={n:(i+1)+'. '+n,t,tx,bare:[t==='m'||t==='p'?.95:1,hy,t==='m'||t==='p'?.02:0],cap:t==='l'?[.84,-.18,.015]:t==='h'?null:[.95,0,.02]};
+  CR.defs['gp_'+k]={f:'ar_'+f,sz:2.0,by:'h',noPx:1,two:1,lin:1,wpn:[],clips:{idle:'Idle',walk:'Walk',run:'Run',atk:t==='l'?'AtkStab':'Attack',atk2:'Attack2',hit:'Hit',die:'Death'}};});
+ window.GMTRIPO=GA;
  /* v4.22.1: BIBLIOTECA DE MOVIMENTOS (gm_anims.glb, só ossos, sem malha): 35 clipes escolhidos do pacote de animações do Assassino Astral
     + 10 poses do MakeHumanPoses convertidas para o esqueleto Tripo. Escolha feita pela análise do movimento (velocidade e altura das mãos,
     deslocamento do quadril, giro do corpo, se o clipe fecha em laço), não pelo nome. Ver RESUMO v4.22.1. */
@@ -2774,15 +2786,17 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
   BAS:{arqueiro:['L_aim'],mago:['L_cast1'],assassino:['L_hook','L_jab'],pierrot:['L_thrust'],tanque:['L_chop']},
   MELEE:{guerreiro:1,cavaleiro:1,assassino:1,tanque:1,pierrot:1}};
  window.GMMOD={cur:null,C:null,h:null,GA,grip:(()=>{try{return JSON.parse(localStorage.getItem('gmgrip'))||{p:[0,-.13,.01],r:[-.35,3.49,0]};}catch(e){return{p:[0,-.13,.01],r:[-.35,3.49,0]};}})(),
-  list(){const L=$('gmModL');if(!L)return;L.innerHTML=GA.map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${k.replace(/_/g,' ')}</button>`).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button><div style="grid-column:1/3;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:12px">⚔️ Altura da espada: <b>${this.grip.p[1].toFixed(3)}</b></span><button data-gmgrip="down">⬇️ descer 0,005</button><button data-gmgrip="up">⬆️ subir 0,005</button><button data-gmgrip="reset">↺ -0.130</button></div>`;},
+  list(){const L=$('gmModL');if(!L)return;L.innerHTML=[['h','🛡️ Guerreiro, Cavaleiro e Tanque'],['l','🗡️ Assassino e Arqueiro'],['m','🔮 Mago'],['p','🃏 Pierrot']].map(([t,h])=>`<div style="grid-column:1/3;font-weight:bold;color:#ffce5a;margin-top:4px">${h}</div>`+GA.filter(k=>GMAR[k].t===t).map(k=>`<button data-gmmod="${k}"${this.cur===k?' style="background:#3a5a8a"':''}>${GMAR[k].n}</button>`).join('')).join('')+`<button data-gmmod="" style="grid-column:1/3;color:#ffb07a">↩️ Voltar ao normal</button><div style="grid-column:1/3;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:12px">⚔️ Altura da espada: <b>${this.grip.p[1].toFixed(3)}</b></span><button data-gmgrip="down">⬇️ descer 0,005</button><button data-gmgrip="up">⬆️ subir 0,005</button><button data-gmgrip="reset">↺ -0.130</button></div>`;},
   hp(){/* altura do personagem normal (para o modelo de teste ficar do mesmo tamanho) */try{const t=P.glbTop;if(!t)return 2.1;const was=t.isEnabled();t.setEnabled(true);const b=t.getHierarchyBoundingVectors(true),hh=b.max.y-b.min.y;t.setEnabled(was);return hh>.8&&hh<6?hh:2.1;}catch(e){return 2.1;}},
   set(k){if(!S||!S.gm)return;this.gearSig=null;this.gearClones=null;if(this.C&&this.C.lib)for(const g of this.C.lib)try{g.dispose();}catch(e){}if(this.h){try{this.h.dispose();}catch(e){}this.h=null;this.C=null;}this.cur=k||null;try{localStorage.setItem('gmmod',k||'');}catch(e){}this.btn();
    if(!k){if(P.glbTop)P.glbTop.setEnabled(true);this.list();return;}const n='gp_'+k;if(!this.H)this.H=this.hp();
-   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;h.scaling.setAll(this.H/CR.defs[n].sz);this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.top.getChildMeshes(false))if(/(^|[^a-z])w_/.test(m.name||''))m.setEnabled(false);   /* GM aba Modelos: sem as armas genéricas (espada/escudo/adagas/cajado) que não são dos modelos */for(const m of this.C.ms)m.isPickable=false;CR.play(this.C,'idle',true);if(GMTRIPO.includes(k)){const C=this.C;GMLIB.load(()=>{if(this.C===C)GMLIB.apply(C);});}};
+   const mk=()=>{if(this.cur!==k||!P.root)return;const h=new BABYLON.TransformNode('gmmod',scene);h.parent=P.root;h.scaling.setAll(this.H/CR.defs[n].sz);this.h=h;this.C=CR.build(h,n,null,null,null);for(const m of this.C.top.getChildMeshes(false))if(/(^|[^a-z])w_/.test(m.name||''))m.setEnabled(false);   /* GM aba Modelos: sem as armas genéricas (espada/escudo/adagas/cajado) que não são dos modelos */for(const m of this.C.ms){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;}   /* arquivos compactados: a caixa da malha não serve para saber se está na tela */if(GMAR[k]&&GMAR[k].tx)this.skin(k);CR.play(this.C,'idle',true);if(GMTRIPO.includes(k)){const C=this.C;GMLIB.load(()=>{if(this.C===C)GMLIB.apply(C);});}};
    if(CR.ready(n))mk();else{CR.load(n);CR.wait.push({n,fn:mk});}this.list();},
+  /* v4.22.6: mago e pierrot têm um arquivo só; cada conjunto troca a textura */
+  skin(k){const tx=GMAR[k].tx,T=this.TXM||(this.TXM={});for(const m of this.C.ms){if(!m.material)continue;const id=tx+'|'+m.material.name;let mt=T[id];if(!mt){mt=T[id]=m.material.clone('gmar_'+id);const t=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_ar_'+tx+'.webp?v=1',scene,false,false);for(const p of ['diffuseTexture','albedoTexture'])if(p in mt&&mt[p])mt[p]=t;}m.material=mt;}},
   btn(){let b=document.getElementById('gmModBack');if(!this.cur){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='gmModBack';b.textContent='↩️ Voltar ao modelo original';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;padding:6px 12px;border-radius:8px;background:#2a3a5a;color:#fff;border:1px solid #8ab4ff;font-size:13px';b.onclick=()=>this.set('');document.body.appendChild(b);}},
   gear(){/* capa e arma equipadas aparecem no modelo de teste (clones presos nos ossos dele) */
-   const sig=(S&&S.hh?'hh|':'')+(P.gear?P.gear.uniqueId:0)+'|'+(P._wpn?P._wpn.key:'')+'|'+(P.nbw?P.nbw.g.map(e=>e.G.uniqueId).join(','):'');
+   const sig=(S&&S.hh?'hh|':'')+(S&&S.lk||'')+(P.glbLook&&P.glbLook.rest?P.glbLook.top.uniqueId:'-')+(P.glbLook&&P.glbLook._sig||'')+'|'+(P.gear?P.gear.uniqueId:0)+'|'+(P._wpn?P._wpn.key:'')+'|'+(P.nbw?P.nbw.g.map(e=>e.G.uniqueId).join(','):'');
    if(sig===this.gearSig)return;this.gearSig=sig;
    if(this.gearClones)for(const c of this.gearClones)try{c.dispose();}catch(e){}
    this.gearClones=[];
@@ -2791,15 +2805,9 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
     const sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();loc.decompose(sc,q,ps);
     clone.scaling.copyFrom(sc);clone.rotationQuaternion=q;clone.position.copyFrom(ps);this.gearClones.push(clone);};
    const chest=by('mixamorigSpine2'),head=by('mixamorigHead');
-   if(head&&S&&S.hh){const hg=new BABYLON.TransformNode('gmHead',scene);hg.parent=head;
-    const hs=new BABYLON.Vector3(),hq=new BABYLON.Quaternion(),hp=new BABYLON.Vector3();head.computeWorldMatrix(true).decompose(hs,hq,hp);
-    const us=1/Math.max(.01,(Math.abs(hs.x)+Math.abs(hs.y)+Math.abs(hs.z))/3);hg.scaling.setAll(us);
-    const skull=BABYLON.MeshBuilder.CreateSphere('gmSkull',{diameter:.34,segments:16},scene);skull.parent=hg;skull.position.set(0,.16,.01);
-    skull.material=new BABYLON.StandardMaterial('gmSkin',scene);skull.material.diffuseColor=new BABYLON.Color3(.85,.62,.48);skull.isPickable=false;
-    const hair=BABYLON.MeshBuilder.CreateSphere('gmHair',{diameter:.36,segments:16,slice:.55},scene);hair.parent=hg;hair.position.set(0,.2,-.02);hair.rotation.x=.5;
-    hair.material=new BABYLON.StandardMaterial('gmHairM',scene);hair.material.diffuseColor=new BABYLON.Color3(.16,.1,.06);hair.isPickable=false;
-    this.gearClones.push(hg);}
-   for(const m of this.C.ms)if(/^Helm/.test(m.name||''))m.setEnabled(!(S&&S.hh));
+   /* v4.22.6: cabeça do próprio personagem (pele, rosto, barba, cabelo). Sem capacete/capuz/chapéu: cabelo escolhido + colarinho. Com capuz ou chapéu: cabelo padrão por dentro, na cor escolhida. */
+   const AR=GMAR[this.cur],hid=!!(S&&S.hh);for(const m of this.C.ms){if(/^Helm/.test(m.name||''))m.setEnabled(!hid);if(/^Colar/.test(m.name||''))m.setEnabled(hid);}
+   if(head&&AR&&window.GMHEAD){const cf=hid?AR.bare:AR.cap;if(cf){const r=GMHEAD(P,hid?1:2);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=BABYLON.Quaternion.Identity();r.scaling.setAll(cf[0]);this.gearClones.push(r);}}}
    if(P.gear&&chest){const c=P.gear.clone('gmCape',null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/^clasp/.test(m.name||''))m.setEnabled(false);}   /* sem as bolas amarelas das presilhas */
     place(c,chest,BABYLON.Matrix.Translation(0,0,-.07).multiply(this.h.computeWorldMatrix(true)));/* topo estreito vem do taper do tecido */}
    if(P.nbw&&GMTRIPO.includes(this.cur)){this.fitGear(by);return;}   /* v4.22.1: modelos novos (esqueleto Tripo): arma presa pela anatomia da mão, serve para qualquer arma */
@@ -2898,7 +2906,7 @@ for(const k of ['a1c','a1i','a1r'])CR.defs['wg_'+k]={f:'wg_'+k,sz:3.2,by:'w',noP
    this.sk=null;
    if(sp>5.2)this.loco='run';else if(sp<4.8)this.loco='walk';   /* histerese: não alterna walk/run a cada tick */
    const atk=now-(P.swingAt||-1e9)<700||now-(P.lastSkillAt||-1e9)<700,st=P.dead?'die':atk?'atk':(P.mnt||P.fly)?'idle':(P.moving||sp>.5)?(this.loco==='run'&&this.C.G&&this.C.G.Run?'run':'walk'):'idle';   /* montado/voando: pernas paradas (Idle), sem correr no ar */   /* GM: corrida quando o modelo tem clipe Run */
-   const dbg=document.getElementById('gmModBack');if(dbg&&now-(this.dbgAt||0)>400){this.dbgAt=now;dbg.textContent='↩️ '+this.cur+' • clipe: '+(this.C.cur||'-')+' • '+Object.keys(this.C.G||{}).length+' clipes no arquivo';}
+   const dbg=document.getElementById('gmModBack');if(dbg&&now-(this.dbgAt||0)>400){this.dbgAt=now;dbg.textContent='↩️ '+(GMAR[this.cur]?GMAR[this.cur].n:this.cur)+' • clipe: '+(this.C.cur||'-')+' • '+Object.keys(this.C.G||{}).length+' clipes no arquivo';}
    if(st!==this.stWant){this.stWant=st;this.stAt=now;}
    const stUse=st;this.stCur=stUse;   /* troca de locomoção imediata (Shift corre na hora); histerese de velocidade evita piscar */
    const sw=Math.max(P.swingAt||0,P.lastSkillAt||0);if(atk&&sw!==this.lsw){this.lsw=sw;this.n2=(this.n2||0)+1;this.C.cur='_';}   /* cada golpe recomeça; alterna os dois golpes */
@@ -2986,10 +2994,10 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='mp_assassino_astral'?'1':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
-  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
+  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^ar_/.test(D.f)){e.k=D.sz/2;e.y0=0;}else if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
   e.ok=true;
   setTimeout(()=>{for(const w of CR.wait.slice())if(w.n===n){CR.wait.splice(CR.wait.indexOf(w),1);try{w.fn();}catch(err){console.warn('criatura',n,err);}}},0);
  }).catch(err=>{console.warn('criatura',n,err);e.fail=1;CR.wait=CR.wait.filter(w=>w.n!==n);});};
@@ -6031,6 +6039,26 @@ const GLB=(()=>{
   if(cur){cur.dispose();L[slot]=null;}
   const e=xload(file);const go=()=>{if(L.top.isDisposed()||!e.m[name]||!L.rest)return;if(L[slot]){L[slot].dispose();}const c=attachX(L,e.m[name],name);c._nm=name;c._fit=fit;c.material=MT();L[slot]=c;if(fit)try{clipHair(o,L,c,file);}catch(er){console.warn('cabelo',er);}};
   if(e.ok)go();else e.cb.push(go);}
+ /* v4.22.6: CABEÇA DO PERSONAGEM (pele, rosto, cabelo e barba escolhidos) solta do corpo, para os modelos GM sem capacete, mago e pierrot.
+    Eixos = eixos do modelo (Y para cima, +Z frente do glTF), origem = osso da cabeça. cb é chamado quando cabelo/barba terminam de baixar. */
+ function headOf(o,hair,cb){   /* hair: 0 sem cabelo, 1 = cabelo do jogador, 2 = cabelo padrão (na cor do jogador) assentado na cabeça, para caber no capuz ou chapéu */
+  const L=o&&o.glbLook;if(!L||!L.rest)return null;const V3=BABYLON.Vector3,root=new BABYLON.TransformNode('gmHeadR',scene),H=new BABYLON.TransformNode('gmHeadH',scene);H.parent=root;
+  {const sc=new V3(),q=new BABYLON.Quaternion(),ps=new V3();L.rest.decompose(sc,q,ps);H.scaling.copyFrom(sc);H.rotationQuaternion=q;}
+  const seen=new Set();for(const n of [...L.head,...L.face])for(const m of [n,...(n.getChildMeshes?n.getChildMeshes(false):[])]){if(seen.has(m)||!m.getTotalVertices||!m.getTotalVertices()||/_gh$/.test(m.name)||!m.skeleton)continue;seen.add(m);
+   const b=m.skeleton.bones.find(x=>x.name==='head');if(!b)continue;const M=b.getAbsoluteInverseBindMatrix?b.getAbsoluteInverseBindMatrix():b.getInvertedAbsoluteTransform();const c=m.clone('gmh_'+m.name,null,true);if(!c)continue;c.skeleton=null;c.makeGeometryUnique();
+   for(const [k,fn] of [['position','TransformCoordinates'],['normal','TransformNormal']]){const p=m.getVerticesData(k);if(!p)continue;const r=new Float32Array(p.length);for(let i=0;i<p.length;i+=3){const v=V3[fn](new V3(p[i],p[i+1],p[i+2]),M);if(k==='normal')v.normalize();r[i]=v.x;r[i+1]=v.y;r[i+2]=v.z;}c.setVerticesData(k,r,false);}
+   c.removeVerticesData('matricesIndices');c.removeVerticesData('matricesWeights');c.parent=H;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);c.setEnabled(true);c.isVisible=true;c.isPickable=false;c.alwaysSelectAsActiveMesh=true;if(m.alphaIndex<1e9)c.alphaIndex=m.alphaIndex;}
+  /* pescoço: entra na cabeça em cima e na gola embaixo, na cor da pele */
+  {const sk=root.getChildMeshes(false).find(m=>/Head0/.test(m.name)&&m.material);if(sk){const pf=[[.105,.09],[.092,.03],[.088,-.03],[.092,-.09],[.1,-.13],[.112,-.165]],nk=BABYLON.MeshBuilder.CreateLathe('gmNeck',{shape:pf.map(([r,y])=>new V3(r,y,0)),tessellation:20,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
+   nk.parent=root;nk.position.z=-.012;nk.scaling.z=.92;const nm=nk.material=sk.material.clone('gmNeckM');nm.backFaceCulling=false;nk.isPickable=false;nk.alwaysSelectAsActiveMesh=true;root.onDisposeObservable.add(()=>nm.dispose());}}
+  const lk=RULES.lkParse(S&&S.lk)||RULES.lkParse(LK_DEF),LO=RULES.LOOK,KX=RULES.LKX,hex=LO.hairCols[lk.hc][1],hN=hair===2?(lk.h>0?FZHAIR[o.fem?'f':'m']:0):lk.h,h2=hN>=KX.h,b2=lk.bd>=KX.bd,hk=h2?'h3'+(o.fem?'f':'m')+hN:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hN+'.glb';
+  const add=(file,name,two,w)=>{const e=xload(file),go=()=>{if(root.isDisposed()||!e.m[name])return;const c=attachX({hd:H,top:{uniqueId:'gm'},rest:L.rest,hs:L.hs},e.m[name],name);c.name=w;c.material=two?hairMat2(hex):hairMat(hex);if(hair===2&&w==='gmHairM')try{flatHair(root,c);}catch(er){console.warn('cabelo capuz',er);}if(cb)cb(root,c,w);};if(e.ok)go();else e.cb.push(go);};
+  if(hair&&hN>0)add(hk,'Hair'+hN,h2,'gmHairM');if(!o.fem&&lk.bd>0)add('bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),false,'gmBeardM');return root;}
+ /* assenta o cabelo: em cada direção a partir do centro da cabeça, a parte que passa da pele encolhe para 22% (elipsoide medido na cabeça do jogo) */
+ function flatHair(root,c){const V3=BABYLON.Vector3;root.computeWorldMatrix(true);const W=c.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.getWorldMatrix())),iW=BABYLON.Matrix.Invert(W);c.makeGeometryUnique();const p=c.getVerticesData('position'),r=new Float32Array(p.length);
+  for(let i=0;i<p.length;i+=3){const v=V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),W),y=v.y-.235,k=Math.sqrt((v.x/.216)**2+(y/.242)**2+(v.z/.232)**2);if(k>1.012){const m=(1.012+(k-1.012)*.22)/k;v.x*=m;v.y=.235+y*m;v.z*=m;}const q=V3.TransformCoordinates(v,iW);r[i]=q.x;r[i+1]=q.y;r[i+2]=q.z;}
+  c.setVerticesData('position',r,false);c.refreshBoundingInfo();}
+ window.GMHEAD=headOf;
  function lookApply(o,ap){const L=o.glbLook,P_=o.glbParts||{};const hh=!!(ap&&ap.hh&&ap.hh.mo==='1');
   if(hh&&P_.Helm)for(const i in P_.Helm)P_.Helm[i].forEach(n=>n.setEnabled(false));
   if(!L)return;const lk=RULES.lkParse(ap&&ap.lk&&ap.lk.mo)||RULES.lkParse(LK_DEF),LO=RULES.LOOK;
