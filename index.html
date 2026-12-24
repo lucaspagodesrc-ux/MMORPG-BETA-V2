@@ -3379,6 +3379,15 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
   colosso:'mr_obsid',dg_s1:'mr_obsid',golem:'mr_pedra',au_tita:'mr_pedra',au_gra:'mr_pedra',dg_fd:'mr_obsid',dg_sm1:'mr_sol',vc_colosso:'mr_magma',dg_fboss:'mr_magma',dg_km2:'mr_magma',vc_gol:'mr_magmas',
   farao:'mr_farao',dg_boss:'mr_farao',dg_sboss:'mr_farao',mumia:'mr_mumia',dg_a:'mr_mumiac',dg_vc:'mr_cultv',dg_kc:'mr_cultf',dg_s2:'mr_cultv',vc_cav:'mr_cinza',dg_ka:'mr_cinza',
   b_pir:'mr_pirata',dg_wa:'mr_pirata',b_boss1:'mr_capitao',dg_wm1:'mr_capitao'});
+ /* v4.29.0: bichos novos (bx_*.glb, 2,6 a 4,4 mil triângulos, esqueleto e animação próprios): cobra, dois leviatãs, aranha, sapo, sapo-boi e homem-sapo. br = raio do corpo em relação ao tamanho */
+ {const B=(f,sz,by,tx,o)=>Object.assign({f:'bx_'+f,sz,by,noPx:1,two:1,lin:1,mr:1,tx:tx?'bx_'+f+'_'+tx:null,clips:CL},o||{}),sn={br:.13},cb={br:.30},ar={br:.24};
+  Object.assign(CR.defs,{bx_cobra:B('cobra',2.2,'h',null,cb),bx_cobra_ouro:B('cobra',2.2,'h','ouro',cb),bx_cobra_magma:B('cobra',2.4,'h','magma',cb),bx_cobra_roxa:B('cobra',2.2,'h','roxa',cb),
+   bx_lev1:B('lev1',6,'w',null,sn),bx_lev1c:B('lev1',5.6,'w','ceu',sn),bx_lev2:B('lev2',6,'w',null,sn),bx_lev2a:B('lev2',6,'w','abismo',sn),bx_lev2l:B('lev2',5.4,'w','lum',sn),bx_lev2e:B('lev2',5.2,'w','eng',sn),
+   bx_aranha:B('aranha',3.1,'w',null,ar),bx_aranha_g:B('aranha',3.3,'w','gelo',ar),bx_aranha_x:B('aranha',3.3,'w','roxa',ar),bx_aranha_c:B('aranha',2.9,'w','car',ar),bx_aranha_k:B('aranha',3.1,'w','cris',ar),
+   bx_sapo:B('sapo',2.1,'w',null,{br:.3}),bx_sapo_r:B('sapo',2.3,'w','recife',{br:.3}),bx_sapob:B('sapob',2.2,'w',null,{br:.34}),bx_sapoh:B('sapoh',2.5,'h')});
+  Object.assign(CR.KEY,{cobra:'bx_cobra_ouro',dg_d:'bx_cobra_roxa',dg_sd:'bx_cobra_ouro',vc_sal:'bx_cobra_magma',dg_fc:'bx_cobra_magma',dg_kb:'bx_cobra_magma',b_ser:'bx_lev2',b_boss2:'bx_lev1',dg_wboss:'bx_lev2a',dg_gm2:'bx_lev1',dg_wc:'bx_lev2e',dg_gd:'bx_lev2l',ce_serp:'bx_lev1c',c2_b:'bx_lev1c',
+   aranha:'bx_aranha',aranha_r:'bx_aranha',aranha_cristal:'bx_aranha_g',dg_vb:'bx_aranha_x',au_ara:'bx_aranha_x',dg_b_:0,b_cara:'bx_aranha_c',dg_wb:'bx_aranha_c',dg_ga:'bx_aranha_k',b_sapo:'bx_sapo_r',au_orc:'bx_sapob',b_boss3:'bx_sapob',dg_wd:'bx_sapoh'});delete CR.KEY.dg_b_;
+  Object.assign(CR.TYPE,{cobra:'bx_cobra',aranha:'bx_aranha'});}
  for(const k in RULES.MT)if(RULES.MT[k].nw==='g'){const b=k.replace(/^nw_/,'').replace(/_\d$/,'');if(CR.KEY[b])CR.KEY[k]=CR.KEY[b];}
  /* armas dos monstros */
  CR.arms={ct:null,st:0,q:[],mt:null,
@@ -5831,8 +5840,8 @@ function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
  {const cn=(key!=='vc_ele'&&key!=='dg_fb')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
-  if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*.42));r._sr=1;return r;}
-  CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});if(CR.defs[cn].mr&&!(CR.ld[cn]&&CR.ld[cn].fail)){const ph=B.CreateBox('ph',{width:.9,height:1.8,depth:.9},scene);ph.parent=r;ph.position.y=.9;ph.visibility=0;ph.metadata={noPx:1};r._sr=Math.max(.6,CR.defs[cn].sz*.42);shadowDisc(r,r._sr);return r;}}}   /* v4.26.0: sem o boneco 2D antigo por baixo */
+  if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*(CR.defs[cn].br||.42)));r._sr=1;return r;}
+  CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});if(CR.defs[cn].mr&&!(CR.ld[cn]&&CR.ld[cn].fail)){const ph=B.CreateBox('ph',{width:.9,height:1.8,depth:.9},scene);ph.parent=r;ph.position.y=.9;ph.visibility=0;ph.metadata={noPx:1};r._sr=Math.max(.6,CR.defs[cn].sz*(CR.defs[cn].br||.42));shadowDisc(r,r._sr);return r;}}}   /* v4.26.0: sem o boneco 2D antigo por baixo */
  if(type==='dragao'&&DRG.ready){const D=DRG.build(r,key,(MT[key]||{}).tint);r._drg=D;shadowDisc(r,2.8);r._sr=2.8;return r;}   /* v2.2: dragão novo */
  if(type==='dragao')setTimeout(()=>{if(!r.isDisposed()&&!r._drg)DRG.wait.push({r,key,tint:(MT[key]||{}).tint});},0);
  const add=(m,x,y,z,mt)=>{m.parent=r;m.position.set(x,y,z);m.material=mt;return m;};
@@ -6043,8 +6052,9 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
 /* v4.27.1: tamanho final em metros por modelo (o herói tem ~2,7 m): gente do tamanho de gente, brutos e golens maiores, chefes de 5 a 8,5 m — igual no mapa, nos calabouços e na guerra */
 const MSZ={mr_goblin:2.05,mr_goblin2:2.3,mr_esq:2.9,mr_esqg:2.9,mr_mumia:2.9,mr_mumiac:2.8,mr_cinza:3,mr_guardag:2.9,mr_pirata:2.8,mr_cultv:2.8,mr_cultf:2.8,mr_magog:2.8,mr_orc:3.2,mr_orcg:3.2,mr_xamag:3,mr_barbaro:3.9,mr_yeti:3.7,mr_yetig:4,mr_demo:3.1,mr_demon:3.2,mr_demog:3.2,mr_vazio:3.1,mr_pedra:3.6,mr_obsid:3.6,mr_magmas:4,
  anubis:3.2,golem_r:3.7,sacerd:3,areia:3,un_zb:2.9,un_zba:2.9,un_pir:2.9,un_cvg:3,un_lan:3,un_zarq:2.9,un_bobo:2.8,un_fant:2.9,un_pant:3.2,un_mago:3,un_fogo:3.1,un_zgue:3.1,un_mord:3.1,un_cei:3.3,un_gordo:3.4,un_brut:4.3,un_pes:4.2,un_esp:3.8,un_lord:4.2,un_cav:4,
- ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,ce_serp:2.8,lobo_n:2.5,rat:2.4};
-const mBase=(T,k)=>{const o=(T.boss?1.6:1)*(T.sc||1)*(!T.boss&&/^(um|ce)_/.test(k||'')?1.4:1);let n=null;try{n=CR.pick(T.model||k,k);}catch(e){}const D=n&&CR.defs[n];if(!D||T.ph||/crys|gate|cond|chest|box/.test(k||''))return o;let v=D.sz*o;if(T.boss){v=Math.max(v,5);if(!/^wb_/.test(k||''))v=Math.min(v,8.5);}else v=MSZ[n]||v;return v/D.sz;};
+ ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,bx_cobra:2.8,bx_cobra_ouro:2.8,bx_cobra_roxa:2.8,bx_cobra_magma:3,bx_lev2:5.6,bx_lev1c:5.6,bx_lev2l:5.4,bx_lev2e:5.2,bx_aranha:3.1,bx_aranha_g:3.3,bx_aranha_x:3.4,bx_aranha_c:2.9,bx_aranha_k:3.1,bx_sapo_r:2.3,bx_sapob:2.3,bx_sapoh:2.5,lobo_n:2.5,rat:2.4};
+const MSB={bx_lev1:10.5,bx_lev2a:13,bx_aranha:7,bx_sapob:5.4};   /* chefes compridos: tamanho pelo comprimento */
+const mBase=(T,k)=>{const o=(T.boss?1.6:1)*(T.sc||1)*(!T.boss&&/^(um|ce)_/.test(k||'')?1.4:1);let n=null;try{n=CR.pick(T.model||k,k);}catch(e){}const D=n&&CR.defs[n];if(!D||T.ph||/crys|gate|cond|chest|box/.test(k||''))return o;let v=D.sz*o;if(T.boss&&MSB[n])v=MSB[n];else if(T.boss){v=Math.max(v,5);if(!/^wb_/.test(k||''))v=Math.min(v,8.5);}else v=MSZ[n]||v;return v/D.sz;};
 function spawnMonster(zone,slot){
  const T=MT[zone.t];const id=++mid,lazy=true;   /* v3.0.3: mapa grande — o modelo do monstro só é montado quando ele chega a 70 m (antes só no iPhone) */const root=lazy?new BABYLON.TransformNode('m'+id,scene):buildMonster(T.model||zone.t,id,zone.t);if(!lazy&&T.tint)tintModel(root,T.tint,zone.t);
  const m={id,type:zone.t,T,zone,slot,root,pos:root.position,bs:mBase(T,zone.t),alive:false,plate:null};

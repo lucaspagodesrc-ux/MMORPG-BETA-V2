@@ -800,6 +800,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.27.1** Guerra das Nações realista (chão, muralhas, ruínas, lava, fogo, portais, mercador); portais com vórtice na cor do destino; tamanho dos monstros revisto por modelo; Sobrevivência com chão realista, monstros 20% maiores e folhas com as pinturas novas; harpias do Celeste sem branco estourado
 - **v4.28.0** Otimização: memória de vídeo de 1.370 para ~560 MB (atlas do mapa por região, carregados só perto; sombras em 1/4; mapa antigo não carrega; texturas do corpo antigo reduzidas), chão com 2–4 leituras em vez de 15, cercas/placas juntas; sem bichos soltos; menos árvores na praia; ver através só com o personagem atrás; casa não cobre quem está na porta; corrida (Shift) pura, sem mistura com a caminhada, giro suave e colisão das casas a cada quadro
 - **v4.28.1** Correção: muros das cidades e corpos-base das classes (arquivos .glb da v4.28.0 estavam corrompidos)
+- **v4.29.0** Bichos novos com esqueleto e animação próprios (2,6 a 4,4 mil triângulos; originais tinham até 5 milhões): cobra, 2 leviatãs, aranha, sapo, sapo-boi e homem-sapo, com 12 pinturas; chefes novos Rainha Aranha (Nv 20, Gruta das Aranhas) e Rei Sapo (Nv 190, Recife dos Sapos)
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
