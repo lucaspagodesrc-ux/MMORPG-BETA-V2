@@ -795,6 +795,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.25.1** Armas realistas nas mãos por classe e raridade (espadas, adagas, arcos, cajados, martelos) e escudos novos, com pinturas diferentes; punho encaixado na mão; armas_j.glb
 - **v4.25.2** Montarias maiores, na proporção dos heróis novos (cavalos, veado, lobo, javali e urso)
 - **v4.25.3** Clareira: árvores, casas e muros na frente do jogador ficam vazados em volta dele, para ver o herói e os monstros
+- **v4.26.0** Personagens: voo com o corpo estendido, corrida de verdade no Shift, arco puxado com flecha, cajado em todas as magias, sem capa antiga nem modelo antigo na seleção; monstros repintados por partes, sem sprite 2D nem corpo branco ao longe; sombra no formato do corpo; efeitos lisos trocados por shaders; opções Ver através de árvores e Sombra do corpo
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
