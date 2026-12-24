@@ -804,6 +804,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.30.0** Armas da lista 1–123 (sem 11, 47, 50, 58, 85, 86, 87, 91) + 124–127: cada arma nova sorteia um modelo pela classe e raridade (it.mv; escudo do Cavaleiro it.sv); Lança (Cavaleiro) e Foice (Guerreiro); 14 fantasias de arma/escudo que só caem ao concluir calabouço (0,3%), GM pega grátis na janela 💎; painel GM com miniaturas de todas
 - **v4.30.1** Cabeça e cabelo ajustados por dentro do capuz (feminino e masculino, todos os conjuntos leves): nada atravessa o tecido
 - **v4.31.0** Interiores pintados: 95 salas (props_sala_<id>.webp), uma por NPC, já com o NPC; alinhadas à sala 3D, que segue dando colisão e profundidade (personagem passa atrás dos móveis); baixadas só ao entrar
+- **v4.31.1** Colisão das casas pelo contorno do desenho (21 colunas por imagem, vila/contorno.py) com folga de 0,75 m (0,3 no Arquipélago); casa desenhada em faixas na profundidade da própria base: quem está na frente aparece inteiro; porta abre a até 4,2 m
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
