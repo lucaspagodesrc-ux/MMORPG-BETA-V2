@@ -3189,13 +3189,13 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   m:{},p:{}};
  for(const s of SETS){AR.m[s]=['mago',s==='ferro'?null:'mago_'+s];AR.p[s]=['pierrot',s==='draconica'?null:'pierrot_'+s];}
  /* altura do queixo em relação ao osso da cabeça: [sem capacete: tamanho, y, z], [com capuz/chapéu] */
- const HEAD=(f,t)=>{const y=f==='h_cruz'?-.265:f==='h_dourado'?-.256:t==='h'?-.134:t==='l'?-.174:t==='m'?-.065:0;return{bare:t==='h'||t==='l'?[1,y,0]:[.95,y,.02],cap:t==='l'?[.84,-.18,.015]:t==='h'?null:[.95,y,.02]};};
+ const HEAD=(f,t)=>{const y=f==='h_cruz'?-.265:f==='h_dourado'||t==='h'&&/^fz_(realeza|anjo|robo)$/.test(f)?-.256:t==='h'?-.134:t==='l'?-.174:t==='m'?-.065:0;return{bare:t==='h'||t==='l'?[1,y,0]:[.95,y,.02],cap:t==='l'?[.84,-.18,.015]:t==='h'?null:[.95,y,.02]};};
  /* v4.35.0: fantasias no corpo novo (ar_fz_<id>[_f].glb). t = corpo de base (tamanho), h = cabelo assentado por baixo do chapéu, x = cobre a cabeça inteira, cap = capuz, capa = capa própria simulada, asa = asas próprias */
- const FZ={natal:{t:'m',h:1},cowboy:{t:'m',h:1},pirata:{t:'m',h:1},vampiro:{t:'m',capa:'v'},realeza:{t:'h',tf:'m',h:1,capa:'r'},anjo:{t:'h',tf:'m',asa:1},demonio:{t:'h',tf:'l',asa:1},ninja:{t:'l',cap:1,h:1},samurai:{t:'h',h:1,hf:0},robo:{t:'h',x:1,xf:0},soldado:{t:'l',h:1},escolar:{t:'m',h:1,hf:0},abobora:{t:'p',tf:'m',x:1,xf:0,h:1}};
+ const FZ={natal:{t:'m',h:1},cowboy:{t:'m',h:1},pirata:{t:'m',h:1},vampiro:{t:'m',capa:'v'},realeza:{t:'h',tf:'m',h:1,capa:'r'},anjo:{t:'h',tf:'m',asa:1},demonio:{t:'h',tf:'l',asa:1},ninja:{t:'l',cap:1,h:1},samurai:{t:'h',h:1,hf:0},robo:{t:'h',x:1,xf:0},soldado:{t:'l',h:1},escolar:{t:'m'},abobora:{t:'p',tf:'m',x:1,xf:0,h:1}};
  const fzOf=(o,id)=>{const z=FZ[id];if(!z||!on)return null;const f=o.fem;return{t:f&&z.tf||z.t,h:f&&z.hf!=null?z.hf:z.h,x:f&&z.xf!=null?z.xf:z.x,cap:z.cap,capa:z.capa,asa:z.asa};};
  const ld={},TX={},MT={};let on=true;try{on=localStorage.getItem('hero')!=='0';}catch(e){}
  const base=()=>window.GLB_BASE||'modelos/';
- function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+VER,scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
+ function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+(/^ar_fz_/.test(f)?'2':VER),scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
   if(e.st===1)cb&&cb(e);else if(e.st===-1)cb&&cb(null);else if(cb)e.cb.push(cb);return e;}
  const tex=n=>TX[n]||(TX[n]=(()=>{const t=new BABYLON.Texture(base()+'props_ar_'+n+'.webp?v='+VER,scene,false,false);t.anisotropicFilteringLevel=4;return t;})());
  /* aparência: metal e couro com brilho discreto; +N aumenta o brilho próprio, como antes */
@@ -3204,7 +3204,8 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  function lookOf(it){if(!it)return 'ferro';const og=it.mo&&RULES.OG&&RULES.OG[it.mo];if(og&&og.wd)return 'celeste';if(it.dc!=null)return 'terras';return {1:'dourada',2:'ferro',3:'sombria',4:'solar',5:'draconica',6:'astral'}[GLB.setOf(it)]||'ferro';}
  const typ=o=>TYP[o.glbCls||o.cls]||'h',hid=(o,ap)=>!!(ap&&ap.hh&&ap.hh.mo==='1');
  function want(o,ap){if(!on||!o||o.fzm)return null;if(ap&&ap.fz){const id=ap.fz.mo,z=fzOf(o,id);return z?{t:z.t,s:'fz_'+id,f:'fz_'+id,tx:null,z}:null;}let t=typ(o),s=lookOf(ap&&ap.armor);if(o._ov&&0)s=s;if(o===P&&GMMOD.cur){[t,s]=GMMOD.cur.split('_');}const a=AR[t]&&AR[t][s];return a?{t,s,f:a[0],tx:a[1]||null}:null;}
- const size=(o,t)=>(t==='h'&&(o.glbCls||o.cls)==='tanque'?SIZE.t:SIZE[t])*(o.fem?.95:1);
+ const HC={h:1.746,l:1.746,m:1.678,p:1.723};   /* altura da cabeça de cada corpo, antes da escala */
+ const size=(o,t,z)=>{const q=z?typ(o):t,s=(q==='h'&&(o.glbCls||o.cls)==='tanque'?SIZE.t:SIZE[q])*(o.fem?.95:1);return z?s*HC[q]/HC[t]:s;};   /* v4.35.1: com fantasia, o personagem fica do tamanho da própria classe */
  /* ---------- montar ---------- */
  function off(o){const H=o.hero;if(!H)return;o.hero=null;ALL.delete(H);clearGearOf(H);for(const k in H.G)try{H.G[k].dispose();}catch(e){}try{H.h.dispose();}catch(e){}if(H.TR)for(const T of H.TR)if(T.m)T.m.dispose();if(o.glbTop&&!o.glbTop.isDisposed())o.glbTop.setEnabled(true);if(o._hand0!==undefined){o.hand=o._hand0;o._hand0=undefined;}if(o._chest0){o.glbChest=o._chest0;o._chest0=null;}}
  function clearGearOf(H){GMCAPA.kill(H.capa);H.capa=null;for(const c of H.gc||[])try{c.dispose();}catch(e){}H.gc=[];}
@@ -3215,7 +3216,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   if(H&&H.f===f&&H.top===o.glbTop){H.w=w;H.sig=null;o.glbTop.setEnabled(false);dress(H);return;}
   const top=o.glbTop;if(!H&&top&&!top.isDisposed()){top.setEnabled(false);clearTimeout(o._hvt);o._hvt=setTimeout(()=>{if(!o.hero&&!top.isDisposed())top.setEnabled(true);},15000);}   /* v4.26.0: o corpo antigo não aparece mais antes do novo (só volta se o arquivo falhar) */
   const bad=()=>{if(!o.hero&&top&&!top.isDisposed())top.setEnabled(true);};load('hero_anims');load(f,e=>{if(!e){if(/_f$/.test(f))apply1(o,o._hap,w,f.slice(0,-2));else bad();return;}load('hero_anims',L=>{if(!L)bad();if(!L||!o.root||o.root.isDisposed()||o.glbTop!==top||!top||top.isDisposed())return;const w2=want(o,o._hap);if(!w2)return;if('ar_'+w2.f+(/_f$/.test(f)?'_f':'')!==f)return;make(o,w2,f,e,L);});});}
- function make(o,w,f,e,L){off(o);const h=new BABYLON.TransformNode('hero',scene);h.parent=o.glbTop.parent||o.root;h.scaling.setAll(size(o,w.t));
+ function make(o,w,f,e,L){off(o);const h=new BABYLON.TransformNode('hero',scene);h.parent=o.glbTop.parent||o.root;h.scaling.setAll(size(o,w.t,w.z));
   const I=e.ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true});for(const g of I.animationGroups)g.dispose();for(const r of I.rootNodes)r.parent=h;
   const by={};for(const n of h.getDescendants(false))if(n.name&&!by[n.name])by[n.name]=n;
   const H=o.hero={o,h,f,w,by,L,G:{},gc:[],ms:h.getChildMeshes(false).filter(m=>m.getTotalVertices()>0),top:o.glbTop,cur:null,wt:new Map(),lx:null,t:performance.now(),sp:0,ph:Math.random()};
@@ -3227,7 +3228,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  function dress(H){const o=H.o,ap=o._hap||{},w=H.w,z=w.z,ar=ap.armor,pl=ar&&!z?ar.plus|0:0,hd=z?!!ap.fzc:hid(o,ap),lk=o.glbLook;
   const sig=[w.t,w.s,pl,hd?1:0,ap.lk&&ap.lk.mo,lk&&lk._sig,lk&&lk.rest?1:0,ap.cape?1:0,ar&&ar.dc,o._wpn&&o._wpn.key,o.nbw?o.nbw.g.map(e=>e.G.uniqueId).join():'',ap.wg&&ap.wg.mo,ap.weapon&&ap.weapon.plus,JSON.stringify(WPN.shOf(o,0)||0)].join('|');if(sig===H.sig)return;H.sig=sig;clearGearOf(H);
   for(const m of H.ms){const c=/^Colar/.test(m.name),hl=/^Helm/.test(m.name);if(c)m.setEnabled(hd);if(hl)m.setEnabled(!hd);if(!m._src)m._src=m.material;m.material=mat(m._src,z?H.f.slice(3):w.f,w.tx,Math.min(9,pl),c);}
-  H.h.scaling.setAll(size(o,w.t));const head=H.by.mixamorigHead,chest=H.by.mixamorigSpine2,cf=z?(z.x&&!hd?null:HEAD(w.f,w.t)[z.cap&&!hd?'cap':'bare']):HEAD(w.f,w.t)[hd?'bare':'cap'];
+  H.h.scaling.setAll(size(o,w.t,z));const head=H.by.mixamorigHead,chest=H.by.mixamorigSpine2,cf=z?(z.x&&!hd?null:HEAD(w.f,w.t)[z.cap&&!hd?'cap':'bare']):HEAD(w.f,w.t)[hd?'bare':'cap'];
   if(head&&cf&&window.GMHEAD){const hood=!hd&&(z?z.cap:w.t==='l'),r=GMHEAD(o,hd||z&&!z.h?1:2,(rt,c)=>{if(hood&&rt.parent===head)try{hoodFit(H,rt,cf,c);}catch(e){}},ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);if(hood)try{hoodFit(H,r,cf);}catch(e){console.warn('capuz',e);}}}
   if((z?z.capa:ap.cape)&&chest){const dc=!z&&ar&&ar.dc!=null?RULES.DKC[ar.dc|0]:null;H.capa=GMCAPA.make({key:z?(w.t==='m'?'mago':'h_dourado'):w.f,kind:z?z.capa:w.t==='l'?'a':w.t==='h'?'p':'m',pl,dye:dc,bone:n=>H.by[n],bare:hd,scene,fem:o.fem});H.ct=0;if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r]){GHO.pm.add(m.material);ghostSt(m.material,0);}}
   if(o.nbw)try{weapons(H);}catch(e){console.warn('heroi arma',e);}
@@ -3262,7 +3263,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   if(sum>0)for(const w of H.wt.values()){const q=w.v/sum;if(w.q!==q){w.q=q;w.g.setWeightForAllAnimatables(q);}}}
  /* andar/correr: passo e corrida juntos, mesma fase, com o comprimento da passada = velocidade / cadência */
  const ST={w:1.37,j:5.75};
- function walk(H,sp,dt){const s=size(H.o,H.w.t),me=H.o===P,now=H.t;let R_;   /* v4.28.0: correr e andar são dois estados separados. O seu personagem segue a tecla (não a velocidade medida, que oscila perto de paredes); os outros só trocam depois de 0,2 s firmes */
+ function walk(H,sp,dt){const s=size(H.o,H.w.t,H.w.z),me=H.o===P,now=H.t;let R_;   /* v4.28.0: correr e andar são dois estados separados. O seu personagem segue a tecla (não a velocidade medida, que oscila perto de paredes); os outros só trocam depois de 0,2 s firmes */
   if(me&&P.runN!=null){R_=!!P.runN;sp=Math.max(sp,P.spdN*.8);}else{const w=sp>(H.run?5.2:5.7);if(w===!!H.run)H.rnT=now;R_=now-(H.rnT||0)>200?w:!!H.run;}
   H.run=R_;const v=sp/s;let cad,a;
   if(R_){a=1;cad=Math.min(1.9,Math.max(1.02,v/ST.j));}   /* corrida pura: nada da caminhada misturado */
@@ -3310,7 +3311,10 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  /* v4.26.0: voo, corrida inclinada, arco e cajado — mistura a pose calculada por cima da animação */
  const BN=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'];
  function blend(H,k,f){const S=BN.map(b=>{const n=H.by['mixamorig'+b];return n&&n.rotationQuaternion?[n,n.rotationQuaternion.clone()]:null;});const r=f(H.R);if(k<1)for(const q of S)if(q)q[0].rotationQuaternion=Q.Slerp(q[1],q[0].rotationQuaternion,k);return r;}
- function over(H,o,now){const dt=Math.min(.1,Math.max(.001,(now-(H.ot||now))/1000));H.ot=now;const fl=o.fly&&!(o===P?P.dead:o.dead);
+ /* v4.35.1: asas do Anjo e do Diabrete batem: devagar parado, mais rápido correndo e forte voando; a ponta segue a raiz com atraso */
+ function asas(H,o,now){const dt=Math.min(.1,Math.max(0,(now-(H.at0||now))/1000));H.at0=now;const fl=o.fly?1:0,r=Math.min(1,H.sp/6),e=x=>(H[x[0]]=(H[x[0]]==null?x[1]:H[x[0]]+(x[1]-H[x[0]])*Math.min(1,dt*4))),A=e(['aA',fl?.52:.13+.13*r]),W=e(['aW',fl?9:2.6+3.6*r]),B=e(['aB',fl?.05:-.06]);H.aP=(H.aP==null?(H.ph||0)*6:H.aP)+W*dt;
+  for(const [s,k] of [['L',1],['R',-1]])for(const n of [1,2]){const b=H.by['asa'+s+n];if(!b)continue;const p=H.aP-(n-1)*.95,z=(Math.sin(p)*A*(n===2?.85:1)+(n===1?B:0))*k,y=Math.cos(p)*A*.32*k;b.rotationQuaternion=Q.RotationYawPitchRoll(y,0,z);}}
+ function over(H,o,now){if(H.w.z&&H.w.z.asa)asas(H,o,now);const dt=Math.min(.1,Math.max(.001,(now-(H.ot||now))/1000));H.ot=now;const fl=o.fly&&!(o===P?P.dead:o.dead);
   H.fk=Math.max(0,Math.min(1,(H.fk||0)+(fl?dt*3.2:-dt*3.2)));H.fs=(H.fs||0)+((Math.min(1,H.sp/7))-(H.fs||0))*Math.min(1,dt*3);
   if(H.fk>0){const ry=o.root.rotation.y;let dy=ry-(H.fy==null?ry:H.fy);dy=Math.atan2(Math.sin(dy),Math.cos(dy));H.fy=ry;H.fb=(H.fb||0)+(Math.max(-1,Math.min(1,dy/dt*.35))-(H.fb||0))*Math.min(1,dt*4);blend(H,HPOSE.ss(0,1,H.fk),R=>HPOSE.P.voo(R,now/1000+(H.ph||0)*6,{k:H.fs,b:H.fb}));}else H.fy=null;
   if(!H.h.rotationQuaternion){const ry=o.root.rotation.y;if(H.yv==null||o._ride||o.mnt)H.yv=ry;let d=ry-H.yv;d=Math.atan2(Math.sin(d),Math.cos(d));H.yv+=d*(1-Math.exp(-dt*16));const q=H.yv-ry;H.h.rotation.y=Math.abs(d)<.004?0:Math.atan2(Math.sin(q),Math.cos(q));}   /* v4.28.0: vira o corpo em ~0,15 s em vez de pular de uma direção para a outra */
