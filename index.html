@@ -3214,13 +3214,25 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   const sig=[w.t,w.s,pl,hd?1:0,ap.lk&&ap.lk.mo,lk&&lk._sig,lk&&lk.rest?1:0,ap.cape?1:0,ar&&ar.dc,o._wpn&&o._wpn.key,o.nbw?o.nbw.g.map(e=>e.G.uniqueId).join():'',ap.wg&&ap.wg.mo,ap.weapon&&ap.weapon.plus,JSON.stringify(WPN.shOf(o,0)||0)].join('|');if(sig===H.sig)return;H.sig=sig;clearGearOf(H);
   for(const m of H.ms){const c=/^Colar/.test(m.name),hl=/^Helm/.test(m.name);if(c)m.setEnabled(hd);if(hl)m.setEnabled(!hd);m.material=mat(m._src,w.f,w.tx,Math.min(9,pl),c);}
   H.h.scaling.setAll(size(o,w.t));const head=H.by.mixamorigHead,chest=H.by.mixamorigSpine2,cf=HEAD(w.f,w.t)[hd?'bare':'cap'];
-  if(head&&cf&&window.GMHEAD){const r=GMHEAD(o,hd?1:2,null,ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);}}
+  if(head&&cf&&window.GMHEAD){const r=GMHEAD(o,hd?1:2,(rt,c)=>{if(!hd&&w.t==='l'&&rt.parent===head)try{hoodFit(H,rt,cf,c);}catch(e){}},ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);if(!hd&&w.t==='l')try{hoodFit(H,r,cf);}catch(e){console.warn('capuz',e);}}}
   if(ap.cape&&chest){const dc=ar&&ar.dc!=null?RULES.DKC[ar.dc|0]:null;H.capa=GMCAPA.make({key:w.f,kind:w.t==='l'?'a':w.t==='h'?'p':'m',pl,dye:dc,bone:n=>H.by[n],bare:hd,scene,fem:o.fem});H.ct=0;if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r]){GHO.pm.add(m.material);ghostSt(m.material,0);}}
   if(o.nbw)try{weapons(H);}catch(e){console.warn('heroi arma',e);}
   /* asas e efeitos passam a usar o peito e a mão novos */
   if(chest){if(!o._chest0)o._chest0=o.glbChest;const k=.87,b=chest.position,p=V3.Zero();let n=chest;while(n&&/^mixamorig/.test(n.name)){p.addInPlace(n.position);n=n.parent;}o.glbChest={n:chest,sc:new V3(k,k,k),rq:Q.Identity(),ps:p.scale(-1)};try{WGR.apply(o,ap);}catch(e){}}
   const wr=H.gc.find(c=>c.name==='gmWpnR')||H.gc.find(c=>c.name==='gmWpnL');if(o._hand0===undefined)o._hand0=o.hand;o.hand=wr||H.by.mixamorigRightHand||o._hand0;
   const sh=H.gc.find(c=>c.name==='gmShield');if(sh)o.shieldN=sh;}
+ /* v4.30.1: cabeça e cabelo cabem no capuz — em cada direção a partir do centro da cabeça, nada passa do lado de dentro do tecido */
+ const HOOD={},HA=48,HB=24;
+ function hoodMap(H,cf){const K=H.f;if(HOOD[K])return HOOD[K];const hb=H.by.mixamorigHead,cy=cf[1]+.235*cf[0],cz=cf[2],R=new Float32Array(HA*HB).fill(9);hb.computeWorldMatrix(true);const iH=M4.Invert(hb.getWorldMatrix());let any=0;
+  for(const m of H.ms){if(!/^Helm/.test(m.name))continue;if(m.skeleton)m.skeleton.prepare(true);const p=m.getPositionData(true,false),I=m.getIndices(),W=m.computeWorldMatrix(true).multiply(iH);if(!p||!I)continue;any=1;const q=[];for(let i=0;i<p.length;i+=3){const v=V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),W);q.push([v.x,v.y-cy,v.z-cz]);}
+   for(let t=0;t<I.length;t+=3){const a=q[I[t]],b=q[I[t+1]],c=q[I[t+2]],n=8;for(let i=0;i<=n;i++)for(let k=0;k<=n-i;k++){const u=i/n,v=k/n,w=1-u-v,x=a[0]*w+b[0]*u+c[0]*v,y=a[1]*w+b[1]*u+c[1]*v,z=a[2]*w+b[2]*u+c[2]*v,r=Math.hypot(x,y,z);if(r<.05)continue;const g=Math.min(HA-1,Math.floor((Math.atan2(x,z)/Math.PI+1)/2*HA)),h=Math.min(HB-1,Math.floor(Math.acos(Math.max(-1,Math.min(1,y/r)))/Math.PI*HB)),j=h*HA+g;if(r<R[j])R[j]=r;}}}
+  return any?HOOD[K]={R,cy,cz}:null;}
+ function hoodFit(H,r,cf,only){const G=hoodMap(H,cf);if(!G)return;const hb=H.by.mixamorigHead,iH=M4.Invert(hb.computeWorldMatrix(true));r.computeWorldMatrix(true);let cnt=0,tot=0,mxo=0;
+  for(const c of only?[only]:r.getChildMeshes(false)){if(c.name==='gmNeck'||c._hf)continue;const p=c.getVerticesData&&c.getVerticesData('position');if(!p)continue;c._hf=1;let n=c.parent;const ch=[];while(n&&n!==hb){ch.push(n);n=n.parent;}for(let i=ch.length-1;i>=0;i--)ch[i].computeWorldMatrix(true);const W=c.computeWorldMatrix(true).multiply(iH),iW=M4.Invert(W),o=new Float32Array(p.length);let ch2=0;
+   for(let i=0;i<p.length;i+=3){const v=V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),W),x=v.x,y=v.y-G.cy,z=v.z-G.cz,d=Math.hypot(x,y,z)||1e-6,fa=(Math.atan2(x,z)/Math.PI+1)/2*HA-.5,fb=Math.acos(Math.max(-1,Math.min(1,y/d)))/Math.PI*HB-.5,a0=Math.floor(fa),b0=Math.floor(fb);let R=9;for(let e=0;e<2;e++)for(let g=0;g<2;g++)R=Math.min(R,G.R[Math.max(0,Math.min(HB-1,b0+e))*HA+((a0+g+HA)%HA)]);
+    tot++;const L=R*.955-(/^gmHair/.test(c.name)?0:.006);if(d>L&&y>-.12){const k=L/d;cnt++;mxo=Math.max(mxo,d-L);v.set(x*k,y*k+G.cy,z*k+G.cz);ch2=1;}const q=V3.TransformCoordinates(v,iW);o[i]=q.x;o[i+1]=q.y;o[i+2]=q.z;}
+   if(ch2){c.makeGeometryUnique();c.setVerticesData('position',o,false);c.refreshBoundingInfo();}}
+  HOOD.log=[H.f,only?only.name:'cabeça',cnt,tot,+mxo.toFixed(3)];if(window.__hl)__hl.push(HOOD.log);}
  /* transparência (Capa da Invisibilidade): corpo, cabeça, arma e capa juntos */
  function vis(o,v){const H=o.hero;if(!H)return false;H.vis=v;const L=[...H.h.getChildMeshes(false)];if(H.capa)L.push(H.capa.mo,H.capa.ml,H.capa.r);for(const m of L){if(m.__gh)continue;m.visibility=v;}return true;}
  function weapons(H){const o=H.o,self=Object.create(GMMOD);self.gearClones=H.gc;self.o=o;self.fitGear(n=>H.by[n]);}
