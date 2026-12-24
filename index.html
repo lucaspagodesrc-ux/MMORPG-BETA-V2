@@ -2307,27 +2307,31 @@ const MS={};
    presa no mesmo osso da mão; a original fica escondida. Raridade 0..3 = Comum, Incomum, Raro, Épico; algumas repetem o modelo com outras cores.
    A arma Astral (conjunto especial) continua a original. */
 var WPN={ok:false,src:{},mats:{},
- CLS:{guerreiro:{nodes:['Weapon'],v:[{m:'sword2'},{m:'sword_big'},{m:'claymore'},{m:'sword_gold'}]},
-  cavaleiro:{nodes:['Sword'],v:[{m:'sword'},{m:'sword2'},{m:'sword_big',pal:{Steel:'#9fb4c8',LightSteel:'#d8e6f2'}},{m:'sword_gold'}]},
-  assassino:{nodes:['Weapon','WeaponL'],v:[{m:'dagger'},{m:'dagger2'},{m:'dagger2',pal:{Steel:'#9a7ad8',LightSteel:'#cdb8ff',Gold:'#6a4aa8'}},{m:'dagger_gold'}]},
-  arqueiro:{nodes:['WeaponL'],ry:Math.PI/2,v:[{m:'bow_wood'},{m:'bow_wood2'},{m:'bow_evil'},{m:'bow_gold'}]},
-  mago:{nodes:['Weapon'],v:[{m:'staff_wood'},{m:'staff'},{m:'staff_ice'},{m:'staff',pal:{Wood:'#d8a83a',Gem:'#ff5ae0'}}]},
-  tanque:{nodes:['Weapon'],v:[{m:'hammer'},{m:'axe'},{m:'hammer2'},{m:'axe2',pal:{Steel:'#e8c050',LightSteel:'#ffe08a',DarkSteel:'#a07a20'}}]}}};
+ /* v4.25.1: armas realistas (armas_j.glb: 6 modelos novos + 15 escolhidos do acervo, 1,1–2,2 mil triângulos, textura própria); tx = pintura alternativa (props_w_*.webp) */
+ CLS:{guerreiro:{nodes:['Weapon'],v:[{m:'j76'},{m:'n1'},{m:'n3'},{m:'n3',tx:'n3_d'}]},
+  cavaleiro:{nodes:['Sword'],v:[{m:'j75'},{m:'n1',tx:'n1_b'},{m:'n2'},{m:'n2',tx:'n2_d'}]},
+  assassino:{nodes:['Weapon','WeaponL'],v:[{m:'j102'},{m:'j89'},{m:'j87'},{m:'j85',tx:'j85_b'}]},
+  arqueiro:{nodes:['WeaponL'],ry:Math.PI/2,v:[{m:'j100',tx:'j100_b'},{m:'j101'},{m:'j97'},{m:'j97',tx:'j97_b'}]},
+  mago:{nodes:['Weapon'],v:[{m:'j92',tx:'j92_b'},{m:'j94'},{m:'j94',tx:'j94_b'},{m:'j94',tx:'j94_c'}]},
+  tanque:{nodes:['Weapon'],v:[{m:'j80'},{m:'j66'},{m:'j79'},{m:'j80',tx:'j80_b'}]}},
+ /* escudo do Cavaleiro por nível de armadura (Shield1..6) */
+ SH:[null,{m:'n6'},{m:'n4'},{m:'n5',tx:'n5_b'},{m:'n5'},{m:'n4',tx:'n4_d'},{m:'n4',tx:'n4_c'}]};
 WPN.load=function(){if(WPN.p)return WPN.p;
- WPN.p=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','armas.glb?v=223',scene,null,'.glb')).then(ct=>{
+ WPN.p=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','armas_j.glb?v=1',scene,null,'.glb')).then(ct=>{
   const grp={};for(const m of ct.meshes){if(!m.getTotalVertices||!m.getTotalVertices())continue;const nm=(m.parent&&/^W_/.test(m.parent.name)?m.parent.name:m.name).replace(/_primitive\d+$/,'').replace(/^W_/,'');(grp[nm]=grp[nm]||[]).push(m);}
   ct.addAllToScene();
   for(const nm in grp){const P_=grp[nm];for(const m of P_){m.setParent(null);m.bakeCurrentTransformIntoVertices();}
    const m=P_.length>1?BABYLON.Mesh.MergeMeshes(P_,true,true,undefined,false,true):P_[0];m.name='wpn_'+nm;m.isPickable=false;m.refreshBoundingInfo();m.isVisible=false;m.position.y=-500;m.alwaysSelectAsActiveMesh=false;   /* fonte das instâncias: invisível e longe (as instâncias aparecem) */
    const b=m.getBoundingInfo().boundingBox;WPN.src[nm]={m,y0:b.minimum.y,y1:b.maximum.y};}
   for(const t of ct.transformNodes.slice())try{t.dispose();}catch(_){}for(const r of ct.meshes.slice())try{if(!r.isDisposed()&&!(r.getTotalVertices&&r.getTotalVertices()))r.dispose();}catch(_){}
-  WPN.ok=true;for(const o of WPN.wait.splice(0))try{if(o.gap)WPN.apply(o,o.gap);}catch(e){console.warn('arma',e);}
+  WPN.ok=true;for(const o of WPN.wait.splice(0))try{if(o.gap){WPN.apply(o,o.gap);if(o.hero)HERO.refresh(o);}}catch(e){console.warn('arma',e);}
  }).catch(e=>{console.warn('armas',e);});return WPN.p;};
 WPN.wait=[];
 /* malha da arma já repintada (uma por modelo+cores; os bonecos usam instâncias dela) */
-WPN.get=function(v){const id=v.m+'|'+JSON.stringify(v.pal||{});if(WPN.mats[id])return WPN.mats[id];const S_=WPN.src[v.m];if(!S_)return null;
+WPN.get=function(v){const id=v.m+'|'+(v.tx||'')+JSON.stringify(v.pal||{});if(WPN.mats[id])return WPN.mats[id];const S_=WPN.src[v.m];if(!S_)return null;
  let m=S_.m;if(v.pal){m=S_.m.clone('wpn_'+id,null,true,false);const recol=mt=>{if(!mt)return mt;const k=mt.name.replace(/\.\d+$/,'');if(!v.pal[k])return mt;const c=mt.clone(mt.name+'_'+id);(c.albedoColor||c.diffuseColor).copyFrom(C3.FromHexString(v.pal[k]).toLinearSpace());return c;};
   if(m.material instanceof BABYLON.MultiMaterial){const mm=new BABYLON.MultiMaterial('wmm_'+id,scene);mm.subMaterials=S_.m.material.subMaterials.map(recol);m.material=mm;}else m.material=recol(m.material);}
+ if(/^[nj]\d/.test(v.m)){if(m===S_.m)m=S_.m.clone('wpn_'+id,null,true,false);const o=S_.m.material,t=v.tx?new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_w_'+v.tx+'.webp?v=1',scene,false,false):o.albedoTexture,k=new BABYLON.StandardMaterial('wj_'+id,scene);t.anisotropicFilteringLevel=4;k.diffuseTexture=t;k.emissiveColor=new C3(.55,.55,.57);k.specularColor=new C3(.3,.3,.32);k.specularPower=36;k.backFaceCulling=false;m.material=k;}
  for(const mt of (m.material&&m.material.subMaterials)||[m.material])if(mt&&mt.getClassName()==='PBRMaterial'){mt.metallic=0;mt.roughness=.75;try{mt.imageProcessingConfiguration=GLB.MATTE();}catch(_){} }
  m.isVisible=false;m.position.y=-500;return WPN.mats[id]={m,y0:S_.y0,y1:S_.y1,nm:S_.nm};};
 /* troca a arma do boneco pela da raridade do item equipado */
@@ -2345,7 +2349,7 @@ WPN.apply=function(o,ap){const w=ap&&ap.weapon,cls=(o.limbs&&o.limbs.cls)||o.cls
   if(!(y1>y0)||!par)continue;
   const k=(y1-y0)/Math.max(.01,W_.y1-W_.y0),i=W_.m.createInstance('wpi_'+nm);i.parent=par;i.scaling.setAll(k);i.position.set(0,y0-W_.y0*k,0);if(cfg.ry)i.rotation.y=cfg.ry;
   /* v4.13.6: candidatas (53–119) encaixadas pelo cabo: o ponto de pegada da arma vai para o centro do punho e a lâmina/arco fica no mesmo plano da arma da classe */
-  const gE=/^t\d/.test(v.m)&&o.nbw&&o.nbw.g.find(x=>x.G===par);if(gE&&gE.grip){const gi=WT.grip(W_),F=gE.grip;
+  const gE=/^[tnj]\d/.test(v.m)&&o.nbw&&o.nbw.g.find(x=>x.G===par);if(gE&&gE.grip){const gi=WT.grip(W_),F=gE.grip;
    let ex=0,ez=0;for(const n of parts)if(n.getTotalVertices&&n.getTotalVertices()){const b=n.getBoundingInfo().boundingBox;ex=Math.max(ex,b.maximum.x-b.minimum.x);ez=Math.max(ez,b.maximum.z-b.minimum.z);}
    const ry=(ex<ez)===gi.tx?0:Math.PI/2;i.rotation.set(0,ry,0);const g=new BABYLON.Vector3(gi.x*k,gi.y*k,gi.z*k),gr=BABYLON.Vector3.TransformCoordinates(g,BABYLON.Matrix.RotationY(ry));i.position.copyFrom(F.subtract(gr));}
   i.isPickable=false;i.alwaysSelectAsActiveMesh=true;ms.push(i);}
@@ -2372,9 +2376,11 @@ var WT={E:null,p:null,
    if(P&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}
   }).catch(e=>{console.warn('armas_teste',e);this.p=null;});return this.p;},
  /* ponto de pegada da candidata (no espaço do modelo): arco = meio; resto = meio do cabo (parte fina perto da base). tx = a parte fina (plano da lâmina) é o eixo x */
- grip(W_){if(W_.gi)return W_.gi;const P_=W_.m.getVerticesData('position')||[],n=P_.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let a=0;a<3;a++){const v=P_[3*i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
+ /* v4.25.1: altura do punho conhecida (0 = base, 1 = ponta) das armas realistas */
+ GP:{n1:.13,n2:.15,n3:.13,j75:.13,j76:.13,j102:.14,j89:.17,j87:.11,j85:.21,j100:.5,j101:.5,j97:.5,j92:.40,j94:.40,j80:.24,j79:.24,j66:.24},
+ grip(W_){if(W_.gi)return W_.gi;const gp=this.GP[(W_.m.name.match(/^wpn_([nj]\d+)/)||[])[1]];const P_=W_.m.getVerticesData('position')||[],n=P_.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let a=0;a<3;a++){const v=P_[3*i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
   const L=mx[1]-mn[1]||1,tx=(mx[0]-mn[0])<(mx[2]-mn[2]),bow=/^(Arco|Arco-)/.test(W_.nm||'');let ylo,yhi;
-  if(bow){ylo=mn[1]+L*.42;yhi=mn[1]+L*.58;}
+  if(gp){ylo=mn[1]+L*(gp-.05);yhi=mn[1]+L*(gp+.05);}else if(bow){ylo=mn[1]+L*.42;yhi=mn[1]+L*.58;}
   else{const NS=40,wd=new Array(NS).fill(0).map(()=>[1e9,-1e9,1e9,-1e9]);for(let i=0;i<n;i++){const k=Math.min(NS-1,Math.floor((P_[3*i+1]-mn[1])/L*NS)),q=wd[k];q[0]=Math.min(q[0],P_[3*i]);q[1]=Math.max(q[1],P_[3*i]);q[2]=Math.min(q[2],P_[3*i+2]);q[3]=Math.max(q[3],P_[3*i+2]);}
    const W2=wd.map(q=>q[1]>q[0]?Math.max(q[1]-q[0],q[3]-q[2]):1e9),half=NS/2;let m=1;for(let k=1;k<half;k++)if(W2[k]<W2[m])m=k;const lim=W2[m]*1.5+.02*L;let a=m,b=m;while(a>1&&W2[a-1]<=lim)a--;while(b<NS-2&&W2[b+1]<=lim)b++;
    const y0=mn[1]+a/NS*L,run=(b+1-a)/NS*L;ylo=y0;yhi=y0+Math.min(run,.2*L);}
@@ -3017,7 +3023,7 @@ window.GMCAPA={NX:13,NY:17,SX:3,SY:2,Y0:.5,YA:1.45,LEN:1.24,W:.205,
   wscale(n){const s=new BABYLON.Vector3();n.computeWorldMatrix(true).decompose(s);return(Math.abs(s.x)+Math.abs(s.y)+Math.abs(s.z))/3;},
   fitGear(by){const V3=BABYLON.Vector3,P=this.o;
    for(const e of P.nbw.g){const hand=by(e.hk==='R'?'mixamorigRightHand':'mixamorigLeftHand');if(!hand)continue;
-    const c=e.G.clone('gmWpn'+e.hk,null,false);for(const m of c.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/_gh$/.test(m.name||'')||m.__gh){m.dispose();continue;}m.setEnabled(true);if(m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}   /* sem as cópias paradas do contorno de raio-x */
+    const c=e.G.clone('gmWpn'+e.hk,null,false),vS=new Set(e.G.getChildMeshes(false).filter(m=>m.isVisible&&m.isEnabled(false)).map(m=>m.name));for(const m of c.getChildMeshes(false)){if(!vS.has((m.name||'').split('.').pop())){m.dispose();continue;}m.isPickable=false;m.alwaysSelectAsActiveMesh=true;if(/_gh$/.test(m.name||'')||m.__gh){m.dispose();continue;}m.setEnabled(true);if(m.getTotalVertices&&m.getTotalVertices()>0)m.isVisible=true;}   /* sem as cópias paradas do contorno de raio-x */
     this.unskin(c,e.G);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);c.computeWorldMatrix(true);
     const ax=NBW.axes({G:c,grip:e.grip});if(!ax){c.dispose();continue;}
     let tipL=0;for(const m of c.getChildMeshes(false)){const p=m.getVerticesData&&m.getVerticesData('position');if(!p)continue;const w=m.computeWorldMatrix(true);for(let i=0;i<p.length;i+=3)tipL=Math.max(tipL,V3.Dot(V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),w).subtract(e.grip),ax.ax));}
@@ -3031,12 +3037,12 @@ window.GMCAPA={NX:13,NY:17,SX:3,SY:2,Y0:.5,YA:1.45,LEN:1.24,W:.205,
     this.gearClones.push(c);}
    /* escudo (cavaleiro): no antebraço esquerdo, face para fora (costas da mão) e topo para o polegar */
    try{const fa=by('mixamorigLeftForeArm'),lh=by('mixamorigLeftHand');const src=P.glbTop?P.glbTop.getDescendants(false).filter(n=>/^Shield\d$/.test(n.name||'')&&n.isEnabled(false)):[];
-    if(fa&&lh&&src.length){const F=this.handFrame(lh);for(const sh of src){const c=sh.clone('gmShield',null,false);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);
+    if(fa&&lh&&src.length){const F=this.handFrame(lh);for(const sh of src){const nv=WPN.ok&&WPN.SH[+sh.name.slice(6)],nW=nv&&WPN.get(nv);let c;if(nW){c=nW.m.clone('gmShield',null,true,false);}else c=sh.clone('gmShield',null,false);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);
      const ms=c.getChildMeshes(false).concat(c.getTotalVertices?[c]:[]).filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);if(!ms.length){c.dispose();continue;}
      for(const m of ms){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.setEnabled(true);m.isVisible=true;}
      c.computeWorldMatrix(true);let mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);for(const m of ms){m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;mn=V3.Minimize(mn,b.minimumWorld);mx=V3.Maximize(mx,b.maximumWorld);}
      const ex=mx.subtract(mn),ctr=mn.add(mx).scale(.5),k=ex.x<=ex.y&&ex.x<=ex.z?0:ex.y<=ex.z?1:2,thin=[new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)][k],up=k===1?new V3(0,0,1):new V3(0,1,0);
-     const q=NBW.rot(up,thin,F.fwd,F.pal.scale(-1)),sc=this.wscale(sh)/Math.max(1e-4,this.wscale(fa)),mq=BABYLON.Matrix.Identity();q.toRotationMatrix(mq);
+     const q=NBW.rot(up,thin,F.fwd,F.pal.scale(-1)),sc=nW?(nv.m==='n6'?.66:.80):this.wscale(sh)/Math.max(1e-4,this.wscale(fa)),mq=BABYLON.Matrix.Identity();q.toRotationMatrix(mq);
      const at=lh.position.scale(.55).add(F.pal.scale(-(lh.position.length()||.25)*.3));
      c.parent=fa;c.rotationQuaternion=q;c.scaling.setAll(sc);c.position.copyFrom(at.subtract(V3.TransformCoordinates(ctr.scale(sc),mq)));this.gearClones.push(c);}}}catch(err){console.warn('gm escudo',err);}},
   /* arma com esqueleto (o arco do arqueiro é "skinned" no corpo antigo): assa a pose atual nos vértices, no espaço da arma (G), e solta do esqueleto */
