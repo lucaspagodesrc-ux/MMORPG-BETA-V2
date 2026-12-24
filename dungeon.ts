@@ -202,6 +202,7 @@ export class Dungeons {
         gpAdd(s, R.GP.dg);                                                                 // Pontos de Guilda
         out.push({ log: `<span style="color:#9fe7b0">📜 Conclusões de ${def.name}: <b>${s.c.dgc[def.id]}</b></span>` });
         if (Math.random() < R.TIX_DG) { R.tixGive(s.c, def.id); out.push({ toast: "🎟️ Ingresso encontrado!" }, { log: `<span style="color:#ffd27a">🎟️ Sorte! Você encontrou um ingresso de <b>${def.name}</b> (foi para a mochila).</span>` }); }   // v2.4.1: 10% ao concluir = ~1 a cada 10 calabouços
+        if (Math.random() < R.FW_DROP) { const z = R.rollFw(s.c), Z = R.FZS[z.id]; if (R.addItem(s.c.inv, z)) out.push({ sfx: "rare" }, { toast: Z.i + " Fantasia de arma: " + Z.n }, { log: `<span style="color:${R.PRAR[Z.rar].c}">${Z.i} Achado raríssimo! Você encontrou a fantasia de arma <b>${Z.n}</b>. Vista na janela 💎 (aba 🎭 Vestir).</span>` }); }   // v4.30.0
         for (const t of nw) out.push({ toast: "🏅 Novo título: " + t.t }, { log: `<span style="color:${t.col}">🏅 Título conquistado: <b>${t.t}</b> — abra a janela de títulos com <b>T</b>.</span>` });
         this.h.touch(s); this.h.sync(s); this.h.res(s, out);
       }

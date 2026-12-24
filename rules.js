@@ -2037,7 +2037,7 @@ function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   if (rar === 3) it.name = '★ ' + it.name;
   if (sl) it.sl = sl;            // encaixes (slots) para gemas — só caem em dungeons
   if (ax && ax.list.length) it.ax = ax.list;
-  return it;
+  return weaponLook(it);
 }
 
 /* v3.5: mais monstros nas Terras Mortas — 40 zonas novas nas áreas vazias (o tipo é o da zona mais perto, então o nível da região não muda) */
@@ -2195,6 +2195,36 @@ const FZS = {
   realeza: { n: 'Majestade de Valdoria', i: '👑', rar: 3, m: 'Rei', f: 'Rainha' },
   anjo:    { n: 'Anjo da Aurora', i: '😇', rar: 3, m: 'Anjo Guardião', f: 'Anjo da Aurora' },
   demonio: { n: 'Diabrete das Brasas', i: '😈', rar: 3, m: 'Diabrete', f: 'Diabinha' }};
+/* v4.30.0: ARMAS — visual de cada arma pelo número da lista (1–127). it.mv = modelo da arma; it.sv = escudo do Cavaleiro. Só aparência: os atributos não mudam.
+   FANTASIAS DE ARMA: mesmas regras das fantasias (k:'fz'), com wv = nº do modelo e cl = classes. Não ficam na loja: só caem em calabouços (FW_DROP por conclusão).
+   Vestidas à parte (c.wfq = arma, c.sfq = escudo); a arma equipada continua valendo, muda só o visual. */
+const FW_DROP = .003;
+Object.assign(FZS, {
+  w94: { n: 'Montante Rúnico Sombrio', i: '⚔️', rar: 3, wv: 94, cl: ['guerreiro', 'cavaleiro'] },
+  w95: { n: 'Montante Sagrado', i: '⚔️', rar: 3, wv: 95, cl: ['guerreiro', 'cavaleiro'] },
+  w96: { n: 'Espada de Gelo Eterno', i: '⚔️', rar: 3, wv: 96, cl: ['guerreiro', 'cavaleiro'] },
+  w97: { n: 'Espada de Lava', i: '⚔️', rar: 3, wv: 97, cl: ['guerreiro', 'cavaleiro'] },
+  w98: { n: 'Espada Rúnica Larga', i: '⚔️', rar: 2, wv: 98, cl: ['guerreiro', 'cavaleiro'] },
+  w90: { n: 'Espada do Rubi', i: '⚔️', rar: 2, wv: 90, cl: ['guerreiro', 'cavaleiro'] },
+  w92: { n: 'Arco de Cristal de Gelo', i: '🏹', rar: 3, wv: 92, cl: ['arqueiro'] },
+  w93: { n: 'Arco Florido', i: '🏹', rar: 2, wv: 93, cl: ['arqueiro'] },
+  w81: { n: 'Lâminas da Meia-Lua', i: '🗡️', rar: 3, wv: 81, cl: ['assassino'] },
+  w73: { n: 'Escudo do Leão', i: '🛡️', rar: 2, wv: 73, cl: ['cavaleiro'], sh: 1 },
+  w74: { n: 'Escudo Real Ornamentado', i: '🛡️', rar: 3, wv: 74, cl: ['cavaleiro'], sh: 1 },
+  w75: { n: 'Escudo de Cristal', i: '🛡️', rar: 3, wv: 75, cl: ['cavaleiro'], sh: 1 },
+  w88: { n: 'Escudo Celta', i: '🛡️', rar: 2, wv: 88, cl: ['cavaleiro'], sh: 1 },
+  w99: { n: 'Escudo de Espinhos', i: '🛡️', rar: 3, wv: 99, cl: ['cavaleiro'], sh: 1 } });
+const FWK = Object.keys(FZS).filter(k => FZS[k].wv);
+const WVN = {'1':'Montante de placas','2':'Espada longa','3':'Montante rúnico','4':'Montante rúnico','5':'Espada curta','6':'Espada longa','7':'Espada vazada','8':'Espada vazada','9':'Adaga reta','10':'Punhal','12':'Lâmina meia-lua','13':'Arco de galho','14':'Arco de caça','15':'Arco curvo','16':'Arco curvo','17':'Cajado de orbe','18':'Cajado arcano','19':'Cajado arcano','20':'Cajado arcano','21':'Martelo de guerra','22':'Machado duplo','23':'Martelo com espigão','24':'Martelo de guerra','25':'Escudo redondo','26':'Escudo de brasão','27':'Escudo da estrela','28':'Escudo da estrela','29':'Escudo de brasão','30':'Escudo de brasão','31':'Espada longa','32':'Espada longa','33':'Espada vazada','34':'Espada vazada','35':'Montante rúnico','36':'Montante rúnico','37':'Escudo de brasão','38':'Escudo da estrela','39':'Escudo da estrela','40':'Escudo redondo','41':'Escudo redondo','42':'Escudo redondo','43':'Machado duplo','44':'Montante de placas','45':'Martelo com espigão','46':'Lâmina meia-lua','48':'Cajado de orbe','49':'Arco curvo','51':'Arco de galho','52':'Adaga reta','53':'Adaga de aço','54':'Lança','55':'Foice','56':'Machado de lenhador','57':'Flecha','59':'Espada serrilhada','60':'Espada serrilhada dourada','61':'Espada larga','62':'Espada larga dourada','63':'Adaga curva','64':'Machado de ferro','65':'Machado dourado','66':'Machado de duas lâminas','67':'Martelo duplo','68':'Martelo duplo dourado','69':'Arco de madeira escura','70':'Arco dourado','71':'Flecha de aço','72':'Flecha dourada','73':'Escudo do Leão','74':'Escudo Real Ornamentado','75':'Escudo de Cristal','76':'Escudo de aço','77':'Adaga serrilhada','78':'Adaga serrilhada larga','79':'Espada da gema azul','80':'Espada da gema rubra','81':'Lâminas da Meia-Lua','82':'Sai ornamentado','83':'Adaga fina','84':'Faca curva','88':'Escudo Celta','89':'Adaga longa','90':'Espada do Rubi','92':'Arco de Cristal de Gelo','93':'Arco Florido','94':'Montante Rúnico Sombrio','95':'Montante Sagrado','96':'Espada de Gelo Eterno','97':'Espada de Lava','98':'Espada Rúnica Larga','99':'Escudo de Espinhos','100':'Escudo de madeira','101':'Escudo do sol','102':'Adaga da noite','103':'Adaga dourada','104':'Faca de caça','105':'Machado de guerra','106':'Machado de batalha','107':'Arco sombrio','108':'Arco de ouro','109':'Arco simples','110':'Arco de freixo','111':'Claymore','112':'Adaga simples','113':'Adaga de guarda','114':'Adaga de ouro','115':'Martelo de ferro','116':'Marreta','117':'Cajado de aprendiz','118':'Cajado de gelo','119':'Cajado de madeira','120':'Espada de soldado','121':'Espada de guarda','122':'Montante de ferro','123':'Montante de ouro','124':'Lança do guardião','125':'Lança dourada','126':'Foice sombria','127':'Foice carmesim'};
+const WVP = {guerreiro:[[1,122,121,61,111],[2,31,32,59,44,55],[3,35,79,80,55,126],[4,36,62,123,127]],cavaleiro:[[5,120,54],[6,34,59,54],[7,33,80,124],[8,60,79,125]],assassino:[[9,112,53,89,83],[10,84,77,78,104],[52,102,63,113,82],[12,46,103,114]],arqueiro:[[13,109,110,69],[14,51],[15,49,107],[16,70,108]],mago:[[17,119],[18,48,117],[19,118],[20]],tanque:[[21,115,105,56],[22,64,106,67],[23,45,66,116],[24,43,65,68]]}, WVE = [[25,40,41,100],[26,42,38,76],[27,37,39,28],[29,30,101]];
+const LANCA = [54, 124, 125], FOICE = [55, 126, 127];
+/** modelo sorteado para uma arma nova (os conjuntos especiais Astral/Sombrio/Vento têm arma própria) */
+function weaponLook(it) { if (it.slot !== 'weapon' || !WVP[it.cls] || (OG[it.mo] && OG[it.mo].vset === 2)) return it; it.mv = pick(WVP[it.cls][it.rar]); if (it.cls === 'cavaleiro') it.sv = pick(WVE[it.rar]);
+  if (LANCA.includes(it.mv)) { it.name = it.name.replace(/(Espada|Lâmina)/, 'Lança'); it.icon = '🔱🛡️'; }
+  else if (FOICE.includes(it.mv)) { it.name = it.name.replace(/Montante( [A-ZÀ-Ý][^ ]*o(?= |$))?/, (m, a) => 'Foice' + (a ? a.slice(0, -1) + 'a' : '')); it.icon = '☠️'; } return it; }
+const fwOk = (c, z, sh) => !!(z && FZS[z.id] && FZS[z.id].wv && !!FZS[z.id].sh === !!sh && FZS[z.id].cl.includes(c.cls));
+/** fantasia de arma ao concluir um calabouço: 80% das vezes é da classe do jogador */
+function rollFw(c) { const mine = FWK.filter(k => FZS[k].cl.includes(c.cls)); return newFz(pick(mine.length && Math.random() < .8 ? mine : FWK)); }
 /* ====================== MONTARIAS (v2.2.9) ======================
    v2.3.0: off: 1 = fora da loja por enquanto (modelos sendo refeitos com textura); quem já tem continua com o item, mas não chama.
    Item k:'mt' (n = 1, não empilha, vinculado: não vende, não troca, não vai a leilão). Compradas com DIAMANTES na loja 💎 (GM: grátis).
@@ -2673,6 +2703,7 @@ const tierOf = ilvl => ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilv
 const TIERC = ['#cdbb93', '#9a6536', '#8d98a8', '#4f8fd6', '#22c4a6', '#3d3aa8', '#d8342a', '#f2b632', '#ff7a1a', '#eef2f8', '#e04fb8', '#74e044'];
 const TIERC2 = ['#7d6f52', '#553314', '#4d5562', '#234a7a', '#0f6a5a', '#1a1858', '#701510', '#8a6210', '#8a3a06', '#8a94a6', '#7a1f60', '#2f7a14'];
 function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id] && !c.fzh) { o.push('fz|' + c.fzq.id); if (c.fzc) o.push('fzc|1'); }   /* v3.6.9: fantasia escondida = não aparece para ninguém */
+  { const w = c.eq.weapon; if (w && w.mv) o.push('wv|' + w.mv); if (w && w.sv) o.push('sv|' + w.sv); if (w && fwOk(c, c.wfq, 0)) o.push('wc|' + FZS[c.wfq.id].wv); if (w && fwOk(c, c.sfq, 1)) o.push('sc|' + FZS[c.sfq.id].wv); }   /* v4.30.0 */
   if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');
   if (c.gm) o.push('gm|1');   // v4.13.0: marca de GM no visual (teste: guerreiro com a espada nas duas mãos)
   if (c.wg && WINGS[c.wg.id] && !c.wgh) o.push('wg|' + c.wg.id);   // v3.4: asas (escondidas = não aparecem para ninguém)   // v1.95: visual escolhido e capacete escondido (os outros jogadores também veem)
@@ -3088,6 +3119,7 @@ function cleanItem(it) {
   if (!(typeof it.mo === 'string' && OG[it.mo])) delete it.mo;
   dkFix(it);   // v3.5: Sombrio
   if (it.bd) { it.bd = 1; if (!(Number.isFinite(it.bx) && it.bx > 0)) delete it.bx; it.exp = it.bx || EVT.end; } else { delete it.bd; delete it.exp; delete it.bx; }   // item de evento: vinculado + validade (v3.8.0: bx = validade própria, ex.: 7 dias da Caça aos Baús)
+  if (it.slot === 'weapon' && WVP[it.cls]) { if (!WVP[it.cls].some(a => a.includes(it.mv))) delete it.mv; if (it.cls !== 'cavaleiro' || !WVE.some(a => a.includes(it.sv))) delete it.sv; } else { delete it.mv; delete it.sv; }   // v4.30.0
   if (typeof it.name !== 'string') it.name = SLOTS[it.slot];
   it.name = it.name.slice(0, 60);
   if (it.slot === 'weapon' && !CLASSES[it.cls]) return null;
@@ -3157,7 +3189,7 @@ function migrate(c) {
     c.pcf = cleanPcf(c.pcf); if (c.acf) c.acf = cleanPcf(c.acf); }
   { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }
   { const q = c.wg ? cleanItem(c.wg) : null; c.wg = q && q.k === 'wg' ? q : null; c.wgh = c.wgh ? 1 : 0; const b = {}; if (c.wbk && typeof c.wbk === 'object') for (const k in c.wbk) if (MT[k] && c.wbk[k]) b[k] = 1; c.wbk = b; }   // v3.4: asa equipada, escondida e chefes da missão   // v2.2.9: montaria equipada
-  { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' ? z : null; if (c.fzh) c.fzh = 1; else delete c.fzh; if (c.fzc) c.fzc = 1; else delete c.fzc; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
+  { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' && !FZS[z.id].wv ? z : null; for (const [k, h] of [['wfq', 0], ['sfq', 1]]) { const w = c[k] ? cleanItem(c[k]) : null; if (w && w.k === 'fz' && fwOk(c, w, h)) c[k] = w; else delete c[k]; } if (c.fzh) c.fzh = 1; else delete c.fzh; if (c.fzc) c.fzc = 1; else delete c.fzc; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
   purgeExp(c);
   return c;
 }
@@ -3394,7 +3426,7 @@ function act(sess, m, ctx) {
     L(`<span style="color:#7fd8ff">💱 Você trocou 💰 <b>${cost.toLocaleString('pt-BR')}</b> de ouro por 💎 <b>${n}</b> diamante${n > 1 ? 's' : ''}.</span>`); return done();
   }
   if (t === 'buyfz') {                                                    // v1.82: loja de fantasias (diamantes; GM grátis)
-    const Z = FZS[m.id]; if (!Z) return fail(); const cost = c.gm ? 0 : fzPrice(m.id);
+    const Z = FZS[m.id]; if (!Z) return fail(); if (Z.wv && !c.gm) return fail('Fantasias de arma só caem em calabouços.'); const cost = c.gm ? 0 : fzPrice(m.id);
     if ((c.dia || 0) < cost) return fail('💎 Diamantes insuficientes.');
     if (!addItem(c.inv, newFz(m.id))) return fail('Mochila cheia: libere um espaço para a fantasia.');
     c.dia = (c.dia || 0) - cost; F('coin'); T('🎭 Nova fantasia: ' + Z.n);
@@ -3402,8 +3434,10 @@ function act(sess, m, ctx) {
   }
   if (t === 'fzeq') {                                                     // veste uma fantasia da mochila (só 1; a anterior volta para o mesmo espaço)
     if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'fz' || !FZS[it.id]) return fail('Escolha uma fantasia.');
+    if (FZS[it.id].wv) { const Z = FZS[it.id], k = Z.sh ? 'sfq' : 'wfq'; if (!Z.cl.includes(c.cls)) return fail('Essa fantasia é de outra classe: ' + Z.cl.map(x => CLASSES[x].n).join(', ')); const o2 = c[k] || null; c[k] = newFz(it.id); c.inv[m.i] = o2; T(Z.i + ' Visual da arma: ' + Z.n); return done(); }
     const old = c.fzq || null; c.fzq = newFz(it.id); c.inv[m.i] = old; T('🎭 Vestindo: ' + FZS[it.id].n); return done();
   }
+  if (t === 'fwun') { const k = m.s ? 'sfq' : 'wfq'; if (!c[k]) return fail(); if (!addItem(c.inv, c[k])) return fail('Mochila cheia!'); T('⚔️ Fantasia de arma guardada na mochila'); delete c[k]; return done(); }
   if (t === 'fzun') {
     if (!c.fzq) return fail(); if (!addItem(c.inv, c.fzq)) return fail('Mochila cheia!'); T('🎭 Fantasia guardada na mochila'); c.fzq = null; return done();
   }
@@ -3761,7 +3795,7 @@ R.CASA = {}; for (const q of R.CASAS) if (q[1]) R.CASA[q[1]] = q;
   mk('b_boss3', 'b_boss1', { n: 'Rei Sapo', model: 'orc', lv: [190, 190], hpK: .95, sc: 1.7, spd: 2.8 }, { sf: 'do Rei Sapo', ft: 'crown' }, 'b_sapo', 'Trono do Rei Sapo', '#c8683a'); }
 /*FIMCASAS*/
 Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
-  SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
+  SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).
    sc = escala do modelo; h = altura da barra de nome (só o cliente usa). Aplicado DEPOIS de todas as variações (que copiam o MT base), para não aumentar os derivados. */

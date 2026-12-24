@@ -1613,7 +1613,9 @@ const genItem=(slot,ilvl,rar,cls)=>RULES.genItem(slot,ilvl,rar,cls,S&&S.cls);
 
 /* =================== GEMAS: cada gema desenha uma figura diferente dentro do engaste (◇) =================== */
 const {GRADES,GEMS,GEMD}=RULES;const PETS=RULES.PETS,PRAR=RULES.PRAR;   /* v1.80: mascotes */
-const FZS=RULES.FZS;   /* v1.82: fantasias */
+const FZS=RULES.FZS;
+/* v4.30.0: miniatura da arma nº n (props_wico.webp: 16 colunas × 8 linhas) */
+const wIco=(n,alt)=>{const q=n-1;return `<span class="wico" title="${esc(RULES.WVN[n]||alt||'')}" style="display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;background:url(${window.GLB_BASE||'modelos/'}props_wico.webp?v=1) ${(q%16)/15*100}% ${Math.floor(q/16)/7*100}%/1600% 800% no-repeat"></span>`;};   /* v1.82: fantasias */
 const GCOL={w_ampe:'#ff7a5a',w_ampm:'#9a7bff',w_crit:'#ffd24a',w_cdmg:'#ff4a4a',w_atk:'#ff9a3a',w_matk:'#ff6ad8',w_acc:'#4ad8ff',w_add:'#b86bff',w_cmax:'#ffe14a',a_ampe:'#ff8a5a',a_ampm:'#8a9bff',a_cmax:'#ffc44a',a_crit:'#ffe84a',a_hp:'#ff4a6a',a_mp:'#4aa8ff',a_def:'#c8a068',a_drate:'#6ad8c8',a_eva:'#9fe7ff',a_lhp:'#d02a3a',a_lmp:'#c8d0ff',a_rhp:'#6fdc7f',w_hit:'#4affd8',w_ircr:'#ffb04a',w_ircd:'#ff6a3a',w_irdm:'#c4c4d8',w_irbl:'#d8d04a',a_irpe:'#9aa8b8',a_irac:'#b89aff',a_rdmg:'#8fa0b0',a_rcrt:'#ffd24a',a_rcdm:'#e04a5a',a_ramp:'#7a8bff',a_lhpu:'#ff3a5a',a_lmpu:'#3a8aff',a_lhpl:'#ff7a8a',a_lmpl:'#6ab8ff'};
 const starP=(cx,cy,ro,ri,n)=>{let d='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?ri:ro;d+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(2)+' '+(cy+Math.sin(a)*r).toFixed(2);}return d+'Z';};
 const hex2=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -1675,7 +1677,7 @@ const QM={osso:'Bone',ossogelo:'Bone',cristal:'Crystal5',cristalpuro:'Crystal5',
 const eqIco=it=>{const r=Math.max(0,Math.min(3,it.rar|0));if(it.slot==='weapon'&&it.cls==='cavaleiro')return `<span class="ksi">${qi(QIW.cavaleiro[r])}<b>🛡️</b></span>`;   /* v2.3.3: espada e escudo */
  if(it.slot==='weapon'&&QIW[it.cls])return qi(QIW[it.cls][r]);if(it.slot==='armor')return qi(it.wb||(it.ilvl>=100&&r>=3)?'Armor_Black':QA[r]);if(it.slot==='ring'||it.slot==='ring2')return qi((it.ilvl>=100&&r>=3)?'Ring7':QR[r]);return '';};
 const ico=it=>{if(it.k==='eq'){const ic=eqIco(it)||it.icon;return it.plus||it.wb?`<span class="ig${it.plus>=7||it.wb?' hi'+(it.plus>=10?' s10':it.plus>=9?' s9':it.plus>=8?' s8':''):''}" style="--gp:${it.plus||8};--gc:${it.wb?'#ffcf4a':(it.mo&&OG[it.mo])?OG[it.mo].col:RAR[it.rar].c}">${ic}</span>`:ic;}
- return it.k==='wg'?wingSvg(col(it)):it.k==='mt'?((window.GMSKF&&GMSKF.itI(it.id))||((RULES.MTS[it.id]||{}).i||'🐎')):it.k==='fz'?((FZS[it.id]||{}).i||'🎭'):it.k==='pet'?((PETS[it.id]||{}).i||'🐾'):it.k==='tix'?qi('Scroll'):it.k==='mat'?(MATS[it.id].gem?gemSvg(MATS[it.id].gem):(QM[it.id]?qi(QM[it.id]):MATS[it.id].i)):it.k==='pot'?(QP[it.id]?qi(QP[it.id]):POTS[it.id].i):qi('Coin');};
+ return it.k==='wg'?wingSvg(col(it)):it.k==='mt'?((window.GMSKF&&GMSKF.itI(it.id))||((RULES.MTS[it.id]||{}).i||'🐎')):it.k==='fz'?((FZS[it.id]||{}).wv?wIco(FZS[it.id].wv,FZS[it.id].i):(FZS[it.id]||{}).i||'🎭'):it.k==='pet'?((PETS[it.id]||{}).i||'🐾'):it.k==='tix'?qi('Scroll'):it.k==='mat'?(MATS[it.id].gem?gemSvg(MATS[it.id].gem):(QM[it.id]?qi(QM[it.id]):MATS[it.id].i)):it.k==='pot'?(QP[it.id]?qi(QP[it.id]):POTS[it.id].i):qi('Coin');};
 const col=it=>it.k==='wg'?PRAR[(RULES.WINGS[it.id]||{rar:0}).rar].c:it.k==='mt'?PRAR[(RULES.MTS[it.id]||{rar:0}).rar].c:it.k==='fz'?PRAR[(FZS[it.id]||{rar:0}).rar].c:it.k==='pet'?PRAR[(PETS[it.id]||{rar:0}).rar].c:it.k==='mat'&&MATS[it.id].gem?GRADES[GEMD[MATS[it.id].gem].g].c:it.k==='mat'&&MATS[it.id].ext?'#c9a8ff':it.k==='eq'?(it.slot==='cape'?(it.cs==='m'?'#4d8dff':it.cs==='a'?'#9a6bff':'#e0483f'):it.wb?'#ffcf4a':RAR[it.rar].c):'#455568';
 /* =================== EVENTO: BOAS-VINDAS, INAUGURAÇÃO E NATAL =================== */
 const evtEndTxt=()=>'25/12/2026 às 23:59';
@@ -1739,6 +1741,7 @@ function tipOf(it,who){
  if(it.k==='mat'&&MATS[it.id]&&MATS[it.id].nwb){const M=MATS[it.id];return `<b style="color:#ffcf6a">${M.i} ${M.n}</b>${it.n>1?' ×'+it.n:''}<br>${M.d}<br><span class="muted">Clique para usar (dentro da guerra)</span>`;}
  if(it.k==='wg'){const W=RULES.WINGS[it.id]||{},r=PRAR[W.rar||0];return `<b style="color:${r.c}">🪽 ${W.n}</b><br><span style="color:${r.c}">Asas ${r.n}</span><br>${W.d||''}<br>Engastes: ${socksH(it)||'nenhum'} (${it.sl||0}/${RULES.WG_MAXSL}) — só Gemas de Asa<br><span class="muted">Clique para equipar • esconder: botão 🪽 nas opções</span>`;}
  if(it.k==='mt'){const Z=RULES.MTS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🐎'} ${Z.n}</b><br><span style="color:${r.c}">Montaria ${r.n}</span> • +${Math.round(RULES.mtSpd(it.id)*100)}% de velocidade<br>${Z.d||''}<br><span class="muted">Vinculada (não vende nem troca)<br>Clique para equipar • chame com o botão 🐎 (tecla V)</span>`;}
+ if(it.k==='fz'&&(FZS[it.id]||{}).wv){const Z=FZS[it.id],r=PRAR[Z.rar];return `<b style="color:${r.c}">${Z.i} ${Z.n}</b><br><span style="color:${r.c}">Fantasia de ${Z.sh?'escudo':'arma'} ${r.n}</span><br>Classe: ${Z.cl.map(c=>CLASSES[c].n).join(', ')}<br><span class="muted">Muda só o visual: a arma equipada continua valendo.<br>Só cai em calabouços • negociável na troca e no leilão</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
  if(it.k==='fz'){const Z=FZS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🎭'} ${Z.n}</b><br><span style="color:${r.c}">Fantasia ${r.n}</span><br>♂ ${Z.m} • ♀ ${Z.f}<br><span class="muted">Muda só a aparência (a arma da classe continua na mão) e esconde a capa.<br>Veste a versão do sexo do personagem • ocupa 1 espaço • negociável na troca e no leilão • pode ir para o baú</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
  if(it.k==='pet'){const P=PETS[it.id]||{},r=PRAR[P.rar||0];let h=`<b style="color:${r.c}">${P.i||'🐾'} ${P.n}</b><br><span style="color:${r.c}">Mascote ${r.n}</span><br>${P.d||''}<br>`;
   h+=`<span class="muted">Engastes: ${it.sl||0}/${RULES.PET_MAXSL}</span> ${socksH(it)}<br>`;
@@ -1753,6 +1756,7 @@ function tipOf(it,who){
    if(pf)h+=`<span class="axpf" style="font-weight:800;letter-spacing:.5px">🌟 ITEM PERFEITO</span> <span class="muted" style="font-size:11px">(${nf===AL.length&&AL.length>1?'todos os atributos':nf>1?nf+' atributos':'1 atributo'} no valor máximo)</span><br>`;
    for(const a of AL)h+=a.full?`<span class="axpf">✦ ${a.o} <b>${a.txt}</b></span> <span class="muted" style="font-size:11px">(valor máximo)</span><br>`:`<span style="color:#7fd0ff">✦ ${a.o} <b>${a.txt}</b></span> <span class="muted" style="font-size:11px">(atributo Astral)</span><br>`;}
   if(it.sl){h+=`<span style="color:#7fe0ff">Engastes (${(it.gm||[]).filter(Boolean).length}/${it.sl}):</span><br>`;for(let i=0;i<it.sl;i++){const g=it.gm&&it.gm[i]?GEMD[it.gm[i]]:null;h+=g?`${sockH(it,i)}<span style="color:${GRADES[g.g].c}">${g.o} <b>${RULES.gemTxt(g,it.ilvl)}</b></span><br>`:`${sockH(it,i)}<span class="muted">vazio</span><br>`;}}
+  if(it.mv&&RULES.WVN[it.mv])h+=`<span class="muted">Modelo: ${wIco(it.mv)} ${RULES.WVN[it.mv]}${it.sv?' + '+wIco(it.sv)+' '+RULES.WVN[it.sv]:''}</span><br>`;
   if(it.atk)h+=`Ataque: <b>${Math.round(eff(it,'atk'))}</b><br>`;if(it.def)h+=`Defesa: <b>${Math.round(eff(it,'def'))}</b><br>`;if(it.hp)h+=`Vida: +${it.hp}<br>`;
   for(const s in it.bon)h+=`<span class="ok">+${it.bon[s]} ${STN[s]}</span><br>`;
   if(RULES.isDk(it)){const D=RULES.DKC[it.dc|0];h+=`<span style="color:${D.g}">🎨 Conjunto Sombrio • detalhes <b>${D.p}</b></span><br><span class="muted" style="font-size:11px">Troque a cor com as Tintas do ferreiro.</span><br>`;}   /* v3.5 */
@@ -2347,58 +2351,62 @@ WPN.load=function(){if(WPN.p)return WPN.p;
   WPN.ok=true;for(const o of WPN.wait.splice(0))try{if(o.gap){WPN.apply(o,o.gap);if(o.hero)HERO.refresh(o);}}catch(e){console.warn('arma',e);}
  }).catch(e=>{console.warn('armas',e);});return WPN.p;};
 WPN.wait=[];
+/* v4.30.0: lista numerada (1–127): [modelo, pintura, tipo (a = arma, e = escudo, f = flecha)]; os nomes ficam em RULES.WVN.
+   k* = armas_k.glb (sorteadas nos itens) e armas_kf.glb (fantasias de arma), baixados só quando alguém por perto usa uma. */
+WPN.NL={"1":["j76","","a"],"2":["n1","","a"],"3":["n3","","a"],"4":["n3","n3_d","a"],"5":["j75","","a"],"6":["n1","n1_b","a"],"7":["n2","","a"],"8":["n2","n2_d","a"],"9":["j102","","a"],"10":["j89","","a"],"12":["j85","j85_b","a"],"13":["j100","j100_b","a"],"14":["j101","","a"],"15":["j97","","a"],"16":["j97","j97_b","a"],"17":["j92","j92_b","a"],"18":["j94","","a"],"19":["j94","j94_b","a"],"20":["j94","j94_c","a"],"21":["j80","","a"],"22":["j66","","a"],"23":["j79","","a"],"24":["j80","j80_b","a"],"25":["n6","","e"],"26":["n4","","e"],"27":["n5","n5_b","e"],"28":["n5","","e"],"29":["n4","n4_d","e"],"30":["n4","n4_c","e"],"31":["n1","n1_c","a"],"32":["n1","n1_d","a"],"33":["n2","n2_b","a"],"34":["n2","n2_c","a"],"35":["n3","n3_b","a"],"36":["n3","n3_c","a"],"37":["n4","n4_b","e"],"38":["n5","n5_c","e"],"39":["n5","n5_d","e"],"40":["n6","n6_b","e"],"41":["n6","n6_c","e"],"42":["n6","n6_d","e"],"43":["j66","j66_b","a"],"44":["j76","j76_b","a"],"45":["j79","j79_b","a"],"46":["j85","","a"],"48":["j92","","a"],"49":["j97","j97_c","a"],"51":["j100","","a"],"52":["j102","j102_b","a"],"53":["j103","","a"],"54":["k54","","a"],"55":["k55","","a"],"56":["k56","","a"],"57":["k57","","f"],"59":["k59","","a"],"60":["k60","","a"],"61":["k61","","a"],"62":["k62","","a"],"63":["k63","","a"],"64":["k64","","a"],"65":["k65","","a"],"66":["k66","","a"],"67":["k67","","a"],"68":["k68","","a"],"69":["k69","","a"],"70":["k70","","a"],"71":["k71","","f"],"72":["k72","","f"],"73":["k73","","e"],"74":["k74","","e"],"75":["k75","","e"],"76":["k76","","e"],"77":["k77","","a"],"78":["k78","","a"],"79":["k79","","a"],"80":["k80","","a"],"81":["k81","","a"],"82":["k82","","a"],"83":["k83","","a"],"84":["k84","","a"],"88":["k88","","e"],"89":["k89","","a"],"90":["k90","","a"],"92":["k92","","a"],"93":["k93","","a"],"94":["k94","","a"],"95":["k95","","a"],"96":["k96","","a"],"97":["k97","","a"],"98":["k98","","a"],"99":["k99","","e"],"100":["k100","","e"],"101":["k101","","e"],"102":["k102","","a"],"103":["k103","","a"],"104":["k104","","a"],"105":["k105","","a"],"106":["k106","","a"],"107":["k107","","a"],"108":["k108","","a"],"109":["k109","","a"],"110":["k110","","a"],"111":["k111","","a"],"112":["k112","","a"],"113":["k113","","a"],"114":["k114","","a"],"115":["k115","","a"],"116":["k116","","a"],"117":["k117","","a"],"118":["k118","","a"],"119":["k119","","a"],"120":["k120","","a"],"121":["k121","","a"],"122":["k122","","a"],"123":["k123","","a"],"124":["k54","sw_b","a"],"125":["k54","sw_d","a"],"126":["k126","","a"],"127":["k126","arm_c","a"]};
+WPN.KF=new Set([73,74,75,81,88,90,92,93,94,95,96,97,98,99]);
+WPN.N=n=>{const e=WPN.NL[n];return e?{m:e[0],tx:e[1]||undefined,k:e[2],nm:RULES.WVN[n]||'',n:+n}:null;};
+/* tamanho em relação à arma da classe */
+WPN.LEN={k54:1.6,k55:1.42,k126:1.42,k57:.9,k71:.9,k72:.9};
+WPN.has=v=>!!(v&&WPN.src[v.m]);
+WPN.pend={};
+/* baixa o arquivo do modelo e refaz a arma de quem esperava */
+WPN.need=(o,v)=>{const f=/^k(\d+)$/.test(v.m)?(WPN.KF.has(+v.m.slice(1))?'armas_kf':'armas_k'):'';if(!f){if(!WPN.ok)WPN.load();return;}const E=WPN.pend[f]||(WPN.pend[f]={w:new Set(),t:0});if(o)E.w.add(o);if(E.p||performance.now()<E.t)return;
+ E.p=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',f+'.glb?v=1',scene,null,'.glb')).then(ct=>{ct.addAllToScene();
+  for(const m of ct.meshes.slice()){if(!m.getTotalVertices||!m.getTotalVertices())continue;const nm=(/^W_/.test(m.name)?m.name:m.parent&&m.parent.name||'').replace(/_primitive\d+$/,'').replace(/^W_/,'');m.setParent(null);m.bakeCurrentTransformIntoVertices();m.name='wpn_'+nm;m.isPickable=false;m.refreshBoundingInfo();m.isVisible=false;m.position.y=-500;const b=m.getBoundingInfo().boundingBox;WPN.src[nm]={m,y0:b.minimum.y,y1:b.maximum.y};}
+  for(const t of ct.transformNodes.slice())try{t.dispose();}catch(_){}for(const r of ct.meshes.slice())try{if(!r.isDisposed()&&!r.getTotalVertices())r.dispose();}catch(_){}
+  const W_=[...E.w];E.w.clear();for(const q of W_)try{if(q.gap&&q.root&&!q.root.isDisposed()){if(q.hero)q.hero.sig='';q.gsig=null;GLB.gear(q,q.gap);}}catch(e){console.warn('arma',e);}
+ }).catch(e=>{console.warn(f,e);E.p=null;E.t=performance.now()+20000;});};
+/* escudo do Cavaleiro: fantasia > escudo do item > pelo nível da armadura; o GM pode testar qualquer um */
+WPN.shOf=(o,i)=>{const ap=o._hap||o.gap||{},g=o===P&&window.GMNB&&S&&S.gm?GMNB.x|0:0;for(const n of[g,ap.sc&&+ap.sc.mo,ap.sv&&+ap.sv.mo]){const v=n&&WPN.N(n);if(!v||v.k!=='e')continue;if(WPN.has(v))return v;WPN.need(o,v);}return i?WPN.SH[i]:null;};
 /* malha da arma já repintada (uma por modelo+cores; os bonecos usam instâncias dela) */
 WPN.get=function(v){const id=v.m+'|'+(v.tx||'')+JSON.stringify(v.pal||{});if(WPN.mats[id])return WPN.mats[id];const S_=WPN.src[v.m];if(!S_)return null;
  let m=S_.m;if(v.pal){m=S_.m.clone('wpn_'+id,null,true,false);const recol=mt=>{if(!mt)return mt;const k=mt.name.replace(/\.\d+$/,'');if(!v.pal[k])return mt;const c=mt.clone(mt.name+'_'+id);(c.albedoColor||c.diffuseColor).copyFrom(C3.FromHexString(v.pal[k]).toLinearSpace());return c;};
   if(m.material instanceof BABYLON.MultiMaterial){const mm=new BABYLON.MultiMaterial('wmm_'+id,scene);mm.subMaterials=S_.m.material.subMaterials.map(recol);m.material=mm;}else m.material=recol(m.material);}
- if(/^[nj]\d/.test(v.m)){if(m===S_.m)m=S_.m.clone('wpn_'+id,null,true,false);const o=S_.m.material,t=v.tx?new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_w_'+v.tx+'.webp?v=1',scene,false,false):o.albedoTexture,k=new BABYLON.StandardMaterial('wj_'+id,scene);t.anisotropicFilteringLevel=4;k.diffuseTexture=t;k.emissiveColor=new C3(.55,.55,.57);k.specularColor=new C3(.3,.3,.32);k.specularPower=36;k.backFaceCulling=false;m.material=k;}
+ if(/^[njk]\d/.test(v.m)){if(m===S_.m)m=S_.m.clone('wpn_'+id,null,true,false);const o=S_.m.material,kk=v.m[0]==='k'&&!v.tx;if(kk&&o._kj){m.material=o._kj;m.isVisible=false;m.position.y=-500;return WPN.mats[id]={m,y0:S_.y0,y1:S_.y1,nm:S_.nm};}const t=v.tx?new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_w_'+v.tx+'.webp?v=1',scene,false,false):o.albedoTexture,k=new BABYLON.StandardMaterial('wj_'+id,scene);t.anisotropicFilteringLevel=4;k.diffuseTexture=t;k.emissiveColor=new C3(.55,.55,.57);k.specularColor=new C3(.3,.3,.32);k.specularPower=36;k.backFaceCulling=false;if(kk)o._kj=k;m.material=k;}
  for(const mt of (m.material&&m.material.subMaterials)||[m.material])if(mt&&mt.getClassName()==='PBRMaterial'){mt.metallic=0;mt.roughness=.75;try{mt.imageProcessingConfiguration=GLB.MATTE();}catch(_){} }
  m.isVisible=false;m.position.y=-500;return WPN.mats[id]={m,y0:S_.y0,y1:S_.y1,nm:S_.nm};};
 /* troca a arma do boneco pela da raridade do item equipado */
 WPN.apply=function(o,ap){const w=ap&&ap.weapon,cls=(o.limbs&&o.limbs.cls)||o.cls,cfg=WPN.CLS[cls]||(w&&w.__t?{nodes:['Weapon']}:null);if(!cfg||!o.glbOW)return;
  const drop=()=>{if(o._wpn){for(const x of o._wpn.ms)try{x.dispose();}catch(_){}o._wpn=null;}};
- if(!w||o._astW){drop();return;}
+ const wc=ap&&ap.wc?+ap.wc.mo:0;if(!w||(o._astW&&!wc)){drop();return;}
  if(!WPN.ok){if(!WPN.wait.includes(o))WPN.wait.push(o);WPN.load();return;}
- const r=Math.max(0,Math.min(3,w.rar|0)),v=w.__t?WT.list()[w.__t]:cfg.v[r],key=cls+'|'+(w.__t?'t'+w.__t:r);   /* v4.13.4: arma de teste do GM */
- if(!v)return;if(!WPN.src[v.m]){drop();WT.load();return;}
+ const r=Math.max(0,Math.min(3,w.rar|0)),nv=w.__t?WT.list()[w.__t]:WPN.N(wc||(ap.wv?+ap.wv.mo:0));let v=nv||cfg.v[r];if(!WPN.has(v)){WPN.need(o,v);v=cfg.v[r];}const key=cls+'|'+(v===nv?'n'+(v.n||w.__t):r);   /* v4.13.4: arma de teste do GM */
+ if(!v||!WPN.src[v.m]){drop();return;}
  const orig=o.glbOW.filter(n=>cfg.nodes.some(nm=>new RegExp('^'+nm+'(?:$|_)').test(n.name)));
  if(o._wpn&&o._wpn.key===key){for(const n of orig)if('isVisible' in n)n.isVisible=false;return;}
  drop();const W_=WPN.get(v);if(!W_)return;const ms=[];
  for(const nm of cfg.nodes){const parts=orig.filter(n=>new RegExp('^'+nm+'(?:$|_)').test(n.name));if(!parts.length)continue;
   let y0=1e9,y1=-1e9,par=null;for(const n of parts){if('isVisible' in n)n.isVisible=false;if(n.getTotalVertices&&n.getTotalVertices()){n.refreshBoundingInfo();const b=n.getBoundingInfo().boundingBox;y0=Math.min(y0,b.minimum.y);y1=Math.max(y1,b.maximum.y);}par=par||(n.name===nm?n.parent:n.parent&&n.parent.name===nm?n.parent.parent:n.parent);}
   if(!(y1>y0)||!par)continue;
-  const k=(y1-y0)/Math.max(.01,W_.y1-W_.y0),i=W_.m.createInstance('wpi_'+nm);i.parent=par;i.scaling.setAll(k);i.position.set(0,y0-W_.y0*k,0);if(cfg.ry)i.rotation.y=cfg.ry;
+  const k=(y1-y0)/Math.max(.01,W_.y1-W_.y0)*(WPN.LEN[v.m]||1),i=W_.m.createInstance('wpi_'+nm);i.parent=par;i.scaling.setAll(k);i.position.set(0,y0-W_.y0*k,0);if(cfg.ry)i.rotation.y=cfg.ry;
   /* v4.13.6: candidatas (53–119) encaixadas pelo cabo: o ponto de pegada da arma vai para o centro do punho e a lâmina/arco fica no mesmo plano da arma da classe */
-  const gE=/^[tnj]\d/.test(v.m)&&o.nbw&&o.nbw.g.find(x=>x.G===par);if(gE&&gE.grip){const gi=WT.grip(W_),F=gE.grip;
+  const gE=/^[njk]\d/.test(v.m)&&o.nbw&&o.nbw.g.find(x=>x.G===par);if(gE&&gE.grip){const gi=WT.grip(W_),F=gE.grip;
    let ex=0,ez=0;for(const n of parts)if(n.getTotalVertices&&n.getTotalVertices()){const b=n.getBoundingInfo().boundingBox;ex=Math.max(ex,b.maximum.x-b.minimum.x);ez=Math.max(ez,b.maximum.z-b.minimum.z);}
    const ry=(ex<ez)===gi.tx?0:Math.PI/2;i.rotation.set(0,ry,0);const g=new BABYLON.Vector3(gi.x*k,gi.y*k,gi.z*k),gr=BABYLON.Vector3.TransformCoordinates(g,BABYLON.Matrix.RotationY(ry));i.position.copyFrom(F.subtract(gr));}
   i.isPickable=false;i.alwaysSelectAsActiveMesh=true;ms.push(i);}
  o._wpn={key,ms};};
-/* v4.13.4: GM testa todas as armas da lista numerada (página "Armas do Valdoria", nº 1–119) + escudo/aljava como peça extra.
-   1–52 = armas do jogo; 53–119 = candidatas em armas_teste.glb (baixado só quando o GM escolhe uma). Só na tela do GM. */
+/* v4.13.4: GM testa todas as armas da lista numerada + escudo como peça extra (só na tela do GM). v4.30.0: a lista é WPN.NL (1–127); 130+ = armas dos conjuntos especiais. */
 var WT={E:null,p:null,
- T:[["Lança","a"],["Foice","a"],["Machado pequeno","a"],["Flecha","a"],["Espada simples","a"],["Espada","a"],["Espada dourada","a"],["Espada grande","a"],["Espada grande dourada","a"],["Adaga","a"],["Machado pequeno","a"],["Machado pequeno dourado","a"],["Machado duplo","a"],["Machado duplo dourado","a"],["Martelo duplo","a"],["Martelo duplo dourado","a"],["Arco de madeira","a"],["Arco dourado","a"],["Flecha","a"],["Flecha dourada","a"],["Escudo do leão","e"],["Escudo dourado ornamentado","e"],["Espada longa","a"],["Espada longa (gema azul)","a"],["Escudo de cristal","e"],["Escudo de aço","e"],["Martelo de guerra com espigão","a"],["Martelo de guerra","a"],["Espada curta serrilhada","a"],["Espada curta serrilhada (2)","a"],["Espada (gema azul)","a"],["Espada (gema vermelha)","a"],["Lâmina meia-lua (esquerda)","a"],["Lâmina meia-lua (direita)","a"],["Sai ornamentado","a"],["Sai ornamentado (2)","a"],["Faca curva","a"],["Adaga fina","a"],["Faca curva (2)","a"],["Cajado de orbe azul","a"],["Cajado de orbe azul (incompleto, só a ponta)","a"],["Cajado de orbe azul (2)","a"],["Aljava","q"],["Aljava (2)","q"],["Arco-lâmina prateado","a"],["Escudo celta azul","e"],["Espada fina (com uma haste presa ao lado)","a"],["Arco verde","a"],["Arco verde (2)","a"],["Adaga de aço","a"],["Adaga de aço (2)","a"],["Adaga de aço (3)","a"],["Espada ornamentada (gema vermelha)","a"],["Aljava com flechas","q"],["Arco de cristal de gelo","a"],["Arco de galho com flores","a"],["Montante sombrio rúnico","a"],["Montante dourado sagrado","a"],["Espada de gelo","a"],["Espada de lava","a"],["Espada rúnica larga","a"],["Escudo de aço com espinhos","e"],["Escudo redondo de madeira","e"],["Escudo dourado com estrela","e"],["Adaga curva sombria","a"],["Adaga curva dourada","a"],["Faca curva de aço","a"]],
  CN:{guerreiro:'Guerreiro',cavaleiro:'Cavaleiro',assassino:'Assassino',arqueiro:'Arqueiro',mago:'Mago',tanque:'Tanque',pierrot:'Pierrot'},
- list(){if(this.E)return this.E;const E=[null],R=['Comum','Incomum','Raro','Épico'];
-  for(const c of ['guerreiro','cavaleiro','assassino','arqueiro','mago','tanque','pierrot']){const cfg=WPN.CLS[c],cn=this.CN[c];
-   if(cfg){cfg.v.forEach((v,r)=>E.push({t:'m',m:v.m,pal:v.pal,k:'a',nm:cn+' · '+R[r]+' ('+v.m+')'}));E.push({t:'o',c,k:'a',nm:cn+' · sem arma (modelo da classe)'});}
-   else E.push({t:'o',c,k:'a',nm:cn+' · florete (todas as raridades)'});
-   E.push({t:'ast',c,k:'a',nm:cn+' · Astral'},{t:'somb',c,k:'a',nm:cn+' · Sombrio'},{t:'vento',c,k:'a',nm:cn+' · Vento'});}
-  this.T.forEach(([nm,k],i)=>E.push({t:'m',m:'t'+(53+i),k,nm}));return this.E=E;},
- load(){if(this.p)return this.p;
-  this.p=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','armas_teste.glb?v=3',scene,null,'.glb')).then(ct=>{
-   const grp={};for(const m of ct.meshes){if(!m.getTotalVertices||!m.getTotalVertices())continue;const nm=(m.parent&&/^W_/.test(m.parent.name)?m.parent.name:m.name).replace(/_primitive\d+$/,'').replace(/^W_/,'');(grp[nm]=grp[nm]||[]).push(m);}
-   ct.addAllToScene();
-   for(const nm in grp){const P_=grp[nm];for(const m of P_){m.setParent(null);m.bakeCurrentTransformIntoVertices();}
-    const m=P_.length>1?BABYLON.Mesh.MergeMeshes(P_,true,true,undefined,false,true):P_[0];m.name='wpn_'+nm;m.isPickable=false;m.refreshBoundingInfo();m.isVisible=false;m.position.y=-500;
-    const b=m.getBoundingInfo().boundingBox,ix=+nm.slice(1)-53;WPN.src[nm]={m,y0:b.minimum.y,y1:b.maximum.y,nm:WT.T[ix]?WT.T[ix][0]:''};}
-   for(const t of ct.transformNodes.slice())try{t.dispose();}catch(_){}
-   if(P&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}
-  }).catch(e=>{console.warn('armas_teste',e);this.p=null;});return this.p;},
+ list(){if(this.E)return this.E;const E=[null];for(let n=1;n<=127;n++){const v=WPN.N(n);E.push(v?{t:'m',m:v.m,tx:v.tx,k:v.k==='e'?'e':'a',nm:v.nm,n}:null);}
+  while(E.length<130)E.push(null);
+  for(const c of ['guerreiro','cavaleiro','assassino','arqueiro','mago','tanque','pierrot']){const cn=this.CN[c];E.push({t:'o',c,k:'a',nm:cn+' · modelo antigo da classe'},{t:'ast',c,k:'a',nm:cn+' · Astral'},{t:'somb',c,k:'a',nm:cn+' · Sombrio'},{t:'vento',c,k:'a',nm:cn+' · Vento'});}
+  return this.E=E;},
  /* ponto de pegada da candidata (no espaço do modelo): arco = meio; resto = meio do cabo (parte fina perto da base). tx = a parte fina (plano da lâmina) é o eixo x */
  /* v4.25.1: altura do punho conhecida (0 = base, 1 = ponta) das armas realistas */
- GP:{n1:.13,n2:.15,n3:.13,j75:.13,j76:.13,j102:.14,j89:.17,j87:.11,j85:.21,j100:.5,j101:.5,j97:.5,j92:.40,j94:.40,j80:.24,j79:.24,j66:.24},
- grip(W_){if(W_.gi)return W_.gi;const gp=this.GP[(W_.m.name.match(/^wpn_([nj]\d+)/)||[])[1]];const P_=W_.m.getVerticesData('position')||[],n=P_.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let a=0;a<3;a++){const v=P_[3*i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
+ GP:{k54:.36,k55:.44,k126:.44,k69:.5,k70:.5,k92:.5,k93:.5,k107:.5,k108:.5,k109:.5,k110:.5,k57:.6,k71:.6,k72:.6,k117:.4,k118:.4,k119:.4,k56:.2,k64:.2,k65:.2,k66:.22,k67:.24,k68:.24,k105:.24,k106:.24,k115:.24,k116:.24,n1:.13,n2:.15,n3:.13,j75:.13,j76:.13,j102:.14,j89:.17,j87:.11,j85:.21,j100:.5,j101:.5,j97:.5,j92:.40,j94:.40,j80:.24,j79:.24,j66:.24},
+ grip(W_){if(W_.gi)return W_.gi;const gp=this.GP[(W_.m.name.match(/^wpn_([njk]\d+)/)||[])[1]];const P_=W_.m.getVerticesData('position')||[],n=P_.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let a=0;a<3;a++){const v=P_[3*i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
   const L=mx[1]-mn[1]||1,tx=(mx[0]-mn[0])<(mx[2]-mn[2]),bow=/^(Arco|Arco-)/.test(W_.nm||'');let ylo,yhi;
   if(gp){ylo=mn[1]+L*(gp-.05);yhi=mn[1]+L*(gp+.05);}else if(bow){ylo=mn[1]+L*.42;yhi=mn[1]+L*.58;}
   else{const NS=40,wd=new Array(NS).fill(0).map(()=>[1e9,-1e9,1e9,-1e9]);for(let i=0;i<n;i++){const k=Math.min(NS-1,Math.floor((P_[3*i+1]-mn[1])/L*NS)),q=wd[k];q[0]=Math.min(q[0],P_[3*i]);q[1]=Math.max(q[1],P_[3*i]);q[2]=Math.min(q[2],P_[3*i+2]);q[3]=Math.max(q[3],P_[3*i+2]);}
@@ -2410,7 +2418,7 @@ var WT={E:null,p:null,
  extra(o,ap){const drop=()=>{const X=o._wtx;if(!X)return;try{X.i.dispose();}catch(_){}for(const n of X.hid)try{n.setEnabled(true);}catch(_){}o._wtx=null;};
   const n=o===P&&window.GMNB&&S&&S.gm?GMNB.x|0:0,e=n&&this.list()[n];
   if(!e||e.k==='a'||!o.glbTop){drop();return;}
-  if(!WPN.src[e.m]){drop();this.load();return;}
+  if(!WPN.src[e.m]){drop();WPN.need(o,e);return;}
   const key=n+'|'+o.glbTop.uniqueId;if(o._wtx&&o._wtx.key===key){for(const h of o._wtx.hid)h.setEnabled(false);return;}
   drop();const W_=WPN.get(e);if(!W_)return;const V3=BABYLON.Vector3,M=BABYLON.Matrix,top=o.glbTop,all=top.getDescendants(false),by=nm=>all.find(x=>x.name===nm);
   for(const x of [top,...all])if(x.computeWorldMatrix)x.computeWorldMatrix(true);const iT=M.Invert(top.getWorldMatrix()),pos=x=>V3.TransformCoordinates(V3.Zero(),x.getWorldMatrix().multiply(iT));
@@ -3057,12 +3065,13 @@ window.GMCAPA={NX:13,NY:17,SX:3,SY:2,Y0:.5,YA:1.45,LEN:1.24,W:.205,
     this.gearClones.push(c);}
    /* escudo (cavaleiro): no antebraço esquerdo, face para fora (costas da mão) e topo para o polegar */
    try{const fa=by('mixamorigLeftForeArm'),lh=by('mixamorigLeftHand');const src=P.glbTop?P.glbTop.getDescendants(false).filter(n=>/^Shield\d$/.test(n.name||'')&&n.isEnabled(false)):[];
-    if(fa&&lh&&src.length){const F=this.handFrame(lh);for(const sh of src){const nv=WPN.ok&&WPN.SH[+sh.name.slice(6)],nW=nv&&WPN.get(nv);let c;if(nW){c=nW.m.clone('gmShield',null,true,false);}else c=sh.clone('gmShield',null,false);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);
+    const gx=WPN.ok&&!src.length?WPN.shOf(P,0):null;if(gx)src.push(null);
+    if(fa&&lh&&src.length){const F=this.handFrame(lh);for(const sh of src.slice(0,1)){const nv=WPN.ok&&(sh?WPN.shOf(P,+sh.name.slice(6)):gx),nW=nv&&WPN.get(nv);let c;if(nW){c=nW.m.clone('gmShield',null,true,false);}else c=sh.clone('gmShield',null,false);c.parent=null;c.position.set(0,0,0);c.rotationQuaternion=BABYLON.Quaternion.Identity();c.scaling.setAll(1);
      const ms=c.getChildMeshes(false).concat(c.getTotalVertices?[c]:[]).filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);if(!ms.length){c.dispose();continue;}
      for(const m of ms){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.setEnabled(true);m.isVisible=true;}
      c.computeWorldMatrix(true);let mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);for(const m of ms){m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;mn=V3.Minimize(mn,b.minimumWorld);mx=V3.Maximize(mx,b.maximumWorld);}
      const ex=mx.subtract(mn),ctr=mn.add(mx).scale(.5),k=ex.x<=ex.y&&ex.x<=ex.z?0:ex.y<=ex.z?1:2,thin=[new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)][k],up=k===1?new V3(0,0,1):new V3(0,1,0);
-     const q=NBW.rot(up,thin,F.fwd,F.pal.scale(-1)),sc=nW?(nv.m==='n6'?.66:.80):this.wscale(sh)/Math.max(1e-4,this.wscale(fa)),mq=BABYLON.Matrix.Identity();q.toRotationMatrix(mq);
+     const q=NBW.rot(up,thin,F.fwd,F.pal.scale(-1)),sc=nW?(nv.m==='n6'||nv.m==='k100'?.66:.80)/(/^k/.test(nv.m)?Math.max(ex.x,ex.y,ex.z):1):this.wscale(sh)/Math.max(1e-4,this.wscale(fa)),mq=BABYLON.Matrix.Identity();q.toRotationMatrix(mq);
      const at=lh.position.scale(.55).add(F.pal.scale(-(lh.position.length()||.25)*.3));
      c.parent=fa;c.rotationQuaternion=q;c.scaling.setAll(sc);c.position.copyFrom(at.subtract(V3.TransformCoordinates(ctr.scale(sc),mq)));this.gearClones.push(c);}}}catch(err){console.warn('gm escudo',err);}},
   /* arma com esqueleto (o arco do arqueiro é "skinned" no corpo antigo): assa a pose atual nos vértices, no espaço da arma (G), e solta do esqueleto */
@@ -3202,7 +3211,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   ALL.add(H);o.glbTop.setEnabled(false);dress(H);fade(H,idleClip(H),0);}
  /* corpo, cabeça, armas, capa e asas */
  function dress(H){const o=H.o,ap=o._hap||{},w=H.w,ar=ap.armor,pl=ar?ar.plus|0:0,hd=hid(o,ap),lk=o.glbLook;
-  const sig=[w.t,w.s,pl,hd?1:0,ap.lk&&ap.lk.mo,lk&&lk._sig,lk&&lk.rest?1:0,ap.cape?1:0,ar&&ar.dc,o._wpn&&o._wpn.key,o.nbw?o.nbw.g.map(e=>e.G.uniqueId).join():'',ap.wg&&ap.wg.mo,ap.weapon&&ap.weapon.plus].join('|');if(sig===H.sig)return;H.sig=sig;clearGearOf(H);
+  const sig=[w.t,w.s,pl,hd?1:0,ap.lk&&ap.lk.mo,lk&&lk._sig,lk&&lk.rest?1:0,ap.cape?1:0,ar&&ar.dc,o._wpn&&o._wpn.key,o.nbw?o.nbw.g.map(e=>e.G.uniqueId).join():'',ap.wg&&ap.wg.mo,ap.weapon&&ap.weapon.plus,JSON.stringify(WPN.shOf(o,0)||0)].join('|');if(sig===H.sig)return;H.sig=sig;clearGearOf(H);
   for(const m of H.ms){const c=/^Colar/.test(m.name),hl=/^Helm/.test(m.name);if(c)m.setEnabled(hd);if(hl)m.setEnabled(!hd);m.material=mat(m._src,w.f,w.tx,Math.min(9,pl),c);}
   H.h.scaling.setAll(size(o,w.t));const head=H.by.mixamorigHead,chest=H.by.mixamorigSpine2,cf=HEAD(w.f,w.t)[hd?'bare':'cap'];
   if(head&&cf&&window.GMHEAD){const r=GMHEAD(o,hd?1:2,null,ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);}}
@@ -3275,7 +3284,9 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  /* v4.26.0: voo, corrida inclinada, arco e cajado — mistura a pose calculada por cima da animação */
  const BN=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'];
  function blend(H,k,f){const S=BN.map(b=>{const n=H.by['mixamorig'+b];return n&&n.rotationQuaternion?[n,n.rotationQuaternion.clone()]:null;});const r=f(H.R);if(k<1)for(const q of S)if(q)q[0].rotationQuaternion=Q.Slerp(q[1],q[0].rotationQuaternion,k);return r;}
- let ARR=null;function arrow(H,on){if(!on){if(H.ar)H.ar.setEnabled(false);return;}if(!H.ar||H.ar.isDisposed()){if(!ARR)ARR=arrowTpl('#e8e0b0');H.ar=ARR.createInstance('hArr');H.ar.isPickable=false;}
+ /* v4.30.0: flechas da lista (57 comum, 71 raro, 72 épico); enquanto o arquivo não chega, a flecha antiga */
+ const RAR_={};function realArr(n){if(RAR_[n])return RAR_[n];const v=WPN.N(n);if(!WPN.has(v)){WPN.need(null,v);return ARR||(ARR=arrowTpl('#e8e0b0'));}const W_=WPN.get(v),m=W_.m.clone('hArrT'+n,null,true,false);m.makeGeometryUnique();const k=1.15/(W_.y1-W_.y0);m.position.set(0,0,0);m.bakeTransformIntoVertices(BABYLON.Matrix.Translation(0,-(W_.y0+W_.y1)/2,0).multiply(BABYLON.Matrix.Scaling(k*1.5,k,k*1.5)).multiply(BABYLON.Matrix.RotationX(-Math.PI/2)));m.isVisible=false;m.position.y=-500;return RAR_[n]=m;}
+ let ARR=null;function arrow(H,on){if(!on){if(H.ar)H.ar.setEnabled(false);return;}const rr=((H.o._hap||{}).weapon||{}).rar|0,an=rr>2?72:rr>1?71:57,aS=realArr(an);if(!H.ar||H.ar.isDisposed()||H.arS!==aS){if(H.ar)H.ar.dispose();H.arS=aS;H.ar=aS.createInstance('hArr');H.ar.isPickable=false;}
   const a=H.by.mixamorigRightHand.getAbsolutePosition(),b=H.by.mixamorigLeftHand.getAbsolutePosition(),d=b.subtract(a),l=d.length();if(l<.1)return;H.ar.setEnabled(true);d.scaleInPlace(1/l);H.ar.position.copyFrom(a.add(d.scale(.58)));H.ar.scaling.setAll(.95);H.ar.rotation.set(-Math.asin(d.y),Math.atan2(d.x,d.z),0);}
  function over(H,o,now){const dt=Math.min(.1,Math.max(.001,(now-(H.ot||now))/1000));H.ot=now;const fl=o.fly&&!(o===P?P.dead:o.dead);
   H.fk=Math.max(0,Math.min(1,(H.fk||0)+(fl?dt*3.2:-dt*3.2)));H.fs=(H.fs||0)+((Math.min(1,H.sp/7))-(H.fs||0))*Math.min(1,dt*3);
@@ -6345,9 +6356,9 @@ const GLB=(()=>{
  const FILES={cavaleiro:'cavaleiro.glb',guerreiro:'guerreiro.glb',tanque:'tanque.glb',assassino:'assassino.glb',arqueiro:'arqueiro.glb',mago:'mago.glb',pierrot:'pierrot.glb',
   /* v1.77: versões femininas (só aparência) */
   cavaleiro_f:'cavaleiro_f.glb',guerreiro_f:'guerreiro_f.glb',tanque_f:'tanque_f.glb',assassino_f:'assassino_f.glb',arqueiro_f:'arqueiro_f.glb',mago_f:'mago_f.glb',pierrot_f:'pierrot_f.glb'},C={},WAIT=[],TINT=['Armor','Helmet','Boots'],DEF='#e8b84a';
- for(const id in RULES.FZS){FILES['fz_'+id]='fz_'+id+'.glb';FILES['fz_'+id+'_f']='fz_'+id+'_f.glb';}   /* v1.82: fantasias (♂ e ♀) */
+ for(const id in RULES.FZS){if(RULES.FZS[id].wv)continue;FILES['fz_'+id]='fz_'+id+'.glb';FILES['fz_'+id+'_f']='fz_'+id+'_f.glb';}   /* v1.82: fantasias (♂ e ♀) */
  for(const c of['cavaleiro','guerreiro','tanque','assassino','arqueiro','mago','pierrot']){FILES['nb_'+c]='nb_'+c+'.glb';FILES['nb_'+c+'_f']='nb_'+c+'_f.glb';}   /* v4.12.0: corpo novo (corpo único + armaduras encaixadas) • v4.13.0: para todos, ♂ e ♀ */
- for(const id in RULES.FZS){FILES['nb_fz_'+id]='nb_fz_'+id+'.glb';FILES['nb_fz_'+id+'_f']='nb_fz_'+id+'_f.glb';}   /* v4.13.0: fantasias no corpo novo (rosto do personagem) */
+ for(const id in RULES.FZS){if(RULES.FZS[id].wv)continue;FILES['nb_fz_'+id]='nb_fz_'+id+'.glb';FILES['nb_fz_'+id+'_f']='nb_fz_'+id+'_f.glb';}   /* v4.13.0: fantasias no corpo novo (rosto do personagem) */
  const NBV='4281';
  const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js'];
  try{if(BABYLON.MeshoptCompression)BABYLON.MeshoptCompression.Configuration={decoder:{url:'https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_decoder.js'}};}catch(er){}   /* v4.14.8: modelos comprimidos (EXT_meshopt_compression) = download 2x menor */
@@ -6517,7 +6528,7 @@ const GLB=(()=>{
  const setOf=it=>{if(!it)return 2;{const og=it.mo&&RULES.OG&&RULES.OG[it.mo];if(og&&og.vset)return og.vset===2?6:(it.rar||0)>=2?4:5;}   /* Vulcânia: Dracônico (comum/incomum) e Solar (raro+) • v1.92 Cidade das Máquinas: Astral (6) */
   const L=it.il||it.ilvl||0;return L<=20?2:L<=40?1:L<=60?3:L<=80?5:4;};
  function showSets(o,ap){const P_=o.glbParts||{};const ov=ap._ov,pick=ov?{Armor:Math.min(6,ov.a),Helm:Math.min(6,ov.h||ov.a),Boots:Math.min(6,ov.b)}:{Armor:setOf(ap.armor),Helm:setOf(ap.helmet),Boots:setOf(ap.boots)};   /* v4.12.0: GM vendo os conjuntos sem equipar */pick.Shield=pick.Armor;for(const k in pick)if(pick[k]===6&&P_[k]&&!P_[k]['6'])pick[k]=4;   /* modelo antigo sem o Astral: mostra o Solar */
-  if(o.glbAW&&o.glbAW.length){const w=ap.weapon,og=w&&w.mo&&RULES.OG[w.mo],aw=!!(og&&og.vset===2);o._astW=aw;o.glbAW.forEach(n=>n.setEnabled(aw));o.glbOW.forEach(n=>{if('isVisible' in n)n.isVisible=!aw;});}
+  if(o.glbAW&&o.glbAW.length){const w=ap.weapon,og=w&&w.mo&&RULES.OG[w.mo],aw=!!(og&&og.vset===2),cv=aw&&ap.wc&&WPN.has(WPN.N(+ap.wc.mo));if(aw&&ap.wc&&!cv){const v=WPN.N(+ap.wc.mo);if(v)WPN.need(o,v);}o._astW=aw;o.glbAW.forEach(n=>n.setEnabled(aw&&!(cv&&/^A?(Weapon|WeaponL|Sword)(?:$|_)/.test(n.name))));o.glbOW.forEach(n=>{if('isVisible' in n)n.isVisible=!aw;});}
   try{WPN.apply(o,ap);}catch(e){console.warn('arma',e);}   /* v2.2: arma pela raridade */
   for(const k in P_)for(const i in P_[k]){const on=+i===pick[k],ns=P_[k][i];if(k==='Shield'){const top=ns.find(n=>n.name==='Shield'+i)||ns[0];if(on)o.shieldN=top;ns.forEach(n=>{if(n===top)n.setEnabled(on);});}else ns.forEach(n=>n.setEnabled(on));}
   try{DARK.apply(o,ap);}catch(e){console.warn('sombrio',e);}   /* v3.5 */
@@ -9432,7 +9443,7 @@ window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:
  CL:[['guerreiro','⚔️ Guerreiro'],['cavaleiro','🛡️ Cavaleiro'],['tanque','🪨 Tanque'],['assassino','🗡️ Assassino'],['arqueiro','🏹 Arqueiro'],['mago','🔮 Mago'],['pierrot','🃏 Pierrot']],
  hairName(i){const L=RULES.LOOK;return i<RULES.LKX.h?(L.hairs[i]||'?'):(L.x.hairs[i-RULES.LKX.h]||'?');},
  hairMax(){return RULES.lkMax().h;},
- load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b','dc','gd','sx','hr','w','x'])if(j[k]!==undefined)this[k]=j[k];}catch(e){}},
+ load(){try{const j=JSON.parse(localStorage.getItem('gmnb')||'null');if(j)for(const k of['on','c','a','h','b','dc','gd','sx','hr','w','x'])if(j[k]!==undefined)this[k]=j[k];if(!WT.list()[this.w])this.w=0;if(!WT.list()[this.x]||WT.list()[this.x].k!=='e')this.x=0;}catch(e){}},
  save(){try{localStorage.setItem('gmnb',JSON.stringify({on:this.on,c:this.c,a:this.a,h:this.h,b:this.b,dc:this.dc,gd:this.gd,sx:this.sx,hr:this.hr,w:this.w,x:this.x}));}catch(e){}},
  apply(){this.save();try{if(P&&P.glb&&P.gap){P.gsig=null;GLB.gear(P,P.gap);}}catch(e){console.warn('gmnb',e);}this.render();},
  render(){const el=$('gmT4');if(!el)return;const b=(k,v,t,on)=>`<button data-gmnb="${k}" data-v="${v}"${on?' style="background:#3a5a8a;color:#fff"':''}>${t}</button>`,row=(k,from)=>{let s='';for(let i=from;i<=8;i++)s+=b(k,i,i?this.SN[i]:'Sem',this[k]===i);return s;};
@@ -9440,8 +9451,9 @@ window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:
   <div style="display:grid;gap:6px">${b('on',this.on?0:1,this.on?'✅ Visualizando — clique para voltar ao seu equipamento':'👁️ Ativar visualização',this.on)}
   ${b('gd',this.gd?0:1,this.gd?'⚔️ Guerreiro Dourado 2.5D: LIGADO (clique para desligar)':'⚔️ Testar Guerreiro Dourado 2.5D (andar, espada nas costas)',this.gd)}${b('mp',GMPINT.on?0:1,GMPINT.on?'🗺️ Mapa pintado inteiro: LIGADO (clique para desligar)':'🗺️ Testar mapa pintado inteiro (só na sua tela)',GMPINT.on)}${b('as',GMDRC.ast?0:1,GMDRC.ast?'✨ Constelação na armadura Astral: LIGADO (clique para desligar)':'✨ Testar cristais e estrelas na armadura Astral ',GMDRC.ast)}${b('so',GMDRC.sol?0:1,GMDRC.sol?'✝️ Cruz na armadura Solar: LIGADO (clique para desligar)':'✝️ Testar cruz e sóis na armadura Solar ',GMDRC.sol)}${b('cp',GMCAPE.on?0:1,GMCAPE.on?'🧥 Tecido novo nas capas: LIGADO (clique para ver o antigo)':'🧥 Capas com o tecido antigo (só na sua tela)',GMCAPE.on)}${b('dk',GMDRC.dark?0:1,GMDRC.dark?'🌑 Gemas na armadura Sombria: LIGADO (clique para desligar)':'🌑 Testar gemas e runas na armadura Sombria ',GMDRC.dark)}${b('ir',GMDRC.iron?0:1,GMDRC.iron?'⛓️ Placas na armadura de Ferro: LIGADO (clique para desligar)':'⛓️ Testar placas e rebites na armadura de Ferro ',GMDRC.iron)}${b('go',GMDRC.gold?0:1,GMDRC.gold?'☀️ Relevos na armadura Dourada: LIGADO (clique para desligar)':'☀️ Testar relevos solares na armadura Dourada ',GMDRC.gold)}${b('dr',GMDRC.on?0:1,GMDRC.on?'🐉 Escamas no Dracônico: LIGADO (clique para desligar)':'🐉 Testar escamas na armadura Dracônica ',GMDRC.on)}${b('mu',GMMUSE.on?0:1,GMMUSE.on?'🏘️ Mapa novo: LIGADO (clique para ver o antigo, só na sua tela)':'🏘️ Mapa antigo na sua tela (clique para voltar ao novo)',GMMUSE.on)}${b('rl',GMREAL.on?0:1,GMREAL.on?'🌑 Modo realista de mapa: LIGADO (clique para desligar)':'🌑 Testar modo realista de mapa (só na sua tela)',GMREAL.on)}<b style="margin-top:4px">Moldura das habilidades</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${b('skf','','Padrão',!GMSKF.k)}${Object.entries(GMSKF.L).map(([x,n])=>b('skf',x,n,GMSKF.k===x)).join('')}</div><b style="margin-top:4px">Sexo (só na sua tela)</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${b('sx','','Meu',this.sx==='')}${b('sx','m','♂ Masculino',this.sx==='m')}${b('sx','f','♀ Feminino',this.sx==='f')}</div>
   <b>Cabelo (só na sua tela)</b><div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center">${b('hr','prev','◀',0)}<span style="text-align:center">${this.hr<0?'Meu cabelo':this.hr+' · '+esc(this.hairName(this.hr))}</span>${b('hr','next','▶',0)}${b('hr','own','Meu',this.hr<0)}</div>
-  <b style="margin-top:4px">⚔️ Arma de teste (nº da lista "Armas do Valdoria")</b><div style="display:grid;grid-template-columns:auto 4.5em auto auto;gap:6px;align-items:center">${b('w','prev','◀',0)}<input id="gmnbW" type="number" min="0" max="119" value="${this.w||''}" placeholder="nº" style="font-size:16px;width:100%">${b('w','next','▶',0)}${b('w','0','Nenhuma',!this.w)}</div><span class="muted">${this.w?this.w+' · '+esc(WT.list()[this.w].nm):'Usando a arma equipada'}</span>
-  <b>🛡️ Escudo / aljava extra (além da arma)</b><div style="display:grid;grid-template-columns:auto 4.5em auto auto;gap:6px;align-items:center">${b('x','prev','◀',0)}<input id="gmnbX" type="number" min="0" max="119" value="${this.x||''}" placeholder="nº" style="font-size:16px;width:100%">${b('x','next','▶',0)}${b('x','0','Nenhum',!this.x)}</div><span class="muted">${this.x?this.x+' · '+esc(WT.list()[this.x].nm)+(WT.list()[this.x].k==='e'?' (mão esquerda)':' (costas)'):'Nenhuma peça extra'}</span>
+  <b style="margin-top:4px">⚔️ Arma de teste (nº da lista "Armas do Valdoria")</b><div style="display:grid;grid-template-columns:auto 4.5em auto auto;gap:6px;align-items:center">${b('w','prev','◀',0)}<input id="gmnbW" type="number" min="0" max="160" value="${this.w||''}" placeholder="nº" style="font-size:16px;width:100%">${b('w','next','▶',0)}${b('w','0','Nenhuma',!this.w)}</div><span class="muted">${this.w&&WT.list()[this.w]?this.w+' · '+esc(WT.list()[this.w].nm):'Usando a arma equipada'}</span>
+  <b>🛡️ Escudo / aljava extra (além da arma)</b><div style="display:grid;grid-template-columns:auto 4.5em auto auto;gap:6px;align-items:center">${b('x','prev','◀',0)}<input id="gmnbX" type="number" min="0" max="160" value="${this.x||''}" placeholder="nº" style="font-size:16px;width:100%">${b('x','next','▶',0)}${b('x','0','Nenhum',!this.x)}</div><span class="muted">${this.x&&WT.list()[this.x]?this.x+' · '+esc(WT.list()[this.x].nm)+' (mão esquerda)':'Nenhuma peça extra'}</span>
+  <details ${this.dt?'open':''} data-gmdt="1"><summary style="cursor:pointer">🗡️ Ver todas as armas (toque para usar)</summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;margin-top:6px">${WT.list().map((e,i)=>!e||i>127?'':`<button data-gmnb="${e.k==='e'?'x':'w'}" data-v="${i}" title="${esc(e.nm)}" style="padding:2px;font-size:11px${(e.k==='e'?this.x:this.w)===i?';background:#3a5a8a':''}"><span style="font-size:26px;line-height:1">${wIco(i)}</span><br>${i}</button>`).join('')}</div></details>
   <b style="margin-top:4px">Classe (modelo)</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${this.CL.map(([k,t])=>b('c',k,t,this.c===k)).join('')}</div>
   <b>Conjunto completo</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${[1,2,3,4,5,6,7,8].map(i=>b('all',i,this.SN[i],this.a===i&&this.h===i&&this.b===i)).join('')}</div>
   <b>Cor das Terras Mortas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${RULES.DKC.map((D,i)=>b('dc',i,'<span style="color:'+D.g+'">■</span> '+D.n,this.dc===i)).join('')}</div>
@@ -9449,12 +9461,13 @@ window.GMNB={on:false,gd:false,c:'guerreiro',a:1,h:1,b:1,dc:0,sx:'',hr:-1,w:0,x:
   <b>Capacete</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('h',0)}</div>
   <b>Botas</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${row('b',1)}</div></div>`;}};
 /* v4.13.4: escolhe a arma de teste (w) ou o escudo/aljava extra (x) pelo número; armas da classe (sem arma/Astral/Sombrio/Vento) trocam a classe do modelo */
-GMNB.pick=function(k,v){const E=WT.list(),ok=i=>E[i]&&(k==='w'?E[i].k==='a':E[i].k!=='a');let n=this[k]|0;
+GMNB.pick=function(k,v){const E=WT.list(),ok=i=>!!E[i]&&(k==='w'?E[i].k==='a':E[i].k==='e');let n=this[k]|0;
  if(v==='next'||v==='prev'){const d=v==='next'?1:-1;for(let j=0;j<E.length;j++){n=(n+d+E.length)%E.length;if(n===0||ok(n))break;}}
  else{n=Math.max(0,Math.min(E.length-1,parseInt(v)||0));if(n&&!ok(n)){const o=k==='w'?'x':'w';this[o]=n;n=this[k];}}
- this[k]=n;const e=k==='w'&&E[n];if(e&&e.c){this.c=e.c;this.on=true;}this.apply();};
+ this[k]=n;if(n&&!E[n])n=this[k]=0;const e=k==='w'&&E[n];if(e&&e.c){this.c=e.c;this.on=true;}this.apply();};
 document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='gmnbW'&&t.id!=='gmnbX')||!S||!S.gm)return;GMNB.pick(t.id==='gmnbW'?'w':'x',t.value);});
 GMNB.load();
+document.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.gmdt)GMNB.dt=e.target.open?1:0;},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-gmnb]');if(!t||!S||!S.gm)return;const k=t.dataset.gmnb,v=t.dataset.v;
  if(k==='w'||k==='x'){GMNB.pick(k,v);return;}
  if(k==='sx'){GMNB.sx=v;}else if(k==='hr'){const M=GMNB.hairMax(),cur=GMNB.hr<0?0:GMNB.hr;GMNB.hr=v==='own'?-1:v==='next'?(cur>=M?0:cur+1):(cur<=0?M:cur-1);}else if(k==='gd')GMNB.gd=v==='1';else if(k==='mp'){GMPINT.on=v==='1';GMPINT.apply();}else if(k==='as'){GMDRC.ast=v==='1';try{localStorage.setItem('gmast',GMDRC.ast?'1':'0');}catch(e){}GMDRC.all();}else if(k==='so'){GMDRC.sol=v==='1';try{localStorage.setItem('gmsol',GMDRC.sol?'1':'0');}catch(e){}GMDRC.all();}else if(k==='cp'){GMCAPE.on=v==='1';try{localStorage.setItem('gmcape',GMCAPE.on?'1':'0');}catch(e){}GMCAPE.all();}else if(k==='dk'){GMDRC.dark=v==='1';try{localStorage.setItem('gmdark',GMDRC.dark?'1':'0');}catch(e){}GMDRC.all();}else if(k==='ir'){GMDRC.iron=v==='1';try{localStorage.setItem('gmiron',GMDRC.iron?'1':'0');}catch(e){}GMDRC.all();}else if(k==='go'){GMDRC.gold=v==='1';try{localStorage.setItem('gmgold',GMDRC.gold?'1':'0');}catch(e){}GMDRC.all();}else if(k==='dr'){GMDRC.on=v==='1';try{localStorage.setItem('gmdrc',GMDRC.on?'1':'0');}catch(e){}GMDRC.all();}else if(k==='mu'){GMMUSE.on=v==='1';GMMUSE.apply();}else if(k==='rl'){GMREAL.on=v==='1';GMREAL.apply();}else if(k==='skf'){GMSKF.set(v);}else if(k==='on')GMNB.on=v==='1';else if(k==='c'){GMNB.c=v;GMNB.on=true;}else if(k==='all'){GMNB.a=GMNB.h=GMNB.b=+v;GMNB.on=true;}else if(k==='dc'){GMNB.dc=+v;GMNB.on=true;}else{GMNB[k]=+v;GMNB.on=true;}GMNB.apply();});
@@ -11614,11 +11627,15 @@ function renderFz(){
  let h='';
  if(FZTAB==='loja'){
   h+=`<p class="muted" style="margin-top:0">Fantasias mudam a aparência do personagem inteiro (a arma da classe continua na mão) e escondem a capa/manto. Você recebe a versão <b>${fem?'♀ feminina':'♂ masculina'}</b>. Sem atributos — só estilo.</p>`;
-  for(let r=0;r<4;r++){const ks=Object.keys(FZS).filter(k=>FZS[k].rar===r);if(!ks.length)continue;const R=PRAR[r],cost=RULES.FZ_PRICE[r];
+  for(let r=0;r<4;r++){const ks=Object.keys(FZS).filter(k=>FZS[k].rar===r&&!FZS[k].wv);if(!ks.length)continue;const R=PRAR[r],cost=RULES.FZ_PRICE[r];
    h+=`<div class="fzh" style="color:${R.c}">${R.n.toUpperCase()} • 💎 ${fmt(cost)}</div>`;
    h+=ks.map(k=>{const Z=FZS[k],ok=S.gm||dia>=cost,own=(S.fzq&&S.fzq.id===k)||S.inv.some(x=>x&&x.k==='fz'&&x.id===k);
     return `<div class="fzrow"><div class="fzi" style="border-color:${R.c}">${Z.i}</div><div class="fzt"><b style="color:${R.c}">${Z.n}</b><small>♂ ${Z.m} • ♀ ${Z.f}${own?' • <span style="color:#6fdc7f">você já tem</span>':''}</small></div><div class="fzp"><div class="${ok?'ok':'no'}">${S.gm?'Grátis (GM)':'💎 '+fmt(cost)}</div><button data-fzbuy="${k}" ${ok?'':'disabled'}>Comprar</button></div></div>`;}).join('');}
   h+='<p class="muted">Diamantes são a moeda especial do jogo. As fantasias compradas podem ser vendidas para outros jogadores por ouro (troca e leilão).</p>';
+  /* v4.30.0: fantasias de arma — o GM pega de graça para testar; jogadores só em calabouços */
+  h+=`<div class="dsec" style="margin-top:12px">⚔️ Fantasias de arma</div><p class="muted" style="margin-top:0">Mudam só o visual da arma ou do escudo: a arma equipada continua valendo. ${S.gm?'GM: grátis para testar.':'Não estão à venda: há uma chance mínima de achar uma ao concluir um calabouço.'}</p>`;
+  h+=RULES.FWK.slice().sort((a,b)=>FZS[b].rar-FZS[a].rar).map(k=>{const Z=FZS[k],R=PRAR[Z.rar],own=(S.wfq&&S.wfq.id===k)||(S.sfq&&S.sfq.id===k)||S.inv.some(x=>x&&x.k==='fz'&&x.id===k);
+   return `<div class="fzrow"><div class="fzi" style="border-color:${R.c}">${wIco(Z.wv,Z.i)}</div><div class="fzt"><b style="color:${R.c}">${Z.n}</b><small>${Z.cl.map(c=>CLASSES[c].n).join(' • ')} • ${R.n}${own?' • <span style="color:#6fdc7f">você já tem</span>':''}</small></div>${S.gm?`<div class="fzp"><button data-fzbuy="${k}">Pegar (GM)</button></div>`:''}</div>`;}).join('');
   /* v2.2.9: montarias */
   h+='<div class="dsec" style="margin-top:12px">🐎 Montarias</div><p class="muted" style="margin-top:0">Montado você anda mais rápido. A montaria não leva dano; você continua levando. Vinculadas à conta (não vendem nem trocam).</p>';
   for(let r=0;r<3;r++){const ks=Object.keys(RULES.MTS).filter(k=>RULES.MTS[k].rar===r&&!RULES.MTS[k].off);if(!ks.length)continue;const R=PRAR[r],cost=RULES.MT_PRICE[r];
@@ -11645,8 +11662,10 @@ function renderFz(){
   h+='<div class="dsec">Vestindo agora</div>';
   h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>${fem?'♀ '+Z.f:'♂ '+Z.m} • ${S.fzh?'🙈 escondida (mostra o equipamento)':'a capa fica escondida'}</small></div><div class="fzp"><button data-fzhide="1" title="${S.fzh?'Mostrar a fantasia':'Esconder a fantasia (continua vestida)'}">${S.fzh?'Mostrar':'Esconder'}</button> ${S.fzh?'':`<button data-fzhead="1" title="${S.fzc?'Mostrar o chapéu/capacete da fantasia':'Esconder só o chapéu/capacete da fantasia (mostra o seu cabelo)'}">${S.fzc?'🎩 Mostrar chapéu':'🎩 Esconder chapéu'}</button> `}<button data-fzun="1">Tirar</button></div></div>`
    :'<div class="fzrow"><div class="fzi">➕</div><div class="muted" style="flex:1">Nenhuma — vista uma fantasia da mochila.</div></div>';
+  for(const [k,t,sh] of [['wfq','Visual da arma',0],['sfq','Visual do escudo',1]]){if(sh&&S.cls!=='cavaleiro')continue;const w=S[k],Q=w&&FZS[w.id];
+   h+=`<div class="dsec">${t}</div>`+(Q?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(w)}">${wIco(Q.wv,Q.i)}</div><div class="fzt"><b style="color:${col(w)}">${Q.n}</b><small>só aparência: a arma equipada continua valendo</small></div><div class="fzp"><button data-fwun="${sh}">Tirar</button></div></div>`:'<div class="fzrow"><div class="fzi">➕</div><div class="muted" style="flex:1">Nenhuma — fantasias de arma caem em calabouços (muito raras).</div></div>');}
   const inv=S.inv.map((it,i)=>it&&it.k==='fz'?{it,i}:null).filter(Boolean);
-  h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>{const Q=FZS[o.it.id]||{};return `<div class="fzrow"><div class="fzi" data-inv="${o.i}" style="border-color:${col(o.it)}">${Q.i}</div><div class="fzt"><b style="color:${col(o.it)}">${Q.n}</b><small>${fem?'♀ '+Q.f:'♂ '+Q.m} • ${PRAR[Q.rar||0].n}</small></div><div class="fzp"><button data-fzeq="${o.i}">Vestir</button></div></div>`;}).join(''):'<p class="muted">Nenhuma fantasia na mochila. Compre na aba 💎 Loja ou com outros jogadores.</p>');
+  h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>{const Q=FZS[o.it.id]||{};return `<div class="fzrow"><div class="fzi" data-inv="${o.i}" style="border-color:${col(o.it)}">${Q.wv?wIco(Q.wv,Q.i):Q.i}</div><div class="fzt"><b style="color:${col(o.it)}">${Q.n}</b><small>${Q.wv?Q.cl.map(c=>CLASSES[c].n).join(' • '):fem?'♀ '+Q.f:'♂ '+Q.m} • ${PRAR[Q.rar||0].n}</small></div><div class="fzp"><button data-fzeq="${o.i}">Vestir</button></div></div>`;}).join(''):'<p class="muted">Nenhuma fantasia na mochila. Compre na aba 💎 Loja ou com outros jogadores.</p>');
  }
  $('fzBody').innerHTML=h;if(FZTAB==='troca')dxUpd();}
 $('win-fz').addEventListener('input',e=>{if(e.target.id!=='dxN')return;const v=Math.floor(+e.target.value);DXN=Number.isFinite(v)&&v>0?Math.min(v,RULES.DIA_XMAX):0;DXC=0;dxUpd();});
@@ -11656,6 +11675,7 @@ $('win-fz').addEventListener('click',e=>{const t=e.target.closest('[data-fzt]');
  const b=e.target.closest('[data-fzbuy]');if(b){ACT({t:'buyfz',id:b.dataset.fzbuy});return;}
  {const x=e.target.closest('[data-mtbuy]');if(x){ACT({t:'buymt',id:x.dataset.mtbuy});return;}const q2=e.target.closest('[data-mteq]');if(q2){ACT({t:'mteq',i:+q2.dataset.mteq});return;}if(e.target.closest('[data-mtun]')){ACT({t:'mtun'});return;}}
  const q=e.target.closest('[data-fzeq]');if(q){ACT({t:'fzeq',i:+q.dataset.fzeq});return;}
+ {const u=e.target.closest('[data-fwun]');if(u){ACT({t:'fwun',s:+u.dataset.fwun});return;}}
  if(e.target.closest('[data-fzhide]')){ACT({t:'fzhide'});return;}if(e.target.closest('[data-fzhead]')){ACT({t:'fzhead'});return;}if(e.target.closest('[data-fzun]')){ACT({t:'fzun'});return;}});
 function refreshUI(){
  if(!S)return;updateHud();renderTracker();

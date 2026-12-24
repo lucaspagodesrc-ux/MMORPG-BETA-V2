@@ -801,6 +801,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.28.0** Otimização: memória de vídeo de 1.370 para ~560 MB (atlas do mapa por região, carregados só perto; sombras em 1/4; mapa antigo não carrega; texturas do corpo antigo reduzidas), chão com 2–4 leituras em vez de 15, cercas/placas juntas; sem bichos soltos; menos árvores na praia; ver através só com o personagem atrás; casa não cobre quem está na porta; corrida (Shift) pura, sem mistura com a caminhada, giro suave e colisão das casas a cada quadro
 - **v4.28.1** Correção: muros das cidades e corpos-base das classes (arquivos .glb da v4.28.0 estavam corrompidos)
 - **v4.29.0** Bichos novos com esqueleto e animação próprios (2,6 a 4,4 mil triângulos; originais tinham até 5 milhões): cobra, 2 leviatãs, aranha, sapo, sapo-boi e homem-sapo, com 12 pinturas; chefes novos Rainha Aranha (Nv 20, Gruta das Aranhas) e Rei Sapo (Nv 190, Recife dos Sapos)
+- **v4.30.0** Armas da lista 1–123 (sem 11, 47, 50, 58, 85, 86, 87, 91) + 124–127: cada arma nova sorteia um modelo pela classe e raridade (it.mv; escudo do Cavaleiro it.sv); Lança (Cavaleiro) e Foice (Guerreiro); 14 fantasias de arma/escudo que só caem ao concluir calabouço (0,3%), GM pega grátis na janela 💎; painel GM com miniaturas de todas
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
