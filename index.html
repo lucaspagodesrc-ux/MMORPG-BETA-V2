@@ -3117,19 +3117,68 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
  for(const k in CR.defs)if(/^ce_/.test(k))CR.KEY[k]=k;
  }
 
+/*INIMR*/
+/* v4.23.1: MONSTROS REALISTAS — modelos novos (mr_*.glb, 250–560 KB cada: malha de 5 a 9 mil triângulos, textura única, 25 ossos e 6–7 clipes próprios).
+   tx = pintura alternativa (props_mr_*.webp, mesma malha); arm = armas presas nas mãos (mr_armas.glb, um arquivo e uma textura para todas).
+   Todos os esqueletos têm os mesmos nomes de osso, então os movimentos foram compartilhados entre os modelos. */
+{const CL={idle:'Idle',walk:'Walk',atk:'Attack',atk2:'Attack2',hit:'Hit',die:'Death'},M=(f,sz,tx,arm,o)=>Object.assign({f:'mr_'+f,sz,by:'h',noPx:1,two:1,lin:1,mr:1,tx:tx?'mr_'+f+'_'+tx:null,arm:arm||null,clips:CL},o||{}),
+  R=(f,sz,tx,arm,o)=>{const d=M(f,sz,tx,arm,o);d.clips=Object.assign({},CL,{rise:'Rise'});return d;},W=(dy,dz,w)=>({wing:[dy,dz,w],wbone:'mixamorigSpine2'});
+ Object.assign(CR.defs,{
+  /* mundo */
+  mr_goblin:M('gobl',1.9),mr_goblin2:M('gobg',2.2,'verde'),mr_yeti:M('yeti',2.9),mr_yetig:M('yetig',3.0),mr_yetirei:M('yetig',3.2,'rei'),mr_wendigo:M('yeti',3.2,'cinza'),
+  mr_orc:M('orc',2.3,'verde',{R:'axe'}),mr_orcg:M('orc',2.3,'gelo',{R:'axe'}),mr_chefeg:M('orcchefe',2.4,'gelo'),mr_xamag:M('orcx',2.3,'gelo',{R:'staff'}),mr_barbaro:M('orc',2.5,'gelo',{R:'hammer'}),
+  mr_esq:M('cavg',2.2),mr_esqg:M('cavg',2.2,'gelo'),mr_demo:M('demo',2.0),mr_demon:M('demo',2.2,'negro'),mr_demog:M('demo',2.1,'gelo'),
+  mr_obsid:M('cobs',2.5),mr_pedra:M('cobs',2.4,'pedra'),mr_gelo:M('cobs',2.4,'gelo'),mr_sol:M('cobs',2.4,'sol'),mr_magma:M('cmag',2.5),mr_magmas:M('cmag',3.3),mr_vazio:M('cmag',2.4,'vazio'),
+  mr_farao:R('farao',2.6,'ouro'),mr_mumia:R('farao',2.2),mr_mumiac:R('farao',2.2,'cinza'),
+  mr_cinza:R('zgue',2.3,'cinza',{R:'sword',L:'round'}),mr_guardag:R('zgue',2.3,'gelo',{R:'sword',L:'kite'}),mr_cultf:R('fogo',2.4,null,{R:'staff'}),mr_cultv:R('zmag',2.4,'vazio',{R:'staff'}),mr_magog:R('zmag',2.3,'gelo',{R:'staff'}),mr_reig:R('rei',2.5,'gelo',{R:'great'}),
+  mr_pirata:R('pir',2.0,'mar',{R:'sword'}),mr_capitao:R('cpir',2.1,'mar',{R:'dark'}),
+  /* Terras Mortas */
+  un_zb:R('zb',2.4),un_zba:M('carn',2.4,null,{R:'dagger',L:'dagger'},{clips:Object.assign({},CL,{rise:'Rise'})}),un_pant:R('pant',2.5),un_pir:R('pir',2.4,null,{R:'sword'}),un_cvg:R('cvg',2.4,null,{R:'sword',L:'round'}),
+  un_lan:R('cvg',2.5,'bronze',{R:'glaive',L:'kite'}),un_zarq:R('zarq',2.4,null,{L:'bow'}),un_bobo:R('bobo',2.4,null,{R:'dagger',L:'dagger'}),un_gordo:R('gordo',2.5),un_brut:R('gordo',2.8,'verde',{R:'hammer'}),
+  un_mago:R('zmag',2.5,null,{R:'staff'}),un_fogo:R('fogo',2.6,null,{R:'staff'}),un_esp:R('pant',3.0,'brasa'),un_zgue:R('zgue',2.6,null,{R:'axe',L:'round'}),un_pes:R('cvg',3.0,'negro',{R:'great'}),un_mord:R('mord',2.5),
+  un_cei:R('fogo',2.8,'roxo',{R:'scythe'}),un_lord:R('rei',2.9,'negro',{R:'great'}),un_b1:R('pant',3.4),un_b3:R('rei',3.4,null,{R:'great'}),
+  /* Arquipélago Celeste */
+  ce_sent:M('hcel',2.6,null,{R:'glaive'},W(.15,-.3,3.0)),ce_guar:M('hcel',2.6,null,{R:'sword',L:'kite'}),ce_cav:M('hcel',2.7,null,{R:'great'},W(.15,-.3,3.2)),ce_val:M('hcel',2.6,null,{R:'dark'},W(.15,-.3,3.1)),
+  ce_pal:M('hdou',2.8,null,{R:'great',L:'kite'},W(.15,-.32,3.3)),ce_assa:M('hlcel',2.4,null,{R:'dagger',L:'dagger'}),ce_mago:M('hmago',2.7,null,{R:'staff'}),ce_arch:M('hmago',2.8,null,{R:'staff'},{tx:'ar_mago_celeste'}),
+  ce_bobo:M('hpier',2.7,null,{R:'dagger',L:'dagger'},{tx:'ar_pierrot_celeste'}),ce_dem:M('demo',2.5,'ceu'),ce_col:M('cobs',2.8,'ceu'),ce_ogro:M('orcchefe',3.0)});
+ Object.assign(CR.KEY,{goblin:'mr_goblin',yeti:'mr_yeti',yeti_anciao:'mr_yetig',yeti_rei:'mr_yetirei',wb_n:'mr_wendigo',orc:'mr_orc',barbaro:'mr_barbaro',dg_na:'mr_orcg',dg_nm1:'mr_chefeg',dg_ne:'mr_yetig',dg_nd:'mr_xamag',dg_nm2:'mr_magog',dg_nboss:'mr_reig',
+  esqueleto:'mr_esq',esq_gelo:'mr_esqg',dg_nb:'mr_guardag',golem_gelo:'mr_gelo',demonio:'mr_demo',vc_dem:'mr_demon',vc_ifrit:'mr_demo',dg_km1:'mr_demo',dg_fm2:'mr_demon',dg_kd:'mr_demon',dg_kclone:'mr_demo',dg_vd:'mr_demon',dg_vboss:'mr_vazio',dg_vclone:'mr_vazio',
+  colosso:'mr_obsid',dg_s1:'mr_obsid',golem:'mr_pedra',au_tita:'mr_pedra',au_gra:'mr_pedra',dg_fd:'mr_obsid',dg_sm1:'mr_sol',vc_colosso:'mr_magma',dg_fboss:'mr_magma',dg_km2:'mr_magma',vc_gol:'mr_magmas',
+  farao:'mr_farao',dg_boss:'mr_farao',dg_sboss:'mr_farao',mumia:'mr_mumia',dg_a:'mr_mumiac',dg_vc:'mr_cultv',dg_kc:'mr_cultf',dg_s2:'mr_cultv',vc_cav:'mr_cinza',dg_ka:'mr_cinza',
+  b_pir:'mr_pirata',dg_wa:'mr_pirata',b_boss1:'mr_capitao',dg_wm1:'mr_capitao'});
+ for(const k in RULES.MT)if(RULES.MT[k].nw==='g'){const b=k.replace(/^nw_/,'').replace(/_\d$/,'');if(CR.KEY[b])CR.KEY[k]=CR.KEY[b];}
+ /* armas dos monstros */
+ CR.arms={ct:null,st:0,q:[],mt:null,
+  load(cb){if(this.ct)return cb();this.q.push(cb);if(this.st)return;this.st=1;GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','mr_armas.glb?v=1',scene,null,'.glb')).then(ct=>{this.ct={};
+    for(const m of ct.meshes){const n=/^A_/.test(m.name)?m.name:m.parent&&/^A_/.test(m.parent.name)?m.parent.name:null;if(n&&m.getTotalVertices())this.ct[n.slice(2)]=m;}
+    const t=Object.values(this.ct)[0].material.albedoTexture,mt=this.mt=new BABYLON.StandardMaterial('mrArm',scene);mt.diffuseTexture=t;mt.specularColor=new C3(.18,.18,.18);mt.specularPower=30;mt.emissiveTexture=t;mt.emissiveColor=new C3(.45,.45,.45);mt.backFaceCulling=false;mt.noTint=true;
+    for(const f of this.q.splice(0))try{f();}catch(e){console.warn('mr_armas',e);}}).catch(e=>{console.warn('mr_armas',e);this.st=0;});},
+  put(C,meta){const A=C.D.arm,V3=BABYLON.Vector3;this.load(()=>{if(C.top.isDisposed())return;const all=C.top.getDescendants(false);
+   for(const s in A){const h=all.find(n=>n.name==='mixamorig'+(s==='R'?'Right':'Left')+'Hand'),src=this.ct[A[s]];if(!h||!src)continue;const sh=A[s]==='kite'||A[s]==='round';
+    const m=new BABYLON.Mesh('mrA_'+A[s],scene);src.geometry.applyToMesh(m);m.material=this.mt;m.isPickable=!!meta;if(meta)m.metadata=meta;m.receiveShadows=false;
+    /* mão em repouso: d = para onde os dedos apontam, a lâmina sai para a frente (+z), o lado fino acompanha a palma; escudo: face para fora do antebraço */
+    const d=h.position.clone().normalize(),f=new V3(0,0,1),o=V3.Cross(d,f).normalize();if(o.y<0)o.scaleInPlace(-1);
+    const g=new BABYLON.TransformNode('mrG',scene);g.parent=h;const Y=f,Z=sh?o:(A[s]==='bow'?d.scale(-1):o),X=V3.Cross(Y,Z);
+    const q=new BABYLON.Quaternion(),mx=BABYLON.Matrix.FromValues(X.x,X.y,X.z,0,Y.x,Y.y,Y.z,0,Z.x,Z.y,Z.z,0,0,0,0,1);mx.decompose(new V3(),q,new V3());g.rotationQuaternion=q;
+    g.position=d.scale(sh?-.06:.085).add(o.scale(sh?.07:-.02));
+    /* posição e escala que o arquivo comprimido guarda no nó */
+    src.computeWorldMatrix(true);m.parent=g;const nd=src.parent&&/^A_/.test(src.parent.name)?src.parent:src;m.position.copyFrom(nd.position);m.scaling.copyFrom(nd.scaling);if(nd.rotationQuaternion)m.rotationQuaternion=nd.rotationQuaternion.clone();
+    C.ms.push(m);}});}};
+ }
+/*FIMMR*/
 CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='ar_mago'?'3':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mr_/.test(D.f)?'1':/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='ar_mago'?'3':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
-  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^ar_/.test(D.f)){e.k=D.sz/2;e.y0=0;}else if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
+  const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^(ar|mr)_/.test(D.f)){e.k=D.sz/2;e.y0=0;}else if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
   e.ok=true;
   setTimeout(()=>{for(const w of CR.wait.slice())if(w.n===n){CR.wait.splice(CR.wait.indexOf(w),1);try{w.fn();}catch(err){console.warn('criatura',n,err);}}},0);
  }).catch(err=>{console.warn('criatura',n,err);e.fail=1;CR.wait=CR.wait.filter(w=>w.n!==n);});};
 /* material repintado (cacheado por criatura+monstro): cor da paleta, ou tint nos principais, ou a cor original */
-CR.mat=function(n,key,src,tint){const D=CR.defs[n],nm=(src&&src.name||'m').replace(/\.\d+$/,''),pal=CR.PAL[key]||null,id=n+'|'+(pal?key:tint||'')+'|'+nm;
+CR.mat=function(n,key,src,tint){const D=CR.defs[n];if(D.mr)tint=null;const nm=(src&&src.name||'m').replace(/\.\d+$/,''),pal=CR.PAL[key]||null,id=n+'|'+(pal?key:tint||'')+'|'+nm;
  if(CR.mats[id])return CR.mats[id];
  const m=new BABYLON.StandardMaterial('cr_'+id,scene);m.specularColor=new C3(.05,.05,.05);m.noTint=true;if(D.two){m.backFaceCulling=false;m.twoSidedLighting=true;}   /* v2.3.3: modelos com faces dos dois lados */
  let c=src&&src.albedoColor?src.albedoColor.toGammaSpace():new C3(.7,.7,.7);
@@ -3139,6 +3188,7 @@ CR.mat=function(n,key,src,tint){const D=CR.defs[n],nm=(src&&src.name||'m').repla
  else if(tint&&D.gray&&src&&src.albedoTexture){c=C3.FromHexString(tint);hatGray(src.albedoTexture,g=>{if(g)m.diffuseTexture=g;});}   /* v3.5.2: textura em cinza × cor (escorpiões bem diferentes entre si) */
  else if(tint&&(D.tintAll||D.main&&D.main.includes(nm)))c=C3.Lerp(c,C3.FromHexString(tint),D.mk||.62);
  if(tint&&D.tintAll&&!pal){const t=C3.FromHexString(tint);if(t.r+t.g+t.b>2.4)m.emissiveColor=t.scale(.28);}   /* v2.3.5: cor clara (lobo polar) clareia a textura */
+ if(D.mr){if(D.tx){const a=CR.tx||(CR.tx={});m.diffuseTexture=a[D.tx]||(a[D.tx]=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_'+D.tx+'.webp?v=1',scene,false,false));}m.emissiveTexture=m.diffuseTexture;m.emissiveColor=new C3(.42,.42,.42);}
  m.diffuseColor=c;if(/Eye/i.test(nm)&&!pal)m.emissiveColor=c.scale(.5);if(/Glow/.test(nm))m.emissiveColor=c.scale(.9);
  return CR.mats[id]=m;};
 /* monta a criatura dentro de host */
@@ -3150,9 +3200,9 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   else m.material=CR.mat(n,key,m.material,tint);
   m.isPickable=!!meta;if(meta)m.metadata=meta;if(/^gp_/.test(n))m.alwaysSelectAsActiveMesh=true;   /* GM: modelo de teste nunca some por frustum culling */ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
- const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
+ const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
- const C_={n,D,top,G,cur:null,ms};if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}
+ const C_={n,D,top,G,cur:null,ms};if(D.arm)try{CR.arms.put(C_,meta);}catch(err){console.warn('arma mr',err);}if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}
  return C_;};
 /* v4.8: asa (wg_a1c) presa no osso do peito do monstro — posição de descanso do peito calculada uma vez, asa batendo devagar */
 CR.wingOn=function(C,I,k){const ch=C.top.getDescendants(false,x=>x.name===(C.D.wbone||'chest'))[0];if(!ch)return;const D=C.D,w=D.wing;
@@ -5435,7 +5485,7 @@ const ORC_SPRITES=(function(){
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
- {const cn=(type!=='yeti'&&type!=='goblin'&&key!=='vc_ele'&&key!=='dg_fb'&&key!=='orc')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
+ {const cn=(key!=='vc_ele'&&key!=='dg_fb')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
   if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*.42));r._sr=1;return r;}
   CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});}}
  if(type==='dragao'&&DRG.ready){const D=DRG.build(r,key,(MT[key]||{}).tint);r._drg=D;shadowDisc(r,2.8);r._sr=2.8;return r;}   /* v2.2: dragão novo */
