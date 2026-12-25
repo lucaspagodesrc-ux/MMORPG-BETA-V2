@@ -15,7 +15,7 @@ const safe = (x: number, z: number) => R.inTown(x, z);
 
 export type Sim = {
   m: Monster; T: any; zone: any; atk: number; def: number; bs: number;
-  sx: number; sz: number; aggro: string | null; returning: boolean;
+  sx: number; sz: number; aggro: string | null; returning: boolean; aperto?: number;
   atkAt: number; slowUntil: number; stunUntil: number; rootUntil: number; liftUntil: number; tauntUntil: number; slamAt: number; wanderAt: number; wx: number; wz: number; deadAt: number;
   markUntil: number; slot?: number; lastDmgAt?: number; dMovedAt?: number; dlx?: number; dlz?: number; decoy?: string; contrib: Map<string, number>; boss: boolean; lastHitBy: string;
   xpp?: Map<string, number>;   // fração da vida do monstro já paga em XP por golpe (por jogador)
@@ -101,7 +101,7 @@ export class MonsterSim {
         if (zone.x > 450 || R.walkAt(m.x, m.z)) break;
         if (k === 29) { m.x = zone.x; m.z = zone.z; for (let r = 2; r < 20 && !R.walkAt(m.x, m.z); r += 2) for (let b = 0; b < 6.283; b += 0.5) { const qx = zone.x + Math.cos(b) * r, qz = zone.z + Math.sin(b) * r; if (R.walkAt(qx, qz)) { m.x = qx; m.z = qz; break; } } } }
     }
-    s.sx = m.x; s.sz = m.z; s.aggro = null; s.returning = false; s.atkAt = 0; s.slowUntil = 0; s.stunUntil = s.rootUntil = s.liftUntil = s.tauntUntil = 0; m.st = 0; (m as any).db = 0; (s as any).ddUntil = (s as any).dotUntil = 0; s.markUntil = 0; s.slamAt = now + 6000; s.wanderAt = 0;
+    if (!T.dummy && !T.node && !T.chest) m.rot = rnd(-3.14, 3.14); s.sx = m.x; s.sz = m.z; s.aggro = null; s.returning = false; s.atkAt = 0; s.slowUntil = 0; s.stunUntil = s.rootUntil = s.liftUntil = s.tauntUntil = 0; m.st = 0; (m as any).db = 0; (s as any).ddUntil = (s as any).dotUntil = 0; s.markUntil = 0; s.slamAt = now + 6000; s.wanderAt = 0;
     s.contrib.clear(); s.xpp?.clear();
     if (T.rise && !s.inst) { (s as any).buried = true; m.st = 32; }   // v3.4: monstro de cemitério nasce enterrado e sai da terra quando alguém chega perto
     m.alive = true;
@@ -281,12 +281,14 @@ export class MonsterSim {
       } else if (s.aggro && cur) {
         const dP = Math.hypot(cur.x - m.x, cur.z - m.z);
         tx = cur.x; tz = cur.z; sp = rooted ? 0 : T.spd * sl; stop = STOP;
+        const fila = !s.boss && now < (s.aperto || 0) && dP <= RNG + 1.9, ALC = fila ? RNG + 1.9 : RNG;   // v4.37.0: segunda fileira do cerco: não empurra quem está na frente e ainda alcança o golpe
+        if (fila) { stop = dP; m.rot = Math.atan2(cur.x - m.x, cur.z - m.z); }
         if (T.dive && !rooted && now > (s.diveAt || 0) && dP > 2.5 && dP < 10) {      // voador: começa um rasante (aviso no chão + mergulho)
           s.diveAt = now + T.dive.every * rnd(0.85, 1.15); s.dive = { x: cur.x, z: cur.z, t0: now + 450, until: now + 1500, hit: false, sx: m.x, sz: m.z };
           this.hooks.attack(m.id, { k: "d", x: Math.round(cur.x * 10) / 10, z: Math.round(cur.z * 10) / 10 }); this.hooks.slam(cur.x, cur.z, 2.1, s.inst, 600, "#ff3a3a");
           continue;
         }
-        if (dP <= RNG && now - s.atkAt > AINT) {
+        if (dP <= ALC && now - s.atkAt > AINT) {
           s.atkAt = now; const aid = s.aggro;
           if (T.burst > 1) {                                             // voador: rajada de N disparos (o dano total é ~1,35× um golpe normal)
             const n = T.burst, per = 1.35 / n; this.hooks.attack(m.id, { k: "b", t: aid, n });
@@ -327,21 +329,22 @@ export class MonsterSim {
     }
     /* separação entre monstros próximos — v3.0.7: grade espacial de 1,4 m (antes comparava todos com todos: ~1,1 milhão de pares a cada
        50 ms com ~1.500 monstros, o tick passava de 60 ms e o servidor derrubava as conexões). Só compara com as 9 casas vizinhas. */
-    const L = this.list, C = 1.4, cell = new Map<number, number[]>(), key = (i: number, cx: number, cz: number) => (i * 8192 + cx + 4096) * 8192 + cz + 4096;
+    const L = this.list, C = 2.7, cell = new Map<number, number[]>(), key = (i: number, cx: number, cz: number) => (i * 8192 + cx + 4096) * 8192 + cz + 4096;
+    const corpo = (s: Sim) => s.boss || s.T.chest || s.T.node || s.T.dummy || s.T.gate ? 0.6 * s.bs : Math.max(s.inst ? 0.8 : 0.95, 0.6 * s.bs), nw = Date.now();   // v4.37.0: corpo de verdade: o bando cerca o jogador em roda, sem um entrar dentro do outro
     const ax: number[] = new Array(L.length), az: number[] = new Array(L.length), live: number[] = [];
     for (let i = 0; i < L.length; i++) { const m = L[i].m; if (!m.alive) continue; ax[i] = m.x; az[i] = m.z; live.push(i);
       const k = key(L[i].inst || 0, Math.floor(ax[i] / C), Math.floor(az[i] / C)); const c = cell.get(k); if (c) c.push(i); else cell.set(k, [i]); }
     for (const i of live) { const gi = L[i].inst || 0, cx = Math.floor(ax[i] / C), cz = Math.floor(az[i] / C);
       for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) { const c = cell.get(key(gi, cx + ox, cz + oz)); if (!c) continue;
         for (const j of c) { if (j <= i) continue;
-          const a = L[i].m, b = L[j].m, dx = ax[i] - ax[j], dz = az[i] - az[j]; if (Math.abs(dx) > 1.4 || Math.abs(dz) > 1.4) continue;
-          const d = Math.hypot(dx, dz), min = 0.6 * (L[i].bs + L[j].bs);
+          const a = L[i].m, b = L[j].m, dx = ax[i] - ax[j], dz = az[i] - az[j]; if (Math.abs(dx) > C || Math.abs(dz) > C) continue;
+          const d = Math.hypot(dx, dz), min = Math.min(C, corpo(L[i]) + corpo(L[j]));
           if (!(d < min && d > 1e-3)) continue;
           const pa = !!(L[i].T.chest || L[i].T.node || L[i].T.dummy), pb = !!(L[j].T.chest || L[j].T.node || L[j].T.dummy);   // baús, cristais e espantalhos ficam parados: só o outro é empurrado
           if (pa && pb) continue;
           const k = (min - d) / (pa || pb ? 1 : 2) / d;
           const ok = (x: number, z: number) => gi ? (this.hooks.walk && this.hooks.grid && this.hooks.grid(gi) >= 0 ? this.hooks.walk(gi, x, z, 0.4) : true) : (x > 450 || R.walkAt(x, z));   // nunca empurra para parede, rio ou mar
-          if (!pa && ok(ax[i] + dx * k, az[i] + dz * k)) { ax[i] += dx * k; az[i] += dz * k; a.x = ax[i]; a.z = az[i]; }
-          if (!pb && ok(ax[j] - dx * k, az[j] - dz * k)) { ax[j] -= dx * k; az[j] -= dz * k; b.x = ax[j]; b.z = az[j]; } } } }
+          if (!pa && ok(ax[i] + dx * k, az[i] + dz * k)) { ax[i] += dx * k; az[i] += dz * k; a.x = ax[i]; a.z = az[i]; if (L[i].aggro) L[i].aperto = nw + 700; }
+          if (!pb && ok(ax[j] - dx * k, az[j] - dz * k)) { ax[j] -= dx * k; az[j] -= dz * k; b.x = ax[j]; b.z = az[j]; if (L[j].aggro) L[j].aperto = nw + 700; } } } }
   }
 }
