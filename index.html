@@ -1556,6 +1556,12 @@ if(IOS||MOB){const G=BABYLON.Geometry.prototype,F=d=>Array.isArray(d)?new Float3
 const PMUL=MOB?.5:1;   // celular: metade das partículas
 let FPS30=MOB&&(()=>{try{return localStorage.getItem('mmo_fps')!=='60';}catch(e){return true;}})();   // celular: 30 FPS estáveis (esquenta menos e não oscila)
 const engine=new BABYLON.Engine(canvas,!IOS,IOS?{powerPreference:'default',preserveDrawingBuffer:false}:{powerPreference:'high-performance'});
+/* v4.40.0: REDE ENTRE OS QUADROS — com o mouse ou a tecla apertados e o quadro pesado, o navegador emendava um desenho no outro e as mensagens do servidor ficavam na fila:
+   todos os monstros e jogadores paravam e só "pulavam" para o lugar certo quando o jogador parava. Agora o próximo quadro só é pedido depois que a fila de mensagens anda. */
+{const ch=new MessageChannel(),Q=[];ch.port1.onmessage=()=>{const f=Q.shift();if(f)requestAnimationFrame(f);};
+ let stuck=0;engine._queueNewFrame=fn=>{Q.push(fn);ch.port2.postMessage(0);
+  /* rede muda há mais de 0,45 s com o jogo online: dá uma folga maior ao navegador */
+  const n=window.NETAT;if(n&&performance.now()-n>450&&performance.now()-stuck>120&&!document.hidden){stuck=performance.now();const g=Q.pop();if(g)setTimeout(()=>requestAnimationFrame(g),6);}return 1;};}
 if(IOS){try{const c=engine.getCaps();c.maxTextureSize=Math.min(c.maxTextureSize||4096,512);c.maxCubemapTextureSize=Math.min(c.maxCubemapTextureSize||4096,512);}catch(e){}}   /* texturas maiores são reduzidas ao enviar para a placa de vídeo (4x menos memória) */   /* v2.1.5: antialias também no celular (nas GPUs de celular o MSAA é quase de graça e o serrilhado era o 'gráfico ruim') */
 const scene=new BABYLON.Scene(engine,{useGeometryUniqueIdsMap:true,useMaterialMeshMap:true,useClonedMeshMap:true});   /* v1.83: descartar/criar malhas e materiais sem varrer a cena inteira */
 /* v4.25.3: CLAREIRA — árvores, casas e muros que estão NA FRENTE do jogador ficam vazados num círculo em volta dele, com borda pontilhada; o que está atrás não muda */
@@ -4096,7 +4102,7 @@ const WNAV=(()=>{const NX=WD.NX,NZ=WD.NZ,CS=WD.CS,G=WD.G;const SO=WD.SOL,ok=(c,r
  return {find,clear};})();
 /** próximo ponto do caminho até o alvo (refaz o caminho se o alvo andou mais de 3 m) */
 function wSteer(t){if(INT.on||NET.inst||P.pos.x>450||t.x>450)return t;const S_=P.wpath;
- if(!S_||Math.hypot(S_.tx-t.x,S_.tz-t.z)>3){if(WNAV.clear(P.pos.x,P.pos.z,t.x,t.z)){P.wpath=null;return t;}const pts=WNAV.find(P.pos.x,P.pos.z,t.x,t.z);P.wpath=pts?{tx:t.x,tz:t.z,pts,i:0}:{tx:t.x,tz:t.z,pts:[{x:t.x,z:t.z}],i:0};}
+ if(!S_||Math.hypot(S_.tx-t.x,S_.tz-t.z)>3){if(WNAV.clear(P.pos.x,P.pos.z,t.x,t.z)){P.wpath=null;return t;}const n_=performance.now();if(S_&&n_-(P._wpT||0)<260&&S_.i<S_.pts.length)return S_.pts[S_.i];P._wpT=n_;const pts=WNAV.find(P.pos.x,P.pos.z,t.x,t.z,held?14000:60000);P.wpath=pts?{tx:t.x,tz:t.z,pts,i:0}:{tx:t.x,tz:t.z,pts:[{x:t.x,z:t.z}],i:0};}
  const W_=P.wpath;while(W_.i<W_.pts.length-1&&Math.hypot(W_.pts[W_.i].x-P.pos.x,W_.pts[W_.i].z-P.pos.z)<1.2)W_.i++;
  return W_.i>=W_.pts.length-1?t:W_.pts[W_.i];}
 
@@ -10285,7 +10291,7 @@ function spawnDg(type,slot,key){
 }
 /* v1.68: o servidor manda só os monstros perto de você (mensagem "mo"); servidor antigo: usa o estado sincronizado */
 const NETM=new Map();
-function netMo(d){
+function netMo(d){window.NETAT=performance.now();
  for(const a of d.f||[]){NETM.set(String(a[0]),{id:a[0],type:a[1],lvl:a[2],maxHp:a[3],inst:a[4],x:a[5]/10,z:a[6]/10,rot:a[7]/40,hp:a[8],alive:!!a[9],st:a[10],db:a[11]|0});}
  for(const a of d.u||[]){const o=NETM.get(String(a[0]));if(!o)continue;o.x=a[1]/10;o.z=a[2]/10;o.rot=a[3]/40;o.hp=a[4];o.alive=!!a[5];o.st=a[6];o.db=a[7]|0;}
  for(const id of d.r||[])NETM.delete(String(id));}
@@ -10435,6 +10441,8 @@ function regen(dt,now){
 /* =================== INPUT =================== */
 const mouse={x:0,y:0,on:false};let held=false,lastMoveSet=0;
 function pickAt(x,y){WLD.up();let p;try{p=pickAt0(x,y);}finally{WLD.dn();}if(p&&p.point&&!INT.on&&p.point.x<440){const q=p.point,f=camera.getForwardRay(1).direction,x0=q.x-f.x*(q.y/f.y),z0=q.z-f.z*(q.y/f.y);let h=0;for(let i=0;i<14;i++)h+=(WLD.gy(x0+f.x*(h/f.y),z0+f.z*(h/f.y))-h)*.6;if(h>.05&&!p.md){q.x=x0+f.x*(h/f.y);q.z=z0+f.z*(h/f.y);q.y=0;}}return p;}   /* v4.39.4: clique em cima do morro cai no ponto certo */
+/* v4.40.0: ponto do chão por conta direta (sem testar milhares de malhas) para andar com o botão apertado */
+function floorAt(x,y){const r=scene.createPickingRay(x,y,BABYLON.Matrix.Identity(),camera),o=r.origin,f=r.direction;if(Math.abs(f.y)<1e-4)return null;const t0=-o.y/f.y,x0=o.x+f.x*t0,z0=o.z+f.z*t0;let h=0;if(WLD.gy(P.pos.x,P.pos.z)>0||WLD.gy(x0,z0)>0)for(let i=0;i<12;i++)h+=(WLD.gy(x0+f.x*(h/f.y),z0+f.z*(h/f.y))-h)*.6;return {x:x0+f.x*(h/f.y),y:0,z:z0+f.z*(h/f.y)};}
 function pickAt0(x,y){const p=scene.pick(x,y,mesh=>INT.on?(mesh===ground||mesh.name==='intNpc'):mesh===ground||mesh===ground2||mesh===ground3||mesh===ground4||mesh===ground5||mesh===DG.ground||(ARN&&mesh===ARN.floor)||(NWC.gnd&&mesh===NWC.gnd)||(!!mesh.metadata&&(!mesh.metadata.nw||mesh.isEnabled())));if(!p||!p.hit)return null;const md=p.pickedMesh.metadata;return {md:md&&md.t?md:null,point:p.pickedPoint};}
 function selectMonster(m){P.sel=m&&m.alive?m:null;updateTarget();}
 /* v2.3.8: alvo — Z (ou ⇆ no celular) troca para o próximo inimigo perto; a seleção some quando o alvo fica longe;
@@ -10476,7 +10484,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 window.addEventListener('pointermove',e=>{
  mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=e.target===canvas;
- if(held&&S&&!P.dead){const n=performance.now();if(n-lastMoveSet>70){lastMoveSet=n;const r=pickAt(e.clientX,e.clientY);if(r&&!r.md&&r.point)P.moveTo=new V3(r.point.x,0,r.point.z);}}
+ if(held&&S&&!P.dead){const n=performance.now();if(n-lastMoveSet>70){lastMoveSet=n;const r=INT.on||NET.inst||P.pos.x>440?pickAt(e.clientX,e.clientY):{point:floorAt(e.clientX,e.clientY)};if(r&&!r.md&&r.point)P.moveTo=new V3(r.point.x,0,r.point.z);}}
 });
 window.addEventListener('pointerup',()=>held=false);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -12053,6 +12061,7 @@ function updateLabels(now){
  for(let i=floaters.length-1;i>=0;i--){const f=floaters[i],age=(now-f.t0)/1000;if(age>1.1){f.el.remove();floaters.splice(i,1);continue;}const s=scr(f.x,f.y+age*1.1,f.z);f.el.style.transform=`translate(${Math.round(s.x)}px,${Math.round(s.y)}px) translate(-50%,-100%)`;f.el.style.opacity=Math.min(1,(1.1-age)*2);}
 }
 function hoverTick(){
+ if(held)return;   /* v4.40.0: andando com o botão apertado não procura alvo embaixo do ponteiro */
  if(!S||P.dead||!mouse.on){hover=null;canvas.style.cursor='default';return;}
  const r=pickAt(mouse.x,mouse.y);const md=r&&r.md;
  hover=md&&md.t==='m'&&md.ref.alive?md.ref:null;canvas.style.cursor=md?'pointer':'default';
