@@ -834,6 +834,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.48.0** Druida: formas de 30s com atributos próprios e 10 magias que mudam em cada forma; pulsos torcidos corrigidos em 33 modelos (ossos de torção); trajes do Necromante e do Druida com a textura certa e menos camadas; Yeti sem furos; manchas azuis no corpo
 - **v4.49.0** Pontes refeitas (pedra, neve, basalto, arenito, metal, ruína e corda) por região; magia básica do Mago e do Necromante nasce na orbe do cajado
 - **v4.49.1** Necromante e fantasia Ninja sem capuz: gola de volta (buraco no peito/pescoço); pescoço de todos sem a textura do rosto enrolada; versão feminina do Necromante/Druida com a textura certa
+- **v4.50.0** Cabelos e barbas modelados do zero (fios que nascem no couro cabeludo, textura de mechas com transparência; 1,3,6,8,23 voltam à escolha; 12 cabelos cab3 voltam ao original); Cripta das Areias com cenário novo (arenito, hieróglifos, tapete, portão, estátuas, luz de tochas gravada nos vértices).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

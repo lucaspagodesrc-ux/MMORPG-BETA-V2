@@ -7108,7 +7108,7 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cab4_m.glb',hf:'cab4_f.glb',bm:'bar4_m.glb',bm2:'bar4b_m.glb'}/* v4.44.0: refeitos com mechas, tom de raiz e textura de fios (kit /home/claude/cabelo) */,XC={},XFV='4440';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cab5.glb',hf:'cab5.glb',bm:'bar5.glb',bm2:'bar5b.glb'}/* v4.50.0: cabelos e barbas modelados do zero (fios que nascem no couro, textura recortada props_mecha.webp; kit /home/claude/cabelo/salao.py) */,XC={},XFV='4500';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
@@ -7123,6 +7123,9 @@ const GLB=(()=>{
   FIOT=BABYLON.RawTexture.CreateRGBATexture(d,W,H,scene,true,false,3);FIOT.wrapU=FIOT.wrapV=1;FIOT.anisotropicFilteringLevel=4;return FIOT;}
  function fiosUV(m){if(!m.getTotalVertices||!m.getTotalVertices()||m.isVerticesDataPresent('uv'))return;const p=m.getVerticesData('position'),W=m.getWorldMatrix(),u=new Float32Array(p.length/3*2),v=new BABYLON.Vector3();for(let i=0,j=0;i<p.length;i+=3,j+=2){BABYLON.Vector3.TransformCoordinatesFromFloatsToRef(p[i],p[i+1],p[i+2],W,v);const x=v.x,z=v.z+.05,r=Math.hypot(x,z);u[j]=Math.abs(Math.atan2(x,z))/Math.PI*3.2;u[j+1]=(v.y-Math.min(.3,r)*.6)*1.5;}m.setVerticesData('uv',u);}
  /* v4.6.0: cabelos novos têm mechas finas de um lado só: material dos dois lados */
+ /* v4.50.0: cabelo novo = mechas recortadas (alfa) */
+ function hairMatM(hex){let m=HMAT['m'+hex];if(m)return m;m=HMAT['m'+hex]=hairMat(hex).clone('hairM'+hex);const t=HMAT.tx||(HMAT.tx=(()=>{const q=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_mecha.webp?v=1',scene,false,false);q.hasAlpha=true;q.anisotropicFilteringLevel=8;q.wrapU=q.wrapV=0;return q;})());m.albedoTexture=t;m.useAlphaFromAlbedoTexture=true;m.transparencyMode=1;m.alphaCutOff=.42;m.roughness=.46;m.albedoColor=C3.FromHexString(hex).toLinearSpace().scale(1.35);m.backFaceCulling=false;m.twoSidedLighting=false;return m;}
+ const hairMatOf=(k,hex,two)=>/^(hm|hf|bm2?)$/.test(k)?hairMatM(hex):two?hairMat2(hex):hairMat(hex);
  function hairMat2(hex){let m=HMAT['2'+hex];if(m)return m;m=HMAT['2'+hex]=hairMat(hex).clone('hair2'+hex);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
  function hairMat(hex){let m=HMAT[hex];if(m)return m;m=HMAT[hex]=new BABYLON.PBRMaterial('hair'+hex,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.50;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();m.albedoTexture=fios();m.albedoColor=m.albedoColor.scale(1.18);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
  /* prende uma cópia da peça no osso da cabeça: local = peça (modelo) × inverso(cabeça parada) */
@@ -7157,7 +7160,7 @@ const GLB=(()=>{
   for(let i=0;i<P.length;i+=3){const q=V3.TransformCoordinates(new V3(P[i],P[i+1],P[i+2]),cw),d=q.subtract(ctr),[a,e,r]=bin(d),k=e*NA+a,lim=R2[k]<1e8?Math.max(R2[k]-gap,HR[k]+.004):1e9;let z=q;
    if(r>lim){z=ctr.add(d.scale(lim/r));moved++;}const b=V3.TransformCoordinates(z,iC);out[i]=b.x;out[i+1]=b.y;out[i+2]=b.z;}
   c.makeGeometryUnique();c.setVerticesData("position",out,false);c.refreshBoundingInfo();HCLIP.set(key,c.geometry);}
- function setX(o,L,slot,file,name,on,hex,two,fit){const cur=L[slot];const MT=()=>two?hairMat2(hex):hairMat(hex);fit=!!fit;
+ function setX(o,L,slot,file,name,on,hex,two,fit){const cur=L[slot];const MT=()=>hairMatOf(file,hex,two);fit=!!fit;
   if(!on){if(cur){cur.dispose();L[slot]=null;}return;}
   if(cur&&cur._nm===name&&!!cur._fit===fit){cur.material=MT();cur.setEnabled(true);return;}
   if(cur){cur.dispose();L[slot]=null;}
@@ -7177,7 +7180,7 @@ const GLB=(()=>{
    {const p=sk.getVerticesData('position'),uv=sk.getVerticesData('uv');if(p&&uv){sk.computeWorldMatrix(true);const W=sk.getWorldMatrix(),v=new V3();let b=0,bd=1e9,cx=0,cz=0,n=p.length/3;const Q=[];for(let i=0;i<n;i++){V3.TransformCoordinatesFromFloatsToRef(p[i*3],p[i*3+1],p[i*3+2],W,v);Q.push([v.x,v.y,v.z]);cx+=v.x/n;cz+=v.z/n;}for(let i=0;i<n;i++){const d=Q[i][1]+Math.hypot(Q[i][0]-cx,Q[i][2]-cz)*.5;if(d<bd){bd=d;b=i;}}const U=nk.getVerticesData('uv');for(let i=0;i<U.length;i+=2){U[i]=uv[b*2];U[i+1]=uv[b*2+1];}nk.setVerticesData('uv',U);}}   /* v4.49.1: só a cor da pele sob o queixo (antes a textura inteira do rosto dava a volta no pescoço) */
    nk.parent=root;nk.position.z=-.012;nk.scaling.z=.92;const nm=nk.material=sk.material.clone('gmNeckM');nm.backFaceCulling=false;nk.isPickable=false;nk.alwaysSelectAsActiveMesh=true;root.onDisposeObservable.add(()=>nm.dispose());}}
   const lk=RULES.lkParse(lkS||(o===P&&S&&S.lk))||RULES.lkParse(LK_DEF),LO=RULES.LOOK,KX=RULES.LKX,hex=LO.hairCols[lk.hc][1],hN=hair===2?(lk.h>0?FZHAIR[o.fem?'f':'m']:0):hair===3?(lk.h>0?FZGOLA[o.fem?'f':'m']:0):lk.h,h2=hN>=KX.h,b2=lk.bd>=KX.bd,hk=h2?'h3'+(o.fem?'f':'m')+hN:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hN+'.glb';
-  const add=(file,name,two,w)=>{const e=xload(file),go=()=>{if(root.isDisposed()||!e.m[name])return;const c=attachX({hd:H,top:{uniqueId:'gm'},rest:L.rest,hs:L.hs},e.m[name],name);c.name=w;c.material=two?hairMat2(hex):hairMat(hex);if(hair>=2&&w==='gmHairM')try{flatHair(root,c,hair===3);}catch(er){console.warn('cabelo capuz',er);}if(cb)cb(root,c,w);};if(e.ok)go();else e.cb.push(go);};
+  const add=(file,name,two,w)=>{const e=xload(file),go=()=>{if(root.isDisposed()||!e.m[name])return;const c=attachX({hd:H,top:{uniqueId:'gm'},rest:L.rest,hs:L.hs},e.m[name],name);c.name=w;c.material=hairMatOf(file,hex,two);if(hair>=2&&w==='gmHairM')try{flatHair(root,c,hair===3);}catch(er){console.warn('cabelo capuz',er);}if(cb)cb(root,c,w);};if(e.ok)go();else e.cb.push(go);};
   if(hair&&hN>0)add(hk,'Hair'+hN,h2,'gmHairM');if(!o.fem&&lk.bd>0)add('bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),false,'gmBeardM');return root;}
  /* assenta o cabelo: em cada direção a partir do centro da cabeça, a parte que passa da pele encolhe para 22% (elipsoide medido na cabeça do jogo) */
  function flatHair(root,c,gola){const V3=BABYLON.Vector3;root.computeWorldMatrix(true);const W=c.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.getWorldMatrix())),iW=BABYLON.Matrix.Invert(W);c.makeGeometryUnique();const p=c.getVerticesData('position'),r=new Float32Array(p.length);
@@ -8443,83 +8446,113 @@ function dgTidePlats(rec,plats,room){const def=DG.cur;const key=plats?JSON.strin
  if(!rec.tide){const rm=room||[-24,-60,24,60],w=B.CreateGround('tidew',{width:(rm[2]-rm[0])+6,height:(rm[3]-rm[1])+6},scene);w.position.set(def.cx+(rm[0]+rm[2])/2,-.6,(rm[1]+rm[3])/2);
   const wm=new BABYLON.StandardMaterial('tidem',scene);wm.diffuseColor=C3.FromHexString('#2a8ad0');wm.emissiveColor=C3.FromHexString('#0a3a5a');wm.specularColor=new C3(.4,.5,.6);wm.alpha=.6;wm.diffuseTexture=wTexCopy('cloud');w.material=wm;w.parent=rec.root;w.isPickable=false;rec.tide={w};}}
 
-/** Cripta das Areias: corredor reto (o desenho original) */
+/*INICRIPTA*/
+/** v4.50.0: Cripta das Areias com o cenário novo (arenito, hieróglifos, tapete gasto, portão de ferro e peças de pedra).
+    Chão, paredes, portões e tapete são 3D com textura e relevo; estátuas, sarcófagos, ossos etc. são peças recortadas viradas para a câmera (que é fixa).
+    A luz de cada tocha/braseiro é calculada uma vez e gravada na cor dos vértices (não pesa em jogo). */
+const CRP={J:{"w":1024,"h":1024,"n":{"chacal":[3,3,157,374,2.18,5.19],"farao":[165,3,165,374,2.29,5.19],"oferenda":[335,3,234,360,3.25,5.0],"obelisco":[574,3,125,331,1.74,4.6],"juramento":[704,3,179,280,2.49,3.89],"pilar":[3,382,190,266,2.64,3.69],"sarc":[198,382,219,194,3.04,2.69],"sarcA":[422,382,267,194,3.71,2.69],"altar":[694,382,196,194,2.72,2.69],"sarcQ":[3,653,195,158,2.71,2.19],"entulho":[203,653,260,158,3.61,2.19],"vasos":[468,653,216,136,3.0,1.89],"braz":[689,653,147,126,2.04,1.75],"ossos":[3,816,203,122,2.82,1.69],"anfora":[211,816,74,115,1.03,1.6],"tocha":[290,816,115,108,1.6,1.5]}},
+ T:{},tx(n,mir){const k=n+(mir?1:0);if(this.T[k])return this.T[k];const t=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'mapa_cripta_'+n+'.webp?v=1',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=mir?BABYLON.Texture.MIRROR_ADDRESSMODE:BABYLON.Texture.CLAMP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return this.T[k]=t;},
+ mat(n,nor,em,sp){const m=new BABYLON.StandardMaterial('cripta_'+n,scene);m.diffuseTexture=this.tx(n,1);if(nor)m.bumpTexture=this.tx(n+'_n',1);const e=em===undefined?.34:em;m.emissiveColor=new C3(e,e*.95,e*.9);m.specularColor=sp?new C3(sp,sp*.8,sp*.6):C3.Black();m.specularPower=24;return m;},
+ LS:[],   /* fontes de luz: x,y,z,força,alcance */
+ luz(x,y,z,nx,ny,nz){let w=0;for(const l of this.LS){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d2=dx*dx+dy*dy+dz*dz,r=l[4];if(d2>r*r*7)continue;const d=Math.sqrt(d2)+.001,f=nx===undefined?.8:Math.max(.12,(dx*nx+dy*ny+dz*nz)/d*.75+.25);w+=l[3]*f/(1+d2/(r*r)*2.2)*Math.max(0,1-d2/(r*r*7));}w=Math.min(1.75,w);return [.62+w*1.0,.58+w*.73,.60+w*.44,1];},
+ /* construtor de malha: junta tudo que usa o mesmo material num desenho só */
+ G(){return {p:[],n:[],u:[],c:[],i:[]};},
+ /* parede/face: canto o, eixos a (largura) e b (altura), em malha de passo ~1,4 m para a luz ficar suave; uv em metros/esc */
+ face(g,o,a,b,esc,u0,v0,ao){const la=Math.hypot(...a),lb=Math.hypot(...b),na=Math.max(1,Math.round(la/1.4)),nb=Math.max(1,Math.round(lb/1.4)),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=-Math.hypot(...n);n[0]/=L;n[1]/=L;n[2]/=L;const k=g.p.length/3;
+  for(let j=0;j<=nb;j++)for(let i=0;i<=na;i++){const s=i/na,t=j/nb,x=o[0]+a[0]*s+b[0]*t,y=o[1]+a[1]*s+b[1]*t,z=o[2]+a[2]*s+b[2]*t;g.p.push(x,y,z);g.n.push(n[0],n[1],n[2]);g.u.push((u0||0)+la*s/esc,(v0||0)+lb*t/esc);const c=this.luz(x,y,z,n[0],n[1],n[2]);const q=ao?ao(x,y,z):1;g.c.push(c[0]*q,c[1]*q,c[2]*q,1);}
+  for(let j=0;j<nb;j++)for(let i=0;i<na;i++){const q=k+j*(na+1)+i;g.i.push(q,q+1,q+na+1,q+1,q+na+2,q+na+1);}},
+ /* caixa com as 5 faces visíveis */
+ cx(g,x,y,z,w,h,d,esc,o){o=o||{};const X=x-w/2,Y=y,Z=z-d/2,ao=o.ao;const e=esc;
+  this.face(g,[X,Y,Z],[w,0,0],[0,h,0],e,o.u,o.v,ao);this.face(g,[X+w,Y,Z+d],[-w,0,0],[0,h,0],e,o.u,o.v,ao);
+  this.face(g,[X+w,Y,Z],[0,0,d],[0,h,0],e,o.u,o.v,ao);this.face(g,[X,Y,Z+d],[0,0,-d],[0,h,0],e,o.u,o.v,ao);
+  this.face(g,[X,Y+h,Z],[w,0,0],[0,0,d],o.et||e,0,0,ao);},
+ mk(nm,g,mt,root){const m=new BABYLON.Mesh(nm,scene),v=new BABYLON.VertexData();v.positions=g.p;v.normals=g.n;v.uvs=g.u;v.colors=g.c;v.indices=g.i;v.applyToMesh(m,false);m.material=mt;m.parent=root;m.isPickable=false;m.noFit=1;m.useVertexColors=true;m.hasVertexAlpha=false;return m;},
+ /* peça recortada: base no chão em (x,z), virada para a câmera e puxada o bastante para não afundar no piso */
+ pc(g,sh,nm,x,z,o){o=o||{};const J=this.J.n[nm],s=o.s||1,ww=J[4]*s,hh=J[5]*s,{R,U,F}=this.AX,e=(o.e===undefined?.17*ww:o.e*s),y=o.y||0,pu=y?(o.pu||.4):e*(U.y/Math.max(.2,-F.y))+.12,k=g.p.length/3,W=this.J.w,H=this.J.h,c=this.luz(x+.6,y+1.2,z-.6),t=o.t||.92,n=[-F.x,-F.y+.55,-F.z],L=Math.hypot(...n);
+  for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const q=(a-.5)*ww,h=b*hh-e;g.p.push(x+R.x*q+U.x*h-F.x*pu,y+R.y*q+U.y*h-F.y*pu,z+R.z*q+U.z*h-F.z*pu);g.n.push(n[0]/L,n[1]/L,n[2]/L);const uu=o.f?1-a:a;g.u.push((J[0]+uu*J[2])/W,1-(J[1]+(1-b)*J[3])/H);const d=(b?1:.86)*t;g.c.push(c[0]*d,c[1]*d,c[2]*d,1);}
+  g.i.push(k,k+1,k+2,k+1,k+3,k+2);
+  if(sh&&!y){const j=sh.p.length/3,rw=ww*.62,rd=ww*.46;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const px=R.x*a*rw+F.x*b*rd/.8+R.x*.25*ww*.5,pz=R.z*a*rw+F.z*b*rd/.8+R.z*.25*ww*.5;sh.p.push(x+px,.035,z+pz);sh.u.push((a+1)/2,(b+1)/2);sh.n.push(0,1,0);sh.c.push(1,1,1,1);}sh.i.push(j,j+2,j+1,j+1,j+2,j+3);}
+ }};
+/** Cripta das Areias: corredor reto (mesma planta de sempre) */
 function buildCripta(def){
-  DG.gates=[];DG.objs=[];DG.exit2=null;DG.ground=null;const cx=600;
-  const root=new BABYLON.TransformNode('dgroot',scene);DG.root=root;
-  const ng=(m)=>{m.parent=root;m.isPickable=false;return m;};
-  /* ---- HAND-PAINTED: Cripta (pedra pintada, tapete bordado, tochas com chama, sarcófagos, ossos, portões de ferro) ---- */
-  PAINT.P.d_carpet=T=>{const {S,r}=T,RG=PAINT.RGB;
-   T.fill(RG(104,28,38));
-   for(let i=0;i<70;i++)T.dab(r()*S,r()*S,20+r()*30,10+r()*18,r()*3,RG(88+r()*40,20+r()*14,30+r()*12,.35));
-   for(let i=0;i<120;i++){const x=r()*S,y=r()*S;T.stk(x,y,18+r()*26,3+r()*3,Math.PI/2+(r()-.5)*.3,r()<.5?RG(60,14,22,.5):RG(150,50,58,.4),(r()-.5)*4);}
-   const gold=RG(176,132,44),goldD=RG(86,58,16),Bd=30,g=T.g;
-   for(const x0 of[0,S-Bd]){T.blk(x0+1,-6,Bd-2,S+12,RG(64,18,26),null,0,1,1);T.blk(x0+6,-6,Bd-12,S+12,RG(128,88,30),goldD,2.6,1,1);T.blk(x0+11,-6,Bd-22,S+12,gold,null,0,1,1);}
-   T.ln(Bd+8,0,Bd+8,S,gold,3.2,1);T.ln(S-Bd-8,0,S-Bd-8,S,gold,3.2,1);
-   const dia=(k,fc,sc,lw)=>{g.beginPath();g.moveTo(S/2,S/2-k*.62);g.lineTo(S/2+k*.5,S/2);g.lineTo(S/2,S/2+k*.62);g.lineTo(S/2-k*.5,S/2);g.closePath();if(fc){g.fillStyle=fc;g.fill();}if(sc){g.strokeStyle=sc;g.lineWidth=lw;g.lineJoin='round';g.stroke();}};
-   dia(150,RG(132,42,50),gold,5);dia(108,null,goldD,3);dia(80,RG(92,22,32),gold,3);T.dot(S/2,S/2,13,gold);T.dot(S/2,S/2,6.5,goldD);T.dot(S/2-3,S/2-3,2.6,RG(255,236,170));
-   for(const y of[0,S])for(const dx of[-18,0,18])T.dot(S/2+dx,y,5,gold);
-   T.grain(10);};
-  const DM={wall:mat('dgst','#8a7a66',null,null,'brick'),floor:mat('dgfl','#9a8b78',null,null,'stone'),trim:mat('dgtrim','#6e5f4f',null,null,'stone'),dark:mat('dgdk','#564b40',null,null,'stone'),
-   iron:mat('dgiron','#59616e',null,null,'metal'),gold:mat('dggold','#c9a043','#2e2108',null,'metal'),cloth:mat('dgcloth','#8f2c35',null,null,'cloth'),bone:mat('dgbone','#e0d6bc',null,null,'bone'),
-   wax:mat('dgwax','#eadfc2',null,null,'plaster'),fire:fxMat('#ff9a3a'),fireIn:fxMat('#ffe08a'),cyan:fxMat('#7ae0ff'),rune:fxMat('#d4a62a')};
-  // chão de lajes
-  const gr=B.CreateGround('dgground',{width:30,height:170},scene);PAINT.uvk(gr,.62);gr.position.set(cx,0,0);gr.material=DM.floor;gr.parent=root;gr.isPickable=true;DG.ground=gr;
-  // tapete bordado (textura pintada repetida a cada 5 m)
-  const carG=B.CreateGround('dgcarpet',{width:5,height:160,noFit:1},scene);{const uv=carG.getVerticesData(BABYLON.VertexBuffer.UVKind);for(let i=0;i<uv.length;i+=2)uv[i+1]*=32;carG.setVerticesData(BABYLON.VertexBuffer.UVKind,uv,false);}
-  const cm=new BABYLON.StandardMaterial('dgcp',scene);cm.diffuseTexture=PAINT.tex('d_carpet',256);cm.specularColor=C3.Black();carG.material=cm;ng(carG).position.set(cx,.03,0);
-  // paredes de tijolo, rodapé e cornija
-  for(const sx of[-1,1]){
-   const w=ng(B.CreateBox('dgw',{width:2,height:7,depth:166},scene));w.position.set(cx+sx*14,3.5,0);w.material=DM.wall;PAINT.uvk(w,.5);
-   const tr=ng(B.CreateBox('dgwt',{width:.7,height:.8,depth:166},scene));tr.position.set(cx+sx*12.75,.4,0);tr.material=DM.trim;
-   const co=ng(B.CreateBox('dgwc',{width:2.6,height:.55,depth:166},scene));co.position.set(cx+sx*14,7.15,0);co.material=DM.trim;ink(co,.04);
-  }
-  for(const sz of[-1,1]){const w=ng(B.CreateBox('dgwe',{width:30,height:7,depth:2},scene));w.position.set(cx,3.5,sz*84);w.material=DM.wall;PAINT.uvk(w,.5);}
-  /* ---- fontes de luz: pilar de pedra + tocha com chama que tremula + poça de luz no chão ---- */
-  const srcPil=()=>MERGE('dgpil',[box(1.6,.5,1.6,0,.25,0,DM.trim),cyl(3.8,1.0,1.15,8,0,2.4,0,DM.dark),box(1.45,.42,1.45,0,4.5,0,DM.trim),
-   cyl(.7,.62,.34,8,0,4.95,0,DM.iron),tor(.7,.09,0,5.28,0,DM.iron,{t:12}),box(.14,.5,.14,.5,4.65,0,DM.iron,{rz:.5}),box(.14,.5,.14,-.5,4.65,0,DM.iron,{rz:-.5})],.035);
-  const srcFlame=()=>FOGO.mesh('dgfl','#ff8a2a');
-  const poolTx=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d'),gg=g.createRadialGradient(64,64,2,64,64,62);gg.addColorStop(0,'rgba(255,190,90,.55)');gg.addColorStop(.5,'rgba(255,150,60,.22)');gg.addColorStop(1,'rgba(255,140,50,0)');g.fillStyle=gg;g.fillRect(0,0,128,128);
-   const t=new BABYLON.DynamicTexture('dgpool',{width:128,height:128},scene,true);t.getContext().drawImage(cv,0,0);t.hasAlpha=true;t.update(false);return t;})();
-  const pm=new BABYLON.StandardMaterial('dgpm',scene);pm.diffuseTexture=poolTx;pm.emissiveColor=new C3(1,1,1);pm.disableLighting=true;pm.useAlphaFromDiffuseTexture=true;pm.specularColor=C3.Black();pm.zOffset=-2;
-  const srcPool=()=>{const m=B.CreateDisc('dgpool',{radius:4.2,tessellation:24,noFit:1},scene);m.rotation.x=Math.PI/2;m.material=pm;m.bakeCurrentTransformIntoVertices();return m;};
-  DG.flames=[];let fi=0;
-  for(let z=-72;z<=78;z+=12)for(const sx of[-1,1]){
-   const x=cx+sx*11.6,p=ng(getInst('dgpil',srcPil));p.position.set(x,0,z);p.rotation.y=sx*.3+z*.01;
-   const f=ng(getInst('dgfl',srcFlame));f.position.set(x,5.4,z);f.__ph=fi++*1.7;DG.flames.push(f);
-   const q=ng(getInst('dgpool',srcPool));q.position.set(x-sx*3.4,.05,z);}
-  scene.onBeforeRenderObservable.add(()=>{if(!root.isEnabled())return;const t=performance.now()*.011;for(const f of DG.flames){const k=Math.sin(t+f.__ph)*.5+Math.sin(t*2.3+f.__ph*1.7)*.5;f.scaling.set(1+k*.08,1+k*.22,1+k*.08);}});
-  // círculos rúnicos no chão (mesma arte dos portais)
-  {const tx=portalTex('#d4a62a'),rm=new BABYLON.StandardMaterial('dgrunm',scene);rm.diffuseTexture=tx.f;rm.emissiveColor=new C3(1,1,1);rm.disableLighting=true;rm.useAlphaFromDiffuseTexture=true;rm.backFaceCulling=false;rm.specularColor=C3.Black();rm.alpha=.8;rm.zOffset=-3;
-   const src=B.CreateDisc('dgrn',{radius:3.4,tessellation:36,noFit:1},scene);src.rotation.x=Math.PI/2;src.bakeCurrentTransformIntoVertices();src.material=rm;src.isPickable=false;src.parent=root;src.position.set(cx,.05,-66);
-   let k=0;for(let z=-44;z<=72;z+=22){unhull(src);const m=src.createInstance('dgrni'+(k++));m.parent=root;m.position.set(cx,.05,z);m.rotation.y=k*.7;m.isPickable=false;}}
-  /* ---- decoração: estandartes, sarcófagos, ossos ---- */
-  const srcBanner=()=>MERGE('dgban',[box(.1,3.0,1.5,0,0,0,DM.cloth),box(.16,.18,1.8,0,1.55,0,DM.gold),cyl(.2,.1,.1,5,0,1.7,.9,DM.gold,{rx:1.5708}),cyl(.2,.1,.1,5,0,1.7,-.9,DM.gold,{rx:1.5708}),
-   box(.14,.56,.56,0,.35,0,DM.gold,{rx:.785}),box(.15,.3,.3,0,.35,0,DM.cloth,{rx:.785}),...[-.55,-.18,.18,.55].map(z=>cyl(.4,.14,0,5,0,-1.7,z,DM.gold))],.03);
-  for(let z=-66;z<=72;z+=12)for(const sx of[-1,1]){const b=ng(getInst('dgban',srcBanner));b.position.set(cx+sx*12.95,4.6,z);}
-  const srcCoffin=()=>MERGE('dgcof',[box(1.5,.75,3.0,0,.38,0,DM.dark),box(1.64,.28,3.14,0,.9,0,DM.trim),box(1.2,.16,2.6,0,1.1,0,DM.trim),box(.18,.05,1.1,0,1.2,0,DM.rune),box(.7,.05,.18,0,1.2,.25,DM.rune),box(.3,.4,.3,.72,.1,1.4,DM.trim),box(.3,.4,.3,-.72,.1,-1.4,DM.trim)],.035);
-  const srcBones=()=>MERGE('dgbn',[sph(.46,0,.22,0,DM.bone,{s:[1,.9,1.1]},6),box(.3,.12,.22,0,.08,.3,DM.bone),sph(.1,-.1,.28,.2,DM.dark,null,4),sph(.1,.1,.28,.2,DM.dark,null,4),
-   cyl(.9,.1,.1,5,.5,.06,.1,DM.bone,{rz:1.5708,ry:.6}),cyl(.8,.1,.1,5,-.5,.06,-.3,DM.bone,{rz:1.5708,ry:-.4}),cyl(.7,.08,.08,5,.1,.05,-.6,DM.bone,{rz:1.5708,ry:1.1}),
-   cyl(.6,.08,.08,5,-.2,.05,.7,DM.bone,{rz:1.5708,ry:.2}),sph(.16,.8,.1,.5,DM.bone,null,4)],.03);
-  const srcCand=()=>MERGE('dgcd',[cyl(.34,.12,.12,6,0,.17,0,DM.wax),cyl(.24,.1,.1,6,.2,.12,.1,DM.wax),sph(.12,0,.42,0,DM.fire,{s:[.7,1.4,.7]},4),sph(.1,.2,.32,.1,DM.fire,{s:[.7,1.4,.7]},4)],.02);
-  let ci=0;for(let z=-66;z<=72;z+=24){for(const sx of[-1,1]){const zz=z+(sx>0?12:0);if(zz>72)continue;const c=ng(getInst('dgcof',srcCoffin));c.position.set(cx+sx*11.5,0,zz+6);c.rotation.y=sx*.04;
-    const cd=ng(getInst('dgcd',srcCand));cd.position.set(cx+sx*11.5+.4,1.2,zz+6.9);ci++;}}
-  for(const [bx,bz,ry] of[[-9.6,-60,.4],[9.4,-48,2.2],[-9.2,-30,1.1],[9.8,-14,3.0],[-9.4,2,.2],[9.6,16,1.8],[-9.8,28,2.6],[9.2,44,.9],[-9.4,56,2.0],[9.6,66,.5]]){const b=ng(getInst('dgbn',srcBones));b.position.set(cx+bx,0,bz);b.rotation.y=ry;}
-  /* ---- portões de ferro: ficam fechados até concluir a etapa ---- */
-  def.gates.slice(0,-1).forEach((gz,i)=>{
-   const P_=[];for(const sx of[-1,1])P_.push(box(1.7,.5,1.7,sx*12.4,.25,0,DM.trim),box(1.4,6.2,1.4,sx*12.4,3.6,0,DM.dark),box(1.8,.5,1.8,sx*12.4,6.8,0,DM.trim));
-   P_.push(box(25,.9,1.5,0,6.0,0,DM.trim),box(25,.26,.34,0,1.0,0,DM.iron),box(25,.26,.34,0,3.2,0,DM.iron),box(25,.26,.34,0,5.2,0,DM.iron));
-   for(let k=-11;k<=11;k++){P_.push(cyl(5.0,.2,.2,6,k*1.0,2.9,0,DM.iron),cyl(.5,0,.28,5,k*1.0,5.65,0,DM.iron));}
-   P_.push(cyl(.14,3.1,3.1,20,0,3.2,.28,DM.gold,{rx:1.5708}),sph(.9,0,3.2,.4,DM.rune,{s:[1,1,.35]},8));
-   const b=MERGE('dggate',P_,.035);b.parent=root;b.position.set(cx,0,gz+.4);DG.gates.push(b);});
-  /* ---- estátuas guardiãs com missão (pedra pintada, manto, cajado com cristal) ---- */
-  def.stages.forEach(st=>{if(st.k==='statue')DG.objs.push(mkStatueObj(st,cx,st.z,root,DM));});
-  // saída (no começo)
-  const ex={id:'dg_exit',name:'🚪 Saída da Cripta',icon:'🚪',x:cx,z:-77,tabs:[],greet:'',dgexit:true};buildPortal(ex);ex.root.parent=root;DG.objs.push(ex);
-  // saída no fim (surge ao derrotar o chefe final)
-  const ez=def.exitZ!==undefined?def.exitZ:78,ex2={id:'dg_exit2',name:'🚪 Saída da Cripta',icon:'🚪',x:cx,z:ez,tabs:[],greet:'',dgexit:true,endExit:true};buildPortal(ex2);ex2.root.parent=root;ex2.root.setEnabled(false);DG.objs.push(ex2);DG.exit2=ex2;
+  DG.gates=[];DG.objs=[];DG.exit2=null;DG.ground=null;const cx=def.cx||600,B_=BABYLON;
+  const root=new B_.TransformNode('dgroot',scene);DG.root=root;CRP.AX=nimpAxes();
+  const Z0=-84,Z1=84,XE=cx-13,XD=cx+13,ES=[[-22,-2],[46,79]];   /* ES: salas de chefe (piso escuro) */
+  const escuro=z=>ES.some(e=>z>e[0]&&z<e[1]);
+  /* ---- fontes de luz ---- */
+  const TO=[],BR=[];for(let z=-78;z<=80;z+=12)TO.push([XE+.95,4.1,z]);
+  for(let z=-72;z<=76;z+=24)BR.push([cx+10.8,z]);for(const z of [-60,-34,-12,14,36,53,66])BR.push([cx-10.2,z]);
+  for(const s of def.stages)if(s.k==='statue')BR.push([cx-4.6,s.z-2.2],[cx+4.6,s.z-2.2]);
+  BR.push([cx-7.5,80],[cx+7.5,80]);
+  CRP.LS=[...TO.map(t=>[t[0]+.5,t[1]+.3,t[2],1.3,5.2]),...BR.map(b=>[b[0],2.1,b[1],1.2,4.7])];
+  /* ---- chão ---- */
+  const MP=CRP.mat('piso',1,.34,.10),MS=CRP.mat('pisoe',0,.34,.10),MW=CRP.mat('parede',1),ML=CRP.mat('lisa'),MC=CRP.mat('coluna'),MT_=CRP.mat('tapete',0,.62);
+  const aoF=x=>{const d=Math.min(x-XE,XD-x);return d>2.4?1:.55+.45*Math.max(0,d/2.4);};
+  {const g=CRP.G();CRP.face(g,[XE-1,0,Z0-1],[28,0,0],[0,0,170],8.5,0,0,aoF);const m=CRP.mk('dgground',g,MP,root);m.isPickable=true;DG.ground=m;}
+  {const g=CRP.G();for(const [a,b] of ES)CRP.face(g,[XE-1,.012,a+.4],[28,0,0],[0,0,b-a],7,0,.3,aoF);CRP.mk('dgfloor2',g,MS,root);}
+  {const g=CRP.G(),k=g;for(let z=Z0;z<Z1;z+=5)CRP.face(k,[cx-2.5,.028,z],[5,0,0],[0,0,Math.min(5,Z1-z)],5,0,(z-Z0)/5);CRP.mk('dgcarpet',g,MT_,root);}
+  /* ---- paredes: a do fundo é alta, com painéis de hieróglifos entre colunas; a da frente é baixa para não tampar a luta ---- */
+  const gW=CRP.G(),gL=CRP.G(),gC=CRP.G();const aoW=(x,y)=>Math.min(1,.55+.45*Math.min(1,y/1.6))*(y>6?1-.32*Math.min(1,(y-6)/2.4):1);
+  const HW=8.2;let k=0;
+  for(let z=Z0;z<Z1;z+=6){const g=(k++%4===3)?gL:gW;CRP.face(g,[XE,.9,z],[0,0,6],[0,HW-.9,0],7.4,(z%7)*.31,.02,aoW);}
+  CRP.face(gL,[XE,HW,Z0],[0,0,Z1-Z0],[-2,0,0],6);
+  for(let x=0;x<26;x+=6.5)CRP.face((x===6.5||x===13)?gW:gL,[XE+x,.9,Z1],[6.5,0,0],[0,HW-.9,0],7.4,x*.13,.02,aoW);
+  CRP.face(gL,[XE,HW,Z1],[26,0,0],[0,0,2],6);
+  /* rodapé em degrau */
+  CRP.cx(gL,XE+.35,0,0,.9,.9,Z1-Z0,5,{ao:aoW,et:3,v:.3});CRP.cx(gL,cx,0,Z1-.35,26,.9,.9,5,{ao:aoW,et:3,v:.3});
+  /* parede da frente (baixa) e do começo */
+  CRP.cx(gL,XD+1,0,0,2,1.9,Z1-Z0+2,6,{ao:(x,y)=>.42+.25*Math.min(1,y/1.9)});CRP.cx(gL,cx,0,Z0-1,30,1.9,2,6,{ao:(x,y)=>.42+.25*Math.min(1,y/1.9)});
+  for(let z=-78;z<=80;z+=12)CRP.cx(gL,XD+1,1.9,z,2.3,.5,1.7,5,{ao:()=>.7});
+  /* colunas na parede do fundo, com base e capitel */
+  const col=(x,z,h,w)=>{CRP.cx(gC,x,.5,z,w,h-1.1,w,3.6,{v:.02,ao:(a,y)=>Math.min(1,.62+.38*Math.min(1,y/1.5))});CRP.cx(gL,x,0,z,w+.55,.62,w+.55,4);CRP.cx(gL,x,h-.62,z,w+.6,.62,w+.6,4);};
+  for(let z=-78;z<=80;z+=12)col(XE+.35,z,HW+.35,1.55);
+  for(const x of [-6.6,6.6])col(cx+x,Z1-.4,HW+.35,1.6);
+  /* postes dos portões (ficam mesmo depois que o portão abre) */
+  def.gates.slice(0,-1).forEach(gz=>{col(XE+.75,gz+.4,7.2,1.75);col(XD-.55,gz+.4,3.4,1.5);});
+  CRP.mk('dgw_parede',gW,MW,root);CRP.mk('dgw_lisa',gL,ML,root);CRP.mk('dgw_coluna',gC,MC,root);
+  /* ---- estandartes: tapeçaria gasta na parede do fundo ---- */
+  {const g=CRP.G();for(let z=-72;z<=74;z+=12){const c0=g.p.length/3;CRP.face(g,[XE+.12,2.9,z-.95],[0,0,1.9],[0,4.1,0],1.9);for(let i=c0*2+1;i<g.u.length;i+=2)g.u[i]*=.9;}CRP.mk('dgban',g,MT_,root);}
+  /* ---- peças ---- */
+  const MPc=new B_.StandardMaterial('cripta_pecas',scene);{const t=CRP.tx('pecas');t.hasAlpha=true;MPc.diffuseTexture=t;MPc.useAlphaFromDiffuseTexture=true;MPc.transparencyMode=1;MPc.alphaCutOff=.45;MPc.emissiveColor=new C3(.40,.38,.36);MPc.specularColor=C3.Black();MPc.backFaceCulling=false;}
+  const gp=CRP.G(),sh=CRP.G(),pc=(n,x,z,o)=>{CRP.pc(gp,sh,n,cx+x,z,o);if(o&&o.r)obstacles.push({x:cx+x,z,r:o.r});};
+  for(const t of TO)CRP.pc(gp,null,'tocha',t[0]+.35,t[2],{y:t[1]-.55,e:.35,pu:.5,s:1.0});
+  for(const b of BR)pc('braz',b[0]-cx,b[1],{r:.75,s:.86});
+  const L=[['sarc',-10.6,-68,{r:1.3}],['anfora',-11.3,-64.6,{s:.85}],['ossos',-9.4,-55.5,{s:.72}],['pilar',9.6,-62,{r:1.1}],['vasos',10.2,-52,{s:.9}],['chacal',-10.6,-49.5,{r:1}],
+   ['altar',-9.6,-41,{r:1.3}],['obelisco',-10.8,-29,{r:.8}],['entulho',9.8,-39,{s:.8,r:1.1}],['sarcA',-10.2,-25.6,{r:1.4,s:.95}],['ossos',9.6,-29,{s:.62}],
+   ['farao',-10.6,-18.5,{r:1}],['farao',-10.6,-5.6,{r:1}],['sarcQ',9.6,-17,{s:.9,r:1}],['pilar',10,-5.5,{r:1.1}],
+   ['sarc',-10.6,3,{r:1.3}],['sarc',-10.6,8.6,{r:1.3}],['chacal',-10.7,20.6,{r:1}],['anfora',10.8,4,{s:.9}],['anfora',10.1,5.4,{s:.7}],['entulho',9.4,18.5,{s:.72,r:1}],['ossos',8.8,10,{s:.66}],
+   ['obelisco',-10.8,28.6,{r:.8}],['vasos',-9.8,32.2,{s:.85}],['sarcA',-10.2,41.6,{r:1.4,s:.95}],['pilar',9.9,33.4,{r:1.1}],['ossos',-9,38.6,{s:.62}],['sarcQ',9.4,42,{s:.85,r:1}],
+   ['altar',-9.8,49.6,{r:1.3}],['chacal',-10.7,57.2,{r:1}],['entulho',9.8,50.6,{s:.7,r:1}],['anfora',10.6,57,{s:.9}],
+   ['oferenda',-10.2,71.5,{r:1.5,s:1.05}],['sarc',-10.6,62.6,{r:1.3}],['sarc',-10.6,77,{r:1.3}],['farao',4.6,80.6,{r:1}],['farao',-4.6,80.6,{r:1}],['obelisco',10,71,{r:.8}],['vasos',9.8,62.8,{s:.85}],['ossos',7.4,75,{s:.6}]];
+  for(const q of L)pc(q[0],q[1],q[2],q[3]);
+  const mp=CRP.mk('cripta_pecas',gp,MPc,root);mp.alwaysSelectAsActiveMesh=true;
+  /* ---- estátuas das missões ---- */
+  def.stages.forEach(st=>{if(st.k!=='statue')return;const o={id:st.id,name:'🗿 '+st.name,icon:'🗿',x:cx,z:st.z,tabs:[],greet:'',statue:true},r=new B_.TransformNode('st_'+st.id,scene);r.parent=root;r.position.set(cx,0,st.z);
+   const g=CRP.G();CRP.pc(g,sh,/Oferenda/.test(st.name)?'oferenda':'juramento',0,0,{s:1.12});{const c=CRP.luz(cx,1.5,st.z);for(let i=0;i<g.c.length;i+=4){g.c[i]=c[0]*1.05;g.c[i+1]=c[1]*1.05;g.c[i+2]=c[2]*1.05;}for(let i=sh.p.length-12;i<sh.p.length;i+=3){sh.p[i]+=cx;sh.p[i+2]+=st.z;}}
+   const m=CRP.mk('stm_'+st.id,g,MPc,r);m.isPickable=true;m.metadata={t:'n',ref:o};obstacles.push({x:cx,z:st.z,r:1.4});o.root=r;o.pos=r.position;o.label=mkLabel(o.name,'npc');DG.objs.push(o);});
+  /* sombras de contato (um desenho só) */
+  {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),q=c.createRadialGradient(32,32,3,32,32,31);q.addColorStop(0,'rgba(0,0,0,.72)');q.addColorStop(.55,'rgba(0,0,0,.42)');q.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=q;c.fillRect(0,0,64,64);
+   const t=new B_.DynamicTexture('criptaSh',{width:64,height:64},scene,true);t.getContext().drawImage(cv,0,0);t.hasAlpha=true;t.update(false);const m=new B_.StandardMaterial('cripta_glowsh',scene);m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.disableLighting=true;m.emissiveColor=C3.Black();m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.disableDepthWrite=true;m.zOffset=-2;m.backFaceCulling=false;CRP.mk('dgpoolsh',sh,m,root).alphaIndex=1;}
+  /* ---- chamas ---- */
+  const ng=m=>{m.parent=root;m.isPickable=false;return m;},srcF=()=>{const {R,U}=CRP.AX,m=new B_.Mesh('crfl',scene),v=new B_.VertexData(),p=[],w=.9,h=2.0;for(const [a,b] of [[-1,0],[1,0],[-1,1],[1,1]])p.push(R.x*a*w+U.x*(b*h-.16),R.y*a*w+U.y*(b*h-.16),R.z*a*w+U.z*(b*h-.16));v.positions=p;v.uvs=[0,0,1,0,0,1,1,1];v.indices=[0,1,2,1,3,2];v.applyToMesh(m,false);m.noFit=1;m.material=FOGO.mat('#ff8a2a');m.isPickable=false;return m;};DG.flames=[];let fi=0;const {F}=CRP.AX;
+  const cham=(x,y,z,s)=>{const f=ng(getInst('crfl',srcF));f.position.set(x,y,z);f.__s=s;f.__ph=fi++*1.7;DG.flames.push(f);};
+  for(const t of TO)cham(t[0]+.62-F.x*1.9,t[1]+.72-F.y*1.9,t[2]+.27-F.z*1.9,.78);for(const b of BR)cham(b[0]-F.x*1.0,1.42,b[1]-F.z*1.0,1.05);
+  scene.onBeforeRenderObservable.add(()=>{if(!root.isEnabled())return;const t=performance.now()*.011;for(const f of DG.flames){const k=Math.sin(t+f.__ph)*.5+Math.sin(t*2.3+f.__ph*1.7)*.5,s=f.__s;f.scaling.set(s,s*(1+k*.14),s);}});
+  /* círculo gravado no piso da sala do Faraó */
+  {const tx=portalTex('#d4a62a'),rm=new B_.StandardMaterial('dgrunm',scene);rm.diffuseTexture=tx.f;rm.emissiveColor=new C3(.62,.5,.32);rm.disableLighting=true;rm.useAlphaFromDiffuseTexture=true;rm.backFaceCulling=false;rm.specularColor=C3.Black();rm.alpha=.42;rm.zOffset=-3;const m=ng(B.CreateDisc('dgrn',{radius:4.4,tessellation:40,noFit:1},scene));m.rotation.x=Math.PI/2;m.position.set(cx,.05,70);m.material=rm;}
+  /* ---- portões de ferro com o sol: fechados até concluir a etapa ---- */
+  const MG=CRP.mat('portao',0,.42,.3);MG.diffuseTexture=CRP.tx('portao',1);MG.diffuseTexture.hasAlpha=true;MG.useAlphaFromDiffuseTexture=true;MG.transparencyMode=1;MG.alphaCutOff=.5;MG.backFaceCulling=false;
+  def.gates.slice(0,-1).forEach(gz=>{const g=CRP.G(),z=gz+.4,W0=XE+1.5,WW=XD-1.2-W0;CRP.face(g,[W0,0,z],[WW,0,0],[0,5.4,0],5.4,.5-(WW/5.4%1)/2,0);const b=CRP.mk('dggate',g,MG,root);DG.gates.push(b);});
+  /* ---- saídas: moldura de pedra com o vórtice dentro ---- */
+  const saida=(id,z,fim)=>{const ex={id,name:'🚪 Saída da Cripta',icon:'🚪',x:cx,z,tabs:[],greet:'',dgexit:true};if(fim)ex.endExit=true;buildPortal(ex);ex.root.parent=root;
+   for(const m of ex.root.getChildMeshes(false))if(/^portal[FG]|^po$|^prf$/.test(m.name))m.setEnabled(false);
+   const g=CRP.G(),q=CRP.G(),sv=CRP.luz;CRP.luz=()=>[1.05,.92,.78,1];for(const sx of [-2.25,2.25]){CRP.cx(g,sx,.4,0,1.05,3.9,1.05,3.2);CRP.cx(q,sx,0,0,1.5,.45,1.5,4);}CRP.cx(q,0,4.25,0,6.1,.75,1.35,4);CRP.cx(q,0,5,0,5,.4,1.05,4);CRP.luz=sv;
+   for(const [gg,mt] of [[g,MC],[q,ML]]){const m=CRP.mk('dgsaida',gg,mt,ex.root);m.isPickable=true;m.metadata={t:'n',ref:ex};}
+   DG.objs.push(ex);return ex;};
+  saida('dg_exit',-77);const ex2=saida('dg_exit2',def.exitZ!==undefined?def.exitZ:78,1);ex2.root.setEnabled(false);DG.exit2=ex2;
   return {root,gates:DG.gates,floors:[],objs:DG.objs,exit2:DG.exit2,ground:DG.ground,grid:false};
  }
+/*FIMCRIPTA*/
 /** entra no cenário de uma dungeon (constrói na primeira vez; depois só reativa) */
 function buildDungeon(id){
   const def=DUNGEONS.find(d=>d.id===id)||DUNGEONS[0];let rec=DG.recs[def.id];
@@ -14327,7 +14360,8 @@ const DKM=(()=>{
     if(pts.length){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);r=[Math.min(...xs)-7,Math.min(...zs)-7,Math.max(...xs)+7,Math.max(...zs)+7];}}
    if(r)out.push([def.cx+r[0],r[1],def.cx+r[2],r[3]]);}
   return out;}
- function brazBuild(rec,def){zones=zonesOf(def);braz=[];if(!zones.length)return;
+ function brazBuild(rec,def){zones=zonesOf(def);braz=[];if(!zones.length||def.id==='cripta')return;   /* a cripta tem os próprios braseiros */
+ 
   const iron=new BABYLON.StandardMaterial('brzI',scene);iron.diffuseColor=C3.FromHexString('#2e2a28');iron.specularColor=new C3(.3,.25,.2);
   const fm=new BABYLON.StandardMaterial('brzF',scene);fm.emissiveColor=C3.FromHexString('#ff8a2a');fm.disableLighting=true;
   const fi=new BABYLON.StandardMaterial('brzF2',scene);fi.emissiveColor=C3.FromHexString('#ffe28a');fi.disableLighting=true;
