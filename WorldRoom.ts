@@ -48,6 +48,7 @@ type Buff = { val: number; until: number };
 /* v1.69 — clone do Pierrot. k: "o" = Clones Ilusórios (giram em volta do dono e avançam nos monstros), "d" = clone do Florete Voador (isca: os monstros focam nele). tid = alvo (id do monstro ou "p"+sessão em PvP) */
 type PClone = { j: number; k: string; sm?: number; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
 type Sess = {
+  bot?: boolean;   // v4.45.0
   client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number; sgold?: number;
   t: number; budget: number; lastChat: number; lastRecall: number; lastPortal: number; lastRevive: number;
   dirty: boolean; saving: boolean; d: any;
@@ -69,7 +70,7 @@ const PARTY_OFF_MS = 180_000;
 const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown" };
 
 export class WorldRoom extends Room<WorldState> {
-  maxClients = 100;
+  maxClients = 400;   // v4.45.0: eram 100, contando os bots — o jogador nº 101 caía num mundo separado
   private sess = new Map<string, Sess>();
   private sim!: MonsterSim;
   private dg!: Dungeons;
@@ -159,8 +160,30 @@ export class WorldRoom extends Room<WorldState> {
       for (const id of [...s.seen]) if (!vis.has(id)) { s.seen.delete(id); s.client.send("drm", { id }); }
     }
   }
+  /* v4.45.0: antes todo golpe ia para todos os conectados do mundo. Agora golpe e efeito só vão para quem está perto (e na mesma instância),
+     e os bots só recebem os tipos de mensagem que usam. Com muitos bots era isso que mais pesava no servidor. */
+  private static BOT_T = new Set(["apw", "apwget", "arena", "correct", "dg", "dgenter", "dgleave", "dinv", "drm", "drop", "duel", "mhit", "mo", "nw", "phit", "pvhp", "res", "sync", "war"]);
+  private static PERTO = new Set(["dmg", "fx", "matk", "mat", "slam"]);
+  broadcast(type: any, msg?: any, opt?: any): any {
+    if (typeof type !== "string") return super.broadcast(type, msg, opt);
+    const ex = opt && opt.except, isEx = (c: Client) => (Array.isArray(ex) ? ex.includes(c) : ex === c);
+    let x = NaN, z = 0, inst: any = null;
+    if (WorldRoom.PERTO.has(type) && msg) {
+      const sim = type === "dmg" || type === "mat" ? this.sim.byId.get(msg.id) : null;
+      if (sim) { x = sim.m.x; z = sim.m.z; inst = sim.m.inst || 0; }
+      else if (type === "slam") { x = msg.x; z = msg.z; inst = msg.inst || 0; }
+      else if (msg.by) { const q = this.state.players.get(msg.by); if (q) { x = q.x; z = q.z; inst = q.inst || 0; } }
+    }
+    const VR = ACTIVE_R + 16, bt = WorldRoom.BOT_T.has(type);
+    for (const o of this.sess.values()) {
+      const c = o.client; if ((o.bot && !bt) || isEx(c)) continue;
+      if (x === x) { const q = this.state.players.get(c.sessionId); if (q && ((q.inst || 0) !== inst || Math.abs(q.x - x) > VR || Math.abs(q.z - z) > VR) && (msg.by !== c.sessionId)) continue; }
+      c.send(type, msg);
+    }
+  }
   /* v1.68: cada jogador recebe só os monstros perto dele (10x por segundo, só o que mudou). Formato compacto:
      f = entrou na visão [id, tipo, nível, vidaMáx, instância, x*10, z*10, giro*40, vida, vivo, estado]; u = mudou [id, x*10, z*10, giro*40, vida, vivo, estado]; r = saiu da visão [id] */
+  private moN = 0;
   private sendMonsters() {
     /* v3.2.6: monstros agrupados em quadrados de 64 m uma vez por envio; cada jogador só olha os 9 quadrados em volta
        (antes cada um dos ~70 jogadores/bots percorria os ~1.500 monstros a cada 100 ms). A "assinatura" de cada monstro também é feita uma vez só. */
@@ -169,7 +192,9 @@ export class WorldRoom extends Room<WorldState> {
     const memo = new Map<any, any[]>();
     const info = (m: any) => { let o = memo.get(m); if (!o) { const x = Math.round(m.x * 10), z = Math.round(m.z * 10), r = Math.round(m.rot * 40), hp = Math.round(m.hp * 10) / 10, al = m.alive ? 1 : 0, st = m.st || 0, db = m.db || 0;
       o = [x + "," + z + "," + r + "," + hp + "," + al + "," + st + "," + db + "," + m.lvl + "," + m.maxHp, x, z, r, hp, al, st, db]; /* v3.9.9: + debuffs */ memo.set(m, o); } return o; };
-    for (const s of this.sess.values()) {
+    const par = (this.moN = (this.moN + 1) & 1);
+    let nb = 0; for (const s of this.sess.values()) {
+      if (s.bot && (nb++ & 1) !== par) continue;   // v4.45.0: o bot pensa 5x por segundo, recebe os monstros 5x por segundo
       const p = this.state.players.get(s.client.sessionId); if (!p) continue;
       const px = p.x, pz = p.z, pi = p.inst || 0, cx = Math.floor(px / C), cz = Math.floor(pz / C);
       const mv = s.mv || (s.mv = new Map()), f: any[] = [], u: any[] = [], seen = new Set<number>();
@@ -1163,13 +1188,13 @@ export class WorldRoom extends Room<WorldState> {
     // v2.5.0: bots — cada personagem GM lança/retira o seu esquadrão de 6 bots (somem sozinhos em 2 h)
     this.onMessage("bot", (client, m) => {
       const s = this.S(client); if (!s || !s.c.gm || !this.okRate(s, 2)) return;
-      const op = String(m?.op || "");
-      if (op === "on") { BOTS.launch(s.charId, s.c.name).then((t) => { this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId)); }).catch(() => {}); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
+      const op = String(m?.op || ""), faixa = /^[abcs]$/.test(String(m?.f || "")) ? String(m.f) : "";   // v4.45.0: faixa de nível
+      if (op === "on") { BOTS.launch(s.charId, s.c.name, false, undefined, faixa).then((t) => { this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId)); }).catch(() => {}); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
       if (op === "allon") {   // v3.1.1: lança o esquadrão de cada personagem GM desta conta (7 GMs × 10 = 70 bots)
         (async () => {
           const r = await pool.query("select id, name from characters where account_id=$1 and coalesce((data->>'gm')::int,0)=1 order by id", [s.acc.id]);
           let ok = 0, ja = 0; const err: string[] = [];
-          for (const row of r.rows) { const id = String(row.id); if (BOTS.has(id)) { ja++; continue; } const t = await BOTS.launch(id, row.name || "GM", true); if (BOTS.has(id)) ok++; else err.push(t); }
+          for (const row of r.rows) { const id = String(row.id); if (BOTS.has(id)) { ja++; continue; } const t = await BOTS.launch(id, row.name || "GM", true, undefined, faixa); if (BOTS.has(id)) ok++; else err.push(t); }
           this.sysTo(s, `🤖 Esquadrões lançados: ${ok}${ja ? ` (${ja} já estavam no jogo)` : ""}. Os bots estão entrando todos juntos (leva uns 10 segundos).${err.length ? ` (${err.length} não ${err.length > 1 ? "puderam" : "pôde"}: ${err[0].replace(/^🤖 /, "")})` : ""}`);
           if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
         })().catch((e) => { console.error("[bots] lançar todos", e); }); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return; }
@@ -1178,7 +1203,7 @@ export class WorldRoom extends Room<WorldState> {
         (async () => {
           const r = await pool.query("select id, name from characters where account_id=$1 and coalesce((data->>'gm')::int,0)=1 order by id", [s.acc.id]);
           const gms = r.rows.map((x: any) => ({ id: String(x.id), name: x.name || "GM" })); if (!gms.some((g: any) => g.id === s.charId)) gms.unshift({ id: s.charId, name: s.c.name });
-          const t = await BOTS.setTotal(n, gms); this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
+          const t = await BOTS.setTotal(n, gms, faixa); this.sysTo(s, t); if (this.sess.get(client.sessionId) === s) client.send("botst", BOTS.status(s.charId));
         })().catch((e) => console.error("[bots] quantidade", e)); client.send("botst", { ...BOTS.status(s.charId), busy: 1 }); return;
       }
       if (op === "off") { BOTS.stop(s.charId, "GM"); this.sysTo(s, "🤖 Seus bots saíram do mundo."); }
@@ -1336,6 +1361,7 @@ export class WorldRoom extends Room<WorldState> {
     const now = Date.now();
     const s: Sess = { client, acc: a.acc, charId: c.id, c, stash: a.stash, t: now, budget: BURST, lastChat: 0, lastRecall: 0, lastPortal: 0, lastRevive: 0,
       dirty: true, saving: false, d: null, tokens: 30, tokT: now, cd: Array(R.SK_MAX || 16).fill(0), lastBasic: 0, buffs: {}, cst: 0, cstAt: 0, lastSkill: -1, lastSkillAt: 0, seen: new Set(), busyUntil: 0, partyId: 0 };
+    if (String(a.acc.username || "").startsWith("#bot_")) { s.bot = true; const snd = client.send.bind(client) as any; (client as any).send = (t: any, m?: any, o?: any) => { if (typeof t !== "string" || WorldRoom.BOT_T.has(t)) snd(t, m, o); }; }   // v4.45.0
     this.sess.set(client.sessionId, s);
     mailNotify(this, s.acc.id);
     calSend(s);

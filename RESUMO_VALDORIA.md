@@ -828,6 +828,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.42.0** 10 trilhas próprias por mapa (mus_*.mp3, partitura em /home/claude/musica/trilhas.py), laço sem corte, música de batalha contra chefe; 50 sons novos de habilidade (sfx2.mp3, sfx.py; tabela SK2).
 - **v4.43.0** Classes de teste só na conta GM: Necromante (esqueletos, zumbis, ossos, almas) e Druida (vira lobisomem ou urso em pé, lobos, raízes, tornado), com roupas, efeitos e sons próprios
 - **v4.44.0** Cabelos antigos e barbas refeitos com mechas, tom de raiz e textura de fios; 4 barbas grandes (longa, viking com trança, duas tranças, de mago); Trança volta à escolha; +1 edição de visual para todos
+- **v4.45.0** Bots: 20 por personagem GM, faixa de nível (0-100, 100-200, 200-400, sorteado), fila de entrada e trava de carga; servidor bem mais leve (golpes só para quem está perto, monstros otimizados); sala aceita 400
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

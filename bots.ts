@@ -27,12 +27,12 @@ function wsClient() {
 
 const LIFE_MS = 2 * 3600_000;        // 2 horas (cada bot, contando da entrada dele)
 const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots entram um a cada 5 minutos
-const MAX_SQUADS = 7;                // v3.2.2: 7 GMs (o GM tanque também lança) × 10 bots = 70
-const PER = 10;                      // v3.1.1: bots por esquadrão (antes 6)
+const MAX_SQUADS = 9;                // v4.45.0: 9 personagens GM (com o Necromante e o Druida) × 20 bots = 180
+const PER = 20;                      // v4.45.0: 20 por personagem GM (antes 10)
 const TICK = 200;
 const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20) • v3.1.4: e precisa ter nação
 const SPEED = 6.4;                   // m/s a pé (o servidor aceita até 14)
-const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]));
+const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]) && !R.CLASSES[k].gm);   // v4.45.0: bots não usam as classes de teste do GM
 
 /* nomes de personagens de filmes de fantasia e ficção (Senhor dos Anéis, Matrix, Star Wars, Duna, Blade Runner...) e de anime (v4.1.0); 1 = feminino.
    Nunca com sufixo (II, III, Jr...): são 130+ nomes para no máximo 70 bots. */
@@ -46,7 +46,16 @@ const NAMES: [string, number][] = [
   ["Jake Sully", 0], ["Neytiri", 1], ["Kyle Reese", 0], ["Sarah Connor", 1], ["Ripley", 1], ["Furiosa", 1], ["Max Rockatansky", 0], ["Thranduil", 0],
   // v4.1.0: personagens famosos de anime
   ["Goku", 0], ["Vegeta", 0], ["Bulma", 1], ["Naruto", 0], ["Sasuke", 0], ["Sakura", 1], ["Hinata", 1], ["Kakashi", 0], ["Itachi", 0], ["Luffy", 0], ["Zoro", 0], ["Nami", 1], ["Nico Robin", 1], ["Sanji", 0], ["Ichigo", 0], ["Rukia", 1], ["Orihime", 1], ["Edward Elric", 0], ["Winry", 1], ["Mikasa", 1], ["Eren", 0], ["Levi", 0], ["Historia", 1], ["Light Yagami", 0], ["Misa", 1], ["Tanjiro", 0], ["Nezuko", 1], ["Shinobu", 1], ["Rengoku", 0], ["Gojo", 0], ["Nobara", 1], ["Megumi", 0], ["Yuji", 0], ["Saitama", 0], ["Tatsumaki", 1], ["Asuna", 1], ["Kirito", 0], ["Rem", 1], ["Emilia", 1], ["Subaru", 0], ["Spike Spiegel", 0], ["Faye", 1], ["Inuyasha", 0], ["Kagome", 1], ["Sesshomaru", 0], ["Gon", 0], ["Killua", 0], ["Hisoka", 0], ["Kurapika", 0], ["Yusuke", 0], ["Seiya", 0], ["Shiryu", 0], ["Ikki", 0], ["Hyoga", 0], ["Shun", 0], ["Usagi", 1], ["Motoko", 1], ["Alucard", 0], ["Guts", 0], ["Casca", 1], ["Erza", 1], ["Natsu", 0], ["Lucy", 1], ["Lelouch", 0], ["Kaguya", 1], ["Zero Two", 1], ["Holo", 1], ["Violet", 1], ["Yor", 1], ["Loid", 0], ["Anya", 1], ["Denji", 0], ["Makima", 1], ["Megumin", 1], ["Kazuma", 0], ["Frieren", 1], ["Fern", 1], ["Himmel", 0],
+  /* v4.45.0: nomes próprios, para caberem 180 bots */
+  ["Aldric", 0], ["Brynhild", 1], ["Cedric", 0], ["Dagna", 1], ["Eldrin", 0], ["Freyda", 1], ["Garrick", 0], ["Helga", 1], ["Ivar", 0], ["Isolde", 1], ["Jorund", 0], ["Kaelis", 1], ["Leoric", 0], ["Lyanna", 1], ["Magnus", 0], ["Mirelle", 1], ["Nolan", 0], ["Nerys", 1], ["Osric", 0], ["Oriana", 1], ["Percival", 0], ["Petra", 1], ["Quillan", 0], ["Rhosyn", 1], ["Roderick", 0], ["Rowena", 1], ["Sigurd", 0], ["Selene", 1], ["Torvald", 0], ["Thalia", 1], ["Ulric", 0], ["Una", 1], ["Valerius", 0], ["Vesper", 1], ["Wulfric", 0], ["Wynne", 1], ["Xander", 0], ["Xanthe", 1], ["Yorick", 0], ["Ysolda", 1], ["Zephyr", 0], ["Zelda", 1], ["Alaric", 0], ["Astrid", 1], ["Baldur", 0], ["Branwen", 1], ["Corvin", 0], ["Calista", 1], ["Darius", 0], ["Deirdre", 1], ["Emrys", 0], ["Elara", 1], ["Fenris", 0], ["Fiora", 1], ["Gareth", 0], ["Gwendolyn", 1], ["Hadrian", 0], ["Hestia", 1], ["Icaro", 0], ["Ilaria", 1], ["Jasper", 0], ["Junia", 1], ["Kaspar", 0], ["Kira", 1], ["Lothar", 0], ["Lunara", 1], ["Marek", 0], ["Maeve", 1], ["Nestor", 0], ["Nyx", 1], ["Orion", 0], ["Ophelia", 1], ["Pryor", 0], ["Phaedra", 1], ["Ragnar", 0], ["Runa", 1], ["Soren", 0], ["Sylvana", 1], ["Tiberius", 0], ["Tamsin", 1], ["Uther", 0], ["Ursula", 1], ["Viggo", 0], ["Vanya", 1], ["Wendel", 0], ["Willow", 1],
 ];
+/* v4.45.0: acabaram os nomes simples? nome + sobrenome de fantasia */
+const SOBR = ["Ventoforte", "Pedraclara", "Lobocinza", "Corvonegro", "Rioprata", "Espinhal", "Geada", "Brasaviva", "Folhasseca", "Marealta", "Luanova", "Trovador"];
+const NOK = new Set<string>(); const nameOk = (n: string) => { if (!NOK.size) for (const [a] of NAMES) NOK.add(a.toLowerCase()); const q = n.toLowerCase(); if (NOK.has(q)) return true; const i = q.lastIndexOf(" "); return i > 0 && NOK.has(q.slice(0, i)) && SOBR.some((x) => x.toLowerCase() === q.slice(i + 1)); };
+const comSobrenome = (k: number): [string, number] => { const [n, f] = NAMES[k % NAMES.length]; return [n.includes(" ") || n.length > 9 ? "Aldric " + SOBR[k % SOBR.length] : n + " " + SOBR[Math.floor(Math.random() * SOBR.length)], n.includes(" ") || n.length > 9 ? 0 : f]; };
+/* v4.45.0: carga do servidor (0 a 1), média de ~10 s. Acima de CARGA_MAX nenhum bot novo entra: o jogo dos jogadores vem primeiro */
+const CARGA_MAX = 0.8; let CARGA = 0; { const { performance: pf } = require("perf_hooks"); let u = pf.eventLoopUtilization(); setInterval(() => { const v = pf.eventLoopUtilization(), d = pf.eventLoopUtilization(v, u); u = v; CARGA = CARGA * 0.5 + d.utilization * 0.5; }, 3000).unref(); }
+export const carga = () => CARGA;
 const BANNED = new Set(["caio rocha"]);   // nomes que não podem ser usados (bots que já tinham esse nome ganham outro)
 const STAT: Record<string, Record<string, number>> = {     // como cada classe distribui os pontos (proporção)
   guerreiro: { str: 3, vit: 1 }, cavaleiro: { str: 2, vit: 2 }, tanque: { vit: 2, str: 2 }, arqueiro: { agi: 3, vit: 1 },
@@ -860,7 +869,26 @@ class Bot {
   }
 }
 
-type Plan = { c: string; i: number; at: number };   // classe, posição (nação), hora de entrada — sai em at + 2 h
+/* v4.45.0: faixa de nível escolhida pelo GM ao lançar. "" = cada bot no nível em que está; "s" = sorteado */
+const FAIXA: Record<string, [number, number]> = { a: [1, 100], b: [100, 200], c: [200, 400] };
+const sorteia = (f?: string) => (f === "s" ? pickF() : f && FAIXA[f] ? f : "");
+const pickF = () => ["a", "b", "c"][Math.floor(Math.random() * 3)];
+/** põe o bot dentro da faixa (nível, pontos, habilidades, equipamento preso a ele). Quem já está na faixa não muda. */
+function nivelar(c: any, f?: string): boolean {
+  const F = f ? FAIXA[f] : null; if (!F || (c.level >= F[0] && c.level <= F[1])) return false;
+  const lv = Math.min(R.MAX_LEVEL, F[0] + Math.floor(Math.random() * (F[1] - F[0] + 1))), C = R.CLASSES[c.cls];
+  c.level = lv; c.xp = 0; c.btl = 1;   // btl: nível dado pelo GM — fora do ranking
+  const tot = R.PTS_PER_LEVEL * (lv - 1), main = Math.round(tot * 0.6); c.alloc = { str: 0, agi: 0, int: 0, vit: tot - main }; c.alloc[C.main] += main; c.pts = 0;
+  c.sp = 0; c.sk = C.skills.map((s: any) => (lv >= s.lv ? Math.max(1, Math.min(R.MAXRANK, Math.round(1 + (lv / 400) * (R.MAXRANK - 1)))) : 0));
+  if (c.cls === "tanque" || c.cls === "pierrot") c.sk[7] = 0;   // aprendida por missão
+  const mk = (slot: string) => { const it = R.genItem(slot, Math.max(1, lv - Math.floor(Math.random() * 6)), 1 + Math.floor(Math.random() * 2), c.cls, c.cls, 0, true); it.plus = Math.min(9, 2 + Math.floor(Math.random() * 6)); it.bd = 1; return R.cleanItem(it); };
+  c.eq = { ...c.eq, weapon: mk("weapon"), helmet: mk("helmet"), armor: mk("armor"), boots: mk("boots"), ring: mk("ring"), ring2: mk("ring"), bracelet: mk("bracelet"), bracelet2: mk("bracelet"), earring: mk("earring"), earring2: mk("earring") };
+  if (c.eq.fz === undefined) delete c.eq.fz;
+  const cp = R.genCape && lv >= 40 ? R.genCape(Math.min(lv, 80), c.cls) : null; if (cp) { cp.bd = 1; c.eq.cape = R.cleanItem(cp); }
+  c.inv = (c.inv || []).map(() => null); c.inv[0] = { k: "pot", id: "hp", n: 60 }; c.inv[1] = { k: "pot", id: "mp", n: 60 }; c.gold = Math.max(c.gold || 0, lv * 3000);
+  return true;
+}
+type Plan = { c: string; i: number; at: number; f?: string };   // classe, posição (nação), hora de entrada — sai em at + 2 h
 class Squad {
   bots: Bot[] = []; until = Date.now() + LIFE_MS; stopped = false; pend = 0; nextAt = 0; timers: NodeJS.Timeout[] = []; plan: Plan[] = []; idx = 0;
   constructor(public mgr: BotManager, public gmChar: string, public gmName: string) {}
@@ -871,10 +899,10 @@ class Squad {
 }
 
 /* contas dos bots: uma por (personagem GM, classe) — ficam no banco e o bot continua evoluindo nas próximas vezes */
-async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: number): Promise<{ acc: { id: number; username: string }; charId: string }> {
+async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: number, f?: string): Promise<{ acc: { id: number; username: string }; charId: string }> {
   const username = slot < 6 ? `#bot_${gmChar}_${cls}` : `#bot_${gmChar}_${cls}_${slot}`;   // v3.1.1: do 7º ao 10º bot, contas novas (a classe se repete)
   let r = await pool.query("select id,username from accounts where username=$1", [username]);
-  if (!r.rows[0]) { await pool.query("insert into accounts(username,pass_hash) values($1,$2) on conflict do nothing", [username, bcrypt.hashSync(crypto.randomBytes(24).toString("hex"), 8)]); r = await pool.query("select id,username from accounts where username=$1", [username]); }
+  if (!r.rows[0]) { await pool.query("insert into accounts(username,pass_hash) values($1,$2) on conflict do nothing", [username, await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 8)]); r = await pool.query("select id,username from accounts where username=$1", [username]); }
   const acc = r.rows[0];
   const ch = await pool.query("select id,name,data from characters where account_id=$1 limit 1", [acc.id]);
   const freeName = async (start: number): Promise<[string, number] | null> => {
@@ -883,13 +911,15 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
       if (BANNED.has(name.toLowerCase())) continue;
       const taken = await pool.query("select 1 from characters where lower(name)=lower($1) limit 1", [name]); if (!taken.rowCount) return [name, fem];
     }
+    for (let t = 0; t < 60; t++) { const [name, fem] = comSobrenome(Math.floor(Math.random() * NAMES.length)); const q = await pool.query("select 1 from characters where lower(name)=lower($1) limit 1", [name]); if (!q.rowCount) return [name, fem]; }
     return null;
   };
   if (ch.rows[0]) {
-    if (BANNED.has(String(ch.rows[0].name || "").toLowerCase()) || !NAMES.some(([n]) => String(ch.rows[0].name || "").toLowerCase() === n.toLowerCase())) {   // renomeia (mantém nível, itens e tudo mais)
+    if (BANNED.has(String(ch.rows[0].name || "").toLowerCase()) || !nameOk(String(ch.rows[0].name || ""))) {   // renomeia (mantém nível, itens e tudo mais)
       const c0 = R.migrate(ch.rows[0].data || {}), nf = await freeName(Math.floor(Math.random() * NAMES.length));
       if (nf) { const [nm, f] = nf; c0.name = nm; if (!!c0.fem !== !!f) { c0.fem = f; c0.lk = R.lkFix(c0.lk, f) || c0.lk; } await saveChar(acc.id, c0); }
     }
+    if (f) { const q = await pool.query("select data from characters where id=$1", [ch.rows[0].id]), c1 = R.migrate((q.rows[0] && q.rows[0].data) || {}); if (nivelar(c1, f)) await saveChar(acc.id, c1); }
     return { acc, charId: ch.rows[0].id };
   }
   let k = (sqIdx * 6 + slot * 7 + Math.floor(Math.random() * 3)) % NAMES.length, c: any = null;
@@ -898,8 +928,9 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
     if (BANNED.has(name.toLowerCase())) continue;
     const taken = await pool.query("select 1 from characters where lower(name)=lower($1) limit 1", [name]); if (taken.rowCount) continue;
     const lk = R.lkFix("n" + [9, 9, 6].map((m) => Math.floor(Math.random() * m)).join("") + String(Math.floor(Math.random() * 24)).padStart(2, "0") + [6, 4, 8].map((m) => Math.floor(Math.random() * m)).join(""), fem);
-    c = R.newChar(cls, name, fem, lk); c.nmOk = 1; break;
+    c = R.newChar(cls, name, fem, lk); c.nmOk = 1; nivelar(c, f); break;
   }
+  if (!c) { const nf = await freeName(k); if (nf) { c = R.newChar(cls, nf[0], nf[1], R.lkFix("n" + [9, 9, 6].map((m) => Math.floor(Math.random() * m)).join("") + String(1 + Math.floor(Math.random() * 22)).padStart(2, "0") + [6, 4, 8].map((m) => Math.floor(Math.random() * m)).join(""), nf[1])); c.nmOk = 1; nivelar(c, f); } }
   if (!c) throw new Error("sem nome livre");
   for (let t = 0; ; t++) {   // v3.1.1: dois esquadrões lançados juntos podem escolher o mesmo nome no mesmo instante — tenta outro
     try { await saveChar(acc.id, c); break; }
@@ -909,13 +940,20 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
 }
 
 export class BotManager {
-  port = 0; squads = new Map<string, Squad>();
-  status(gmChar: string) { const q = this.squads.get(gmChar); let total = 0; for (const s of this.squads.values()) total += s.bots.length; return { on: q ? 1 : 0, n: q ? q.bots.length : 0, pend: q ? q.pend : 0, next: q && q.pend ? Math.max(0, q.nextAt - Date.now()) : 0, left: q ? Math.max(0, q.until - Date.now()) : 0, total, squads: this.squads.size, max: MAX_SQUADS * PER, names: q ? q.bots.map((b) => (b.c ? `${b.c.name} (${b.c.cls}, Nv ${b.c.level}${b.c.nat ? ", " + R.NATIONS[b.c.nat].n : ""})` : "...")) : [] }; }
+  fila: Promise<void> = Promise.resolve(); alta = 0;
+  /** carga alta por 30 s seguidos: tira um bot a cada 6 s até aliviar (os jogadores vêm primeiro) */
+  constructor() { setInterval(() => { if (CARGA < 0.93) { this.alta = 0; return; } if (++this.alta < 5) return; const q = [...this.squads.values()].sort((a, b) => b.bots.length - a.bots.length)[0]; if (!q || !q.bots.length) return; const b = q.bots.pop()!; ALL.delete(b); b.stop(); q.plan = q.plan.filter((p) => p.i !== b.slot); this.cheio = Date.now(); if (!q.bots.length && !q.pend) q.stop("carga"); else q.save(); }, 6000).unref(); }
+  cheio = 0; port = 0; squads = new Map<string, Squad>();
+  status(gmChar: string) { const q = this.squads.get(gmChar); let total = 0; for (const s of this.squads.values()) total += s.bots.length; return { load: Math.round(CARGA * 100), cheio: Date.now() - this.cheio < 60_000 ? 1 : 0, on: q ? 1 : 0, n: q ? q.bots.length : 0, pend: q ? q.pend : 0, next: q && q.pend ? Math.max(0, q.nextAt - Date.now()) : 0, left: q ? Math.max(0, q.until - Date.now()) : 0, total, squads: this.squads.size, max: MAX_SQUADS * PER, names: q ? q.bots.map((b) => (b.c ? `${b.c.name} (${b.c.cls}, Nv ${b.c.level}${b.c.nat ? ", " + R.NATIONS[b.c.nat].n : ""})` : "...")) : [] }; }
   /** entra um bot do plano; o bot sai sozinho em at + 2 h */
   private async join(sq: Squad, p: Plan): Promise<boolean> {
     if (sq.stopped) return false;
+    /* v4.45.0: fila única (um bot a cada 1,3 s) e só entra se o servidor estiver folgado */
+    const vez = this.fila; let solta: () => void = () => {}; this.fila = new Promise<void>((z) => (solta = z)); await vez; setTimeout(solta, CARGA > CARGA_MAX ? 5 : 1300);
+    if (sq.stopped) return false;
+    if (CARGA > CARGA_MAX) { this.cheio = Date.now(); return false; }
     try {
-      const { acc, charId } = await ensureBot(sq.gmChar, p.c, p.i, sq.idx); if (sq.stopped) return false;
+      const { acc, charId } = await ensureBot(sq.gmChar, p.c, p.i, sq.idx, p.f); p.f = ""; if (sq.stopped) return false;
       const b = new Bot(sq, acc, charId, p.i, (p.i % 2) + 1);   // 3 bots em cada nação
       await b.start(this.port); if (sq.stopped) { b.stop(); return false; }
       b.until = p.at + LIFE_MS; sq.bots.push(b); return true;
@@ -931,7 +969,7 @@ export class BotManager {
       if (!sq.bots.length && !sq.pend) sq.stop("sem bots");
     }, Math.max(0, p.at - now) + k * 1000 * (p.at <= now ? 1 : 0))));   // atrasados/juntos: 1 por segundo (70 de uma vez travariam o servidor)
   }
-  async launch(gmChar: string, gmName: string, together = false, size = PER): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
+  async launch(gmChar: string, gmName: string, together = false, size = PER, faixa = ""): Promise<string> {   // together (v3.1.2, "Lançar todos"): os 10 entram juntos
     if (process.env.BOTS_OFF) return "🤖 Bots desativados no servidor (BOTS_OFF).";
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
     if (this.squads.has(gmChar)) return "🤖 Seus bots já estão no jogo.";
@@ -940,7 +978,7 @@ export class BotManager {
     sq.idx = [...this.squads.keys()].indexOf(gmChar);
     // ordem embaralhada e um bot a cada 5 minutos (não fazem tudo ao mesmo tempo)
     const now = Date.now(), cls = ACTIVE();
-    sq.plan = Array.from({ length: Math.max(1, Math.min(PER, size)) }, (_, i) => ({ c: cls[i % cls.length], i, at: 0 })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: together ? now : now + k * GAP_MS }));
+    sq.plan = Array.from({ length: Math.max(1, Math.min(PER, size)) }, (_, i) => ({ c: cls[i % cls.length], i, at: 0, f: sorteia(faixa) })).sort(() => Math.random() - 0.5).map((p, k) => ({ ...p, at: together ? now : now + k * GAP_MS }));
     if (!(await this.join(sq, sq.plan[0]))) { sq.stop("falha"); return "🤖 Não foi possível lançar os bots agora."; }
     this.schedule(sq, sq.plan.slice(1)); sq.save();
     console.log(`[bots] ${gmName} lançou os bots (1 agora, ${sq.plan.length - 1} a cada ${GAP_MS / 60000} min)`);
@@ -961,8 +999,8 @@ export class BotManager {
       console.log(`[bots] esquadrão de ${sq.gmName} voltou: ${ok} no jogo, ${later.length} a caminho`);
     }
   }
-  /** v4.11.7: o GM escolhe quantos bots quer no servidor (0 a 70): tira os que sobram ou completa (enche os esquadrões que já existem e abre novos) */
-  async setTotal(n: number, gms: { id: string; name: string }[]): Promise<string> {
+  /** v4.11.7: o GM escolhe quantos bots quer no servidor (0 a 180): tira os que sobram ou completa (enche os esquadrões que já existem e abre novos) */
+  async setTotal(n: number, gms: { id: string; name: string }[], faixa = ""): Promise<string> {
     if (process.env.BOTS_OFF) return "🤖 Bots desativados no servidor (BOTS_OFF).";
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
     const MAX = MAX_SQUADS * PER; n = Math.max(0, Math.min(MAX, Math.floor(n) || 0));
@@ -979,13 +1017,13 @@ export class BotManager {
     let need = n - cur; if (!need) return `🤖 Já há ${cur} bots no servidor.`;
     const cls = ACTIVE(), now = Date.now(), jobs: { sq: Squad; p: Plan }[] = [];
     for (const q of this.squads.values()) {   // completa os esquadrões que já existem
-      for (let i = 0; i < PER && need > 0; i++) { if (q.plan.some((p) => p.i === i)) continue; const p = { c: cls[(i + q.idx) % cls.length], i, at: now }; q.plan.push(p); jobs.push({ sq: q, p }); need--; }
+      for (let i = 0; i < PER && need > 0; i++) { if (q.plan.some((p) => p.i === i)) continue; const p = { c: cls[(i + q.idx) % cls.length], i, at: now, f: sorteia(faixa) }; q.plan.push(p); jobs.push({ sq: q, p }); need--; }
     }
     const keys: { id: string; name: string }[] = [...gms]; for (let k = 2; keys.length < MAX_SQUADS * 2; k++) for (const g of gms) keys.push({ id: g.id + "~" + k, name: g.name });   // poucos GMs na conta: esquadrões extras com chave própria
     for (const g of keys) { if (need <= 0 || this.squads.size >= MAX_SQUADS) break; if (this.squads.has(g.id)) continue;
-      const k = Math.min(PER, need); const t = await this.launch(g.id, g.name, true, k); if (this.squads.has(g.id)) need -= k; else if (!/já estão/.test(t)) break; }
+      const k = Math.min(PER, need); const t = await this.launch(g.id, g.name, true, k, faixa); if (this.squads.has(g.id)) need -= k; else if (!/já estão/.test(t)) break; }
     (async () => { for (const j of jobs) { if (j.sq.stopped) continue; j.sq.pend++; const ok = await this.join(j.sq, j.p); j.sq.pend = Math.max(0, j.sq.pend - 1); if (!ok) j.sq.plan = j.sq.plan.filter((p) => p !== j.p); j.sq.save(); await new Promise((r) => setTimeout(r, 900)); } })().catch(() => {});
-    return `🤖 Entrando: ${n - cur - need} bot(s) (total pedido: ${n}${need > 0 ? `; não coube tudo — limite de ${MAX}` : ""}). Leva alguns segundos.`;
+    return `🤖 Entrando: ${n - cur - need} bot(s) (total pedido: ${n}${need > 0 ? `; não coube tudo — limite de ${MAX}` : ""}). Entra um a cada segundo e pouco, enquanto o servidor aguentar.`;
   }
   stop(gmChar: string, why = "GM") { const q = this.squads.get(gmChar); if (q) q.stop(why); }
   /** v2.6.3: de qual GM é o bot (nome do GM) */

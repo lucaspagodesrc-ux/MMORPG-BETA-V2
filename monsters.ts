@@ -32,6 +32,7 @@ export type Hooks = {
   walk?: (inst: number, x: number, z: number, margin: number) => boolean;   // dungeon em grade: o monstro pode pisar aqui? (margem = folga até a parede)
 };
 
+const HY = (a: number, b: number) => Math.sqrt(a * a + b * b);   // v4.45.0: Math.hypot é bem mais lento
 export const ACTIVE_R = 64;   // metade do lado do quadrado "visível" em volta de cada jogador (zoom máximo + folga)
 
 export class MonsterSim {
@@ -200,7 +201,9 @@ export class MonsterSim {
     }
   }
 
-  update(dt: number) {
+  private tk = 0;
+  update(dt0: number) {
+    this.tk++;
     const now = Date.now(), players = this.state.players, NF = R.nightF(now);
     /* v1.68: monstro sem nenhum jogador por perto (fora do que dá para ver na tela, mesmo com o zoom todo aberto) fica parado: não anda nem gasta tráfego */
     for (const [k, d] of this.decoys) if (now >= d.until) this.decoys.delete(k);
@@ -209,14 +212,15 @@ export class MonsterSim {
     const near: { id: string; x: number; z: number; i: number; dead: boolean; sf: boolean; cx: number; fy: boolean; nt: number }[] = [], pm = new Map<string, any>();
     players.forEach((p, id) => { const o = { id, x: p.x, z: p.z, i: p.inst || 0, dead: !!p.dead, sf: safe(p.x, p.z), cx: cxOf(p.x), fy: !!(p as any).fy, nt: p.nt || 0 }; /* v4.8.5: fy = voando */ near.push(o); pm.set(id, o); });
     /* v4.10.5: grade de jogadores (célula = ACTIVE_R): cada monstro só olha as 9 células em volta, não os ~70 jogadores/bots */
-    const GR = new Map<string, typeof near>(), gk = (i: number, gx: number, gz: number) => i + ":" + gx + ":" + gz;
-    for (const q of near) { const k = gk(q.i, Math.floor(q.x / ACTIVE_R), Math.floor(q.z / ACTIVE_R)); let L = GR.get(k); if (!L) GR.set(k, (L = [])); L.push(q); }
-    const around = (x: number, z: number, inst: number) => { const gx = Math.floor(x / ACTIVE_R), gz = Math.floor(z / ACTIVE_R), out: typeof near = [];
+    const GR = new Map<number, typeof near>(), gk = (i: number, gx: number, gz: number) => ((+i || 0) * 4096 + gx + 2048) * 4096 + gz + 2048;   // v4.45.0: chave numérica (montar texto para ~1.500 monstros × 9 células, 20x por segundo, pesava)
+    const WK = new Set<number>();   // células com alguém em volta: monstro fora delas nem precisa olhar
+    for (const q of near) { const k = gk(q.i, Math.floor(q.x / ACTIVE_R), Math.floor(q.z / ACTIVE_R)); let L = GR.get(k); if (!L) { GR.set(k, (L = [])); const gx = Math.floor(q.x / ACTIVE_R), gz = Math.floor(q.z / ACTIVE_R); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) WK.add(gk(q.i, gx + a, gz + b)); } L.push(q); }
+    const AR = new Map<number, typeof near>(), around = (x: number, z: number, inst: number) => { const gx = Math.floor(x / ACTIVE_R), gz = Math.floor(z / ACTIVE_R), k0 = gk(inst, gx, gz), c0 = AR.get(k0); if (c0) return c0; const out: typeof near = []; AR.set(k0, out);   // v4.45.0: a lista de cada célula é montada uma vez por ciclo
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = GR.get(gk(inst, gx + a, gz + b)); if (L) for (const q of L) out.push(q); } return out; };
-    const awake = (m: Monster, inst: number) => { const gx = Math.floor(m.x / ACTIVE_R), gz = Math.floor(m.z / ACTIVE_R);
+    const awake = (m: Monster, inst: number) => { const gx = Math.floor(m.x / ACTIVE_R), gz = Math.floor(m.z / ACTIVE_R); if (!WK.has(gk(inst, gx, gz))) return false;
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = GR.get(gk(inst, gx + a, gz + b)); if (L) for (const q of L) if (Math.abs(q.x - m.x) < ACTIVE_R && Math.abs(q.z - m.z) < ACTIVE_R) return true; } return false; };
     for (const s of this.list) {
-      const { m, T } = s;
+      const { m, T } = s, idle = !s.aggro && !s.returning && !T.dummy, dt = idle ? dt0 * 2 : dt0;   // v4.45.0: quem só passeia é calculado a cada 2 ciclos, com o dobro do passo
       if (s.inst && this.frozen.has(s.inst)) continue;
       if (!m.alive) { if (!s.noResp && now - s.deadAt > T.resp * 1000) this.respawn(s, now); continue; }
       if (T.chest || T.node) continue;          // baús e cristais não se movem nem atacam
@@ -242,20 +246,21 @@ export class MonsterSim {
       const fl = (stunned ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (s.immune ? 8 : 0) | (s.dive ? 16 : 0); if (m.st !== fl) m.st = fl;
       { const a: any = s, db = (now < s.stunUntil ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (now < s.slowUntil ? 8 : 0) | (now < (a.ddUntil || 0) ? 16 : 0) | (now < s.markUntil ? 32 : 0) | (now < (a.dotUntil || 0) ? 64 : 0) | (now < s.tauntUntil ? 128 : 0); if ((m as any).db !== db) (m as any).db = db; }   // v3.9.9: debuffs para o cliente
       if (stunned) continue;                    // atordoado/levantado: não anda nem ataca
+      if (idle && ((m.id + this.tk) & 1)) continue;
       if (!s.aggro && !s.returning && !awake(m, s.inst)) continue;   // ninguém por perto: parado
       let tgt: { id: string; x: number; z: number } | null = null, best = Infinity;
       const far = !!T.shot || T.rng >= 4.5;   // v4.8.5: ataca de longe (magia, flecha, sopro): o único que alcança quem está voando
       const nite = !s.inst && NF > 0.5 && m.z > -480, AGR = nite ? T.aggro * R.NIGHT_AGGRO.range : T.aggro, LSH = nite ? T.leash * R.NIGHT_AGGRO.leash : T.leash, AINT = nite ? T.atkInt / R.NIGHT_AGGRO.atkSpd : T.atkInt;   // v4.10.1: noite nos mapas abertos (as Terras Mortas e o Céu ficam como estão)
       { const mcx = cxOf(m.x), si = s.inst || 0, AG = AGR + 1;
         for (const p of (AG <= ACTIVE_R ? around(m.x, m.z, si) : near)) {
-          if (p.dead || p.i !== si || p.cx !== mcx || Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.sf || (p.fy && !far) || (T.fac && p.nt === T.fac)) continue;   /* v4.11.0: guardião da guerra não ataca a própria nação */   // só quem está perto o bastante para chamar a atenção
+          if (Math.abs(p.x - m.x) > AG || Math.abs(p.z - m.z) > AG || p.dead || p.i !== si || p.cx !== mcx || p.sf || (p.fy && !far) || (T.fac && p.nt === T.fac)) continue;   /* v4.11.0: guardião da guerra não ataca a própria nação */   // só quem está perto o bastante para chamar a atenção
           const id = p.id; if ((this.hidden.get(id) || 0) > now || this.noAggro.has(id)) continue;
-          const d = Math.hypot(p.x - m.x, p.z - m.z);
+          const d = HY(p.x - m.x, p.z - m.z);
           if (d < best) { best = d; tgt = { id, x: p.x, z: p.z }; }
         } }
       let cur: { id: string; x: number; z: number } | null = null;
       if (s.aggro) { const p = pm.get(s.aggro); if (p && !p.dead && p.i === (s.inst || 0) && !p.sf && p.cx === cxOf(m.x) && !((this.hidden.get(s.aggro) || 0) > now) && !this.noAggro.has(s.aggro) && !(p.fy && !far) && !(T.fac && p.nt === T.fac)) cur = { id: s.aggro, x: p.x, z: p.z }; }   // corpo a corpo larga quem levantou voo
-      const dS = Math.hypot(m.x - s.sx, m.z - s.sz);
+      const dS = HY(m.x - s.sx, m.z - s.sz);
       if (!s.aggro && !s.returning && tgt && best < AGR) { s.aggro = (tgt as any).id; cur = tgt; }
       if (s.aggro && (!cur || dS > LSH)) { s.aggro = null; s.returning = true; cur = null; }
 
@@ -266,20 +271,20 @@ export class MonsterSim {
       let dq: { x: number; z: number } | null = null;                 // isca (clone do Pierrot) que este monstro está focando
       if (s.decoy) { const dc = this.decoys.get(s.decoy); if (dc && now < dc.until && dc.inst === s.inst) dq = dc.c; else s.decoy = undefined; }
       if (dq) {
-        const dP = Math.hypot(dq.x - m.x, dq.z - m.z);
+        const dP = HY(dq.x - m.x, dq.z - m.z);
         tx = dq.x; tz = dq.z; sp = rooted ? 0 : T.spd * sl; stop = STOP;
         if (dP <= RNG && now - s.atkAt > T.atkInt) { s.atkAt = now; this.hooks.attack(m.id); }   // golpeia o clone (não fere ninguém)
       } else if (s.aggro && cur && s.dive) {                          // v1.91: rasante — mergulha no ponto marcado e acerta quem estiver ali
-        const dv = s.dive, dP = Math.hypot(dv.x - m.x, dv.z - m.z);
+        const dv = s.dive, dP = HY(dv.x - m.x, dv.z - m.z);
         tx = dv.x; tz = dv.z; sp = rooted ? 0 : Math.max(T.spd * 3.2, dP / 0.35); stop = 0.3;
         if (!dv.hit && (dP < 1.2 || now - dv.t0 > 650)) { dv.hit = true; dv.until = Math.min(dv.until, now + 260); s.back = { x: dv.sx, z: dv.sz, until: now + 1400 }; const sid0 = s.aggro, mult = T.dive.mult;
-          players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !(T.fac && p.nt === T.fac) && !safe(p.x, p.z) && !this.noAggro.has(id) && cxOf(p.x) === cxOf(m.x) && Math.hypot(p.x - dv.x, p.z - dv.z) < 2.1) this.hooks.hit(id, s.atk * mult * rnd(0.9, 1.1), m.id); });
+          players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !(T.fac && p.nt === T.fac) && !safe(p.x, p.z) && !this.noAggro.has(id) && cxOf(p.x) === cxOf(m.x) && HY(p.x - dv.x, p.z - dv.z) < 2.1) this.hooks.hit(id, s.atk * mult * rnd(0.9, 1.1), m.id); });
           void sid0; }
       } else if (s.aggro && cur && s.back && now < s.back.until) {   // depois do rasante: volta a subir/recuar para o ponto de onde mergulhou
         tx = s.back.x; tz = s.back.z; sp = rooted ? 0 : T.spd * 1.6; stop = 0.4;
-        if (Math.hypot(tx - m.x, tz - m.z) < 0.6) s.back = null;
+        if (HY(tx - m.x, tz - m.z) < 0.6) s.back = null;
       } else if (s.aggro && cur) {
-        const dP = Math.hypot(cur.x - m.x, cur.z - m.z);
+        const dP = HY(cur.x - m.x, cur.z - m.z);
         tx = cur.x; tz = cur.z; sp = rooted ? 0 : T.spd * sl; stop = STOP;
         const fila = !s.boss && now < (s.aperto || 0) && dP <= RNG + 1.9, ALC = fila ? RNG + 1.9 : RNG;   // v4.37.0: segunda fileira do cerco: não empurra quem está na frente e ainda alcança o golpe
         if (fila) { stop = dP; m.rot = Math.atan2(cur.x - m.x, cur.z - m.z); }
@@ -292,7 +297,7 @@ export class MonsterSim {
           s.atkAt = now; const aid = s.aggro;
           if (T.burst > 1) {                                             // voador: rajada de N disparos (o dano total é ~1,35× um golpe normal)
             const n = T.burst, per = 1.35 / n; this.hooks.attack(m.id, { k: "b", t: aid, n });
-            for (let i = 0; i < n; i++) setTimeout(() => { const p = players.get(aid); if (!m.alive || !p || p.dead || p.inst !== s.inst || safe(p.x, p.z) || ((p as any).fy && !far) || Math.hypot(p.x - m.x, p.z - m.z) > RNG + 3) return; this.hooks.hit(aid, s.atk * per * rnd(0.85, 1.15), m.id); }, 140 + i * 170);
+            for (let i = 0; i < n; i++) setTimeout(() => { const p = players.get(aid); if (!m.alive || !p || p.dead || p.inst !== s.inst || safe(p.x, p.z) || ((p as any).fy && !far) || HY(p.x - m.x, p.z - m.z) > RNG + 3) return; this.hooks.hit(aid, s.atk * per * rnd(0.85, 1.15), m.id); }, 140 + i * 170);
           } else { const tp: any = players.get(aid); this.hooks.attack(m.id, T.shot ? { k: "s", t: aid, s: T.shot } : undefined); if (!(tp && tp.fy && !far)) this.hooks.hit(aid, s.atk * rnd(0.85, 1.15), m.id); }   // v3.4: T.shot = disparo visível (flecha, magia)
         }
         if (s.boss && dP < 12 && now > s.slamAt) {
@@ -300,7 +305,7 @@ export class MonsterSim {
           this.hooks.slam(cx, cz, 5, s.inst);
           setTimeout(() => {
             if (!m.alive) return;
-            players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !(T.fac && p.nt === T.fac) && cxOf(p.x) === cxOf(cx) && !safe(p.x, p.z) && !this.noAggro.has(id) && Math.hypot(p.x - cx, p.z - cz) < 5) this.hooks.hit(id, s.atk * 1.8, m.id); });   // pisão no chão: quem voa escapa
+            players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !(T.fac && p.nt === T.fac) && cxOf(p.x) === cxOf(cx) && !safe(p.x, p.z) && !this.noAggro.has(id) && HY(p.x - cx, p.z - cz) < 5) this.hooks.hit(id, s.atk * 1.8, m.id); });   // pisão no chão: quem voa escapa
           }, 1000);
         }
       } else if (s.returning) {
@@ -312,7 +317,7 @@ export class MonsterSim {
         tx = s.wx; tz = s.wz; sp = T.spd * 0.35; stop = 0.3;
       }
       if (tx !== null && tz !== null) {
-        const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz);
+        const dx = tx - m.x, dz = tz - m.z, d = HY(dx, dz);
         if (d > stop) {
           const st = Math.min(sp * dt, d - stop);
           if (gst >= 0 && this.hooks.walk) this.stepGrid(s, dx / d, dz / d, st); else if (!s.inst && m.x <= 450) { const nx = m.x + (dx / d) * st, nz = m.z + (dz / d) * st;   // v3.0.0: não entra em rio, mar, montanha ou muro
@@ -321,7 +326,8 @@ export class MonsterSim {
         }
       }
       if (gst >= 0) continue;                     // dungeon em grade: as paredes já limitam (sem zonas seguras nem limite do mapa)
-      for (const tw of R.TOWNS) {                 // monstros não entram nas cidades (quadrado dos muros)
+      const TW: any[] = (s as any).twk === s.sx ? (s as any).tw : (((s as any).twk = s.sx), ((s as any).tw = R.TOWNS.filter((t: any) => Math.abs(s.sx - t.x) < t.h + 90 && Math.abs(s.sz - t.z) < t.h + 90)));   // v4.45.0: só as cidades que ele consegue alcançar
+      for (const tw of TW) {                 // monstros não entram nas cidades (quadrado dos muros)
         const ex = m.x - tw.x, ez = m.z - tw.z, L = tw.h + 0.6;
         if (Math.abs(ex) < L && Math.abs(ez) < L) { if (L - Math.abs(ex) < L - Math.abs(ez)) m.x = tw.x + Math.sign(ex || 1) * L; else m.z = tw.z + Math.sign(ez || 1) * L; }
       }
@@ -329,16 +335,17 @@ export class MonsterSim {
     }
     /* separação entre monstros próximos — v3.0.7: grade espacial de 1,4 m (antes comparava todos com todos: ~1,1 milhão de pares a cada
        50 ms com ~1.500 monstros, o tick passava de 60 ms e o servidor derrubava as conexões). Só compara com as 9 casas vizinhas. */
+    if (this.tk & 1) return;   // v4.45.0: separação a cada 2 ciclos (10x por segundo)
     const L = this.list, C = 2.7, cell = new Map<number, number[]>(), key = (i: number, cx: number, cz: number) => (i * 8192 + cx + 4096) * 8192 + cz + 4096;
     const corpo = (s: Sim) => s.boss || s.T.chest || s.T.node || s.T.dummy || s.T.gate ? 0.6 * s.bs : Math.max(s.inst ? 0.8 : 0.95, Math.min(1.3, (s.T.h || 0) * (s.inst ? 0.27 : 0.34)), 0.6 * s.bs), nw = Date.now();   // v4.37.0: corpo de verdade: o bando cerca o jogador em roda, sem um entrar dentro do outro
     const ax: number[] = new Array(L.length), az: number[] = new Array(L.length), live: number[] = [];
-    for (let i = 0; i < L.length; i++) { const m = L[i].m; if (!m.alive) continue; ax[i] = m.x; az[i] = m.z; live.push(i);
+    for (let i = 0; i < L.length; i++) { const m = L[i].m; if (!m.alive || !WK.has(gk(L[i].inst || 0, Math.floor(m.x / ACTIVE_R), Math.floor(m.z / ACTIVE_R)))) continue; /* v4.45.0: longe de todo mundo ninguém anda: não precisa separar */ ax[i] = m.x; az[i] = m.z; live.push(i);
       const k = key(L[i].inst || 0, Math.floor(ax[i] / C), Math.floor(az[i] / C)); const c = cell.get(k); if (c) c.push(i); else cell.set(k, [i]); }
     for (const i of live) { const gi = L[i].inst || 0, cx = Math.floor(ax[i] / C), cz = Math.floor(az[i] / C);
       for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) { const c = cell.get(key(gi, cx + ox, cz + oz)); if (!c) continue;
         for (const j of c) { if (j <= i) continue;
           const a = L[i].m, b = L[j].m, dx = ax[i] - ax[j], dz = az[i] - az[j]; if (Math.abs(dx) > C || Math.abs(dz) > C) continue;
-          const d = Math.hypot(dx, dz), min = Math.min(C, corpo(L[i]) + corpo(L[j]));
+          const d = HY(dx, dz), min = Math.min(C, corpo(L[i]) + corpo(L[j]));
           if (!(d < min && d > 1e-3)) continue;
           const pa = !!(L[i].T.chest || L[i].T.node || L[i].T.dummy), pb = !!(L[j].T.chest || L[j].T.node || L[j].T.dummy);   // baús, cristais e espantalhos ficam parados: só o outro é empurrado
           if (pa && pb) continue;

@@ -15,7 +15,7 @@ export async function rankOf(tab: string): Promise<any[]> {
   let rows: any[] = [];
   const base = `select c.name, c.class, c.level, c.data, g.tag from characters c
      left join guild_members m on m.char_id = c.id left join guilds g on g.id = m.guild_id
-     where coalesce((c.data->>'gm')::int, 0) = 0`;
+     where coalesce((c.data->>'gm')::int, 0) = 0 and coalesce((c.data->>'btl')::int, 0) = 0`;   // v4.45.0: bot com nível dado pelo GM fica fora
   if (tab === "lv") {
     const r = await pool.query(base + ` order by c.level desc, coalesce((c.data->>'xp')::numeric, 0) desc, c.updated_at limit ${TOP}`);
     rows = r.rows.map((x: any) => entry(x));
