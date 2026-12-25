@@ -824,6 +824,8 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.39.3** Sombras: árvores, plantas e enfeites sem sombra ganham a silhueta deitada no chão; montaria + cavaleiro com sombra do corpo; círculo simples com borda macia; espantalhos de treino e cercas refeitos com sombra (ESP). Elementais de fogo, areia e vento em 3D (mr_elem, CR.elem).
 - **v4.39.4** Colisão do mapa refeita: ~5 mil pontos invisíveis (árvores/pedras do mapa antigo gravadas na grade) abertos; cada árvore, ruína, pedra e objeto agora tem colisão na própria base (PG em GMMUSE, bich/pegada.py; WORLD.SOL e R.freeAt para caminho automático, monstros e bots, bich/grade.py). Morros baixos sobem-se a pé, montado e voando (WLD.gy/up/dn). Barquinhos da praia retirados.
 - **v4.40.0** Monstros e jogadores não congelam mais enquanto se anda: a rede é atendida entre um quadro e outro (engine._queueNewFrame), clique segurado usa conta direta (floorAt) e o caminho automático não é recalculado a cada passo.
+- **v4.41.0** FX3: efeitos 3D de verdade no lugar das folhas de sprite (partículas por instância na GPU, malhas de corte/funil/cúpula, rochas e cristais); receita própria por habilidade (FX3.SK), tradutor FX3.prim para o resto e golpes dos monstros por tipo/elemento (FX3.monstro, FX3.aviso). Fonte em /home/claude/fx3.
+- **v4.42.0** 10 trilhas próprias por mapa (mus_*.mp3, partitura em /home/claude/musica/trilhas.py), laço sem corte, música de batalha contra chefe; 50 sons novos de habilidade (sfx2.mp3, sfx.py; tabela SK2).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

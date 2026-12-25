@@ -19,6 +19,7 @@ for f in fx_*.webp sx_*.webp; do [ -f "$f" ] && cp "$f" dist/fx/; done   # v2.4.
 for f in tela_*.jpg; do [ -f "$f" ] && cp "$f" dist/telas/; done   # v1.85: artes do login e da tela de carregamento
 M=$(ls tema.mp3 2>/dev/null || ls *.mp3 2>/dev/null | grep -v "^sfx" | head -1 || true); [ -n "$M" ] && cp "$M" dist/audio/tema.mp3
 [ -f sfx.mp3 ] && cp sfx.mp3 dist/audio/sfx.mp3   # v2.2.6: efeitos sonoros gravados (habilidades, monstros, passos, ambiente)
+for f in mus_*.mp3 sfx2.mp3; do [ -f "$f" ] && cp "$f" dist/audio/; done   # v4.42.0: trilhas dos mapas e sons das habilidades
 echo "window.GAME_SERVER='${GAME_SERVER:-}';" > dist/config.js
 cat > dist/_headers <<'H'
 /
