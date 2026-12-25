@@ -813,6 +813,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.34.2** Guardas em imagem 2D dos portões das 5 cidades muradas removidos (e a colisão deles)
 - **v4.35.0** Fantasias de vestir refeitas no corpo novo: 13 x ♂/♀ em ar_fz_<id>[_f].glb (0,4–0,6 MB; geradas por fz/lib.py + pecas.py + fant1-3.py + gt/fzopt.mjs sobre os corpos ar_*); HERO.FZ/fzOf define corpo, chapéu, capa própria (GMCAPA PAL v/r) e asas próprias; o boneco da classe segue por baixo com arma, rosto e cabelo; 🎩 esconder chapéu continua valendo; fz_*/nb_fz_* ficam só como reserva
 - **v4.35.1** Fantasias: tamanho = o da classe (HERO.size com HC; antes o Tanque encolhia e as leves cresciam conforme o corpo da fantasia); pescoço da Majestade, Anjo e Autômato no lugar (HEAD -.256 para corpo dourado); Academia Sakura masculina refeita (jaqueta fechada azul, calça xadrez, sakura no peito); asas do Anjo e do Diabrete com 2 ossos por asa e batida (HERO asas(): parado, correndo, voando); arquivos ar_fz_ com ?v=2
+- **v4.36.0** Cabelo fixo do Conde da Meia-Noite (cabe na gola); sacerdote do deserto = lagarto de manto com cajado (6 cores); bichos novos: pégaso, lobo, cervo-raposa, leão e grifo alados + morcego (3 bandos novos: Clareira dos Cervos, Penhasco dos Grifos, Covil dos Leões; harpias viraram grifos); 7 montarias novas com sela; ícones pintados e botões novos na loja. Fontes em bich/ (quad.py, cela.py, sacer.py, morcego.py, exporta.py).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

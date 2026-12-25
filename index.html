@@ -344,7 +344,7 @@
   #win-fz .fzrow{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:7px;margin-bottom:6px;background:#121c28}
   #win-fz .fzi{font-size:28px;width:46px;height:46px;flex:none;display:grid;place-items:center;border:2px solid #3b4b5c;border-radius:10px;background:#0e1620}
   #win-fz .fzt{flex:1;min-width:0}#win-fz .fzt small{display:block;color:var(--muted);font-size:11.5px}
-  #win-fz .fzp{text-align:right;flex:none;font-size:12.5px}#win-fz .fzp button{margin-top:4px}
+  #win-fz .fzp{text-align:right;flex:none;font-size:12.5px}#win-fz .fzp button{margin-top:4px;background:linear-gradient(#4a3c18,#30260f);color:#ffe28a;border:1px solid #b8923f;border-radius:7px;padding:4px 11px;font:700 12px inherit;font-family:inherit;cursor:pointer}#win-fz .fzp button:hover:not(:disabled){background:linear-gradient(#6a5622,#443613)}#win-fz .fzp button:disabled{opacity:.45;cursor:default}#win-fz .fzi .gmit{width:42px;height:42px}
   #win-fz .fzh{margin:10px 0 6px;font-weight:700;font-size:12.5px;letter-spacing:.5px}
   #win-fz .fzon{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,184,74,.35) inset}
   #btnFz{color:#7fe0ff!important;border-color:#2f6a8a!important}
@@ -3191,8 +3191,8 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  /* altura do queixo em relação ao osso da cabeça: [sem capacete: tamanho, y, z], [com capuz/chapéu] */
  const HEAD=(f,t)=>{const y=f==='h_cruz'?-.265:f==='h_dourado'||t==='h'&&/^fz_(realeza|anjo|robo)$/.test(f)?-.256:t==='h'?-.134:t==='l'?-.174:t==='m'?-.065:0;return{bare:t==='h'||t==='l'?[1,y,0]:[.95,y,.02],cap:t==='l'?[.84,-.18,.015]:t==='h'?null:[.95,y,.02]};};
  /* v4.35.0: fantasias no corpo novo (ar_fz_<id>[_f].glb). t = corpo de base (tamanho), h = cabelo assentado por baixo do chapéu, x = cobre a cabeça inteira, cap = capuz, capa = capa própria simulada, asa = asas próprias */
- const FZ={natal:{t:'m',h:1},cowboy:{t:'m',h:1},pirata:{t:'m',h:1},vampiro:{t:'m',capa:'v'},realeza:{t:'h',tf:'m',h:1,capa:'r'},anjo:{t:'h',tf:'m',asa:1},demonio:{t:'h',tf:'l',asa:1},ninja:{t:'l',cap:1,h:1},samurai:{t:'h',h:1,hf:0},robo:{t:'h',x:1,xf:0},soldado:{t:'l',h:1},escolar:{t:'m'},abobora:{t:'p',tf:'m',x:1,xf:0,h:1}};
- const fzOf=(o,id)=>{const z=FZ[id];if(!z||!on)return null;const f=o.fem;return{t:f&&z.tf||z.t,h:f&&z.hf!=null?z.hf:z.h,x:f&&z.xf!=null?z.xf:z.x,cap:z.cap,capa:z.capa,asa:z.asa};};
+ const FZ={natal:{t:'m',h:1},cowboy:{t:'m',h:1},pirata:{t:'m',h:1},vampiro:{t:'m',capa:'v',hr:1},realeza:{t:'h',tf:'m',h:1,capa:'r'},anjo:{t:'h',tf:'m',asa:1},demonio:{t:'h',tf:'l',asa:1},ninja:{t:'l',cap:1,h:1},samurai:{t:'h',h:1,hf:0},robo:{t:'h',x:1,xf:0},soldado:{t:'l',h:1},escolar:{t:'m'},abobora:{t:'p',tf:'m',x:1,xf:0,h:1}};
+ const fzOf=(o,id)=>{const z=FZ[id];if(!z||!on)return null;const f=o.fem;return{t:f&&z.tf||z.t,h:f&&z.hf!=null?z.hf:z.h,x:f&&z.xf!=null?z.xf:z.x,cap:z.cap,capa:z.capa,asa:z.asa,hr:z.hr};};
  const ld={},TX={},MT={};let on=true;try{on=localStorage.getItem('hero')!=='0';}catch(e){}
  const base=()=>window.GLB_BASE||'modelos/';
  function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+(/^ar_fz_/.test(f)?'2':VER),scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
@@ -3229,7 +3229,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   const sig=[w.t,w.s,pl,hd?1:0,ap.lk&&ap.lk.mo,lk&&lk._sig,lk&&lk.rest?1:0,ap.cape?1:0,ar&&ar.dc,o._wpn&&o._wpn.key,o.nbw?o.nbw.g.map(e=>e.G.uniqueId).join():'',ap.wg&&ap.wg.mo,ap.weapon&&ap.weapon.plus,JSON.stringify(WPN.shOf(o,0)||0)].join('|');if(sig===H.sig)return;H.sig=sig;clearGearOf(H);
   for(const m of H.ms){const c=/^Colar/.test(m.name),hl=/^Helm/.test(m.name);if(c)m.setEnabled(hd);if(hl)m.setEnabled(!hd);if(!m._src)m._src=m.material;m.material=mat(m._src,z?H.f.slice(3):w.f,w.tx,Math.min(9,pl),c);}
   H.h.scaling.setAll(size(o,w.t,z));const head=H.by.mixamorigHead,chest=H.by.mixamorigSpine2,cf=z?(z.x&&!hd?null:HEAD(w.f,w.t)[z.cap&&!hd?'cap':'bare']):HEAD(w.f,w.t)[hd?'bare':'cap'];
-  if(head&&cf&&window.GMHEAD){const hood=!hd&&(z?z.cap:w.t==='l'),r=GMHEAD(o,hd||z&&!z.h?1:2,(rt,c)=>{if(hood&&rt.parent===head)try{hoodFit(H,rt,cf,c);}catch(e){}},ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);if(hood)try{hoodFit(H,r,cf);}catch(e){console.warn('capuz',e);}}}
+  if(head&&cf&&window.GMHEAD){const hood=!hd&&(z?z.cap:w.t==='l'),r=GMHEAD(o,hd||z&&!z.h&&!z.hr?1:z&&z.hr?3:2,(rt,c)=>{if(hood&&rt.parent===head)try{hoodFit(H,rt,cf,c);}catch(e){}},ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);if(hood)try{hoodFit(H,r,cf);}catch(e){console.warn('capuz',e);}}}
   if((z?z.capa:ap.cape)&&chest){const dc=!z&&ar&&ar.dc!=null?RULES.DKC[ar.dc|0]:null;H.capa=GMCAPA.make({key:z?(w.t==='m'?'mago':'h_dourado'):w.f,kind:z?z.capa:w.t==='l'?'a':w.t==='h'?'p':'m',pl,dye:dc,bone:n=>H.by[n],bare:hd,scene,fem:o.fem});H.ct=0;if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r]){GHO.pm.add(m.material);ghostSt(m.material,0);}}
   if(o.nbw)try{weapons(H);}catch(e){console.warn('heroi arma',e);}
   /* asas e efeitos passam a usar o peito e a mão novos */
@@ -3427,7 +3427,14 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
   /* v4.33.0: dragões novos (6,5 a 7 mil triângulos; vila de ossos em bich/dragao.py): 1 = bípede de asas altas, 2 = dragão-serpente dourado sem asas, 3 = grande de asas dobradas. dr = alterna mordida e sopro */
   const dr=(n,tx,sz,br,o)=>B('dragao'+n,sz,'w',tx,Object.assign({br,dr:1,wk:.85},o||{}));
   Object.assign(CR.defs,{bx_dr1:dr(1,null,9.5,.17),bx_dr1r:dr(1,'rubro',9.5,.17),bx_dr1m:dr(1,'magma',11,.17),bx_dr2:dr(2,null,15,.11),bx_dr3:dr(3,null,10.5,.18),bx_dr3f:dr(3,'fogo',12,.18),bx_dr3a:dr(3,'aco',11.5,.18,{wk:1,clips:Object.assign({},CL,{idle:'Fly',walk:'Fly'})})});
-  Object.assign(CR.KEY,{dragao:'bx_dr1r',dragao_gelo:'bx_dr3',vc_dragao:'bx_dr1m',dg_kboss:'bx_dr3f',mc_b3:'bx_dr3a',dg_vm2:'bx_dr1',ce_b3:'bx_dr2'});CR.TYPE.dragao='bx_dr1r';}
+  Object.assign(CR.KEY,{dragao:'bx_dr1r',dragao_gelo:'bx_dr3',vc_dragao:'bx_dr1m',dg_kboss:'bx_dr3f',mc_b3:'bx_dr3a',dg_vm2:'bx_dr1',ce_b3:'bx_dr2'});CR.TYPE.dragao='bx_dr1r';
+  /* v4.36.0: bichos alados, morcego e sacerdote-lagarto (bich/quad.py, morcego.py, sacer.py). qd: velocidade do chão das passadas [andar, correr] por unidade do modelo */
+  {const Q=(n,sz,fr,tx,o)=>B(n,sz,'h',tx,Object.assign({br:.2,dr:1,qd:fr,clips:fr[1]?Object.assign({},CL,{run:'Run'}):CL},o||{})),S=(tx,o)=>Q('sacer',3,[.2,0],tx,Object.assign({br:.16},o||{})),M=tx=>Q('morcego',2.9,[0,0],tx);
+   Object.assign(CR.defs,{bx_peg2:Q('peg2',3.4,[.342,1.383]),bx_peg2o:Q('peg2',3.4,[.342,1.383],'ouro'),bx_lobo:Q('lobo',2.9,[.413,1.668]),bx_lobov:Q('lobo',2.9,[.413,1.668],'vento'),bx_cervo:Q('cervo',3.7,[.354,1.43],null,{tv:[null,null,'bx_cervo_prata']}),bx_leao:Q('leao',3.5,[.379,1.529]),
+    bx_grifo:Q('grifo',2.4,[.234,.946],'areia',{tv:['bx_grifo_areia',null]}),bx_grifoc:Q('grifo',2.4,[0,0],'ceu',{clips:Object.assign({},CL,{idle:'Fly',walk:'Fly'})}),bx_morcego:M(),bx_morcegog:M('gelo'),bx_morcegov:M('vazio'),
+    bx_sacer:S(null,{tv:[null,'bx_sacer_rubro','bx_sacer_verde','bx_sacer_profano']}),bx_sacers:S('sol'),bx_sacera:S('abismo'),bx_sacerm:S('marmore'),bx_sacerp:S('profano')});
+   const T={sacerd:'bx_sacera',ce_sac:'bx_sacerm',ce_lobo:'bx_lobov',ce_peg:'bx_peg2',ce_harp:'bx_grifoc',ce_b1:'bx_grifoc',bat:'bx_morcegog'};for(const k in CR.KEY)if(T[CR.KEY[k]])CR.KEY[k]=T[CR.KEY[k]];
+   Object.assign(CR.KEY,{sacerdote:'bx_sacer',dg_sm2:'bx_sacers',dg_va:'bx_morcegov',c1_b:'bx_lobo',c3_e:'bx_peg2o',grifo:'bx_grifo',vc_leao:'bx_leao',au_cervo:'bx_cervo'});CR.TYPE.sacerdote='bx_sacerp';}}
  for(const k in RULES.MT)if(RULES.MT[k].nw==='g'){const b=k.replace(/^nw_/,'').replace(/_\d$/,'');if(CR.KEY[b])CR.KEY[k]=CR.KEY[b];}
  /* armas dos monstros */
  CR.arms={ct:null,st:0,q:[],mt:null,
@@ -3482,7 +3489,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   else m.material=CR.mat(n,key,m.material,tint,vt);
   m.isPickable=!!meta;if(meta)m.metadata=meta;if(/^gp_/.test(n))m.alwaysSelectAsActiveMesh=true;   /* GM: modelo de teste nunca some por frustum culling */ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
- const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
+ const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao|bx_peg|bx_lobo|bx_cervo|bx_leao|bx_grifo|bx_sacer|bx_morc)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
  const C_={n,D,top,G,cur:null,ms};if(D.mr&&G.Idle){const g=G.Idle;g.start(true,1,g.from,g.to);g.goToFrame(g.from+(g.to-g.from)*Math.random());C_.curG=g;C_.cur='idle';}if(D.arm)try{CR.arms.put(C_,meta);}catch(err){console.warn('arma mr',err);}if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}
  return C_;};
@@ -3514,7 +3521,10 @@ CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(m.riseAt&&now-m.riseAt<2100&&!m.dying&&C.D.clips.rise)return CR.play(C,'rise',false,1.05);   /* v3.4: saindo da terra */
  if(m.dying)return CR.play(C,'die',false);
  if(C.D.dr){const la=m.lungeAt||-1e9;if(la!==C.la&&now-la<900&&!(C.a2&&now-C.lt<1500)){C.la=la;C.lt=now;C.ln=(C.ln||0)+1;C.a2=C.D.clips.idle==='Fly'||C.ln%3===0;C.cur='_';}   /* v4.33.0: dragão — duas mordidas e um sopro (inteiro) */
-  if(C.lt&&now-C.lt<(C.a2?1420:840))return CR.play(C,C.a2?'atk2':'atk',false,1.2);return CR.play(C,m.moving?'walk':'idle',true,m.moving?C.D.wk||1:1);}
+  if(C.lt&&now-C.lt<(C.a2?C.D.qd?1200:1420:840))return CR.play(C,C.a2?'atk2':'atk',false,1.2);
+  if(C.D.qd){if(!C.qt||now-C.qt>200){if(C.qt){const v=Math.hypot(m.pos.x-C.qx,m.pos.z-C.qz)/(now-C.qt)*1000;C.qv=(C.qv||0)*.4+v*.6;}C.qt=now;C.qx=m.pos.x;C.qz=m.pos.z;}   /* v4.36.0: passada na velocidade real (anda devagar, corre perseguindo) */
+   if(!m.moving){C.qv=0;return CR.play(C,'idle',true);}const q=C.D.qd,k=C.top.scaling.x*(m.root.scaling.x||1),v=C.qv||0,run=q[1]&&v>(C.cur==='run'?2.2:2.7)*q[0]*k,f=(run?q[1]:q[0])*k,sp=f?Math.max(.6,Math.min(run?1.6:2.6,v/f)):1;CR.play(C,run?'run':'walk',true,sp);if(C.curG)C.curG.speedRatio=sp;return;}
+  return CR.play(C,m.moving?'walk':'idle',true,m.moving?C.D.wk||1:1);}
  if(now-(m.lungeAt||-1e9)<900)return CR.play(C,(m.id%2&&C.D.clips.atk2)?'atk2':'atk',false,1.2);
  CR.play(C,m.moving?'walk':'idle',true,m.moving&&C.n==='rat'?1.4:1);};
 /* v4.4: animação por código para criatura SEM esqueleto (modelo estático). Mexe só no nó do modelo (C.top), sempre a partir dos valores-base (sem acumular):
@@ -6100,8 +6110,8 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
 /* v4.27.1: tamanho final em metros por modelo (o herói tem ~2,7 m): gente do tamanho de gente, brutos e golens maiores, chefes de 5 a 8,5 m — igual no mapa, nos calabouços e na guerra */
 const MSZ={mr_goblin:2.05,mr_goblin2:2.3,mr_esq:2.9,mr_esqg:2.9,mr_mumia:2.9,mr_mumiac:2.8,mr_cinza:3,mr_guardag:2.9,mr_pirata:2.8,mr_cultv:2.8,mr_cultf:2.8,mr_magog:2.8,mr_orc:3.2,mr_orcg:3.2,mr_xamag:3,mr_barbaro:3.9,mr_yeti:3.7,mr_yetig:4,mr_demo:3.1,mr_demon:3.2,mr_demog:3.2,mr_vazio:3.1,mr_pedra:3.6,mr_obsid:3.6,mr_magmas:4,
  anubis:3.2,golem_r:3.7,sacerd:3,areia:3,un_zb:2.9,un_zba:2.9,un_pir:2.9,un_cvg:3,un_lan:3,un_zarq:2.9,un_bobo:2.8,un_fant:2.9,un_pant:3.2,un_mago:3,un_fogo:3.1,un_zgue:3.1,un_mord:3.1,un_cei:3.3,un_gordo:3.4,un_brut:4.3,un_pes:4.2,un_esp:3.8,un_lord:4.2,un_cav:4,
- ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,bx_cobra:2.8,bx_cobra_ouro:2.8,bx_cobra_roxa:2.8,bx_cobra_magma:3,bx_lev2:5.6,bx_lev1c:5.6,bx_lev2l:5.4,bx_lev2e:5.2,bx_aranha:3.1,bx_aranha_g:3.3,bx_aranha_x:3.4,bx_aranha_c:2.9,bx_aranha_k:3.1,bx_sapo_r:2.3,bx_sapob:2.3,bx_sapoh:2.5,lobo_n:2.5,rat:2.4};
-const MSB={bx_dr1:9.5,bx_dr1r:9.5,bx_dr1m:11,bx_dr2:15,bx_dr3:10.5,bx_dr3f:12,bx_dr3a:11.5,bx_lev1:10.5,bx_lev2a:13,bx_aranha:7,bx_sapob:5.4};   /* chefes compridos: tamanho pelo comprimento */
+ ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,bx_cobra:2.8,bx_cobra_ouro:2.8,bx_cobra_roxa:2.8,bx_cobra_magma:3,bx_lev2:5.6,bx_lev1c:5.6,bx_lev2l:5.4,bx_lev2e:5.2,bx_aranha:3.1,bx_aranha_g:3.3,bx_aranha_x:3.4,bx_aranha_c:2.9,bx_aranha_k:3.1,bx_sapo_r:2.3,bx_sapob:2.3,bx_sapoh:2.5,lobo_n:2.5,rat:2.4,bx_peg2:3.4,bx_peg2o:3.4,bx_lobo:2.9,bx_lobov:2.9,bx_cervo:3.7,bx_leao:3.5,bx_grifo:2.4,bx_grifoc:2.4,bx_morcego:2.9,bx_morcegog:2.9,bx_morcegov:2.9,bx_sacer:3.1,bx_sacers:3.1,bx_sacera:3.1,bx_sacerm:3.1,bx_sacerp:3.1};
+const MSB={bx_dr1:9.5,bx_dr1r:9.5,bx_dr1m:11,bx_dr2:15,bx_dr3:10.5,bx_dr3f:12,bx_dr3a:11.5,bx_lev1:10.5,bx_lev2a:13,bx_aranha:7,bx_sapob:5.4,bx_grifoc:4.6};   /* chefes compridos: tamanho pelo comprimento */
 const mBase=(T,k)=>{const o=(T.boss?1.6:1)*(T.sc||1)*(!T.boss&&/^(um|ce)_/.test(k||'')?1.4:1);let n=null;try{n=CR.pick(T.model||k,k);}catch(e){}const D=n&&CR.defs[n];if(!D||T.ph||/crys|gate|cond|chest|box/.test(k||''))return o;let v=D.sz*o;if(T.boss&&MSB[n])v=MSB[n];else if(T.boss){v=Math.max(v,5);if(!/^wb_/.test(k||''))v=Math.min(v,8.5);}else v=MSZ[n]||v;return v/D.sz;};
 function spawnMonster(zone,slot){
  const T=MT[zone.t];const id=++mid,lazy=true;   /* v3.0.3: mapa grande — o modelo do monstro só é montado quando ele chega a 70 m (antes só no iPhone) */const root=lazy?new BABYLON.TransformNode('m'+id,scene):buildMonster(T.model||zone.t,id,zone.t);if(!lazy&&T.tint)tintModel(root,T.tint,zone.t);
@@ -6593,7 +6603,8 @@ const GLB=(()=>{
  /* v4.13.3: fantasia com chapéu/capacete = cabelo padrão (por sexo, alguns por fantasia) encaixado por dentro do chapéu:
     em cada direção a partir do centro da cabeça (36x18 fatias), o cabelo que passaria do lado de dentro do chapéu é puxado para dentro dele.
     Onde não há chapéu (abaixo da aba, topo aberto da coroa) o cabelo fica como é. Calculado uma vez por fantasia + cabelo e guardado. */
- const FZHAIR={m:2,f:4},FZHAIR_ID={anjo:{nf:1},demonio:{nf:1},vampiro:{nf:1}};   /* nf = enfeite (auréola, chifres, faixa): o cabelo não é encaixado */
+ const FZHAIR={m:2,f:4},FZGOLA=window.FZGOLA={m:35,f:46},   /* v4.36.0: penteado fixo do Conde da Meia-Noite: cabe dentro da gola alta */
+  FZHAIR_ID={anjo:{nf:1},demonio:{nf:1},vampiro:{nf:1}};   /* nf = enfeite (auréola, chifres, faixa): o cabelo não é encaixado */
  const fzNoFit=o=>{const x=FZHAIR_ID[String(o.glbKey||'').replace(/^nb_fz_|^fz_/,'').replace(/_f$/,'')];return !!(x&&x.nf);};
  const fzHairOf=o=>{const id=String(o.glbKey||'').replace(/^nb_fz_|^fz_/,'').replace(/_f$/,''),x=FZHAIR_ID[id];return (x&&x[o.fem?'f':'m'])||FZHAIR[o.fem?'f':'m'];};
  const HCLIP=new Map();
@@ -6635,12 +6646,12 @@ const GLB=(()=>{
   /* pescoço: entra na cabeça em cima e na gola embaixo, na cor da pele */
   {const sk=root.getChildMeshes(false).find(m=>/Head0/.test(m.name)&&m.material);if(sk){const pf=[[.105,.09],[.092,.03],[.088,-.03],[.092,-.09],[.1,-.13],[.112,-.165]],nk=BABYLON.MeshBuilder.CreateLathe('gmNeck',{shape:pf.map(([r,y])=>new V3(r,y,0)),tessellation:20,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
    nk.parent=root;nk.position.z=-.012;nk.scaling.z=.92;const nm=nk.material=sk.material.clone('gmNeckM');nm.backFaceCulling=false;nk.isPickable=false;nk.alwaysSelectAsActiveMesh=true;root.onDisposeObservable.add(()=>nm.dispose());}}
-  const lk=RULES.lkParse(lkS||(o===P&&S&&S.lk))||RULES.lkParse(LK_DEF),LO=RULES.LOOK,KX=RULES.LKX,hex=LO.hairCols[lk.hc][1],hN=hair===2?(lk.h>0?FZHAIR[o.fem?'f':'m']:0):lk.h,h2=hN>=KX.h,b2=lk.bd>=KX.bd,hk=h2?'h3'+(o.fem?'f':'m')+hN:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hN+'.glb';
-  const add=(file,name,two,w)=>{const e=xload(file),go=()=>{if(root.isDisposed()||!e.m[name])return;const c=attachX({hd:H,top:{uniqueId:'gm'},rest:L.rest,hs:L.hs},e.m[name],name);c.name=w;c.material=two?hairMat2(hex):hairMat(hex);if(hair===2&&w==='gmHairM')try{flatHair(root,c);}catch(er){console.warn('cabelo capuz',er);}if(cb)cb(root,c,w);};if(e.ok)go();else e.cb.push(go);};
+  const lk=RULES.lkParse(lkS||(o===P&&S&&S.lk))||RULES.lkParse(LK_DEF),LO=RULES.LOOK,KX=RULES.LKX,hex=LO.hairCols[lk.hc][1],hN=hair===2?(lk.h>0?FZHAIR[o.fem?'f':'m']:0):hair===3?(lk.h>0?FZGOLA[o.fem?'f':'m']:0):lk.h,h2=hN>=KX.h,b2=lk.bd>=KX.bd,hk=h2?'h3'+(o.fem?'f':'m')+hN:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hN+'.glb';
+  const add=(file,name,two,w)=>{const e=xload(file),go=()=>{if(root.isDisposed()||!e.m[name])return;const c=attachX({hd:H,top:{uniqueId:'gm'},rest:L.rest,hs:L.hs},e.m[name],name);c.name=w;c.material=two?hairMat2(hex):hairMat(hex);if(hair>=2&&w==='gmHairM')try{flatHair(root,c,hair===3);}catch(er){console.warn('cabelo capuz',er);}if(cb)cb(root,c,w);};if(e.ok)go();else e.cb.push(go);};
   if(hair&&hN>0)add(hk,'Hair'+hN,h2,'gmHairM');if(!o.fem&&lk.bd>0)add('bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),false,'gmBeardM');return root;}
  /* assenta o cabelo: em cada direção a partir do centro da cabeça, a parte que passa da pele encolhe para 22% (elipsoide medido na cabeça do jogo) */
- function flatHair(root,c){const V3=BABYLON.Vector3;root.computeWorldMatrix(true);const W=c.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.getWorldMatrix())),iW=BABYLON.Matrix.Invert(W);c.makeGeometryUnique();const p=c.getVerticesData('position'),r=new Float32Array(p.length);
-  for(let i=0;i<p.length;i+=3){const v=V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),W),y=v.y-.235,k=Math.sqrt((v.x/.216)**2+(y/.242)**2+(v.z/.232)**2);if(k>1.012){const m=(1.012+(k-1.012)*.22)/k;v.x*=m;v.y=.235+y*m;v.z*=m;}const q=V3.TransformCoordinates(v,iW);r[i]=q.x;r[i+1]=q.y;r[i+2]=q.z;}
+ function flatHair(root,c,gola){const V3=BABYLON.Vector3;root.computeWorldMatrix(true);const W=c.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.getWorldMatrix())),iW=BABYLON.Matrix.Invert(W);c.makeGeometryUnique();const p=c.getVerticesData('position'),r=new Float32Array(p.length);
+  for(let i=0;i<p.length;i+=3){const v=V3.TransformCoordinates(new V3(p[i],p[i+1],p[i+2]),W),y=v.y-.235,k=Math.sqrt((v.x/.216)**2+(y/.242)**2+(v.z/.232)**2);{const e0=gola?1.03+.20*Math.max(0,Math.min(1,(y+.08)/.16)):1.012,e1=gola?.12:.22;if(k>e0){const m=(e0+(k-e0)*e1)/k;v.x*=m;v.y=.235+y*m;v.z*=m;}}const q=V3.TransformCoordinates(v,iW);r[i]=q.x;r[i+1]=q.y;r[i+2]=q.z;}
   c.setVerticesData('position',r,false);c.refreshBoundingInfo();}
  window.GMHEAD=headOf;
  function lookApply(o,ap){const L=o.glbLook,P_=o.glbParts||{};const hh=!!(ap&&ap.hh&&ap.hh.mo==='1');
@@ -8899,7 +8910,8 @@ window.GMSKF={L:{nat:'🌿 Natureza',somb:'💀 Sombria',runa:'🔷 Pedra rúnic
  set(k){this.k=k;try{localStorage.setItem('gmskf',k);}catch(e){}this.ap();},
  IC:{guerreiro:[10,2],cavaleiro:[13,3],arqueiro:[12,3],mago:[11,3],assassino:[12,3],pierrot:[10,2],tanque:[9,2]},
  IT:{Potion1_Filled_Red:0,Potion1_Filled_Blue:1,Potion6_Filled:2,Potion5_Filled:3,cavalo:4,veado:5,cavalo2:6,lobo:7,porco:8,ave:9,urso:10},
- itI(k){try{const i=this.IT[k];if(i==null||!S)return null;return `<i class="gmit" style="background-image:url(${WLD.base()}props_skw_itens.webp?v=${WBV});background-position:${(i%4)/3*100}% ${(i/4|0)/2*100}%"></i>`;}catch(e){return null;}},   /* v4.18.9: poções e montarias pintadas (teste GM) */
+ IT2:{alazao:0,branco:1,pegaso:2,pegelo:3,lobal:4,cerval:5,leal:6},   /* v4.36.0: montarias novas */
+ itI(k){try{const j=this.IT2[k];if(j!=null)return `<i class="gmit" style="background-image:url(${WLD.base()}props_mt_novas.webp?v=1);background-size:400% 200%;background-position:${(j%4)/3*100}% ${(j/4|0)*100}%"></i>`;const i=this.IT[k];if(i==null||!S)return null;return `<i class="gmit" style="background-image:url(${WLD.base()}props_skw_itens.webp?v=${WBV});background-position:${(i%4)/3*100}% ${(i/4|0)/2*100}%"></i>`;}catch(e){return null;}},   /* v4.18.9: poções e montarias pintadas (teste GM) */
  ico(s,si){try{const c=S&&this.IC[S.cls];if(c&&si>=0&&si<c[0]){const R=c[1];return `<i class="skimg" style="background-image:url(${WLD.base()}props_skw_${S.cls}.webp?v=${WBV});background-size:500% ${R*100}%;background-position:${(si%5)*25}% ${R>1?(si/5|0)/(R-1)*100:0}%"></i>`;}}catch(e){}return s.i;},   /* v4.18.2: ícones pintados das habilidades (teste GM: Guerreiro) */
  ap(){const on=!!this.k&&typeof S!=='undefined'&&S&&this.L[this.k];{const b=document.getElementById('oSkf');if(b){const t=this.k&&this.L[this.k]?this.L[this.k]:'Padrão';if(b.textContent!==t)b.textContent=t;}}if(document.body.classList.contains('skf')!==!!on)document.body.classList.toggle('skf',!!on);if(on&&this._v!==this.k){this._v=this.k;document.body.style.setProperty('--skf',`url(${WLD.base()}props_skf_${this.k}.webp?v=${WBV})`);}}};   /* v4.18.1: molduras das habilidades (teste GM, só na tela do GM) */
 setInterval(()=>{try{GMSKF.ap();}catch(e){}},1500);
@@ -11701,7 +11713,7 @@ function renderFz(){
   for(let r=0;r<3;r++){const ks=Object.keys(RULES.MTS).filter(k=>RULES.MTS[k].rar===r&&!RULES.MTS[k].off);if(!ks.length)continue;const R=PRAR[r],cost=RULES.MT_PRICE[r];
    h+=`<div class="fzh" style="color:${R.c}">${R.n.toUpperCase()} • +${Math.round(RULES.MT_SPD[r]*100)}% velocidade • 💎 ${fmt(cost)}</div>`;
    h+=ks.map(k=>{const Z=RULES.MTS[k],ok=S.gm||dia>=cost,own=(S.mtq&&S.mtq.id===k)||S.inv.some(x=>x&&x.k==='mt'&&x.id===k);
-    return `<div class="fzrow"><div class="fzi" style="border-color:${R.c}">${Z.i}</div><div class="fzt"><b style="color:${R.c}">${Z.n}</b><small>${Z.d}${own?' • <span style="color:#6fdc7f">você já tem</span>':''}</small></div><div class="fzp"><div class="${ok&&!own?'ok':'no'}">${S.gm?'Grátis (GM)':'💎 '+fmt(cost)}</div><button data-mtbuy="${k}" ${ok&&!own?'':'disabled'}>${own?'Já tem':'Comprar'}</button></div></div>`;}).join('');}
+    return `<div class="fzrow"><div class="fzi" style="border-color:${R.c}">${window.GMSKF&&GMSKF.itI(k)||Z.i}</div><div class="fzt"><b style="color:${R.c}">${Z.n}</b><small>${Z.d}${own?' • <span style="color:#6fdc7f">você já tem</span>':''}</small></div><div class="fzp"><div class="${ok&&!own?'ok':'no'}">${S.gm?'Grátis (GM)':'💎 '+fmt(cost)}</div><button data-mtbuy="${k}" ${ok&&!own?'':'disabled'}>${own?'Já tem':'Comprar'}</button></div></div>`;}).join('');}
 }else if(FZTAB==='troca'){
   const mx=dxMax();
   h+=`<div class="dsec">💱 Trocar ouro por diamantes</div><p class="muted" style="margin-top:0">Taxa fixa: <b>💰 100.000.000 de ouro = 💎 100 diamantes</b> (cada 💎 custa 💰 1.000.000). A troca é só de ouro para diamantes e <b>não pode ser desfeita</b>.</p>`;
@@ -11712,10 +11724,10 @@ function renderFz(){
  }else if(FZTAB==='montar'){
   const z=S.mtq,Z=z&&RULES.MTS[z.id];
   h+='<div class="dsec">Montaria equipada</div>';
-  h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>+${Math.round(RULES.mtSpd(z.id)*100)}% de velocidade • chame com o botão 🐎 (tecla V): 4 s</small></div><div class="fzp"><button data-mtun="1">Tirar</button></div></div>`
+  h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${window.GMSKF&&GMSKF.itI(z.id)||Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>+${Math.round(RULES.mtSpd(z.id)*100)}% de velocidade • chame com o botão 🐎 (tecla V): 4 s</small></div><div class="fzp"><button data-mtun="1">Tirar</button></div></div>`
    :'<div class="fzrow"><div class="fzi">➕</div><div class="muted" style="flex:1">Nenhuma — equipe uma montaria da mochila.</div></div>';
   const inv=S.inv.map((it,i)=>it&&it.k==='mt'?{it,i}:null).filter(Boolean);
-  h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>{const Q=RULES.MTS[o.it.id]||{};return `<div class="fzrow"><div class="fzi" data-inv="${o.i}" style="border-color:${col(o.it)}">${Q.i}</div><div class="fzt"><b style="color:${col(o.it)}">${Q.n}</b><small>${PRAR[Q.rar||0].n} • +${Math.round(RULES.mtSpd(o.it.id)*100)}% de velocidade</small></div><div class="fzp"><button data-mteq="${o.i}">Equipar</button></div></div>`;}).join(''):'<p class="muted">Nenhuma montaria na mochila. Compre na aba 💎 Loja.</p>');
+  h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>{const Q=RULES.MTS[o.it.id]||{};return `<div class="fzrow"><div class="fzi" data-inv="${o.i}" style="border-color:${col(o.it)}">${window.GMSKF&&GMSKF.itI(o.it.id)||Q.i}</div><div class="fzt"><b style="color:${col(o.it)}">${Q.n}</b><small>${PRAR[Q.rar||0].n} • +${Math.round(RULES.mtSpd(o.it.id)*100)}% de velocidade</small></div><div class="fzp"><button data-mteq="${o.i}">Equipar</button></div></div>`;}).join(''):'<p class="muted">Nenhuma montaria na mochila. Compre na aba 💎 Loja.</p>');
   h+='<p class="muted">Para descer: aperte 🐎 de novo, ou use uma habilidade (você pula da montaria; a habilidade não sai e não gasta a recarga). Não dá para montar em calabouços, na arena e em duelos.</p>';
  }else{
   const z=S.fzq,Z=z&&FZS[z.id];
@@ -13417,14 +13429,22 @@ const MTDEF={   /* v4.25.2: maiores, na proporção dos heróis novos. sc: escal
  lobo:{sc:2.3,seat:[.085,.953],legs:4,voz:['wargT',1],pas:1},
  porco:{sc:2.35,seat:[-.298,.873],legs:4,voz:['grunt',1.25],pas:.85},
  ave:{sc:3.04,seat:[-.02,.90],legs:2,voz:['shriek',1.9],pas:1.25},
- urso:{sc:2.15,seat:[-.132,1.10],legs:4,voz:['giantG',.95],pas:.6}};
+ urso:{sc:2.15,seat:[-.132,1.10],legs:4,voz:['giantG',.95],pas:.6},
+ /* v4.36.0: cavalos de sela e bichos alados com a cela nova */
+ alazao:{em:.22,sc:3.45,seat:[-.03,.605],legs:4,voz:['shriek2',1.4],pas:.8,run:6.8,walk:1.7},
+ branco:{em:.22,sc:3.45,seat:[-.02,.606],legs:4,voz:['shriek2',1.5],pas:.8,run:6.6,walk:1.63},
+ pegaso:{em:.22,sc:4.1,seat:[.0,.492],legs:4,voz:['shriek2',1.35],pas:.72,run:6.5,walk:1.6},
+ pegelo:{em:.22,sc:4.8,seat:[-.03,.401],legs:4,voz:['shriek2',1.6],pas:.9,run:6.6,walk:1.64},
+ lobal:{em:.22,sc:4.0,seat:[0,.457],legs:4,voz:['wargT',1.05],pas:1,run:6.7,walk:1.65},
+ cerval:{em:.22,sc:4.8,seat:[.03,.363],legs:4,voz:['borb',.75],pas:.95,run:6.9,walk:1.7},
+ leal:{em:.22,sc:4.6,seat:[-.10,.386],legs:4,voz:['giantG',1.25],pas:.65,run:7,walk:1.74}};
 const MNT={ld:{},pool:{},mats:{},live:new Set(),cast:null,now:0};   /* now: o mesmo relógio do jogo (o do quadro) */
 /* carrega o modelo (uma vez) e já compila o material com esqueleto — para não engasgar quando a montaria aparece */
 MNT.load=function(id){if(!MTDEF[id])return Promise.reject('?');if(MNT.ld[id])return MNT.ld[id];
- return MNT.ld[id]=GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','mt_'+id+'.glb?v='+MTV,scene,null,'.glb')).then(ct=>{
+ return MNT.ld[id]=GLB.loader().then(()=>{if(MTDEF[id].em)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','mt_'+id+'.glb?v='+MTV,scene,null,'.glb');}).then(ct=>{
   const m=new BABYLON.StandardMaterial('mt_'+id,scene);m.specularColor=new C3(.04,.04,.04);m.diffuseColor=new C3(1,1,1);m.emissiveColor=new C3(.06,.06,.06);m.noTint=true;MNT.mats[id]=m;
   MNT.ct=MNT.ct||{};MNT.ct[id]=ct;
-  {const t0=ct.materials.find(x=>x.albedoTexture||x.diffuseTexture);const tx=t0&&(t0.albedoTexture||t0.diffuseTexture);if(tx){m.diffuseTexture=tx;m.emissiveColor=new C3(.1,.1,.1);}}   /* modelos com textura */
+  {const t0=ct.materials.find(x=>x.albedoTexture||x.diffuseTexture);const tx=t0&&(t0.albedoTexture||t0.diffuseTexture);if(tx){m.diffuseTexture=tx;m.emissiveColor=new C3(.1,.1,.1);if(MTDEF[id].em){m.emissiveTexture=tx;const e=MTDEF[id].em;m.emissiveColor=new C3(e,e,e);}}}   /* modelos com textura */
   /* v2.4.0: compila em segundo plano e só depois deixa a montaria aparecer; a cópia de reserva é montada com a cena "quieta" */
   const o=quiet(()=>MNT.make(id));MNT.free(o);
   return Promise.race([Promise.all(o.meshes.filter(ms=>ms.getTotalVertices()>0).map(ms=>m.forceCompilationAsync(ms).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]).then(()=>{MNT.rdy=MNT.rdy||{};MNT.rdy[id]=1;return ct;});});};
@@ -13433,7 +13453,7 @@ MNT.make=function(id){const D=MTDEF[id],ct=MNT.ct[id];
  top.parent=root;top.scaling.setAll(D.sc);top.position.y=(D.by||0)*D.sc;for(const r of I.rootNodes)r.parent=top;
  const meshes=[];for(const r of I.rootNodes)for(const ms of r.getChildMeshes(false)){ms.material=MNT.mats[id];ms.isPickable=false;ms.alwaysSelectAsActiveMesh=false;meshes.push(ms);try{if(window.SHADOW&&SHADOW.addShadowCaster)SHADOW.addShadowCaster(ms);}catch(e){}}
  const AG={};for(const g of I.animationGroups){g.stop();g.enableBlending=true;g.blendingSpeed=.12;AG[g.name]=g;}
- const sh=shadowDisc(root,1);sh.scaling.set(.75*D.sc*.55,1.05*D.sc*.55,1);   /* sombra só da montaria (oval) */
+ const sh=shadowDisc(root,1);{const k=D.em?1.35:D.sc*.55;sh.scaling.set(.75*k,1.05*k*(D.em?1.15:1),1);}   /* sombra só da montaria (oval) */
  return {id,D,root,top,meshes,AG,cur:null,still:0,nextIdle:0,nextVoz:0,stepT:0,dead:0,owner:null};};
 MNT.get=function(id){const p=MNT.pool[id];const o=p&&p.length?p.pop():quiet(()=>MNT.make(id));o.root.setEnabled(true);if(o._vis&&o._vis!==1){o._vis=1;for(const m of o.root.getChildMeshes(false))m.visibility=1;}o.top.scaling.setAll(o.D.sc);o.dead=0;o.cur=null;o.still=MNT.now;o.nextVoz=MNT.now+8000+Math.random()*10000;MNT.live.add(o);MNT.play(o,'Idle');return o;};
 MNT.free=function(o){for(const n in o.AG)o.AG[n].stop();o.cur=null;o.root.setEnabled(false);o.owner=null;MNT.live.delete(o);(MNT.pool[o.id]||(MNT.pool[o.id]=[])).push(o);};
