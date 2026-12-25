@@ -196,6 +196,40 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
   for (const k in ADD) { const n = CLASSES[k].skills.length; SKFX[k].length = Math.min(SKFX[k].length, n); while (SKFX[k].length < n) SKFX[k].push('holy'); CLASSES[k].skills.push(...ADD[k]); SKFX[k].push(...FX[k]); }
 }
 for(const k in SKFX)CLASSES[k].skills.forEach((s,i)=>{s.fx=SKFX[k][i];});
+/* ===== v4.43.0: NECROMANTE e DRUIDA (em teste, só conta GM) =====
+   bc = classe de base: usam as armas, os equipamentos e as tabelas do Mago; gm = não aparecem na criação de personagem nem no sorteio de armas.
+   vis = quem são os invocados (clone); mel = golpe corpo a corpo mesmo sendo classe à distância; sem = área sem os projéteis antigos; form = transformação; drain = parte do dano vira vida */
+CLASSES.necromante = { n: 'Necromante', i: '💀', wi: '🪄', main: 'int', base: { str: 2, agi: 4, int: 11, vit: 5 }, range: 9, ranged: true, proj: 'orb', pcol: '#8fe0a0', gm: 1, bc: 'mago',
+  d: 'Magia sombria: lanças de osso, maldições e um exército de esqueletos e zumbis que lutam por você.',
+  skills: [
+   { n: 'Lança de Osso', i: '🦴', lv: 1, cd: 3, mp: 10, type: 'wave', mult: 2.3, range: 9.5, w: 1.8, delay: 220, color: '#d8cda8', fx: 'shadow', d: 'Uma lança de osso atravessa em linha reta tudo o que estiver no caminho, por 9,5 m.' },
+   { n: 'Erguer Esqueletos', i: '☠️', lv: 3, cd: 25, cdMin: 25, mp: 25, type: 'clone', cloneN: 3, cloneMult: .5, seek: 11, dur: 20, fixDur: 1, vis: 'esq', ck: 's', color: '#8fe0a0', fx: 'shadow', d: '3 esqueletos guerreiros saem da terra e lutam por você durante 20s.' },
+   { n: 'Explosão de Cadáver', i: '💥', lv: 5, cd: 7, mp: 18, type: 'nuke', mult: 3, hits: 1, fixHits: 1, delay: 450, radius: 3.6, range: 9.35, color: '#b03a30', fx: 'blood', d: 'Restos mortais brotam sob o alvo e explodem, ferindo todos em volta.' },
+   { n: 'Dreno de Vida', i: '🩸', lv: 8, cd: 9, mp: 20, type: 'single', mult: 2.8, range: 9.35, drain: .35, color: '#c03a3a', fx: 'blood', d: 'Suga a força vital do alvo: 35% do dano volta como vida para você.' },
+   { n: 'Maldição da Fraqueza', i: '👁️', lv: 12, cd: 18, mp: 25, type: 'debuff', mult: .6, range: 10, ddown: .35, ddur: 8, color: '#8a5cf0', fx: 'shadow', d: 'Amaldiçoa o alvo: -35% de defesa por 8s.' },
+   { n: 'Armadura de Ossos', i: '🦴', lv: 15, cd: 45, cdMin: 45, mp: 30, type: 'buff', buffs: { shield: .4, dmg: .1 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#d8cda8', fx: 'earth', d: 'Ossos giram ao seu redor por 15s: -40% de dano recebido e +10% de dano.' },
+   { n: 'Prisão de Ossos', i: '⛓️', lv: 20, cd: 18, mp: 40, type: 'aoeTarget', sem: 1, mult: 1.7, radius: 3.6, range: 9.35, stun: 2200, fixStun: 1, color: '#d8cda8', fx: 'shadow', d: 'Garras de osso saem do chão, ferem e prendem os inimigos da área por 2,2s.' },
+   { n: 'Erguer Zumbis', i: '🧟', lv: 25, cd: 45, cdMin: 45, mp: 45, type: 'clone', cloneN: 2, cloneMult: .95, seek: 10, dur: 25, fixDur: 1, vis: 'zumbi', ck: 'z', color: '#7ab04a', fx: 'nature', d: '2 zumbis brutamontes se erguem e lutam por 25s. Batem forte. Podem lutar junto com os esqueletos.' },
+   { n: 'Nova de Praga', i: '🦠', lv: 28, cd: 16, mp: 50, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 350, radius: 4.8, mult: 1.05, slow: 2500, color: '#7ab04a', fx: 'nature', d: 'Uma nuvem de praga se espalha em volta de você: 4 pulsos de dano e lentidão.' },
+   { n: 'Enxame de Almas', i: '👻', lv: 30, cd: 12, mp: 45, type: 'multi', hits: 5, fixHits: 1, mult: 1.15, range: 9.35, color: '#8fe0a0', fx: 'arcane', d: '5 almas penadas voam até o alvo, uma atrás da outra.' },
+   { n: 'Pacto Sombrio', i: '📕', lv: 22, cd: 60, cdMin: 60, mp: 50, type: 'pbuff', buffs: { pdmg: .2, pcrit: .05 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#8a5cf0', fx: 'shadow', d: 'Você e o grupo por perto: +20% de dano e +5% de crítico por 30s.' },
+   { n: 'Exército dos Mortos', i: '⚰️', lv: 35, cd: 45, mp: 110, type: 'nuke', mult: 2.1, hits: 6, fixHits: 1, gap: 350, delay: 600, radius: 6, range: 10, slow: 3000, color: '#8fe0a0', fx: 'shadow', d: 'A terra se abre e mãos, ossos e almas atacam a área 6 vezes.' }] };
+CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪄', main: 'int', base: { str: 4, agi: 5, int: 9, vit: 6 }, range: 8, ranged: true, proj: 'orb', pcol: '#b8e08a', gm: 1, bc: 'mago',
+  d: 'Guardião da natureza: magia de terra, vento e raio, uma matilha de lobos, e as formas de lobisomem e de urso em pé.',
+  skills: [
+   { n: 'Espinho da Terra', i: '🪨', lv: 1, cd: 3, mp: 10, type: 'wave', mult: 2.2, range: 8.5, w: 2, delay: 220, color: '#b08a5a', fx: 'earth', d: 'Pontas de rocha rasgam o chão em linha reta por 8,5 m.' },
+   { n: 'Forma de Lobisomem', i: '🐺', lv: 3, cd: 6, cdMin: 6, mp: 20, type: 'transform', form: 'lobo', buffs: { haste: .3, aspd: .4, crit: .12 }, fixBuff: 1, dur: 45, fixDur: 1, color: '#9aa4b0', fx: 'nature', d: 'Vira lobisomem por 45s: +30% de velocidade, +40% de velocidade de ataque e +12% de crítico. O golpe básico passa a ser de garra. Todas as habilidades funcionam.' },
+   { n: 'Forma de Urso', i: '🐻', lv: 5, cd: 6, cdMin: 6, mp: 20, type: 'transform', form: 'urso', buffs: { shield: .3, dmg: .25 }, fixBuff: 1, dur: 45, fixDur: 1, color: '#a8703a', fx: 'nature', d: 'Vira um urso que anda em pé por 45s: -30% de dano recebido e +25% de dano. O golpe básico passa a ser de garra. Todas as habilidades funcionam.' },
+   { n: 'Dilacerar', i: '🩸', lv: 8, cd: 6, mp: 18, type: 'multi', mel: 1, hits: 4, fixHits: 1, mult: .95, range: 3.8, drain: .15, color: '#c03a3a', fx: 'blood', d: '4 golpes de garra no alvo; 15% do dano volta como vida.' },
+   { n: 'Pulverizar', i: '🐾', lv: 12, cd: 10, mp: 28, type: 'aoeSelf', mult: 2.4, radius: 5, delay: 450, stun: 900, fixStun: 1, anim: 'stomp', color: '#b08a5a', fx: 'earth', d: 'Golpeia o chão com as duas patas: fere e atordoa todos ao redor.' },
+   { n: 'Vinhas Prendedoras', i: '🌱', lv: 15, cd: 16, mp: 32, type: 'aoeTarget', sem: 1, mult: 1.3, radius: 3.8, range: 9.35, stun: 2500, fixStun: 1, color: '#6fae4a', fx: 'nature', d: 'Raízes brotam na área do alvo e prendem os inimigos por 2,5s.' },
+   { n: 'Tornado', i: '🌪️', lv: 20, cd: 14, mp: 40, type: 'wave', mult: 3.4, range: 12, w: 3.2, delay: 260, color: '#c8d8cc', fx: 'wind', d: 'Um tornado avança 12 m e fere tudo no caminho.' },
+   { n: 'Chamado da Matilha', i: '🐾', lv: 22, cd: 40, cdMin: 40, mp: 45, type: 'clone', cloneN: 3, cloneMult: .55, seek: 12, dur: 25, fixDur: 1, vis: 'lobo', ck: 'w', color: '#9aa4b0', fx: 'nature', d: '3 lobos lutam ao seu lado por 25s.' },
+   { n: 'Uivo Selvagem', i: '🌕', lv: 18, cd: 60, cdMin: 60, mp: 40, type: 'pbuff', buffs: { pdmg: .15, pcrit: .08 }, fixBuff: 1, dur: 25, fixDur: 1, radius: 17, color: '#d8c89a', fx: 'nature', d: 'Você e o grupo por perto: +15% de dano e +8% de crítico por 25s.' },
+   { n: 'Toque da Natureza', i: '💚', lv: 10, cd: 25, mp: 30, type: 'heal', pct: .45, fixPct: 1, hot: 50, hotDur: 5, color: '#6fdc7f', fx: 'nature', d: 'Recupera 45% da vida e mais um pouco por 5s.' },
+   { n: 'Tempestade Viva', i: '⛈️', lv: 30, cd: 24, mp: 70, type: 'nuke', mult: 2.2, hits: 5, fixHits: 1, gap: 260, delay: 450, radius: 4.5, range: 10.2, stun: 400, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: '5 raios caem na área do alvo.' },
+   { n: 'Fúria da Natureza', i: '🌋', lv: 35, cd: 45, mp: 110, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 400, radius: 6.5, mult: 2.4, stun: 700, fixStun: 1, color: '#6fae4a', fx: 'earth', d: 'Terremoto, raízes, vento e raios em volta de você: 4 ondas de dano.' }] };
+const bcOf = (c) => (CLASSES[c] && CLASSES[c].bc) || c, CLS_GM = Object.keys(CLASSES).filter((k) => CLASSES[k].gm);
 const MT={
  slime:{n:'Gosma da Floresta',lv:[1,3],hp:45,atk:6,def:0,spd:1.5,xp:10,gold:[1,4],aggro:6,rng:1.7,atkInt:1700,resp:10,leash:15,h:1.7,mats:{gosma:0.510,erva:0.212,essencia:0.025},eq:0.042,pot:0.048},
  lobo:{n:'Lobo Cinzento',eva:0.3,lv:[4,6],hp:110,atk:11,def:4,spd:3.2,xp:60,gold:[4,8],aggro:8,rng:1.9,atkInt:1300,resp:12,leash:18,h:1.8,mats:{couro:0.468,erva:0.170,essencia:0.043},eq:0.060,pot:0.048},
@@ -1987,7 +2021,7 @@ const originFor = ilvl => { const c = Object.keys(MT).filter(k => OG[k] && !k.st
 
 /** Capas: sem raridade, atributos fixos. 'm' = estola azul (magos), 'p' = capa vermelha (físicos). */
 /** Estilo da capa de cada classe: p = capa vermelha (físico), m = estola azul (mágico), a = manto encapuzado (assassino). */
-const capeKind = cls => cls === 'assassino' ? 'a' : (cls === 'mago' || cls === 'arqueiro' || cls === 'pierrot') ? 'm' : 'p';
+const capeKind = cls => cls === 'assassino' ? 'a' : (bcOf(cls) === 'mago' || cls === 'arqueiro' || cls === 'pierrot') ? 'm' : 'p';
 const isMag = cls => capeKind(cls) === 'm';
 const CAPEWHO = { p: 'Tanque, Guerreiro e Cavaleiro Pesado', m: 'Arqueiro, Mago e Pierrot', a: 'Assassino' };
 function capeStats(it) {
@@ -2007,6 +2041,7 @@ function rarRoll(b) { b = b || 0; const r = Math.random(), k = 1 + b; if (r < .0
    ataque de arma + metade da defesa/vida que um escudo do mesmo nível daria. Escudos antigos somem (cleanItem). */
 const KS_SH = .5;
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
+  if (cls) cls = bcOf(cls); if (owner) owner = bcOf(owner);   // v4.43.0: Necromante e Druida usam as armas do Mago
   rar = Math.max(0, Math.min(RAR.length - 1, rar | 0));   /* v4.6.3: raridade fora da tabela (ex.: 4) travava a entrega da missão */
   ilvl = Math.max(1, Math.min(MAX_LEVEL, Math.floor(ilvl) || 1));   // v4.4.4: nenhum item passa do nível máximo (caixas somavam até +2 ao seu nível)
   if (mo === true) mo = originFor(ilvl);
@@ -2014,7 +2049,7 @@ function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   if (mo && OG[mo] && OG[mo].vset === 2 && slot !== 'cape') { ax = rollAstralAttr(slot, slot === 'weapon' ? (cls || owner) : owner, rar); rar = Math.max(rar, ax.rar); }
   const tier = ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilvl >= 56 ? 8 : ilvl >= 44 ? 7 : Math.min(6, Math.floor(ilvl / 4)), mult = RAR[rar].m, j = () => rnd(.92, 1.08);
   const it = { k: 'eq', slot, ilvl, rar, req: Math.max(1, ilvl - 1), plus: 0, bon: {}, hp: 0, atk: 0, def: 0 };
-  if (slot === 'weapon') { cls = cls || (Math.random() < .7 && owner ? owner : pick(Object.keys(CLASSES))); it.cls = cls; it.name = tier > 6 ? XN.weapon[cls][tier - 7] : WN[cls][tier]; it.atk = Math.round((3 + ilvl * 1.7) * mult * j()); it.icon = CLASSES[cls].wi;
+  if (slot === 'weapon') { cls = cls || (Math.random() < .7 && owner ? owner : pick(Object.keys(CLASSES).filter((k) => !CLASSES[k].gm))); it.cls = cls; it.name = tier > 6 ? XN.weapon[cls][tier - 7] : WN[cls][tier]; it.atk = Math.round((3 + ilvl * 1.7) * mult * j()); it.icon = CLASSES[cls].wi;
     if (cls === 'cavaleiro') { it.def = Math.round((3 + ilvl * 1.3) * mult * j() * KS_SH); it.hp = Math.round(ilvl * 3 * mult * KS_SH); it.icon = '🗡️🛡️'; } }
   else if (slot === 'shield') { it.cls = 'cavaleiro'; it.name = tier > 6 ? XN.shield[tier - 7] : SHN[tier]; it.def = Math.round((3 + ilvl * 1.3) * mult * j()); it.hp = Math.round(ilvl * 3 * mult); it.icon = '🛡️'; }
   else if (slot === 'armor') { it.name = tier > 6 ? XN.armor[tier - 7] : AN[tier]; it.def = Math.round((2 + ilvl) * mult * j()); it.icon = '🥋'; }
@@ -2357,7 +2392,7 @@ function axList(it) {
   return out;
 }
 /** escola de habilidades da classe: 'E' = física (Espada) • 'M' = mágica */
-const schoolOf = cls => (cls === 'mago' || cls === 'pierrot') ? 'M' : 'E';
+const schoolOf = cls => (bcOf(cls) === 'mago' || cls === 'pierrot') ? 'M' : 'E';
 /** ATRIBUTOS DE ITEM (fora do engaste): só vêm em drops de CHEFE. it.xa = { cdmg | ampE | ampM | cmax : valor }.
  *  p = chance (por equipamento de chefe) • v = valores possíveis (sorteados com peso 50/35/15) */
 const AMP_ATK = 100;   // v2.3.7: Ataque ganho a cada 8 de Técnica de Amp.
@@ -3068,7 +3103,7 @@ function gmChar(cls, old) {
   c.gm = 1; c.gmu = 0; c.level = MAX_LEVEL; c.xp = 0; c.sp = 0; c.sk = Array(SK_MAX).fill(MAXRANK);
   const tot = PTS_PER_LEVEL * (MAX_LEVEL - 1), main = Math.round(tot * .6); c.alloc = { str: 0, agi: 0, int: 0, vit: tot - main }; c.alloc[C.main] += main; c.pts = 0;
   c.gold = GM_GOLD;
-  const mk = (slot, w) => { const it = genItem(slot, MAX_LEVEL, 3, cls, cls, 0, true); if (slot === 'weapon') it.cls = cls; it.plus = MAXPLUS; return it; };
+  const mk = (slot, w) => { const it = genItem(slot, MAX_LEVEL, 3, cls, cls, 0, true); if (slot === 'weapon') it.cls = bcOf(cls); it.plus = MAXPLUS; return it; };
   c.eq = { weapon: mk('weapon'), helmet: mk('helmet'), armor: mk('armor'), boots: mk('boots'), ring: mk('ring'), ring2: mk('ring'), bracelet: mk('bracelet'), bracelet2: mk('bracelet'), earring: mk('earring'), earring2: mk('earring'), cape: genCape(80, cls) };
   for (const k in c.eq) c.eq[k] = cleanItem(c.eq[k]);
   c.tb = 1; c.title = 'bright';
@@ -3341,7 +3376,7 @@ function act(sess, m, ctx) {
   if (t === 'equip') {
     if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'eq') return fail();
     if (c.level < it.req) return fail('Nível ' + it.req + ' necessário');
-    if (it.cls && it.cls !== c.cls) return fail('Item de outra classe');
+    if (it.cls && it.cls !== bcOf(c.cls)) return fail('Item de outra classe');
     if (it.slot === 'cape' && it.cs !== capeKind(c.cls)) return fail((it.cs === 'm' ? 'Estola azul' : it.cs === 'a' ? 'Manto encapuzado' : 'Capa vermelha') + ': só para ' + CAPEWHO[it.cs]);
     const key = eqKey(c, it, m.key); const old = c.eq[key]; c.eq[key] = it; c.inv[m.i] = old || null; F('equip'); T('Equipado: ' + nm(it)); return done();
   }
@@ -3921,6 +3956,11 @@ Object.assign(R, { NW, nwIn, nwHomeIn, nwMove, nwNext, nwSegs, nwType, nwStats, 
   for (let i = 0; i + 1 < B.length; i += 2) for (let k = B[i]; k < B[i + 1]; k++) S[k] = 1; }
 /** andável e sem objeto sólido (para quem é guiado pelo computador); quem já está dentro de um sólido pode sair */
 R.freeAt = (x, z, fx, fz) => { if (!WORLD.walk(x, z)) return false; const i = WORLD.cell(x, z); return !WORLD.SOL[i] || (fx !== undefined && WORLD.SOL[WORLD.cell(fx, fz)] === 1); };
+
+/* v4.43.0: toda tabela por classe que tem 'mago' passa a valer também para as classes de teste */
+R.bcOf = bcOf; R.CLS_GM = CLS_GM;
+{ const vis = new Set(), anda = (o, n) => { if (!o || typeof o !== 'object' || vis.has(o) || n > 3 || o === WORLD || o === CLASSES || o === MT || ArrayBuffer.isView(o)) return; vis.add(o); if (!Array.isArray(o) && o.mago !== undefined) for (const k of CLS_GM) if (o[k] === undefined) o[k] = o[bcOf(k)]; if (Array.isArray(o) && o.length > 300) return; for (const k in o) anda(o[k], n + 1); };
+  for (const k in R) if (typeof R[k] === 'object') anda(R[k], 0); for (const o of [WN, XN, AXN, WXN, SXN]) anda(o, 0); }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

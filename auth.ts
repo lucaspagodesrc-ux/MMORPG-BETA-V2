@@ -30,7 +30,7 @@ async function ensureGm(accountId: number) {
   }
 }
 
-export const CLASSES = ["guerreiro", "arqueiro", "mago", "assassino", "cavaleiro", "tanque", "pierrot"];
+export const CLASSES = ["guerreiro", "arqueiro", "mago", "assassino", "cavaleiro", "tanque", "pierrot", ...R.CLS_GM];   // v4.43.0: Necromante e Druida (teste): só na conta GM
 export type AuthUser = { id: number; username: string };
 
 export const signToken = (u: AuthUser) => jwt.sign({ id: u.id, username: u.username }, SECRET, { expiresIn: "30d" });
@@ -145,6 +145,7 @@ authRouter.post("/login", limit, async (req, res) => {
 // Lista os personagens da conta. Personagens antigos são ajustados às regras novas (nunca apagados).
 authRouter.get("/account", authed, async (req, res) => {
   const u = (req as any).user as AuthUser;
+  if (u.username.toLowerCase() === GM_USER) await ensureGm(+u.id).catch(() => {});   // v4.43.0: o GM já logado também ganha os personagens das classes de teste
   const [c, a] = await Promise.all([
     pool.query("select id,data from characters where account_id=$1 order by updated_at", [u.id]),
     pool.query("update accounts set last_ip=$2, last_seen=now() where id=$1 returning stash, guest, (select count(*)::int from accounts x where x.ref_by=$1) refs, (select count(*)::int from accounts x where x.ref_by=$1 and x.ref_done) refok", [u.id, clientIp(req)]),
@@ -183,6 +184,7 @@ authRouter.post("/chars", authed, async (req, res) => {
   const nm = cleanName(name);
   if (!CLASSES.includes(cls)) return res.status(400).json({ error: "Classe inválida." });
   if (R.CLS_OFF && R.CLS_OFF[cls]) return res.status(400).json({ error: "Essa classe está indisponível no momento." });   // v2.3.9: Tanque fora por enquanto
+  if (R.CLS_GM.includes(cls) && u.username.toLowerCase() !== GM_USER) return res.status(400).json({ error: "Essa classe ainda está em teste." });
   if (nameErr(nm)) return res.status(400).json({ error: nameErr(nm) });
   if (!R.lkOk(lk)) return res.status(400).json({ error: "Escolha o visual do personagem (olhos, cabelo, rosto e pele)." });   // v1.95
   if (R.lkGMHair(lk)) return res.status(400).json({ error: "Esse cabelo ainda está em teste (só GM)." });   // v4.6.0

@@ -826,6 +826,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.40.0** Monstros e jogadores não congelam mais enquanto se anda: a rede é atendida entre um quadro e outro (engine._queueNewFrame), clique segurado usa conta direta (floorAt) e o caminho automático não é recalculado a cada passo.
 - **v4.41.0** FX3: efeitos 3D de verdade no lugar das folhas de sprite (partículas por instância na GPU, malhas de corte/funil/cúpula, rochas e cristais); receita própria por habilidade (FX3.SK), tradutor FX3.prim para o resto e golpes dos monstros por tipo/elemento (FX3.monstro, FX3.aviso). Fonte em /home/claude/fx3.
 - **v4.42.0** 10 trilhas próprias por mapa (mus_*.mp3, partitura em /home/claude/musica/trilhas.py), laço sem corte, música de batalha contra chefe; 50 sons novos de habilidade (sfx2.mp3, sfx.py; tabela SK2).
+- **v4.43.0** Classes de teste só na conta GM: Necromante (esqueletos, zumbis, ossos, almas) e Druida (vira lobisomem ou urso em pé, lobos, raízes, tornado), com roupas, efeitos e sons próprios
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

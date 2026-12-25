@@ -46,7 +46,7 @@ const bodyR = (bs: number) => (bs > 2 ? 1.1 : 0.5) * bs;
 
 type Buff = { val: number; until: number };
 /* v1.69 — clone do Pierrot. k: "o" = Clones Ilusórios (giram em volta do dono e avançam nos monstros), "d" = clone do Florete Voador (isca: os monstros focam nele). tid = alvo (id do monstro ou "p"+sessão em PvP) */
-type PClone = { j: number; k: "o" | "d"; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
+type PClone = { j: number; k: string; sm?: number; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
 type Sess = {
   client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number; sgold?: number;
   t: number; budget: number; lastChat: number; lastRecall: number; lastPortal: number; lastRevive: number;
@@ -193,11 +193,11 @@ export class WorldRoom extends Room<WorldState> {
   private nearSend(p: any, type: string, msg: any) {
     for (const o of this.sess.values()) { const q = this.state.players.get(o.client.sessionId); if (q && (q.inst || 0) === (p.inst || 0) && Math.abs(q.x - p.x) < ACTIVE_R && Math.abs(q.z - p.z) < ACTIVE_R) o.client.send(type, msg); }
   }
-  private cloneAdd(s: Sess, k: "o" | "d", items: { j: number; x: number; z: number; tid: any }[], sk: any) {
+  private cloneAdd(s: Sess, k: string, items: { j: number; x: number; z: number; tid: any }[], sk: any) {
     const now = Date.now(), p = this.playerOf(s), sid = s.client.sessionId; if (!p) return;
     s.cls = (s.cls || []).filter((c) => c.k !== k && now < c.until);                      // lançar de novo substitui os clones do mesmo tipo
     for (const it of items) {
-      const c: PClone = { j: it.j, k, x: it.x, z: it.z, tid: it.tid, next: now + 250, busy: 0, sw: 0, until: now + sk.dur * 1000, mult: (sk.cloneMult || 0.5) * 1.15, inst: p.inst || 0, seek: sk.seek || 7 };
+      const c: PClone = { j: it.j, k, x: it.x, z: it.z, tid: it.tid, next: now + 250, busy: 0, sw: 0, until: now + sk.dur * 1000, mult: (sk.cloneMult || 0.5) * 1.15, inst: p.inst || 0, seek: sk.seek || 7, sm: sk.vis ? 1 : 0 };   // v4.43.0: sm = invocado (esqueleto, zumbi, lobo): acompanha o dono sem ficar girando
       s.cls.push(c);
       if (k === "d") this.sim.lure("d" + sid, c, c.inst, sk.dur * 1000, 9, sid);        // os monstros passam a focar o clone
     }
@@ -242,9 +242,9 @@ export class WorldRoom extends Room<WorldState> {
       if (s.pv && s.pv.mode) for (const q of this.pvp.foes(s)) F.push(q);                   // outros jogadores: só em duelo ou na Arena PK
       const idOf = (f: any) => (f.pv ? "p" + f.sid : f.m.id), by = new Map<any, any>(); for (const f of F) by.set(idOf(f), f);
       const dist = (x: number, z: number, f: any) => Math.hypot(f.m.x - x, f.m.z - z);
-      const orb = L.filter((c) => c.k === "o");
+      const orb = L.filter((c) => c.k !== "d");
       if (orb.length) {                     // cada clone num monstro diferente; se houver menos monstros que clones, eles dividem
-        const seek = orb[0].seek, cand = F.filter((f) => dist(p.x, p.z, f) <= seek + 0.5 * (f.bs || 1)).sort((a, b) => dist(p.x, p.z, a) - dist(p.x, p.z, b));
+        const seek = Math.max(...orb.map((c) => c.seek)), cand = F.filter((f) => dist(p.x, p.z, f) <= seek + 0.5 * (f.bs || 1)).sort((a, b) => dist(p.x, p.z, a) - dist(p.x, p.z, b));
         const ids = new Set(cand.map(idOf)), cnt = new Map<any, number>();
         for (const c of orb) { if (c.tid != null && !ids.has(c.tid)) c.tid = null; if (c.tid != null) cnt.set(c.tid, (cnt.get(c.tid) || 0) + 1); }
         const free = cand.filter((f) => !cnt.get(idOf(f)));
@@ -262,6 +262,10 @@ export class WorldRoom extends Room<WorldState> {
           const reach = 1.3 + 0.5 * (f.bs || 1), dx = f.m.x - c.x, dz = f.m.z - c.z, d = Math.hypot(dx, dz);
           if (d > reach) { const stp = Math.min(11 * dt, d - reach * 0.9); c.x += (dx / d) * stp; c.z += (dz / d) * stp; }
           else if (now >= c.next && now >= c.busy) { c.next = now + iv; c.sw++; this.later(120, () => this.hit(s, f, c.mult, { basic: true, clone: true })); }
+        } else if (c.sm) {                  // v4.43.0: invocados ficam em meia-lua atrás do dono e só andam quando ele se afasta
+          const nn = orb.length, id = orb.indexOf(c), a = ((p as any).mvA ?? 0) + Math.PI + (id - (nn - 1) / 2) * 0.75, gx = p.x + Math.sin(a) * 2.4, gz = p.z + Math.cos(a) * 2.4, dx = gx - c.x, dz = gz - c.z, d = Math.hypot(dx, dz);
+          { const ox = (c as any).px0 ?? p.x, oz = (c as any).pz0 ?? p.z, mv = Math.hypot(p.x - ox, p.z - oz); if (mv > 0.4) { (p as any).mvA = Math.atan2(p.x - ox, p.z - oz); (c as any).px0 = p.x; (c as any).pz0 = p.z; } else if ((c as any).px0 === undefined) { (c as any).px0 = p.x; (c as any).pz0 = p.z; } }
+          if (d > 14) { c.x = gx; c.z = gz; } else if (d > 0.9 || ((c as any).an && d > 0.15)) { (c as any).an = true; const stp = Math.min(Math.max(5, d * 3) * dt, d); c.x += (dx / d) * stp; c.z += (dz / d) * stp; } else (c as any).an = false;
         } else if (c.k === "o") {
           const a = now * 0.0016 + c.j * 6.2832 / Math.max(1, orb.length), gx = p.x + Math.cos(a) * 1.9, gz = p.z + Math.sin(a) * 1.9, dx = gx - c.x, dz = gz - c.z, d = Math.hypot(dx, dz);
           if (d > 14) { c.x = gx; c.z = gz; } else if (d > 0.01) { const stp = Math.min(16 * dt, d); c.x += (dx / d) * stp; c.z += (dz / d) * stp; }
@@ -431,7 +435,7 @@ export class WorldRoom extends Room<WorldState> {
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
     const died = this.sim.damage(sid, sim, r.dmg, o.slow || 0);
     if ((sim.T as any).nw) this.nw.onDmg(s, sim, Math.min(r.dmg, hp0));
-    this.broadcast("dmg", { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });
+    this.broadcast("dmg", o.drain ? { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid, v: Math.round(Math.min(r.dmg, hp0) * o.drain) } : { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });   // v = vida sugada (Necromante e Druida)
     this.hitXp(s, sim, Math.min(r.dmg, hp0), o);                // XP a cada golpe (não só ao matar)
     if (!o.basic && !o.clone && !sim.T.chest && !(sim.T as any).nw) this.techXp(s);   // v2.5.2: XP técnica (só golpes de habilidade; vale no fantoche)
     if (died) { this.onKill(sim); return; }
@@ -655,7 +659,7 @@ export class WorldRoom extends Room<WorldState> {
       if (sk.mark && tgt) tgt.markUntil = now + sk.mark * 1000;
     }
     s.lastSkill = i; s.lastSkillAt = now;
-    if (sk.type === "transform") s.form = now + sk.dur * 1000;
+    if (sk.type === "transform" && !(sk as any).form) s.form = now + sk.dur * 1000;
     let star: Sim[] = [];
     if (sk.type === "starJump" || sk.type === "chainPull") {
       const chain = sk.type === "chainPull", lim = chain ? sk.radius + 2 : sk.range + 6, mx = chain ? sk.cnt : sk.jumps;
@@ -678,12 +682,12 @@ export class WorldRoom extends Room<WorldState> {
     }
     const pq: any = tgt && (tgt as any).pv ? tgt : ft && ft.pv ? ft : star.find((q: any) => q.pv);          // alvo jogador (PvP)
     this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
-    const pr = sk.proj || (C.ranged ? C.proj : null), so: any = { slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce };
+    const pr = (sk as any).mel ? null : sk.proj || (C.ranged ? C.proj : null), so: any = { drain: (sk as any).drain, slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce };
     const flight = tgt ? Math.max(0.2, Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z)) / 24 * 1000 : 0;
     const px = p.x, pz = p.z;
     switch (sk.type) {
       case "single": this.later((pr ? flight : 150) + (sk.pre || 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
-      case "multi": for (let h = 0; h < sk.hits; h++) this.later(h * (sk.fan ? 60 : 190) + (pr ? flight : 0), () => tgt && this.hit(s, tgt, mult)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
+      case "multi": for (let h = 0; h < sk.hits; h++) this.later(h * (sk.fan ? 60 : 190) + (pr ? flight : 0), () => tgt && this.hit(s, tgt, mult, (sk as any).drain ? { drain: (sk as any).drain } : undefined)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
       case "aoeSelf": this.later(sk.delay || 200, () => { const q = this.playerOf(s); this.hitArea(s, sk.delay && q ? q.x : px, sk.delay && q ? q.z : pz, sk.radius, mult, so); }); break;
       case "shieldThrow": {                 // escudo voa (perfura), gira 2s no alcance máximo (área) e volta
         const SPD = (sk as any).fspd || 16, SPIN = ((sk as any).spin || 2) * 1000, NT = Math.max(1, Math.floor(SPIN / 400)), tOut = (sk.range / SPD) * 1000, sx = p.x, sz = p.z, ex = sx + ux * sk.range, ez = sz + uz * sk.range;
@@ -729,7 +733,8 @@ export class WorldRoom extends Room<WorldState> {
       }
       case "clone": {                       // Clones Ilusórios: 3 clones em volta do dono
         const n = sk.clones || 3;
-        this.cloneAdd(s, "o", Array.from({ length: n }, (_, j) => { const a = now * 0.0016 + j * 6.2832 / n; return { j, x: p.x + Math.cos(a) * 1.9, z: p.z + Math.sin(a) * 1.9, tid: null }; }), sk);
+        const ck = (sk as any).ck || "o", j0 = ck === "z" ? 10 : ck === "w" ? 20 : ck === "s" ? 30 : 0;
+        this.cloneAdd(s, ck, Array.from({ length: n }, (_, q) => { const j = q + j0; const a = now * 0.0016 + j * 6.2832 / n; return { j, x: p.x + Math.cos(a) * 1.9, z: p.z + Math.sin(a) * 1.9, tid: null }; }), sk);
         break;
       }
       case "aoeTarget": { const tx = tgt!.m.x, tz = tgt!.m.z; if (sk.balls) { for (let k = 0; k < sk.balls; k++) this.later(600 + k * sk.gap, () => this.hitArea(s, tx, tz, sk.radius, mult / sk.balls, so)); break; }
