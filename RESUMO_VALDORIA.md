@@ -819,6 +819,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.38.0** Céu com mar de nuvens de verdade e paredões lisos; pontes escuras; Mecânia com máquinas de aço e ferrugem (aco.py) no lugar das peças simples; rio tóxico das Terras Mortas sem faixa verde chapada; miniaturas de estátua/ruína viram pedra, moita ou caixote; bichos não brilham à noite; corpo dos monstros grandes maior no cerco.
 - **v4.38.1** Botões brancos do navegador trocados pelo dourado em todas as janelas, música atrás das janelas, material da sombra sem remarcar a cena.
 - **v4.39.0** Vespa Gigante, Vespa de Aço, Vespa Celeste e Drone com modelos 3D novos; Guardião da Arena em 3D; Arena PK refeita com texturas realistas (terra, muralha de pedra, portão de grade, tochas de fogo, moitas do mapa), mesmas medidas e obstáculos; capa montada pousa nas costas de cada montaria (MNT.dorso) e não amassa nem vira do avesso.
+- **v4.39.1** Piso antigo das cidades às vezes ficava por cima da grama, dos caminhos e das sombras (só era escondido uma vez, na entrada): agora é conferido sempre. Sombra dos personagens mais forte.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

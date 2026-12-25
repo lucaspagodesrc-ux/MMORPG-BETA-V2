@@ -9501,6 +9501,9 @@ window.GMREAL={on:false,_orig:null,
  _gp:null,_gpHid:null,
  groundPaint(on){ /* v4.21.18: chao pintado UNICO por cidade (sem imagem repetida), so GMREAL. Quad grande 1x, alpha desvanece nas bordas e funde com o terreno; grupo 0 alphaIndex 1 = antes da sombra (grupo 0/10) e dos objetos (grupo 1). Maquinas/Mare/Terras Mortas/Celeste mantem o chao atual por enquanto. */
   if(on){
+   /* v4.39.1: conferido sempre: se o mundo estava desligado na primeira passada (tela de seleção, masmorra), o piso antigo escapava e cobria a grama, os caminhos e as sombras da cidade */
+   if(WLD.root&&(!this._gpL||!this._gpL.length||this._gpL[0].isDisposed()))this._gpL=scene.meshes.filter(m=>/^(wcity|wplz|wplr)$/.test(m.name)&&!m.isDisposed());
+   this._gpHid=this._gpHid||new Set();for(const m of this._gpL||[])if(!m.isDisposed()&&m.isEnabled(false)){m.setEnabled(false);this._gpHid.add(m);}
    if(this._gp&&this._gp.length&&!this._gp[0].isDisposed())return;
    this._gp=[];this._gpHid=this._gpHid||new Set();
    const PINT={a:1,n:1,s:1,v:1,m:1};
@@ -9522,7 +9525,7 @@ window.GMREAL={on:false,_orig:null,
  shadows(off){ /* v4.21.7: TODAS as sombras fora no modo realista; volta ao desligar */
   try{for(const m of GMMUSE.SM||[])m.alpha=off?1:.3;}catch(e){}   /* v4.21.16: SM = camada de sombra translucida no REAL */
   try{for(const m of scene.materials)if(/^(wPropS|umPropS|cePropS|nwPropS|nimgS)$/.test(m.name)){if(m._shA===undefined)m._shA=m.alpha;m.alpha=off?0:m._shA;}}catch(e){}   /* v4.21.14: sombra antiga zerada no material, nao so mesh escondido */
-  try{if(typeof M!=='undefined'&&M.shadow){M.shadow.alpha=off?.46:.35;M.shadow.zOffset=-4;}}catch(e){}              /* disco personagem/NPC/monstro/montaria */
+  try{if(typeof M!=='undefined'&&M.shadow){M.shadow.alpha=off?.6:.35;M.shadow.zOffset=-4;}}catch(e){}              /* disco personagem/NPC/monstro/montaria */
   try{if(typeof NIMP!=='undefined'&&NIMP.sh){NIMP.sh.setEnabled(true);if(NIMP.sh.material){NIMP.sh.material.alpha=.4;NIMP.sh.material.zOffset=-4;}}}catch(e){}  /* NPC imagem */
   try{if(typeof SKYSHM!=='undefined'&&SKYSHM)SKYSHM.alpha=1;}catch(e){}              /* dragao das nuvens */
   if(off){this._shHid=this._shHid||new Set();
@@ -13914,7 +13917,7 @@ class ShpPl extends BABYLON.MaterialPluginBase{
  getCustomCode(t){return t==='vertex'?{CUSTOM_VERTEX_UPDATE_WORLDPOS:'{float hh=max(0.,worldPos.y-shpY.z);worldPos.xz+=shpY.xy*hh;worldPos.y=shpY.z+.15;}'}:null;}
 }
 const SHP={on:(()=>{try{return localStorage.getItem('mmo_shp')!=='0';}catch(e){return true;}})(),t:0,E:new Map(),free:[],MAX:MOB?5:16,
- mat(){if(this.free.length)return this.free.pop();const K=BABYLON.Constants,m=new BABYLON.StandardMaterial('shadowC',scene);m.disableLighting=true;m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.emissiveColor=new C3(.02,.02,.04);m.alpha=.48;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;m.zOffsetUnits=-4;
+ mat(){if(this.free.length)return this.free.pop();const K=BABYLON.Constants,m=new BABYLON.StandardMaterial('shadowC',scene);m.disableLighting=true;m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.emissiveColor=new C3(.01,.01,.02);m.alpha=.64;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;m.zOffsetUnits=-4;
   if(m.stencil){const s=m.stencil;s.enabled=true;s.func=K.NOTEQUAL;s.funcRef=128;s.funcMask=128;s.mask=128;s.opStencilDepthPass=K.REPLACE;s.opStencilFail=K.KEEP;s.opDepthFail=K.KEEP;}m.__p=new ShpPl(m);return m;},
  drop(o){const e=this.E.get(o);if(!e)return;this.E.delete(o);for(const [,c] of e.C)try{c.dispose(false,false);}catch(x){}this.free.push(e.m);if(e.sh&&!e.sh.isDisposed())e.sh.isVisible=true;},
  list(o){const R=[],H=o.hero;if(H){if(!H.h.isEnabled())return R;R.push(...H.h.getChildMeshes(false));if(H.capa)R.push(H.capa.mo);if(o.mnt||o._mo){const g=o._mo||o.mntG;}}else if(o.root&&o.root._cr)R.push(...o.root._cr.top.getChildMeshes(false));else if(o.root&&o.root._drg)R.push(...o.root._drg.ms);
