@@ -832,6 +832,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.46.0** Druida luta de machado (corpo a corpo, 8 machados por raridade)
 - **v4.47.0** Invocados com vida própria e barra (esqueleto, zumbi, lobo), provocam os monstros e lutam até cair ou o tempo acabar; ratazana, sapo e outros bichos com malha arredondada e textura
 - **v4.48.0** Druida: formas de 30s com atributos próprios e 10 magias que mudam em cada forma; pulsos torcidos corrigidos em 33 modelos (ossos de torção); trajes do Necromante e do Druida com a textura certa e menos camadas; Yeti sem furos; manchas azuis no corpo
+- **v4.49.0** Pontes refeitas (pedra, neve, basalto, arenito, metal, ruína e corda) por região; magia básica do Mago e do Necromante nasce na orbe do cajado
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
