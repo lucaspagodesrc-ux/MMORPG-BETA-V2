@@ -831,6 +831,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.45.0** Bots: 20 por personagem GM, faixa de nível (0-100, 100-200, 200-400, sorteado), fila de entrada e trava de carga; servidor bem mais leve (golpes só para quem está perto, monstros otimizados); sala aceita 400
 - **v4.46.0** Druida luta de machado (corpo a corpo, 8 machados por raridade)
 - **v4.47.0** Invocados com vida própria e barra (esqueleto, zumbi, lobo), provocam os monstros e lutam até cair ou o tempo acabar; ratazana, sapo e outros bichos com malha arredondada e textura
+- **v4.48.0** Druida: formas de 30s com atributos próprios e 10 magias que mudam em cada forma; pulsos torcidos corrigidos em 33 modelos (ossos de torção); trajes do Necromante e do Druida com a textura certa e menos camadas; Yeti sem furos; manchas azuis no corpo
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

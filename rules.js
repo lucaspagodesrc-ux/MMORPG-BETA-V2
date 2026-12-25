@@ -218,8 +218,8 @@ CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪓', main: 'int', base: { str:
   d: 'Guardião da natureza: magia de terra, vento e raio, uma matilha de lobos, e as formas de lobisomem e de urso em pé.',
   skills: [
    { n: 'Espinho da Terra', i: '🪨', lv: 1, cd: 3, mp: 10, type: 'wave', mult: 2.2, range: 8.5, w: 2, delay: 220, color: '#b08a5a', fx: 'earth', d: 'Pontas de rocha rasgam o chão em linha reta por 8,5 m.' },
-   { n: 'Forma de Lobisomem', i: '🐺', lv: 3, cd: 6, cdMin: 6, mp: 20, type: 'transform', form: 'lobo', buffs: { haste: .3, aspd: .4, crit: .12 }, fixBuff: 1, dur: 45, fixDur: 1, color: '#9aa4b0', fx: 'nature', d: 'Vira lobisomem por 45s: +30% de velocidade, +40% de velocidade de ataque e +12% de crítico. O golpe básico passa a ser de garra. Todas as habilidades funcionam.' },
-   { n: 'Forma de Urso', i: '🐻', lv: 5, cd: 6, cdMin: 6, mp: 20, type: 'transform', form: 'urso', buffs: { shield: .3, dmg: .25 }, fixBuff: 1, dur: 45, fixDur: 1, color: '#a8703a', fx: 'nature', d: 'Vira um urso que anda em pé por 45s: -30% de dano recebido e +25% de dano. O golpe básico passa a ser de garra. Todas as habilidades funcionam.' },
+   { n: 'Forma de Lobisomem', i: '🐺', lv: 3, cd: 40, cdMin: 40, mp: 20, type: 'transform', form: 'lobo', buffs: { haste: .3, aspd: .4, crit: .15, evade: .12 }, fixBuff: 1, dur: 30, fixDur: 1, color: '#9aa4b0', fx: 'nature', d: 'Vira lobisomem por 30s — AGILIDADE: +30% de velocidade, +40% de velocidade de ataque, +15% de crítico e +12% de esquiva. As outras magias mudam: ficam mais rápidas, com mais golpes e recarga menor.' },
+   { n: 'Forma de Urso', i: '🐻', lv: 5, cd: 40, cdMin: 40, mp: 20, type: 'transform', form: 'urso', buffs: { shield: .35, dmg: .15, defdmg: .5 }, fixBuff: 1, dur: 30, fixDur: 1, color: '#a8703a', fx: 'nature', d: 'Vira um urso em pé por 30s — FORÇA e RESISTÊNCIA: -35% de dano recebido, +15% de dano e 50% da sua defesa somada ao ataque. As outras magias mudam: área maior, golpes mais pesados e atordoamento mais longo.' },
    { n: 'Dilacerar', i: '🩸', lv: 8, cd: 6, mp: 18, type: 'multi', mel: 1, hits: 4, fixHits: 1, mult: .95, range: 3.8, drain: .15, color: '#c03a3a', fx: 'blood', d: '4 golpes de garra no alvo; 15% do dano volta como vida.' },
    { n: 'Pulverizar', i: '🐾', lv: 12, cd: 10, mp: 28, type: 'aoeSelf', mult: 2.4, radius: 5, delay: 450, stun: 900, fixStun: 1, anim: 'stomp', color: '#b08a5a', fx: 'earth', d: 'Golpeia o chão com as duas patas: fere e atordoa todos ao redor.' },
    { n: 'Vinhas Prendedoras', i: '🌱', lv: 15, cd: 16, mp: 32, type: 'aoeTarget', sem: 1, mult: 1.3, radius: 3.8, range: 9.35, stun: 2500, fixStun: 1, color: '#6fae4a', fx: 'nature', d: 'Raízes brotam na área do alvo e prendem os inimigos por 2,5s.' },
@@ -2689,6 +2689,15 @@ for (const k of ['arqueiro', 'mago']) {
   for (const s of C.skills) { if (s.range) s.range = +(s.range * .85).toFixed(2); if (s.radius) s.radius = +(s.radius * .85).toFixed(2); }
 }
 /* v3.2.7: ajuste de dano das habilidades por classe (multiplica o dano de todas as habilidades da classe) */
+/* v4.48.0: as magias do Druida mudam conforme a forma. x = multiplica (dano, recarga); o resto substitui. t = texto para a tela de habilidades */
+const FORMA_SK = {
+  lobo: { 0: { x: { mult: .8, cd: .5 }, w: 1.6, t: 'recarga pela metade, corte estreito' }, 3: { hits: 6, x: { mult: .85, cd: .8 }, drain: .25, t: '6 golpes, 25% volta como vida' }, 4: { x: { mult: .85, cd: .55 }, radius: 4, stun: 400, t: 'recarga quase pela metade, área menor' },
+    5: { x: { mult: 1.8, cd: .75 }, stun: 1400, t: 'espinhos: +80% de dano, prende menos' }, 6: { x: { mult: .9, cd: .65 }, range: 15, w: 2.6, t: 'vai a 15 m, recarga menor' }, 7: { clones: 4, x: { cloneMult: 1.15 }, t: '4 lobos, mais ferozes' },
+    8: { buffs: { pdmg: .10, pcrit: .16 }, t: '+16% de crítico e +10% de dano' }, 9: { pct: .3, x: { cd: .55 }, t: 'cura 30%, recarga quase pela metade' }, 10: { hits: 8, gap: 170, x: { mult: .75 }, t: '8 raios rápidos' }, 11: { hits: 6, gap: 260, x: { mult: .78 }, t: '6 ondas rápidas' } },
+  urso: { 0: { x: { mult: 1.3, cd: 1.15 }, w: 3.4, stun: 500, t: 'rocha larga que atordoa' }, 3: { hits: 3, x: { mult: 1.7 }, drain: .12, t: '3 patadas muito pesadas' }, 4: { x: { mult: 1.35 }, radius: 7.5, stun: 1500, t: 'área de 7,5 m, atordoa 1,5s' },
+    5: { radius: 5.4, stun: 3500, t: 'raízes em área maior, prendem 3,5s' }, 6: { x: { mult: 1.25 }, range: 9, w: 5, t: 'tornado enorme, vai mais perto' }, 7: { clones: 2, shp: 1, prov: 1, x: { cloneMult: 1.3 }, t: '2 lobos guardiões com 100% da sua vida, que provocam' },
+    8: { buffs: { pdmg: .08, pshd: .22 }, t: 'grupo recebe 22% menos dano, +8% de dano' }, 9: { pct: .65, t: 'cura 65%' }, 10: { hits: 3, gap: 420, radius: 6, stun: 1000, x: { mult: 2 }, t: '3 raios gigantes que atordoam' }, 11: { hits: 3, gap: 560, radius: 8.5, stun: 1200, x: { mult: 1.5 }, t: '3 abalos em 8,5 m' } } };
+function skForma(cls, i, sk, form) { const v = cls === 'druida' && form && FORMA_SK[form] && FORMA_SK[form][i]; if (!v || !sk) return sk; const r = { ...sk, ...v, fm: form }; delete r.x; delete r.t; if (v.x) for (const k in v.x) if (sk[k]) r[k] = sk[k] * v.x[k]; if (v.clones) r.cloneN = v.clones; return r; }
 const SK_DMG = { assassino: 1.4 };
 function skStat(cls, i, rank) {
   const r = skStat0(cls, i, rank), k = SK_DMG[cls]; if (!k) return r;
@@ -3964,7 +3973,7 @@ Object.assign(R, { NW, nwIn, nwHomeIn, nwMove, nwNext, nwSegs, nwType, nwStats, 
 R.freeAt = (x, z, fx, fz) => { if (!WORLD.walk(x, z)) return false; const i = WORLD.cell(x, z); return !WORLD.SOL[i] || (fx !== undefined && WORLD.SOL[WORLD.cell(fx, fz)] === 1); };
 
 /* v4.43.0: toda tabela por classe que tem 'mago' passa a valer também para as classes de teste */
-R.bcOf = bcOf; R.wcOf = wcOf; R.AXW = AXW; R.CLS_GM = CLS_GM;
+R.FORMA_SK = FORMA_SK; R.skForma = skForma; R.bcOf = bcOf; R.wcOf = wcOf; R.AXW = AXW; R.CLS_GM = CLS_GM;
 { const vis = new Set(), anda = (o, n) => { if (!o || typeof o !== 'object' || vis.has(o) || n > 3 || o === WORLD || o === CLASSES || o === MT || ArrayBuffer.isView(o)) return; vis.add(o); if (!Array.isArray(o) && o.mago !== undefined) for (const k of CLS_GM) if (o[k] === undefined) o[k] = o[bcOf(k)]; if (Array.isArray(o) && o.length > 300) return; for (const k in o) anda(o[k], n + 1); };
   for (const k in R) if (typeof R[k] === 'object') anda(R[k], 0); for (const o of [WN, XN, AXN, WXN, SXN]) anda(o, 0); }
 

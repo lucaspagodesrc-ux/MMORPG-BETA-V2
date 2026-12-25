@@ -48,6 +48,7 @@ type Buff = { val: number; until: number };
 /* v1.69 — clone do Pierrot. k: "o" = Clones Ilusórios (giram em volta do dono e avançam nos monstros), "d" = clone do Florete Voador (isca: os monstros focam nele). tid = alvo (id do monstro ou "p"+sessão em PvP) */
 type PClone = { hp?: number; mhp?: number; prov?: number; key?: string; j: number; k: string; sm?: number; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
 type Sess = {
+  fk?: string; fkU?: number;   // v4.48.0: forma do Druida
   bot?: boolean;   // v4.45.0
   client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number; sgold?: number;
   t: number; budget: number; lastChat: number; lastRecall: number; lastPortal: number; lastRevive: number;
@@ -124,7 +125,7 @@ export class WorldRoom extends Room<WorldState> {
   private isPaused(p: any) { const I = p && p.inst ? this.dg.insts.get(p.inst) : undefined; return !!(I && I.paused); }
   /** v4.8.2: caiu no vazio do Arquipélago — morre (mesma perda de XP da morte normal) e renasce na ilha mais perto */
   private fall(s: Sess, p: any) {
-    if (p.dead) return; (s as any).fly = false; p.fy = 0; p.dead = true; p.mt = ""; (s as any).dbu = null; p.db = 0;
+    if (p.dead) return; (s as any).fly = false; p.fy = 0; p.dead = true; s.fkU = 0; p.mt = ""; (s as any).dbu = null; p.db = 0;
     s.client.send("fall", {}); const r = R.act(s, { t: "died" }, { now: Date.now() }); this.touch(s); this.sync(s); this.res(s, r.out);
   }
   private sync(s: Sess) { if (s.c.gm) s.c.gold = R.GM_GOLD; const p = this.state.players.get(s.client.sessionId); if (p) { const ap = R.apOf(s.c); if (p.ap !== ap) p.ap = ap; const tt = s.c.title || ""; if (p.tt !== tt) p.tt = tt; const gb = (s.c.gmu || 0) > Date.now() ? 1 : 0; if (p.gb !== gb) p.gb = gb; const sp = s.c.spec || ""; if (p.sp !== sp) p.sp = sp; const pt = (Array.isArray(s.c.pets) ? s.c.pets : []).filter(Boolean).map((x: any) => x.id).join(","); if (p.pt !== pt) p.pt = pt; const nt = s.c.nat | 0; if (p.nt !== nt) p.nt = nt; } s.client.send("sync", { c: s.c, st: s.stash }); }
@@ -644,7 +645,7 @@ export class WorldRoom extends Room<WorldState> {
     }
     if (c.cls !== "assassino" && Date.now() < s.busyUntil - 220) return;   // uma habilidade só depois do fim da animação da outra
     if (!(C.skills[i].type === "daggerFan" && s.dag && s.dag.st === "stuck") && Date.now() < (s.skUntil || 0) - 250) return;   // vale para todas as classes: tempo de exibição da habilidade anterior (R.castMs)
-    const sk = R.skStat(c.cls, i, rank), now = Date.now();
+    const sk = R.skForma(c.cls, i, R.skStat(c.cls, i, rank), Date.now() < (s.fkU || 0) ? s.fk : ""), now = Date.now();   // v4.48.0: a forma do Druida muda a magia
     if (C.skills[i].type === "daggerFan" && s.dag && s.dag.st === "stuck" && s.dag.ret) {      // chamar as adagas de volta
       s.dag.ret();
       this.broadcast("fx", { by: s.client.sessionId, i, rc: 1, x: p.x, z: p.z }, { except: s.client });
@@ -686,6 +687,7 @@ export class WorldRoom extends Room<WorldState> {
       if (sk.mark && tgt) tgt.markUntil = now + sk.mark * 1000;
     }
     s.lastSkill = i; s.lastSkillAt = now;
+    if (sk.type === "transform" && (sk as any).form) { for (const k of ["haste", "aspd", "crit", "evade", "shield", "dmg", "defdmg"]) delete s.buffs[k]; s.fk = (sk as any).form; s.fkU = now + sk.dur * 1000; }   // v4.48.0: trocar de forma tira os atributos da outra
     if (sk.type === "transform" && !(sk as any).form) s.form = now + sk.dur * 1000;
     let star: Sim[] = [];
     if (sk.type === "starJump" || sk.type === "chainPull") {
@@ -1052,7 +1054,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("died", (client) => {
       const s = this.S(client), p = this.state.players.get(client.sessionId);
       if (!s || !p || p.dead) return;
-      p.dead = true; p.mt = ""; (s as any).dbu = null; p.db = 0; (s as any).fly = false; p.fy = 0;   // v3.9.9: morto não tem debuff
+      p.dead = true; s.fkU = 0; p.mt = ""; (s as any).dbu = null; p.db = 0; (s as any).fly = false; p.fy = 0;   // v3.9.9: morto não tem debuff
       if (s.pv && s.pv.mode && this.pvp.onDied(s)) return;          // PvP: sem penalidade de morte (na Cidade das Máquinas só se um inimigo te derrubou)
       const r = R.act(s, { t: "died" }, { now: Date.now() });
       this.touch(s); this.sync(s); this.res(s, r.out);
