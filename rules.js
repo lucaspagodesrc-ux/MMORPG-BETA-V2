@@ -214,7 +214,7 @@ CLASSES.necromante = { n: 'Necromante', i: '💀', wi: '🪄', main: 'int', base
    { n: 'Enxame de Almas', i: '👻', lv: 30, cd: 12, mp: 45, type: 'multi', hits: 5, fixHits: 1, mult: 1.15, range: 9.35, color: '#8fe0a0', fx: 'arcane', d: '5 almas penadas voam até o alvo, uma atrás da outra.' },
    { n: 'Pacto Sombrio', i: '📕', lv: 22, cd: 60, cdMin: 60, mp: 50, type: 'pbuff', buffs: { pdmg: .2, pcrit: .05 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#8a5cf0', fx: 'shadow', d: 'Você e o grupo por perto: +20% de dano e +5% de crítico por 30s.' },
    { n: 'Exército dos Mortos', i: '⚰️', lv: 35, cd: 45, mp: 110, type: 'nuke', mult: 2.1, hits: 6, fixHits: 1, gap: 350, delay: 600, radius: 6, range: 10, slow: 3000, color: '#8fe0a0', fx: 'shadow', d: 'A terra se abre e mãos, ossos e almas atacam a área 6 vezes.' }] };
-CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪄', main: 'int', base: { str: 4, agi: 5, int: 9, vit: 6 }, range: 8, ranged: true, proj: 'orb', pcol: '#b8e08a', gm: 1, bc: 'mago',
+CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪓', main: 'int', base: { str: 4, agi: 5, int: 9, vit: 6 }, range: 2.9, ranged: false, pcol: '#b8e08a', gm: 1, bc: 'mago',
   d: 'Guardião da natureza: magia de terra, vento e raio, uma matilha de lobos, e as formas de lobisomem e de urso em pé.',
   skills: [
    { n: 'Espinho da Terra', i: '🪨', lv: 1, cd: 3, mp: 10, type: 'wave', mult: 2.2, range: 8.5, w: 2, delay: 220, color: '#b08a5a', fx: 'earth', d: 'Pontas de rocha rasgam o chão em linha reta por 8,5 m.' },
@@ -230,6 +230,9 @@ CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪄', main: 'int', base: { str:
    { n: 'Tempestade Viva', i: '⛈️', lv: 30, cd: 24, mp: 70, type: 'nuke', mult: 2.2, hits: 5, fixHits: 1, gap: 260, delay: 450, radius: 4.5, range: 10.2, stun: 400, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: '5 raios caem na área do alvo.' },
    { n: 'Fúria da Natureza', i: '🌋', lv: 35, cd: 45, mp: 110, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 400, radius: 6.5, mult: 2.4, stun: 700, fixStun: 1, color: '#6fae4a', fx: 'earth', d: 'Terremoto, raízes, vento e raios em volta de você: 4 ondas de dano.' }] };
 const bcOf = (c) => (CLASSES[c] && CLASSES[c].bc) || c, CLS_GM = Object.keys(CLASSES).filter((k) => CLASSES[k].gm);
+/* v4.46.0: classe das ARMAS que cada um usa: o Druida luta de machado (armas do Tanque; no desenho é sempre um machado). AXW = machados por raridade (números da lista WVN) */
+const wcOf = (c) => (c === 'druida' ? 'tanque' : bcOf(c)), AXW = [[56, 105], [64, 106], [22, 66], [43, 65]];
+const axw = (it) => { if (!it || it.slot !== 'weapon') return it; it.cls = 'tanque'; it.mv = pick(AXW[Math.max(0, Math.min(3, it.rar | 0))]); it.icon = '🪓'; if (!/^Machado/.test(it.name || '')) it.name = /(Gancho|Cajado|Martelo|Marreta|Malho|Corrente)/.test(it.name || '') ? it.name.replace(/(Gancho|Cajado|Martelo|Marreta|Malho|Corrente)/, 'Machado') : String(it.name || 'Machado').replace(/^\S+/, 'Machado'); it.name = it.name.replace(/(Rúnic|Faraônic|Dracônic)a/, '$1o'); return it; };
 const MT={
  slime:{n:'Gosma da Floresta',lv:[1,3],hp:45,atk:6,def:0,spd:1.5,xp:10,gold:[1,4],aggro:6,rng:1.7,atkInt:1700,resp:10,leash:15,h:1.7,mats:{gosma:0.510,erva:0.212,essencia:0.025},eq:0.042,pot:0.048},
  lobo:{n:'Lobo Cinzento',eva:0.3,lv:[4,6],hp:110,atk:11,def:4,spd:3.2,xp:60,gold:[4,8],aggro:8,rng:1.9,atkInt:1300,resp:12,leash:18,h:1.8,mats:{couro:0.468,erva:0.170,essencia:0.043},eq:0.060,pot:0.048},
@@ -2041,6 +2044,7 @@ function rarRoll(b) { b = b || 0; const r = Math.random(), k = 1 + b; if (r < .0
    ataque de arma + metade da defesa/vida que um escudo do mesmo nível daria. Escudos antigos somem (cleanItem). */
 const KS_SH = .5;
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
+  if (slot === 'weapon' && (cls || owner) === 'druida' && (cls || Math.random() < .7)) return axw(genItem('weapon', ilvl, rar, 'tanque', 'tanque', sl, mo));   // v4.46.0
   if (cls) cls = bcOf(cls); if (owner) owner = bcOf(owner);   // v4.43.0: Necromante e Druida usam as armas do Mago
   rar = Math.max(0, Math.min(RAR.length - 1, rar | 0));   /* v4.6.3: raridade fora da tabela (ex.: 4) travava a entrega da missão */
   ilvl = Math.max(1, Math.min(MAX_LEVEL, Math.floor(ilvl) || 1));   // v4.4.4: nenhum item passa do nível máximo (caixas somavam até +2 ao seu nível)
@@ -3104,7 +3108,7 @@ function gmChar(cls, old) {
   c.gm = 1; c.gmu = 0; c.level = MAX_LEVEL; c.xp = 0; c.sp = 0; c.sk = Array(SK_MAX).fill(MAXRANK);
   const tot = PTS_PER_LEVEL * (MAX_LEVEL - 1), main = Math.round(tot * .6); c.alloc = { str: 0, agi: 0, int: 0, vit: tot - main }; c.alloc[C.main] += main; c.pts = 0;
   c.gold = GM_GOLD;
-  const mk = (slot, w) => { const it = genItem(slot, MAX_LEVEL, 3, cls, cls, 0, true); if (slot === 'weapon') it.cls = bcOf(cls); it.plus = MAXPLUS; return it; };
+  const mk = (slot, w) => { const it = genItem(slot, MAX_LEVEL, 3, cls, cls, 0, true); if (slot === 'weapon') it.cls = wcOf(cls); it.plus = MAXPLUS; return it; };
   c.eq = { weapon: mk('weapon'), helmet: mk('helmet'), armor: mk('armor'), boots: mk('boots'), ring: mk('ring'), ring2: mk('ring'), bracelet: mk('bracelet'), bracelet2: mk('bracelet'), earring: mk('earring'), earring2: mk('earring'), cape: genCape(80, cls) };
   for (const k in c.eq) c.eq[k] = cleanItem(c.eq[k]);
   c.tb = 1; c.title = 'bright';
@@ -3172,6 +3176,7 @@ function cleanItem(it) {
 }
 /** Atualiza personagens antigos para as regras atuais. Nunca apaga o personagem: só corrige/ajusta. */
 function migrate(c) {
+  if (c && c.cls === 'druida' && c.eq && c.eq.weapon && c.eq.weapon.cls === 'mago') axw(c.eq.weapon);   // v4.46.0: o cajado do Druida virou machado
   if (!lkOk(c.lk)) delete c.lk; if (c.hh) c.hh = 1; else delete c.hh;   // v1.95: visual (sem visual = precisa personalizar antes de entrar)
   if (c.tut === undefined) c.tut = 99;   // v1.75: personagens que já existiam não fazem o tutorial
   if (!c.sk || !Array.isArray(c.sk)) { c.sk = Array(8).fill(0); c.sk[0] = 1; if (c.sp === undefined) c.sp = c.level; }
@@ -3377,7 +3382,7 @@ function act(sess, m, ctx) {
   if (t === 'equip') {
     if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'eq') return fail();
     if (c.level < it.req) return fail('Nível ' + it.req + ' necessário');
-    if (it.cls && it.cls !== bcOf(c.cls)) return fail('Item de outra classe');
+    if (it.cls && it.cls !== wcOf(c.cls)) return fail('Item de outra classe');
     if (it.slot === 'cape' && it.cs !== capeKind(c.cls)) return fail((it.cs === 'm' ? 'Estola azul' : it.cs === 'a' ? 'Manto encapuzado' : 'Capa vermelha') + ': só para ' + CAPEWHO[it.cs]);
     const key = eqKey(c, it, m.key); const old = c.eq[key]; c.eq[key] = it; c.inv[m.i] = old || null; F('equip'); T('Equipado: ' + nm(it)); return done();
   }
@@ -3959,7 +3964,7 @@ Object.assign(R, { NW, nwIn, nwHomeIn, nwMove, nwNext, nwSegs, nwType, nwStats, 
 R.freeAt = (x, z, fx, fz) => { if (!WORLD.walk(x, z)) return false; const i = WORLD.cell(x, z); return !WORLD.SOL[i] || (fx !== undefined && WORLD.SOL[WORLD.cell(fx, fz)] === 1); };
 
 /* v4.43.0: toda tabela por classe que tem 'mago' passa a valer também para as classes de teste */
-R.bcOf = bcOf; R.CLS_GM = CLS_GM;
+R.bcOf = bcOf; R.wcOf = wcOf; R.AXW = AXW; R.CLS_GM = CLS_GM;
 { const vis = new Set(), anda = (o, n) => { if (!o || typeof o !== 'object' || vis.has(o) || n > 3 || o === WORLD || o === CLASSES || o === MT || ArrayBuffer.isView(o)) return; vis.add(o); if (!Array.isArray(o) && o.mago !== undefined) for (const k of CLS_GM) if (o[k] === undefined) o[k] = o[bcOf(k)]; if (Array.isArray(o) && o.length > 300) return; for (const k in o) anda(o[k], n + 1); };
   for (const k in R) if (typeof R[k] === 'object') anda(R[k], 0); for (const o of [WN, XN, AXN, WXN, SXN]) anda(o, 0); }
 

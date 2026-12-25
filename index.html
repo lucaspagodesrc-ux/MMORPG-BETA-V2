@@ -1812,7 +1812,7 @@ function tipOf(it,who){
   if(it.atk)h+=`Ataque: <b>${Math.round(eff(it,'atk'))}</b><br>`;if(it.def)h+=`Defesa: <b>${Math.round(eff(it,'def'))}</b><br>`;if(it.hp)h+=`Vida: +${it.hp}<br>`;
   for(const s in it.bon)h+=`<span class="ok">+${it.bon[s]} ${STN[s]}</span><br>`;
   if(RULES.isDk(it)){const D=RULES.DKC[it.dc|0];h+=`<span style="color:${D.g}">🎨 Conjunto Sombrio • detalhes <b>${D.p}</b></span><br><span class="muted" style="font-size:11px">Troque a cor com as Tintas do ferreiro.</span><br>`;}   /* v3.5 */
-  if(it.cls&&it.cls!==S.cls)h+='<span class="no">Classe incompatível</span><br>';
+  if(it.cls&&it.cls!==RULES.wcOf(S.cls))h+='<span class="no">Classe incompatível</span><br>';
   if(it.slot==='cape'){h+='<span style="color:#ffd27a">✨ Brilha junto com a sua armadura</span><br>';if(it.cs!==RULES.capeKind(S.cls))h+=`<span class="no">Só para: ${RULES.CAPEWHO[it.cs]}</span><br>`;}
   if(it.bd){const ex=it.bx||RULES.EVT.end,ms=ex-Date.now(),dd=new Date(ex),lf=ms<=0?'vencido':ms>=864e5?`restam ${Math.floor(ms/864e5)}d ${Math.floor(ms%864e5/36e5)}h`:`restam ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}min`;   /* v3.8.0: validade de cada item */
    h+=`<span style="color:#ff9a6a">${it.bx?'🧰':'🎄'} Item de evento • vinculado a <b>${esc(who||S.name)}</b></span><br><span style="color:#ffb35a">⏳ Vence em <b>${it.bx?dd.toLocaleDateString('pt-BR')+' às '+dd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):evtEndTxt()}</b> (${lf})</span><br>`;}if(it.bd)h+=`<span class="muted" style="font-size:11px">Não pode ser quebrado, derrubado, guardado no baú, leiloado ou negociado.</span><br>`;
@@ -3688,7 +3688,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  const XS={arqueiro:[['arco',700],['arco',950,{up:.85}],null,['canal',900],['arco',700],['arco',750],['arco',800,{up:.12}],['arco',950],['arco',1050,{up:1.0}],['arco',1000],['canal',1000],['canal',1000]],
   mago:[['estoca',720],['gira',1000],['canal',950],['ceu',1100],['estoca',900],['canal',1100],['gira',1300],['ceu',1300],['bate',1000],['ceu',1450],['canal',1100]]};
  const XB={arqueiro:['arco',620,null,.34],mago:['estoca',600,null,.12]};
- XS.necromante=[['estoca',700],['ceu',1200],['bate',900],['canal',1100],['estoca',800],['gira',1000],['bate',1100],['ceu',1300],['gira',1500],['estoca',1200],['canal',1100],['ceu',1700]];XS.druida=[['bate',800],['gira',800],['bate',900],['estoca',900],['bate',1000],['bate',1100],['estoca',900],['ceu',1200],['ceu',1200],['canal',1100],['ceu',1600],['ceu',1800]];XB.necromante=XB.druida=XB.mago;BAS.necromante=BAS.druida=BAS.mago;
+ XS.necromante=[['estoca',700],['ceu',1200],['bate',900],['canal',1100],['estoca',800],['gira',1000],['bate',1100],['ceu',1300],['gira',1500],['estoca',1200],['canal',1100],['ceu',1700]];XS.druida=[['bate',800],['gira',800],['bate',900],['estoca',900],['bate',1000],['bate',1100],['estoca',900],['ceu',1200],['ceu',1200],['canal',1100],['ceu',1600],['ceu',1800]];XB.necromante=XB.mago;BAS.necromante=BAS.mago;BAS.druida=['L_chop','H_Attack2'];
  const pose=(H,q,t0,u0)=>{H.px={n:q[0],o:q[2]||{},t0,d:q[1],u0:u0||0,k:0};fade(H,'H_Idle',110);};
  const ms=g=>(g.to-g.from)/60*1000;
  function anim(o,px,pz,now,sa){const H=o.hero;if(!H)return false;if(H.h.isDisposed()){off(o);return false;}if(o.glbTop.isEnabled(false))o.glbTop.setEnabled(false);
@@ -7200,6 +7200,7 @@ const GLB=(()=>{
   WARM[k]=Promise.all(e.ct.meshes.filter(m=>m.material&&m.getTotalVertices()>0).map(m=>m.material.forceCompilationAsync(m).catch(()=>{}))).catch(()=>{});
   return Promise.race([WARM[k],new Promise(r=>setTimeout(r,1500))]);}
  function gear(o,ap){o.gap=ap;
+  if(o.cls0==='druida'&&ap&&ap.weapon&&!ap.weapon.__t){const A=RULES.AXW,r=Math.max(0,Math.min(3,ap.weapon.rar|0)),n=ap.wv?+ap.wv.mo:0;ap=Object.assign({},ap,{weapon:Object.assign({},ap.weapon,{mo:'ferro'}),wv:{mo:String(A.some(L=>L.includes(n))?n:A[r][0])}});}   /* v4.46.0: Druida = sempre machado, mesmo com arma de conjunto especial */
   /* v4.12.0: corpo novo — GM (ap.nb, só ♂) usa o modelo nb_<classe>; o próprio GM pode escolher classe e conjuntos só na tela dele (GMNB) */
   /* v4.13.2: GM troca sexo e cabelo na hora (só na tela dele) — para ver cada cabelo com cada fantasia, ♂ e ♀ */
   if(o===P&&window.GMNB&&S&&S.gm){const G=GMNB;o.fem=G.sx==='f'?1:G.sx==='m'?0:(S.fem?1:0);
@@ -11260,7 +11261,7 @@ function useItem(i){
  if(it.k==='mat'){toast('Material de criação — use com o Ferreiro');return;}
  if(it.k==='tix'){toast('🎟️ Ingresso de calabouço — fale com o portal do calabouço para entrar');return;}
  if(S.level<it.req){toast('Nível '+it.req+' necessário');return;}
- if(it.cls&&it.cls!==BC(S.cls)){toast('Item de outra classe');return;}
+ if(it.cls&&it.cls!==RULES.wcOf(S.cls)){toast('Item de outra classe');return;}
  ACT({t:'equip',i});
 }
 /* v4.5.0: ver o equipamento de outro jogador (menu ao clicar nele). Quem marcou "Esconder meu equipamento" na janela C aparece bloqueado. */
@@ -12513,7 +12514,7 @@ function setLines(ek,it){
 function cmpPanel(it){
  if(!S||it.k!=='eq')return '';
  const head=t=>`<div class="ch"><span>⚖ COMPARAÇÃO COM O EQUIPADO</span></div>${t}`;
- if(it.cls&&it.cls!==BC(S.cls))return head(`<div class="vd eq">Item de outra classe (${CLASSES[it.cls].n})</div><div class="muted">Você não pode equipar este item.</div>`);
+ if(it.cls&&it.cls!==RULES.wcOf(S.cls))return head(`<div class="vd eq">Item de outra classe (${CLASSES[it.cls].n})</div><div class="muted">Você não pode equipar este item.</div>`);
  if(it.slot==='cape'&&it.cs!==RULES.capeKind(S.cls))return head(`<div class="vd eq">Capa de outro tipo</div><div class="muted">Só para: ${RULES.CAPEWHO[it.cs]}</div>`);
  const ek=RULES.eqKey(S,it),cur=S.eq[ek];
  if(cur&&JSON.stringify(cur)===JSON.stringify(it))return head(`<div class="vd eq">⚖ Idêntico ao equipado</div>`);
