@@ -3447,10 +3447,11 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
   {const Q=(n,sz,fr,tx,o)=>B(n,sz,'h',tx,Object.assign({br:.2,dr:1,qd:fr,clips:fr[1]?Object.assign({},CL,{run:'Run'}):CL},o||{})),S=(tx,o)=>Q('sacer',3,[.2,0],tx,Object.assign({br:.16},o||{})),M=tx=>Q('morcego',2.9,[0,0],tx);
    Object.assign(CR.defs,{bx_peg2:Q('peg2',3.4,[.342,1.383],'nuvem'),bx_peg2o:Q('peg2',3.4,[.342,1.383],'ouro'),bx_lobo:Q('lobo',2.9,[.413,1.668]),bx_lobov:Q('lobo',2.9,[.413,1.668],'vento'),bx_cervo:Q('cervo',3.7,[.354,1.43],null,{tv:[null,null,'bx_cervo_prata']}),bx_leao:Q('leao',3.5,[.379,1.529]),
     bx_grifo:Q('grifo',2.4,[.234,.946],'areia',{tv:['bx_grifo_areia',null]}),bx_vespa:B('vespa',2.9,'w',null,{br:.17,dr:1,al:1}),bx_vespac:B('vespa',2.8,'w','ceu',{br:.17,dr:1,al:1,fh:1.2}),bx_vespaa:B('vespa',3,'w','aco',{br:.17,dr:1,al:1,fh:1.4}),bx_drone:B('drone',2.5,'w',null,{br:.2,dr:1,fh:1.4}),mr_arena:M_('hdou',2.7,'arena',{R:'glaive'}),
+    mr_elemf:M_('elem',2.8,'fogo',null,{el:'fogo'}),mr_elema:M_('elem',2.9,'areia',null,{el:'areia'}),mr_elemv:M_('elem',2.8,'vento',null,{el:'vento'}),   /* v4.39.3: elementais: corpo de rocha sem pernas sobre um redemoinho (CR.elem) */
     bx_grifoc:Q('grifo',2.4,[0,0],'ceu',{clips:Object.assign({},CL,{idle:'Fly',walk:'Fly'})}),bx_morcego:M(),bx_morcegog:M('gelo'),bx_morcegov:M('vazio'),
     bx_sacer:S(null,{tv:[null,'bx_sacer_rubro','bx_sacer_verde','bx_sacer_profano']}),bx_sacers:S('sol'),bx_sacera:S('abismo'),bx_sacerm:S('marmore'),bx_sacerp:S('profano')});
    const T={sacerd:'bx_sacera',ce_sac:'bx_sacerm',ce_lobo:'bx_lobov',ce_peg:'bx_peg2',ce_harp:'bx_grifoc',ce_b1:'bx_grifoc',bat:'bx_morcegog'};for(const k in CR.KEY)if(T[CR.KEY[k]])CR.KEY[k]=T[CR.KEY[k]];
-   Object.assign(CR.KEY,{sacerdote:'bx_sacer',dg_sm2:'bx_sacers',dg_va:'bx_morcegov',c1_b:'bx_lobo',c3_e:'bx_peg2o',grifo:'bx_grifo',vc_leao:'bx_leao',au_cervo:'bx_cervo'});CR.TYPE.sacerdote='bx_sacerp';
+   Object.assign(CR.KEY,{sacerdote:'bx_sacer',dg_sm2:'bx_sacers',dg_va:'bx_morcegov',c1_b:'bx_lobo',c3_e:'bx_peg2o',grifo:'bx_grifo',vc_leao:'bx_leao',au_cervo:'bx_cervo'});CR.TYPE.sacerdote='bx_sacerp';Object.assign(CR.KEY,{vc_ele:'mr_elemf',dg_fb:'mr_elemf',dg_sb:'mr_elemf',elemental:'mr_elema',ce_elem:'mr_elemv'});CR.TYPE.elemental='mr_elema';
    /* v4.37.0: lobos sem asa e gosma com ossos dentro (loboc.py, gosma.py) */
    const LB=(tx,o)=>Q('loboc',1.8,[.413,1.668],tx,o),GS=(tx,o)=>Q('gosma',1.5,[0,0],tx,Object.assign({br:.42},o||{}));
    Object.assign(CR.defs,{bx_loboc:LB(null,{tv:[null,null,'bx_loboc_negro']}),bx_lobop:LB('polar'),bx_gosma:GS(null,{tv:[null,null,'bx_gosma_lama']}),bx_gosmar:GS('roxa')});
@@ -3518,7 +3519,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
  const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao|bx_peg|bx_lobo|bx_cervo|bx_leao|bx_grifo|bx_sacer|bx_morc|bx_gosma|bx_vespa|bx_drone)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
- const C_={n,D,top,G,cur:null,ms};if(D.mr&&G.Idle){const g=G.Idle;g.start(true,1,g.from,g.to);g.goToFrame(g.from+(g.to-g.from)*Math.random());C_.curG=g;C_.cur='idle';}if(D.arm)try{CR.arms.put(C_,meta);}catch(err){console.warn('arma mr',err);}if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}
+ const C_={n,D,top,G,cur:null,ms};if(D.mr&&G.Idle){const g=G.Idle;g.start(true,1,g.from,g.to);g.goToFrame(g.from+(g.to-g.from)*Math.random());C_.curG=g;C_.cur='idle';}if(D.arm)try{CR.arms.put(C_,meta);}catch(err){console.warn('arma mr',err);}if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}if(D.el)try{CR.elem(C_);}catch(err){console.warn('elemental',err);}
  return C_;};
 /* v4.37.1: montar criatura não remarca os materiais do mapa inteiro */
 {const f=CR.build;CR.build=function(){const b=scene._blockMaterialDirtyMechanism;scene._blockMaterialDirtyMechanism=true;try{return f.apply(this,arguments);}finally{scene._blockMaterialDirtyMechanism=b;}};}
@@ -3533,6 +3534,19 @@ CR.semCaixa=fn=>{const MP=BABYLON.Mesh.prototype,own=Object.prototype.hasOwnProp
   const own=Object.prototype.hasOwnProperty.call(MP,'refreshBoundingInfo'),g=MP.refreshBoundingInfo;MP.refreshBoundingInfo=function(){return this;};let I;try{I=f.apply(this,arguments);}finally{if(own)MP.refreshBoundingInfo=g;else delete MP.refreshBoundingInfo;}
   try{const L=lista(I),ok=L.length===B.length&&L.every((m,i)=>m.getTotalVertices()===B[i][0]);L.forEach((m,i)=>{if(ok)m.setBoundingInfo?m.setBoundingInfo(new BABYLON.BoundingInfo(B[i][1],B[i][2],m.getWorldMatrix())):0;else m.refreshBoundingInfo(true,true);});}catch(e){console.warn('caixa',e);}return I;};}
 /* v4.8: asa (wg_a1c) presa no osso do peito do monstro — posição de descanso do peito calculada uma vez, asa batendo devagar */
+/* v4.39.3: ELEMENTAIS — redemoinho (duas camadas que giram e sobem) no lugar das pernas; no de fogo, chamas na cabeça, nos ombros e no redemoinho. Tudo por instância: 2 desenhos por tipo */
+CR.elem=function(C){const t=C.D.el,E=CR.EL||(CR.EL={}),MB=BABYLON.MeshBuilder;
+ if(!E[t]){const e=E[t]={},tx=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_elem_'+t+'.webp?v=1',scene);tx.hasAlpha=true;tx.anisotropicFilteringLevel=4;e.tx=[tx,tx.clone()];
+  e.m=[0,1].map(k=>{const m=new BABYLON.StandardMaterial('elem_'+t+k,scene),q=t==='fogo'?1:.5;m.diffuseTexture=e.tx[k];m.useAlphaFromDiffuseTexture=true;m.transparencyMode=k?2:3;m.alphaCutOff=.12;m.emissiveTexture=e.tx[k];m.emissiveColor=new C3(q,q,q);m.diffuseColor=t==='fogo'?C3.Black():new C3(.8,.8,.8);m.specularColor=C3.Black();m.backFaceCulling=false;m.alpha=k?.6:1;if(k)m.disableDepthWrite=true;
+   const P_=[],n=10,sg=22;for(let j=0;j<=n;j++){const v=j/n,L=[];for(let i=0;i<=sg;i++){const a=i/sg*6.2832+v*1.3*(k?-1:1),r=((k?.17:.09)+(k?.36:.27)*Math.pow(v,.75))*(1+.10*Math.sin(a*3+v*9)*(1-v*.6));L.push(new V3(Math.cos(a)*r+Math.sin(v*5)*.05*(1-v),-.24+v*(k?1.16:1.26),Math.sin(a)*r+Math.cos(v*4)*.05*(1-v)));}P_.push(L);}
+   const s=MB.CreateRibbon('elemS'+t+k,{pathArray:P_,noFit:1},scene),uv=[];for(let j=0;j<=n;j++)for(let i=0;i<=sg;i++)uv.push(i/sg*(k?2:1),j/n*(k?1.1:.8));s.setVerticesData('uv',uv);s.material=m;s.isVisible=false;s.isPickable=false;return s;});
+  if(t==='fogo')e.f=[FOGO.mesh('elemF0','#ff8a2a',.62,.85),FOGO.mesh('elemF1','#ff6a1a',.42,.6)].map(f=>{f.isVisible=false;return f;});}
+ const e=E[t],g=C.el=new BABYLON.TransformNode('elem',scene);g.parent=C.top;for(const s of e.m){const i=s.createInstance('elemI');i.parent=g;i.isPickable=false;}
+ if(e.f){const B_=n=>C.top.getDescendants(false,x=>x.name==='mixamorig'+n)[0],pt=(p,k,x,y,z,s)=>{if(!p)return;const i=e.f[k].createInstance('elemI');i.parent=p;i.billboardMode=7;i.isPickable=false;i.position.set(x,y,z);i.scaling.set(s,p===g?s:-s,s);};   /* o esqueleto é espelhado: a chama precisa ser virada */
+  pt(B_('Head'),0,0,.16,-.02,1);pt(B_('LeftShoulder'),1,.10,.10,0,1);pt(B_('RightShoulder'),1,-.10,.10,0,1);pt(B_('LeftHand'),1,0,.04,0,.8);pt(B_('RightHand'),1,0,.04,0,.8);pt(g,0,0,-.1,.12,1);}};
+scene.onBeforeRenderObservable.add(()=>{const E=CR.EL;if(!E)return;const t=performance.now()/1000;for(const k in E){const q=E[k].tx,v=k==='fogo'?1.5:k==='vento'?1.25:.9;q[0].uOffset=(t*.55*v)%1;q[0].vOffset=(-t*.8*v)%1;q[1].uOffset=(-t*.38*v)%1;q[1].vOffset=(-t*.55*v)%1;}});
+/* flutua; ao morrer o redemoinho se desfaz e o corpo cai */
+CR.elemTick=function(C,m,now){const u=m.dying?Math.min(1,(now-(m.deadAt||now))/520):0,k=1-u;C.el.scaling.set(.35+.65*k,Math.max(.001,k),.35+.65*k);C.el.rotation.y=now*.0011;C.top.position.y=(.40+Math.sin(now*.0028+(m.id||0))*.09)*k-.75*u*C.top.scaling.x*.9;};
 CR.wingOn=function(C,I,k){const ch=C.top.getDescendants(false,x=>x.name===(C.D.wbone||'chest'))[0];if(!ch)return;const D=C.D,w=D.wing;
  for(const sk of I.skeletons)sk.returnToRest();for(const n of [C.top,...C.top.getDescendants(false)])if(n.computeWorldMatrix)n.computeWorldMatrix(true);
  const M=ch.getWorldMatrix().multiply(BABYLON.Matrix.Invert(C.top.getWorldMatrix())),inv=BABYLON.Matrix.Invert(M),sc=new BABYLON.Vector3(),rq=new BABYLON.Quaternion(),ps=new BABYLON.Vector3(),cp=new BABYLON.Vector3();inv.decompose(sc,rq,ps);M.decompose(undefined,undefined,cp);
@@ -3556,6 +3570,7 @@ CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(!m.lod&&C.top){const t=camera.target,far=!m.dying&&Math.hypot(m.pos.x-t.x,m.pos.z-t.z)>(CR.VR||40);   /* v3.6.6: monstro de calabouço fora da área da câmera: não desenha nem anima */
   if(far!==!!C.off){C.off=far;C.top.setEnabled(!far);}if(far){if(C.curG){C.curG.pause();C.cur='_';}return;}}
  if(m.lod&&m.lod.fail<9){m.lod.fail=9;if(m.lod.px){try{m.lod.px.dispose();}catch(_){}m.lod.px=null;}}
+ if(C.el)CR.elemTick(C,m,now);
  if(C.D.proc)return CR.proc(C,m,now);   /* v4.4: modelo sem esqueleto */
  if(m.riseAt&&now-m.riseAt<2100&&!m.dying&&C.D.clips.rise)return CR.play(C,'rise',false,1.05);   /* v3.4: saindo da terra */
  if(m.dying){if(m.T.fly&&!m.T.boss&&m.pos.y>0){if(m._dy==null||m._dt!==m.deadAt){m._dt=m.deadAt;m._dy=m.pos.y;}const u=Math.min(1,(now-(m.deadAt||now))/620);m.pos.y=m._dy*(1-u*u);m.root.rotation.x=0;if(m.root._shd)m.root._shd.position.y=(-m.pos.y+.04)/Math.max(.01,m.root.scaling.y);}   /* v4.39.0: quem morre voando cai no chão (antes ficava parado no ar) */
@@ -3704,8 +3719,29 @@ const PX=(()=>{
 })();
 /* sombra redonda de cada personagem: instâncias de um único disco (todas juntas = 1 chamada de desenho) */
 let SHD=null;
+/* v4.39.3: ESPANTALHO DE TREINO — estopa com alvo gasto, madeira, chapéu de couro e palha saindo das pontas. Uma malha só, repetida por instância (antes eram 25 peças por boneco), com a sombra do próprio corpo no chão */
+const shDir=[.62,-.11];let SHE=null;
+function shMat(){if(SHE)return SHE;const K=BABYLON.Constants,m=SHE=new BABYLON.StandardMaterial('shadowE',scene);m.disableLighting=true;m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.emissiveColor=new C3(.01,.01,.02);m.alpha=.5;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;m.zOffsetUnits=-4;
+ if(m.stencil){const s=m.stencil;s.enabled=true;s.func=K.NOTEQUAL;s.funcRef=128;s.funcMask=128;s.mask=128;s.opStencilDepthPass=K.REPLACE;s.opStencilFail=K.KEEP;s.opDepthFail=K.KEEP;}return m;}
+const ESP={src:null,sh:null,mk(){const MB=BABYLON.MeshBuilder,L=[],uvr=(m,x,y,cu,cv)=>{const u=m.getVerticesData('uv');for(let i=0;i<u.length;i+=2){u[i]=x*.5+.01+(((u[i]*(cu||1))%1.0001)*.48);u[i+1]=y*.5+.01+(((u[i+1]*(cv||1))%1.0001)*.48);}m.setVerticesData('uv',u);return m;},
+  put=(m,x,y,z,rx,ry,rz)=>{m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);L.push(m);return m;},lat=(P_,n)=>MB.CreateLathe('l',{shape:P_.map(p=>new V3(p[0],p[1],0)),tessellation:n||18,cap:0,noFit:1},scene),
+  lump=(m,a)=>{const p=m.getVerticesData('position');for(let i=0;i<p.length;i+=3){const q=1+a*Math.sin(p[i]*9+p[i+1]*5)*Math.cos(p[i+2]*8-p[i+1]*7);p[i]*=q;p[i+2]*=q;}m.setVerticesData('position',p);const n=[];BABYLON.VertexData.ComputeNormals(p,m.getIndices(),n);m.setVerticesData('normal',n);return m;};
+  /* folha: estopa (0,1) madeira (1,1) couro (0,0) palha (1,0) */
+  put(uvr(MB.CreateCylinder('p',{height:3,diameterTop:.13,diameterBottom:.17,tessellation:10,noFit:1},scene),1,1),0,1.5,0);put(uvr(MB.CreateCylinder('p',{height:2.05,diameter:.11,tessellation:8,noFit:1},scene),1,1),0,1.98,0,0,0,1.55);
+  const T=lump(lat([[.02,.86],[.24,.88],[.36,1.0],[.40,1.22],[.37,1.5],[.33,1.62],[.36,1.8],[.33,2.0],[.20,2.14],[.08,2.18]],22),.05);{const p=T.getVerticesData('position'),u=[];for(let i=0;i<p.length;i+=3){const a=Math.atan2(p[i],p[i+2]);u.push(.5+a/Math.PI*.5,(p[i+1]-.86)/1.32);}T.setVerticesData('uv',u);}put(uvr(T,0,1),0,0,0);
+  for(const s of[-1,1]){const M=lump(lat([[.11,0],[.15,.12],[.14,.35],[.12,.55],[.07,.62]],12),.05);put(uvr(M,0,1,.4,.2),s*.28,1.98,0,0,0,-s*1.55);}   /* mangas */
+  put(uvr(lump(MB.CreateSphere('h',{diameterX:.52,diameterY:.60,diameterZ:.52,segments:10,noFit:1},scene),.05),0,1,.35,.18),0,2.42,0);
+  for(const [y,d] of[[1.6,.70],[2.16,.26]]){const c=MB.CreateTorus('c',{diameter:d,thickness:.055,tessellation:18,noFit:1},scene);put(uvr(c,1,1,.9,.3),0,y,0,.05,0,.04);}   /* cordas */
+  for(const x of[-.1,.1])put(uvr(MB.CreateSphere('e',{diameter:.075,segments:4,noFit:1},scene),0,0,.1,.1),x,2.46,.245);
+  put(uvr(lump(lat([[0,.40],[.13,.39],[.19,.30],[.23,.06],[.27,.0],[.44,-.03],[.56,-.075],[.55,-.095],[.25,-.02]],20),.04),0,0),0,2.62,0,.07,0,.05);
+  const palha=(x,y,z,rx,rz,w,h)=>{for(const a of[0,1.05,2.1]){const q=MB.CreatePlane('s',{width:w,height:h,sideOrientation:2,noFit:1},scene);q.bakeTransformIntoVertices(BABYLON.Matrix.Translation(0,h/2,0).multiply(BABYLON.Matrix.RotationY(a)));put(uvr(q,1,0),x,y,z,rx,0,rz);}};
+  palha(0,1.0,0,Math.PI,0,.85,.55);palha(.80,1.99,0,0,-1.56,.42,.42);palha(-.80,1.96,0,0,1.56,.42,.42);palha(0,2.24,0,Math.PI,0,.55,.26);palha(0,2.60,-.02,2.5,0,.5,.24);
+  const m=BABYLON.Mesh.MergeMeshes(L,true,true);m.name='espS';const t=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_espantalho.webp?v=2',scene);t.hasAlpha=true;t.anisotropicFilteringLevel=8;const mt=new BABYLON.StandardMaterial('espM',scene);mt.diffuseTexture=t;mt.useAlphaFromDiffuseTexture=true;mt.transparencyMode=1;mt.alphaCutOff=.4;mt.specularColor=new C3(.03,.03,.03);mt.emissiveTexture=t;mt.emissiveColor=new C3(.24,.24,.24);mt.backFaceCulling=false;mt.twoSidedLighting=true;m.material=mt;m.isVisible=false;m.isPickable=false;this.src=m;
+  /* sombra: as mesmas faces deitadas no chão na direção do sol (o boneco fica sempre virado para o mesmo lado: rotação pi) */
+  const p=m.getVerticesData('position').slice();for(let i=0;i<p.length;i+=3){const h=Math.max(0,p[i+1]);p[i]-=shDir[0]*h;p[i+2]-=shDir[1]*h;p[i+1]=.06;}const s=new BABYLON.Mesh('espSh',scene),v=new BABYLON.VertexData();v.positions=p;v.indices=m.getIndices().slice();v.applyToMesh(s);s.material=shMat();s.isVisible=false;s.isPickable=false;s.alphaIndex=20;this.sh=s;},
+ put(r){if(!this.src)this.mk();const a=this.src.createInstance('esp');a.parent=r;const b=this.sh.createInstance('sh');b.parent=r;b.isPickable=false;b.alphaIndex=20;return a;}};
 function shadowDisc(parent,radius){
- if(!SHD){SHD=B.CreateDisc('shsrc',{radius:1,tessellation:20},scene);SHD.material=M.shadow;SHD.isPickable=false;SHD.isVisible=false;}
+ if(!SHD){SHD=B.CreateDisc('shsrc',{radius:1.18,tessellation:24,noFit:1},scene);if(!M.shadow.opacityTexture)M.shadow.opacityTexture=PAINT.W.blobTex();SHD.material=M.shadow;SHD.isPickable=false;SHD.isVisible=false;}
  const i=SHD.createInstance('sh');i.parent=parent;i.rotation.x=Math.PI/2;i.position.y=.04;i.scaling.set(radius,radius,radius);i.isPickable=false;if(!parent._shd)parent._shd=i;return i;
 }
 /* ---- níveis de detalhe: 0 = boneco completo (perto) | 1 = proxy (longe, na tela) | 2 = desligado (fora da tela) ---- */
@@ -3722,7 +3758,7 @@ function lodUpdate(now){
  if(now<LOD.t)return;LOD.t=now+(LOD.back?30:250);LOD.back=0;
  const R=lodR(),px=P.pos.x,pz=P.pos.z,T0=performance.now(),VW=Math.abs((camera.orthoRight||0)-(camera.orthoLeft||0))/2||22,VH=Math.abs((camera.orthoTop||0)-(camera.orthoBottom||0))/2||14,VR=Math.hypot(VW,VH*1.8)+10;CR.VR=VR;
  for(const e of LOD.list){const L=e.lod;if(!L.root.isEnabled())continue;const p=L.root.position,d=Math.hypot(p.x-px,p.z-pz);
-  if(L.fail<9&&(L.root._cr||L.root._drg||e.hero||e.glb||L.root._mrw)){L.fail=9;if(L.px){try{L.px.dispose();}catch(_){}L.px=null;}if(L.st===1)L.st=2;}   /* v4.26.0: a versão leve saía branca e enterrada nos modelos com esqueleto */
+  if(L.fail<9&&(L.root._cr||L.root._drg||e.hero||e.glb||L.root._mrw||L.root._esp)){L.fail=9;if(L.px){try{L.px.dispose();}catch(_){}L.px=null;}if(L.st===1)L.st=2;}   /* v4.26.0: a versão leve saía branca e enterrada nos modelos com esqueleto */
   let want=d<R*L.rm*(L.st===0?1.25:1)?0:d<110?1:2;
   if(L.fail>=9&&want===1){const t=camera.target;want=Math.hypot(p.x-t.x,p.z-t.z)<VR?0:2;}   /* v3.6.6: criatura animada sem versão leve: fora da área da câmera fica desligada (sem desenhar e sem animar) */
   if(want===L.st)continue;
@@ -5947,7 +5983,7 @@ const ORC_SPRITES=(function(){
 function buildMonster(type,id,key,r0){
  const r=r0||new BABYLON.TransformNode('m'+id,scene);
  if(MT[key]&&MT[key].invis)return skyShadow(r);   /* v4.9: Dragão das Nuvens — só a sombra */
- {const cn=(key!=='vc_ele'&&key!=='dg_fb')?CR.pick(type,key):null;if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
+ {const cn=CR.pick(type,key);if(cn&&GLBMODE_()){const T_=MT[key]||{};   /* v2.2: criatura animada */
   if(CR.ready(cn)){const C=CR.build(r,cn,key,T_.tint,null);r._cr=C;shadowDisc(r,cn==='chest'?.8:Math.max(.6,CR.defs[cn].sz*(CR.defs[cn].br||.42)));r._sr=1;return r;}
   CR.load(cn);CR.wait.push({n:cn,fn:()=>CR.swap(r,cn,key,T_.tint)});if(!(CR.ld[cn]&&CR.ld[cn].fail)){const ph=B.CreateBox('ph',{width:.9,height:1.8,depth:.9},scene);ph.parent=r;ph.position.y=.9;ph.visibility=0;ph.metadata={noPx:1};r._sr=Math.max(.6,CR.defs[cn].sz*(CR.defs[cn].br||.42));shadowDisc(r,r._sr);return r;}}}   /* v4.26.0: sem o boneco 2D antigo por baixo */
  if(type==='dragao'&&DRG.ready){const D=DRG.build(r,key,(MT[key]||{}).tint);r._drg=D;shadowDisc(r,2.8);r._sr=2.8;return r;}   /* v2.2: dragão novo */
@@ -5958,25 +5994,7 @@ function buildMonster(type,id,key,r0){
  const LB=c=>{LM=mkLimbs(r,Object.assign({pick:1},c));r.limbs=LM;return LM;};
  const att=(m,x,y,z,mt)=>{m.parent=LM.hR;m.position.set(x,y,z);m.material=mt;return m;};
  if(type==='slime'){add(B.CreateSphere('b',{diameter:1.3,segments:10},scene),0,.6,0,mm_.slime).scaling.y=.8;add(B.CreateSphere('e',{diameter:.14},scene),-.24,.78,.52,mm_.black);add(B.CreateSphere('e',{diameter:.14},scene),.24,.78,.52,mm_.black);}
- else if(type==='espantalho'){
-  const wood=mat('espw','#6b4a2a'),sack=mat('espb','#c2a265'),straw=mat('esps','#e6c84a'),dark=mat('espd','#3a2a18'),blk=mat('espk','#1a1208'),pat=mat('espp','#8a5a3a');
-  add(B.CreateCylinder('post',{height:3.0,diameter:.16,tessellation:8},scene),0,1.5,0,wood);
-  add(B.CreateBox('arms',{width:2.0,height:.12,depth:.12},scene),0,1.95,0,wood);
-  add(B.CreateCylinder('torso',{height:1.1,diameterTop:.6,diameterBottom:.78,tessellation:10},scene),0,1.45,0,sack);
-  add(B.CreateBox('patch',{width:.28,height:.28,depth:.05},scene),.12,1.4,.4,pat);
-  add(B.CreateSphere('head',{diameter:.6,segments:8},scene),0,2.38,0,sack);
-  add(B.CreateCylinder('brim',{height:.05,diameter:1.0,tessellation:12},scene),0,2.62,0,dark);
-  add(B.CreateCylinder('crown',{height:.38,diameterTop:.36,diameterBottom:.5,tessellation:10},scene),0,2.82,0,dark);
-  add(B.CreateSphere('e',{diameter:.09,segments:3},scene),-.12,2.42,.28,blk);add(B.CreateSphere('e',{diameter:.09,segments:3},scene),.12,2.42,.28,blk);
-  add(B.CreateBox('mouth',{width:.28,height:.04,depth:.04},scene),0,2.28,.29,blk);
-  for(const sx of[-1,1]){for(let k=0;k<4;k++){const h=add(B.CreateCylinder('st',{height:.34,diameter:.04,tessellation:4},scene),sx*(1.0+.02*k),1.95-.05*k,(k-1.5)*.05,straw);h.rotation.z=Math.PI/2+(k-1.5)*.18*sx;}}
-  for(let k=0;k<6;k++){const h=add(B.CreateCylinder('st',{height:.4,diameter:.04,tessellation:4},scene),(k-2.5)*.1,.9,0,straw);h.rotation.z=(k-2.5)*.14;}
-  sr=1.1;
- }else if(type==='lobo'){add(B.CreateBox('b',{width:.7,height:.6,depth:1.3},scene),0,.65,0,mm_.wolf);add(B.CreateBox('h',{width:.5,height:.45,depth:.5},scene),0,.85,.8,mm_.wolf);add(B.CreateBox('s',{width:.24,height:.2,depth:.3},scene),0,.76,1.12,mm_.black);
-  for(const sx of[-.17,.17])add(B.CreateCylinder('ear',{height:.28,diameterTop:0,diameterBottom:.18,tessellation:4},scene),sx,1.18,.72,mm_.wolf);
-  const tl=add(B.CreateBox('t',{width:.12,height:.12,depth:.6},scene),0,.85,-.85,mm_.wolf);tl.rotation.x=-.5;
-  for(const sx of[-.25,.25])for(const sz of[-.45,.45])add(B.CreateBox('l',{width:.14,height:.45,depth:.14},scene),sx,.22,sz,mm_.wolf);
-  for(const sx of[-.13,.13])add(B.CreateSphere('e',{diameter:.09},scene),sx,.93,1.04,mm_.eyeR);sr=.9;}
+ else if(type==='espantalho'){ESP.put(r);r._esp=1;r._sr=.7;return r;}
  else if(type==='goblin'){GOBLIN_SPRITES.add(r);sr=1.1;}
   else if(type==='esqueleto'){add(B.CreateCapsule('b',{height:.9,radius:.2},scene),0,1.2,0,mm_.bone);LB({hx:.14,T:.4,S:.4,ay:.1,lr:.05,mL:mm_.bone,sx:.3,sy:1.58,U:.3,F:.3,ar:.045,mA:mm_.bone,rest:[-.3,-.6],restL:[-.2,-.4]});for(let i=0;i<3;i++)add(B.CreateBox('rib',{width:.55,height:.06,depth:.3},scene),0,1.1+i*.17,0,mm_.bone);
   add(B.CreateSphere('h',{diameter:.5,segments:8},scene),0,1.85,0,mm_.bone);for(const sx of[-.1,.1])add(B.CreateSphere('e',{diameter:.12},scene),sx,1.88,.2,mm_.black);
@@ -6192,6 +6210,10 @@ for(const Z of ZONES){if(Z.t!=='espantalho')continue;   // campo de treino: cerc
  const rail=(x1,z1,x2,z2)=>{for(const y of[.45,.9]){const d=Math.hypot(x2-x1,z2-z1),b=staticMesh(B.CreateBox('fr',{width:.1,height:.1,depth:d},scene));b.position.set((x1+x2)/2,y,(z1+z2)/2);b.rotation.y=Math.atan2(x2-x1,z2-z1);b.material=wm;}};
  const N=Math.round(2*h/2.4);
  for(let k=0;k<=N;k++){const t=-h+2*h*k/N;post(Z.x-h,Z.z+t);post(Z.x+h,Z.z+t);if(k>0){const t0=-h+2*h*(k-1)/N;rail(Z.x-h,Z.z+t0,Z.x-h,Z.z+t);rail(Z.x+h,Z.z+t0,Z.x+h,Z.z+t);}}
+ {const p=[],ix=[],y0=.06,q4=(a,b,c,d)=>{const i=p.length/3;for(const v of[a,b,c,d])p.push(v[0],y0,v[1]);ix.push(i,i+1,i+2,i,i+2,i+3);},dx=shDir[0],dz=shDir[1];   /* v4.39.3: sombra da cerca */
+  const sp=(x,z)=>q4([x,z-.11],[x+dx*1.2,z+dz*1.2-.11],[x+dx*1.2,z+dz*1.2+.11],[x,z+.11]),sr=(x1,z1,x2,z2)=>{for(const y of[.45,.9]){const a=y-.07,b=y+.07;q4([x1+dx*a,z1+dz*a-(x1===x2?0:.02)],[x1+dx*b,z1+dz*b+(x1===x2?0:.07)],[x2+dx*b,z2+dz*b+(x1===x2?0:.07)],[x2+dx*a,z2+dz*a-(x1===x2?0:.02)]);}};
+  for(let k=0;k<=N;k++){const t=-h+2*h*k/N;sp(Z.x-h,Z.z+t);sp(Z.x+h,Z.z+t);if(k>0&&k<N)sp(Z.x+t,Z.z+h);}sr(Z.x-h,Z.z-h,Z.x-h,Z.z+h);sr(Z.x+h,Z.z-h,Z.x+h,Z.z+h);sr(Z.x-h,Z.z+h,Z.x+h,Z.z+h);
+  const m=new BABYLON.Mesh('cercaSh',scene),v=new BABYLON.VertexData();v.positions=p;v.indices=ix;v.applyToMesh(m);m.material=shMat();m.isPickable=false;m.alphaIndex=20;m.freezeWorldMatrix();}
  for(let k=0;k<=N;k++){const t=-h+2*h*k/N;if(k>0&&k<N)post(Z.x+t,Z.z+h);if(k>0){const t0=-h+2*h*(k-1)/N;rail(Z.x+t0,Z.z+h,Z.x+t,Z.z+h);}}
 }
 
@@ -9047,13 +9069,17 @@ window.GMMUSE={on:false,built:false,own:[],hidden:[],orig:null,
  ATL:['props_muse.webp','props_muse2.webp','props_muse3.webp'],
  mats(){
   if(this.pm)return;
-  this.PM=[];this.SM=[];this.HM=[];
+  this.PM=[];this.SM=[];this.HM=[];this.XM=[];
+  /* v4.39.3: plantas, árvores e enfeites que vieram sem sombra na folha (ou com ela solta do tronco): marca 1 = a silhueta do próprio desenho é deitada no chão, na direção do sol */
+  if(this.REAL){const BW={"arbusto":[22,20,17,22,22,11,22,22,22,17,22,22],"arv-celeste-s":[11,8,8,10,11,5],"arv-deserto-s":[4,2,2,6,3,15],"arv-geral-s":[11,5,19,12,3,13],"arv-geral2-s":[10,13,9,19,9,10],"arv-mortas-s":[15,17,17,15,7,10],"arv-neve-s":[3,15,8,2,17,9],"arv-praia-s":[15,22,8,5,7,7],"arv-vulcanica-s":[13,11,15,14,9,6],"cemiterio":[22,22,22,22,17,22,22,14,22,22,15,22],"cerca":[10,22,9,11,11,22,22,5],"est-celeste":[22,22,6,22,22,10,22,22,22,22,11,22],"est-deserto":[19,22,20,22,22,17,22,22,22,12,16,20],"est-geral":[22,20,22,22,22,15,6,22,22,22,22,15],"est-maquinas":[20,22,22,22,22,11,22,19,22,22,22,13],"est-mare":[17,11,22,20,22,13,20,22,22,19,22,22],"est-mortas":[22,22,15,22,22,22,22,22,22,15,9,16],"est-neve":[22,22,22,16,22,14,22,16,11,13,22,8],"est-vulcanica":[22,17,11,22,16,22,19,22,19,18,9,22],"fazenda":[22,14,12,22,18,12,16,22],"gnev2_cristal2":[21],"gnev_cristal":[21],"gtm_lampiao":[22],"mercado":[16,14,22,21,20,14,6,7,15,15,14]};   /* meia base de cada desenho (% da largura): a sombra nasce no meio da base, não na frente */
+   for(const n in this.IMG.n){const q=/^(.*?)(?:-(\d+))?$/.exec(n),b=BW[q[1]];if(b){const e=this.IMG.n[n];e[8]=e[8]||0;e[9]=.001+(b[+q[2]||0]||0)/100;}}}
   this.ATL.forEach((f,i)=>{const f0=f;if(MOB)f=f.replace('.webp','_h.webp');   /* v4.20.5: celular usa os atlas pela metade (¼ da memória de vídeo); v4.20.7: se faltar, volta ao atlas inteiro */
   const u_=x=>(/^https?:/.test(x)?x:WLD.base()+x)+'?v='+WBV,LZ=this.REAL&&/props_rg/.test(f0);
   const tex=LZ?new BABYLON.Texture(null,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE):new BABYLON.Texture(u_(f),scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,null,()=>{if(f!==f0)try{tex.updateURL(u_(f0));}catch(e){}});
 tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    const pm=new BABYLON.StandardMaterial('muPropM'+i,scene);pm.diffuseTexture=tex;pm.useAlphaFromDiffuseTexture=true;pm.transparencyMode=BABYLON.Material.MATERIAL_ALPHATEST;pm.alphaCutOff=.45;pm.disableLighting=true;pm.diffuseColor=C3.Black();pm.emissiveColor=C3.White();pm.specularColor=C3.Black();pm.backFaceCulling=false;pm.depthWrite=true;   /* v4.21.13: alphatest puro + depthWrite ligado (blend apagava/deixava metade transparente) */
    const sm=new BABYLON.StandardMaterial('muPropS'+i,scene);sm.diffuseColor=C3.Black();sm.emissiveColor=C3.Black();sm.specularColor=C3.Black();sm.disableLighting=true;sm.backFaceCulling=false;if(this.REAL&&this.SATL&&this.SATL[i]){const stex=new BABYLON.Texture(LZ?null:u_(this.SATL[i]),scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);if(LZ)(this.LZ||(this.LZ=[])).push({i,t:tex,s:stex,u:u_(f),u0:u_(f0),su:u_(this.SATL[i]),st:0});stex.hasAlpha=true;stex.wrapU=stex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;sm.diffuseTexture=stex;sm.useAlphaFromDiffuseTexture=true;sm.transparencyMode=BABYLON.Material.MATERIAL_ALPHABLEND;sm.alpha=1;sm.depthWrite=false;}   /* v4.21.16: camada de sombra translucida separada (blend, sem depthWrite, antes dos objetos) */else{sm.opacityTexture=tex;sm.alpha=.3;sm.zOffset=-2;}
+   {const xm=new BABYLON.StandardMaterial('muPropSx'+i,scene);xm.diffuseColor=C3.Black();xm.emissiveColor=new C3(.02,.02,.04);xm.specularColor=C3.Black();xm.disableLighting=true;xm.backFaceCulling=false;xm.opacityTexture=tex;xm.alpha=.42;xm.zOffset=-2;xm.disableDepthWrite=true;this.XM.push(xm);}
    this.PM.push(pm);this.SM.push(sm);{const hm=pm.clone('muHouseM'+i);if(hm.diffuseTexture!==tex){const x=hm.diffuseTexture;hm.diffuseTexture=tex;try{x&&x.dispose();}catch(e){}}this.HM.push(hm);}});
   this.pm=this.PM[0];this.sm=this.SM[0];this._ptm=null;
   /* noite: acompanha o escurecimento dos objetos antigos (WLD.pm); casas escurecem menos */
@@ -9108,12 +9134,15 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
  buildSet(D,root,rk,pref2,floatY){
   const {R,U,F}=nimpAxes(),CD=F.scale(-1),L=new BABYLON.Vector3(.85,0,-.15) /* v4.21.3: sombra p/ inferior direito da tela (sol superior esquerdo) */.normalize(),Rh=new BABYLON.Vector3(R.x,0,R.z).normalize(),thin=IOS||PERF.low;
   const CK={},reg=rk?()=>rk:(x,z)=>{try{return String(RULES.WORLD.regAt(x,z));}catch(e){return '0';}};
+  const AF=new BABYLON.Vector3(F.x,0,F.z).normalize();
   const quad=(c,I,AW,AH,x,y,z,ww,hh,shadow,fl)=>{const ax=I[0],ay=I[1],aw=I[2],ah=I[3],fx=I[6],fy=I[7],b=c.p.length/3;
    /* v4.28.0: a imagem vira duas partes: a base (abaixo da linha do chão) deitada no terreno e a parede em pé; antes a imagem inteira inclinava e a casa cobria quem estava parado na frente dela */
    const SP=!fl&&fy>.02&&fy<.7,VS=SP?[0,fy,1]:[0,1];
    for(const v of VS)for(const u of [0,1]){const dx=(u-fx)*ww,dy=(v-fy)*hh,t=!fl&&(SP?v===0:v<fy)?((fy-v)*hh*U.y+.15)/CD.y:SP&&v===fy?.15/CD.y:0;c.p.push(x+R.x*dx+U.x*dy+CD.x*t,y+R.y*dx+U.y*dy+CD.y*t,z+R.z*dx+U.z*dy+CD.z*t);c.u.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
    for(let q=0;q<VS.length-1;q++){const o=b+q*2;c.i.push(o,o+2,o+1,o+1,o+2,o+3);}{const A=c.a||(c.a=[]),q=c.cen||[x,z];for(let j=0;j<VS.length*2;j++)A.push(q[0],q[1],1,1);}
-   if(shadow&&this.REAL){const sb=c.sp.length/3;for(let j=0;j<VS.length*2;j++){c.sp.push(c.p[(b+j)*3],c.p[(b+j)*3+1],c.p[(b+j)*3+2]);c.su.push(c.u[(b+j)*2],c.u[(b+j)*2+1]);}for(let q=0;q<VS.length-1;q++){const o=sb+q*2;c.si.push(o,o+2,o+1,o+1,o+2,o+3);}}   /* v4.21.16: mesmo quad/UV, atlas so de sombra */else if(shadow&&!fl&&hh>1.2){const sb=c.sp.length/3,w2=ww*.85,ln=hh*.6,ys=y+.06;
+   if(this.REAL&&I[9]){if(!fl){const X=c.xp||(c.xp=[]),V=c.xu||(c.xu=[]),T=c.xi||(c.xi=[]),sb=X.length/3,q=.56;
+     for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*ww,dy=(v-fy)*hh*q;X.push(x+Rh.x*dx+L.x*dy+AF.x*I[9]*ww,y+.07,z+Rh.z*dx+L.z*dy+AF.z*I[9]*ww);V.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}T.push(sb,sb+2,sb+1,sb+1,sb+2,sb+3);}}
+   else if(shadow&&this.REAL){const sb=c.sp.length/3;for(let j=0;j<VS.length*2;j++){c.sp.push(c.p[(b+j)*3],c.p[(b+j)*3+1],c.p[(b+j)*3+2]);c.su.push(c.u[(b+j)*2],c.u[(b+j)*2+1]);}for(let q=0;q<VS.length-1;q++){const o=sb+q*2;c.si.push(o,o+2,o+1,o+1,o+2,o+3);}}   /* v4.21.16: mesmo quad/UV, atlas so de sombra */else if(shadow&&!fl&&hh>1.2){const sb=c.sp.length/3,w2=ww*.85,ln=hh*.6,ys=y+.06;
     for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const dx=(u-fx)*w2;c.sp.push(x+Rh.x*dx+L.x*ln*v,ys,z+Rh.z*dx+L.z*ln*v);c.su.push((ax+u*aw)/AW,1-(ay+(1-v)*ah)/AH);}
     c.si.push(sb,sb+2,sb+1,sb+1,sb+2,sb+3);}};
   const ck=(x,z,k)=>{const key=k+'|'+Math.floor(x/64)+','+Math.floor(z/64);return CK[key]||(CK[key]={k,p:[],u:[],i:[],sp:[],su:[],si:[]});};
@@ -9163,7 +9192,7 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    for(const key in CK){const c=CK[key];if(c.i.length>6)c.i=ord(c.p,c.i);if(c.si.length>6)c.si=ord(c.sp,c.si);}}
   for(const key in CK){const c=CK[key],t=c.k[0],i=+c.k.slice(1);
    if(t==='o'){if(this.REAL)continue;if(i===1)mk('moSh',c.sp,c.su,c.si,WLD.sm);mk('moPr',c.p,c.u,c.i,this._om(i));}
-   else{mk('muSh',c.sp,c.su,c.si,this.SM[i]);mk(t==='h'?'muHo':'muPr',c.p,c.u,c.i,(t==='h'?this.HM:this.PM)[i],c.a);}}},
+   else{mk('muSh',c.sp,c.su,c.si,this.SM[i]);if(c.xp)mk('muSh',c.xp,c.xu,c.xi,this.XM[i]);mk(t==='h'?'muHo':'muPr',c.p,c.u,c.i,(t==='h'?this.HM:this.PM)[i],c.a);}}},
  /* enfeites dos spots de monstros: os do monstro + peças da folha de spots da região */
  deco(){const N=this.IMG.n,AW=this.IMG.w,HS=this.IMG.hs;let n_=0;
   for(const zn of (RULES.ZONES||[])){let rk;if(zn.x>450)continue;if(zn.z<-1095)rk='ce';else if(zn.z<-480)rk='um';else{try{rk=String(RULES.WORLD.regAt(zn.x,zn.z));}catch(e){continue;}}
@@ -9526,7 +9555,7 @@ window.GMREAL={on:false,_orig:null,
  shadows(off){ /* v4.21.7: TODAS as sombras fora no modo realista; volta ao desligar */
   try{for(const m of GMMUSE.SM||[])m.alpha=off?1:.3;}catch(e){}   /* v4.21.16: SM = camada de sombra translucida no REAL */
   try{for(const m of scene.materials)if(/^(wPropS|umPropS|cePropS|nwPropS|nimgS)$/.test(m.name)){if(m._shA===undefined)m._shA=m.alpha;m.alpha=off?0:m._shA;}}catch(e){}   /* v4.21.14: sombra antiga zerada no material, nao so mesh escondido */
-  try{if(typeof M!=='undefined'&&M.shadow){M.shadow.alpha=off?.6:.35;M.shadow.zOffset=-4;}}catch(e){}              /* disco personagem/NPC/monstro/montaria */
+  try{if(typeof M!=='undefined'&&M.shadow){M.shadow.alpha=off?.95:.5;M.shadow.zOffset=-4;}}catch(e){}              /* disco personagem/NPC/monstro/montaria */
   try{if(typeof NIMP!=='undefined'&&NIMP.sh){NIMP.sh.setEnabled(true);if(NIMP.sh.material){NIMP.sh.material.alpha=.4;NIMP.sh.material.zOffset=-4;}}}catch(e){}  /* NPC imagem */
   try{if(typeof SKYSHM!=='undefined'&&SKYSHM)SKYSHM.alpha=1;}catch(e){}              /* dragao das nuvens */
   if(off){this._shHid=this._shHid||new Set();
@@ -13192,7 +13221,7 @@ NWC.real=M_=>{if(NWC.isReal||!window.GMMUSE||typeof GMREAL==='undefined'||!GMREA
   const I=NPCIMG.n['mc_pot'+n];if(I&&NIMP.mat){const {R,U}=nimpAxes(),p=[],u=[];for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const dx=(a-.5)*I[4],dy=b*I[5];p.push(R.x*dx+U.x*dy,R.y*dx+U.y*dy,R.z*dx+U.z*dy);u.push((I[0]+a*I[2])/NPCIMG.w,1-(I[1]+(1-b)*I[3])/NPCIMG.h);}const m=new BABYLON.Mesh('nwMerc',scene),v=new BABYLON.VertexData();v.positions=p;v.uvs=u;v.indices=[0,2,1,1,2,3];v.applyToMesh(m);m.parent=root;m.position.set(x+1.5,0,z-1.5);m.material=NIMP.mat;m.isPickable=true;m.metadata={t:'nwshop',nw:1};m.alwaysSelectAsActiveMesh=true;m.renderingGroupId=NIMP.mesh?NIMP.mesh.renderingGroupId:1;}}
  for(const t of root.getChildTransformNodes(false)){if(t.name==='nwsp')t.setEnabled(false);if(t.name==='nwshop')for(const m of t.getChildMeshes(false)){if(m.name==='nwsign'){m.position.y=5.2;continue;}m.visibility=0;}}
  for(const k in Q){const c=Q[k],mk=(nm,p,u,i,mt)=>{if(!p.length)return null;const m=new BABYLON.Mesh(nm,scene),v=new BABYLON.VertexData();v.positions=p;v.uvs=u;v.indices=i;v.applyToMesh(m,false);m.material=mt;m.parent=root;m.isPickable=false;m.renderingGroupId=0;m.freezeWorldMatrix();return m;};
-  const s_=mk('muSh',c.sp,c.su,c.si,G.SM[c.ai]);if(s_)s_.alphaIndex=10;const m=mk('muPr',c.p,c.u,c.i,G.PM[c.ai]);if(m)m.renderingGroupId=1;}
+  const s_=mk('muSh',c.sp,c.su,c.si,G.SM[c.ai]);if(s_)s_.alphaIndex=10;if(c.xp){const x_=mk('muSh',c.xp,c.xu,c.xi,G.XM[c.ai]);if(x_)x_.alphaIndex=10;}const m=mk('muPr',c.p,c.u,c.i,G.PM[c.ai]);if(m)m.renderingGroupId=1;}
 };
 /*FIMWAR*/
 /* imagens paradas (mesmo atlas e material do mapa do mundo): junta tudo em poucas malhas por quadrado de 64 m */
@@ -13930,8 +13959,8 @@ class ShpPl extends BABYLON.MaterialPluginBase{
 const SHP={on:(()=>{try{return localStorage.getItem('mmo_shp')!=='0';}catch(e){return true;}})(),t:0,E:new Map(),free:[],MAX:MOB?5:16,
  mat(){if(this.free.length)return this.free.pop();const K=BABYLON.Constants,m=new BABYLON.StandardMaterial('shadowC',scene);m.disableLighting=true;m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.emissiveColor=new C3(.01,.01,.02);m.alpha=.64;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;m.zOffsetUnits=-4;
   if(m.stencil){const s=m.stencil;s.enabled=true;s.func=K.NOTEQUAL;s.funcRef=128;s.funcMask=128;s.mask=128;s.opStencilDepthPass=K.REPLACE;s.opStencilFail=K.KEEP;s.opDepthFail=K.KEEP;}m.__p=new ShpPl(m);return m;},
- drop(o){const e=this.E.get(o);if(!e)return;this.E.delete(o);for(const [,c] of e.C)try{c.dispose(false,false);}catch(x){}this.free.push(e.m);if(e.sh&&!e.sh.isDisposed())e.sh.isVisible=true;},
- list(o){const R=[],H=o.hero;if(H){if(!H.h.isEnabled())return R;R.push(...H.h.getChildMeshes(false));if(H.capa)R.push(H.capa.mo);if(o.mnt||o._mo){const g=o._mo||o.mntG;}}else if(o.root&&o.root._cr)R.push(...o.root._cr.top.getChildMeshes(false));else if(o.root&&o.root._drg)R.push(...o.root._drg.ms);
+ drop(o){const e=this.E.get(o);if(!e)return;this.E.delete(o);for(const [,c] of e.C)try{c.dispose(false,false);}catch(x){}this.free.push(e.m);if(e.g&&e.g.sh)e.g.sh.isVisible=true;e.g=null;if(e.sh&&!e.sh.isDisposed())e.sh.isVisible=true;},
+ list(o){const R=[],H=o.hero;if(H){if(!H.h.isEnabled())return R;R.push(...H.h.getChildMeshes(false));if(H.capa)R.push(H.capa.mo);{const g=o._mo||(o.mnt&&o.mnt.o);if(g&&!g.dead&&g.root.isEnabled())R.push(...g.meshes);}}else if(o.root&&o.root._cr)R.push(...o.root._cr.top.getChildMeshes(false));else if(o.root&&o.root._drg)R.push(...o.root._drg.ms);
   return R.filter(m=>m.isEnabled()&&m.isVisible&&m.visibility>.5&&!m.__gh&&!m.__shp&&!m.isAnInstance&&m.getTotalVertices&&m.getTotalVertices()>8&&!(m.material&&(m.material.alpha<.5||m.material===GHO.mat||/^(fogo|gm|sk|sx)/.test(m.material.name||''))));},
  tick(now){if(!this.on||PERF.low||(SVV.on&&SVV.on())){if(this.E.size)for(const o of [...this.E.keys()])this.drop(o);return;}
   if(now>this.t){this.t=now+300;const L=[],t=camera.target,add=o=>{const r=o&&o.root;if(!r||r.isDisposed()||!r.isEnabled())return;const d=Math.hypot(r.position.x-t.x,r.position.z-t.z);if(d<(CR.VR||30)&&d<26)L.push([o===P?-1:d,o]);};
@@ -13942,6 +13971,8 @@ const SHP={on:(()=>{try{return localStorage.getItem('mmo_shp')!=='0';}catch(e){r
     const S=new Set(ms);for(const [m,c] of e.C)if(!S.has(m)||m.isDisposed()||c.isDisposed()){try{c.dispose(false,false);}catch(x){}e.C.delete(m);}
     for(const m of ms)if(!e.C.has(m)){if(this.nv<=0&&o!==P)break;this.nv--;const c=CR.semCaixa(()=>m.clone(m.name+'_shp',m.parent,true));if(!c)continue;c.__shp=1;c.__gh=1;c.skeleton=m.skeleton;c.material=e.m;c.isPickable=false;c.metadata={noPx:1};c.receiveShadows=false;c.renderOutline=false;c.renderingGroupId=0;c.alphaIndex=20;c.alwaysSelectAsActiveMesh=true;c.doNotSyncBoundingInfo=true;c.visibility=1;c.isVisible=true;e.C.set(m,c);}}}
   for(const [o,e] of this.E){const r=o.root;if(!r||r.isDisposed()){this.drop(o);continue;}let y=r.position.y;if(o.fly||o===P&&P.fly)try{y=WLD.hAt(r.position.x,r.position.z);}catch(x){}
+   const g=o._mo||(o.mnt&&o.mnt.o)||null;if(g)y=g.root.position.y;   /* v4.39.3: montado, a sombra é do conjunto (montaria + cavaleiro) no chão; o círculo da montaria some */
+   if(e.g!==g){if(e.g&&e.g.sh)e.g.sh.isVisible=true;e.g=g;}if(g&&g.sh&&g.sh.isVisible)g.sh.isVisible=false;
    e.m.__p.y=y;if(e.sh&&!e.sh.isDisposed()&&e.sh.isVisible)e.sh.isVisible=false;for(const [m,c] of e.C){if(c.parent!==m.parent)c.parent=m.parent;c.position.copyFrom(m.position);c.scaling.copyFrom(m.scaling);if(m.rotationQuaternion){(c.rotationQuaternion||(c.rotationQuaternion=new BABYLON.Quaternion())).copyFrom(m.rotationQuaternion);}else c.rotation.copyFrom(m.rotation);const v=m.isVisible&&m.isEnabled(false);if(c.isEnabled(false)!==v)c.setEnabled(v);}}}};
 scene.onBeforeRenderObservable.add(()=>{try{SHP.tick(performance.now());}catch(e){if(!SHP.er){SHP.er=1;console.warn('sombra',e);}}});
 {const tg=(id,get,set)=>{const b=document.getElementById(id);if(!b)return;const u=()=>{b.textContent=get()?'✔':'✖';b.classList.toggle('off',!get());};u();b.addEventListener('click',()=>{set(!get());u();});};
