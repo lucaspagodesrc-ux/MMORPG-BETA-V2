@@ -3420,7 +3420,7 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
   farao:'mr_farao',dg_boss:'mr_farao',dg_sboss:'mr_farao',mumia:'mr_mumia',dg_a:'mr_mumiac',dg_vc:'mr_cultv',dg_kc:'mr_cultf',dg_s2:'mr_cultv',vc_cav:'mr_cinza',dg_ka:'mr_cinza',
   b_pir:'mr_pirata',dg_wa:'mr_pirata',b_boss1:'mr_capitao',dg_wm1:'mr_capitao'});
  /* v4.29.0: bichos novos (bx_*.glb, 2,6 a 4,4 mil triângulos, esqueleto e animação próprios): cobra, dois leviatãs, aranha, sapo, sapo-boi e homem-sapo. br = raio do corpo em relação ao tamanho */
- {const B=(f,sz,by,tx,o)=>Object.assign({f:'bx_'+f,sz,by,noPx:1,two:1,lin:1,mr:1,tx:tx?'bx_'+f+'_'+tx:null,clips:CL},o||{}),sn={br:.13},cb={br:.30},ar={br:.24};
+ {const M_=M,B=(f,sz,by,tx,o)=>Object.assign({f:'bx_'+f,sz,by,noPx:1,two:1,lin:1,mr:1,tx:tx?'bx_'+f+'_'+tx:null,clips:CL},o||{}),sn={br:.13},cb={br:.30},ar={br:.24};
   Object.assign(CR.defs,{bx_cobra:B('cobra',2.2,'h',null,cb),bx_cobra_ouro:B('cobra',2.2,'h','ouro',cb),bx_cobra_magma:B('cobra',2.4,'h','magma',cb),bx_cobra_roxa:B('cobra',2.2,'h','roxa',cb),
    bx_lev1:B('lev1',6,'w',null,sn),bx_lev1c:B('lev1',5.6,'w','ceu',sn),bx_lev2:B('lev2',6,'w','mar',sn),bx_lev2a:B('lev2',6,'w','abismo',sn),bx_lev2l:B('lev2',5.4,'w','lum',sn),bx_lev2e:B('lev2',5.2,'w','eng',sn),
    bx_aranha:B('aranha',3.1,'w',null,ar),bx_aranha_g:B('aranha',3.3,'w','gelo',ar),bx_aranha_x:B('aranha',3.3,'w','roxa',ar),bx_aranha_c:B('aranha',2.9,'w','car',ar),bx_aranha_k:B('aranha',3.1,'w','cris',ar),
@@ -3442,7 +3442,12 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
    /* v4.37.0: lobos sem asa e gosma com ossos dentro (loboc.py, gosma.py) */
    const LB=(tx,o)=>Q('loboc',1.8,[.413,1.668],tx,o),GS=(tx,o)=>Q('gosma',1.5,[0,0],tx,Object.assign({br:.42},o||{}));
    Object.assign(CR.defs,{bx_loboc:LB(null,{tv:[null,null,'bx_loboc_negro']}),bx_lobop:LB('polar'),bx_gosma:GS(null,{tv:[null,null,'bx_gosma_lama']}),bx_gosmar:GS('roxa')});
-   Object.assign(CR.KEY,{lobo:'bx_loboc',lobo_polar:'bx_lobop',dg_nc:'bx_lobop',slime:'bx_gosma',wb_a:'bx_gosmar'});CR.TYPE.slime='bx_gosma';CR.TYPE.lobo='bx_loboc';}}
+   Object.assign(CR.KEY,{lobo:'bx_loboc',lobo_polar:'bx_lobop',dg_nc:'bx_lobop',slime:'bx_gosma',wb_a:'bx_gosmar'});CR.TYPE.slime='bx_gosma';CR.TYPE.lobo='bx_loboc';
+   /* v4.38.0: Mecânia — máquinas com os modelos novos em aço e ferrugem (aco.py), no lugar das peças simples */
+   Object.assign(CR.defs,{bx_ar_aco:B('aranha',3,'w','aco',ar),bx_lb_aco:LB('aco'),bx_mo_aco:Q('morcego',2.4,[0,0],'aco',{y:-1.2}),mr_g_aco:M_('cobs',3,'aco'),mr_h_aco:M_('hcel',2.6,'aco',{R:'axe'}),mr_c_aco:M_('fogo',2.8,'cromo',{R:'scythe'})});
+   Object.assign(CR.KEY,{mc_ara:'bx_ar_aco',dg_xa:'bx_ar_aco',dg_ye:'bx_ar_aco',mc_b2:'bx_ar_aco',dg_ym2:'bx_ar_aco',mc_cao:'bx_lb_aco',dg_xe:'bx_lb_aco',mc_cor:'bx_mo_aco',dg_yd:'bx_mo_aco',mc_gol:'mr_g_aco',dg_yc:'mr_g_aco',dg_xm2:'mr_g_aco',mc_b1:'mr_g_aco',dg_xm1:'mr_g_aco',dg_xboss:'mr_g_aco',dg_yboss:'mr_g_aco',
+    mc_aut:'mr_h_aco',dg_xb:'mr_h_aco',dg_ym1:'mr_h_aco',mc_cei:'mr_c_aco',dg_ya:'mr_c_aco',mc_ser:'escorpiao_n',dg_xd:'escorpiao_n'});
+   Object.assign(CR.TYPE,{mspider:'bx_ar_aco',mhound:'bx_lb_aco',mraven:'bx_mo_aco',gearGolem:'mr_g_aco',mtitan:'mr_g_aco',automaton:'mr_h_aco',reaper:'mr_c_aco'});}}
  for(const k in RULES.MT)if(RULES.MT[k].nw==='g'){const b=k.replace(/^nw_/,'').replace(/_\d$/,'');if(CR.KEY[b])CR.KEY[k]=CR.KEY[b];}
  /* armas dos monstros */
  CR.arms={ct:null,st:0,q:[],mt:null,
@@ -3486,7 +3491,7 @@ CR.mat=function(n,key,src,tint,vt){const D=CR.defs[n];if(D.mr)tint=null;const nm
  else if(tint&&D.gray&&src&&src.albedoTexture){c=C3.FromHexString(tint);hatGray(src.albedoTexture,g=>{if(g)m.diffuseTexture=g;});}   /* v3.5.2: textura em cinza × cor (escorpiões bem diferentes entre si) */
  else if(tint&&(D.tintAll||D.main&&D.main.includes(nm)))c=C3.Lerp(c,C3.FromHexString(tint),D.mk||.62);
  if(tint&&D.tintAll&&!pal){const t=C3.FromHexString(tint);if(t.r+t.g+t.b>2.4)m.emissiveColor=t.scale(.28);}   /* v2.3.5: cor clara (lobo polar) clareia a textura */
- if(D.mr){const tx=vt||D.tx;if(tx){const a=CR.tx||(CR.tx={});m.diffuseTexture=a[tx]||(a[tx]=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_'+tx+'.webp?v=3',scene,false,false));}m.emissiveTexture=m.diffuseTexture;m.emissiveColor=new C3(.42,.42,.42);}
+ if(D.mr){const tx=vt||D.tx;if(tx){const a=CR.tx||(CR.tx={});m.diffuseTexture=a[tx]||(a[tx]=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_'+tx+'.webp?v=3',scene,false,false));}m.emissiveTexture=m.diffuseTexture;{const e=CR.em||.42;m.emissiveColor=new C3(e,e,e);}}
  m.diffuseColor=c;if(/Eye/i.test(nm)&&!pal)m.emissiveColor=c.scale(.5);if(/Glow/.test(nm))m.emissiveColor=c.scale(.9);
  return CR.mats[id]=m;};
 /* monta a criatura dentro de host */
@@ -3505,6 +3510,8 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
 /* v4.37.1: montar criatura não remarca os materiais do mapa inteiro */
 {const f=CR.build;CR.build=function(){const b=scene._blockMaterialDirtyMechanism;scene._blockMaterialDirtyMechanism=true;try{return f.apply(this,arguments);}finally{scene._blockMaterialDirtyMechanism=b;}};}
 /* copiar uma malha com esqueleto sem recalcular a caixa (para quem é desenhado sempre: sombra, contorno) */
+/* v4.38.0: à noite e nas Terras Mortas os bichos não brilham mais como se fosse dia */
+setInterval(()=>{try{const um=typeof P!=='undefined'&&P&&P.pos&&P.pos.x<450&&P.pos.z<-480&&P.pos.z>-1095,e=(NET&&NET.inst)?.42:um?.30:.42-.17*(NITE.f||0);if(Math.abs(e-(CR.em||.42))<.01)return;CR.em=e;for(const k in CR.mats){const D=CR.defs[k.split('|')[0]],m=CR.mats[k];if(D&&D.mr&&m.emissiveTexture)m.emissiveColor.set(e,e,e);}}catch(x){}},1000);
 CR.semCaixa=fn=>{const MP=BABYLON.Mesh.prototype,own=Object.prototype.hasOwnProperty.call(MP,'refreshBoundingInfo'),g=MP.refreshBoundingInfo;MP.refreshBoundingInfo=function(){return this;};try{return fn();}finally{if(own)MP.refreshBoundingInfo=g;else delete MP.refreshBoundingInfo;}};
 /* v4.37.1: cada cópia de um .glb recalculava a caixa do modelo deformando todos os vértices na CPU (10 a 40 ms por cópia). Agora só a primeira calcula; as outras copiam a medida. */
 {const AP=BABYLON.AssetContainer.prototype,f=AP.instantiateModelsToScene,MP=BABYLON.Mesh.prototype;
@@ -3913,8 +3920,9 @@ function wTerrain(px){
  sm.diffuseTexture=wTexCopy('cloud');sm.diffuseTexture.uScale=sm.diffuseTexture.vScale=1;WLD.sea=sm;
  const g=B.CreateGround('wSea',{width:4200,height:4200,subdivisions:1},scene);g.position.set(-30,-.32,-10);PAINT.uvk(g,4200/14);g.material=sm;g.parent=WLD.root;g.isPickable=false;g.freezeWorldMatrix();}
 /* ---- pontes ---- */
+const brW=mat('wbrW','#5a4633',null,null,'wood');
 for(const b of WD.BR){const dx=b[2]-b[0],dz=b[3]-b[1],L=Math.hypot(dx,dz)+1,g=new BABYLON.TransformNode('wbr',scene);g.parent=WLD.root;g.position.set((b[0]+b[2])/2,0,(b[1]+b[3])/2);g.rotation.y=Math.atan2(dx,dz);
- const add=(m,x,y,z)=>{m.parent=g;m.position.set(x,y,z);m.material=M.wood;m.isPickable=false;return m;};
+ const add=(m,x,y,z)=>{m.parent=g;m.position.set(x,y,z);m.material=brW;m.isPickable=false;return m;};
  add(B.CreateBox('pk',{width:3.6,height:.18,depth:L},scene),0,.14,0);
  for(const sx of[-1.7,1.7]){add(B.CreateBox('rl',{width:.12,height:.12,depth:L},scene),sx,.85,0);for(let pz=-L/2+.3;pz<=L/2-.2;pz+=L/Math.max(2,Math.round(L/2.4)))add(B.CreateBox('po',{width:.16,height:.8,depth:.16},scene),sx,.5,pz);}}
 /* ---- piso das cidades, praça, chafariz e postes ---- */
@@ -4065,15 +4073,18 @@ function umTerrain(px){
   const m=new BABYLON.Mesh('umT',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.normals=nor;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m,false);
   m.setVerticesData('w0',a0,false,4);m.setVerticesData('w1',a1,false,4);m.material=tm;m.parent=UMR.root;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;}
  /* água tóxica (verde, brilha um pouco), água negra (lago, córregos e poço da cratera) e lava: faixas por linha */
- const strips=(bit,y,name,mt,pad)=>{const pos=[],ind=[];for(let i=0;i<IH;i++){let j=0;while(j<IW){const k=i*IW+j;if(!(F[k]&bit)){j++;continue;}let e=j;while(e+1<IW&&(F[i*IW+e+1]&bit))e++;
+ const strips=(bit,y,name,mt,pad,dil)=>{const pos=[],ind=[];
+  /* v4.38.0: a água passa 2 casas da margem e é o próprio terreno que recorta a beira (antes a borda era uma escadinha) */
+  let M=new Uint8Array(IW*IH);for(let k=0;k<M.length;k++)M[k]=F[k]&bit?1:0;for(let n=0;n<(dil||0);n++){const G=M.slice();for(let i=1;i<IH-1;i++)for(let j=1;j<IW-1;j++){const k=i*IW+j;if(!M[k]&&(M[k-1]||M[k+1]||M[k-IW]||M[k+IW]))G[k]=1;}M=G;}
+  for(let i=0;i<IH;i++){let j=0;while(j<IW){const k=i*IW+j;if(!M[k]){j++;continue;}let e=j;while(e+1<IW&&M[i*IW+e+1])e++;
    const x0=UMR.X0+2*j-pad,x1=UMR.X0+2*e+2+pad,z0=UMR.Z1-2*i+pad,z1=UMR.Z1-2*i-2-pad,b=pos.length/3;pos.push(x0,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);ind.push(b,b+1,b+2,b+1,b+3,b+2);j=e+1;}}
   if(!pos.length)return null;const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;const nr=[],uv=[];for(let k=0;k<pos.length;k+=3){nr.push(0,1,0);uv.push(pos[k]/7,pos[k+2]/7);}
   vd.normals=nr;vd.uvs=uv;vd.applyToMesh(m);m.material=mt;m.parent=UMR.root;m.isPickable=false;m.freezeWorldMatrix();return m;};
- const tx=new BABYLON.StandardMaterial('umTox',scene);tx.diffuseTexture=PAINT.tex('g_mud');tx.diffuseColor=new C3(.55,.85,.38);tx.emissiveColor=new C3(.05,.11,.03);tx.specularColor=new C3(.3,.45,.25);tx.specularPower=48;
- tx.diffuseTexture=wTexCopy('cloud');tx.alpha=.9;tx.backFaceCulling=false;UMR.tox=tx;
+ const tx=new BABYLON.StandardMaterial('umTox',scene);{const t=new BABYLON.Texture(WLD.base()+'mapa_rl_agua.webp?v=2',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=4;tx.diffuseTexture=t;}tx.diffuseColor=new C3(.46,.54,.16);tx.emissiveColor=new C3(.015,.035,.005);tx.noTint=true;tx.specularColor=new C3(.3,.45,.25);tx.specularPower=48;
+ tx.alpha=.92;tx.backFaceCulling=false;UMR.tox=tx;
  const bk=new BABYLON.StandardMaterial('umBlk',scene);bk.diffuseColor=C3.FromHexString('#06080a');bk.emissiveColor=C3.FromHexString('#020304');bk.specularColor=new C3(.5,.55,.6);bk.specularPower=96;
  bk.diffuseTexture=wTexCopy('cloud');bk.diffuseTexture.level=.25;bk.backFaceCulling=false;UMR.blk=bk;
- strips(4,-.22,'umTox',tx,.45);strips(64,-.24,'umBlk',bk,.45);if(WLD.lava)strips(8,-.12,'umLava',WLD.lava,.35);
+ strips(4,-.22,'umTox',tx,0,2);strips(64,-.24,'umBlk',bk,0,2);if(WLD.lava)strips(8,-.12,'umLava',WLD.lava,.35);
  UMR.st|=1;}
 /* objetos em imagem: mesmo esquema do wProps (blocos de 64 m), aceitando os dois atlas (props_2 e o do mundo) */
 function umProps(D){
@@ -4154,7 +4165,7 @@ let UMRAIN=null;const umRainInit=()=>UMRAIN||(UMRAIN=(()=>{const em=B.CreateBox(
 function updUM(){const on=!NET.inst&&inUM(P.pos);UMR.on=on;if(on){umFxInit();umRainInit();}
  if(UMRAIN){const r=on&&UMRAIN.on();UMRAIN.ps.emitRate=r?600*PMUL:0;   /* v3.6.6: chuva mais leve */if(r)UMRAIN.em.position.set(P.pos.x,18,P.pos.z);}
  if(on&&!UMR.ld)umLoad();
- if(UMR.tox){const t=performance.now();UMR.tox.diffuseTexture.uOffset=(t*.00003)%1;UMR.tox.diffuseTexture.vOffset=(t*.00002)%1;UMR.tox.emissiveColor.g=.2+.05*Math.sin(t*.0015);}}
+ if(UMR.tox){const t=performance.now();UMR.tox.diffuseTexture.uOffset=(t*.00003)%1;UMR.tox.diffuseTexture.vOffset=(t*.00002)%1;UMR.tox.emissiveColor.g=.045+.02*Math.sin(t*.0015);}}
 /* =================== v4.8: ARQUIPÉLAGO CELESTE (região 2100, Nv 300–400) ===================
    Mapa separado (x -320..320, z -1110..-1650): ilhas sobre um mar de nuvens, ligadas por pontes de madeira e corda.
    Terreno/objetos baixados só quando você entra lá (world_3.png, world_3.json). Dia claro, céu azul, névoa branca ao longe. */
@@ -4168,7 +4179,10 @@ function ceTerrain(px){
  for(let k=0;k<N;k++){const h=(px[k*4]-80)/4,ch=px[k*4+1]>>4,f=px[k*4+2];H[k]=h;F[k]=f;const w=[0,0,0,0,0,0,0,0];w[ch&7]=1;
   if(h<-.4)w[6]+=3;if(f&1)w[7]+=2.6;
   A[k*4]=w[0];A[k*4+1]=w[1];A[k*4+2]=w[2];A[k*4+3]=w[3];Bw[k*4]=w[4];Bw[k*4+1]=w[5];Bw[k*4+2]=w[6];Bw[k*4+3]=w[7];}
- wBlur4(A,IW,IH,1);wBlur4(Bw,IW,IH,1);CER.H=H;CER.F=F;
+ wBlur4(A,IW,IH,1);wBlur4(Bw,IW,IH,1);
+ /* v4.38.0: paredões menos "em degraus": só abaixo da borda, sem mexer no chão de andar */
+ for(let n=0;n<4;n++){const G=H.slice();for(let i=1;i<IH-1;i++)for(let j=1;j<IW-1;j++){const k=i*IW+j;if(G[k]>-.4)continue;H[k]=Math.min(-.45,(G[k]*2+G[k-1]+G[k+1]+G[k-IW]+G[k+IW])/6);}}
+ CER.H=H;CER.F=F;
  const T=k=>PAINT.tex(k),tm=new BABYLON.StandardMaterial('ceTerr',scene);tm.diffuseTexture=wTexCopy('g_meadow');tm.specularColor=C3.Black();tm.backFaceCulling=false;
  CER.splat=new WSplat(tm,[T('g_plazaN'),T('g_snow'),T('g_cobbleN'),T('g_dirt'),T('g_sandpath'),T('rock'),T('g_cobbleN')]);CER.tm=tm;
  const CS=40;
@@ -4184,10 +4198,11 @@ function ceTerrain(px){
   for(let i=0;i<nh-1;i++)for(let j=0;j<nw-1;j++){const a=i*nw+j,b=a+1,c=a+nw,d=c+1;ind[ii++]=a;ind[ii++]=b;ind[ii++]=c;ind[ii++]=b;ind[ii++]=d;ind[ii++]=c;}
   const m=new BABYLON.Mesh('ceT',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.normals=nor;vd.uvs=uv;vd.indices=ind;vd.applyToMesh(m,false);
   m.setVerticesData('w0',a0,false,4);m.setVerticesData('w1',a1,false,4);m.material=tm;m.parent=CER.root;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;}
- /* mar de nuvens: duas camadas que andam devagar em direções diferentes */
- for(const [y,al,sc,em] of [[-9,1,90,.82],[-5.5,.5,60,.95]]){const cm=new BABYLON.StandardMaterial('ceCloud'+y,scene);cm.diffuseTexture=wTexCopy('cloud');cm.diffuseTexture.uScale=cm.diffuseTexture.vScale=1;
-  cm.diffuseColor=new C3(1,1,1);cm.emissiveColor=new C3(em,em*1.02,em*1.06);cm.specularColor=C3.Black();cm.alpha=al;cm.backFaceCulling=false;if(al<1){cm.diffuseTexture.hasAlpha=false;cm.opacityTexture=cm.diffuseTexture;}
-  const g=B.CreateGround('ceCloud',{width:1400,height:1000,subdivisions:1},scene);g.position.set(0,y,-1400);PAINT.uvk(g,1400/sc);g.material=cm;g.parent=CER.root;g.isPickable=false;g.freezeWorldMatrix();CER.cl.push(cm);}
+ /* v4.38.0: mar de nuvens com volume (mapa_ceu_nuvens.webp) e véus de névoa que escondem o pé dos paredões */
+ const cT=f=>{const t=new BABYLON.Texture(WLD.base()+f+'?v=1',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;return t;},tN=cT('mapa_ceu_nuvens.webp');
+ for(const [y,al,sc,em] of PERF.low||IOS?[[-9,1,150,1],[-6,.7,90,1]]:[[-9,1,150,1],[-7,.75,80,1],[-5,.6,110,1],[-3.4,.38,70,1]]){const cm=new BABYLON.StandardMaterial('ceCloud'+y,scene);cm.disableLighting=true;cm.diffuseColor=C3.Black();cm.specularColor=C3.Black();cm.emissiveColor=new C3(.93,.94,.95);cm.backFaceCulling=false;cm.noTint=true;
+  if(al>=1)cm.diffuseTexture=cm.emissiveTexture=tN;else{const t=cT('mapa_ceu_nevoa.webp');t.hasAlpha=true;cm.diffuseTexture=t;cm.emissiveTexture=t;cm.opacityTexture=t;cm.alpha=al;cm.disableDepthWrite=true;}
+  const g=B.CreateGround('ceCloud',{width:1400,height:1000,subdivisions:1,noFit:1},scene);g.position.set(0,y,-1400);PAINT.uvk(g,1400/sc);g.material=cm;g.parent=CER.root;g.isPickable=false;g.freezeWorldMatrix();CER.cl.push(cm);}
  CER.st|=1;}
 /* objetos em imagem (os dois atlas), pontes de madeira e corda */
 function ceProps(D){
@@ -4209,7 +4224,7 @@ function ceProps(D){
  const mk=(name,p,u,i,mt)=>{if(!p.length||!mt)return;const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=p;vd.uvs=u;vd.indices=i;vd.applyToMesh(m,false);m.material=mt;m.parent=CER.root;m.isPickable=false;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;return m;};
  if(!wRealOn())for(const k in CK){const c=CK[k];if(c.a===1)mk('ceSh',c.sp,c.su,c.si,sm);mk('cePr',c.p,c.u,c.i,c.a===2?pm2:pm1);}
  /* pontes: tábuas, vigas por baixo, postes e corda dos dois lados */
- const wood=mat('ceWood','#8a6440',null,null,'wood'),woodD=mat('ceWoodD','#5e4228',null,null,'wood'),rope=mat('ceRope','#d8c49a');
+ const wood=mat('ceWood','#5a4633',null,null,'wood'),woodD=mat('ceWoodD','#382a1d',null,null,'wood'),rope=mat('ceRope','#8f7e60');
  const parts=[];const bx=(w,h,d,x,y,z,ry,mt)=>{const b_=B.CreateBox('ceb',{width:w,height:h,depth:d},scene);b_.position.set(x,y,z);b_.rotation.y=ry||0;b_.material=mt;parts.push(b_);return b_;};
  for(const b of D.bridges){const dx=b[2]-b[0],dz=b[3]-b[1],L_=Math.hypot(dx,dz),a=Math.atan2(dx,dz),cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,ux=Math.sin(a),uz=Math.cos(a),px_=Math.cos(a),pz_=-Math.sin(a);
   for(let t=-L_/2;t<L_/2;t+=.6){const sag=-.25*Math.cos(Math.PI*t/L_)+.0;bx(4.0,.14,.5,cx+ux*t,.06+sag*0,cz+uz*t,a+(((t*7.3)%1)-.5)*.04,wood);}
@@ -4224,7 +4239,7 @@ function ceLoad(){if(CER.ld)return;CER.ld=1;
  im.onerror=()=>console.warn('terreno: world_3.png não carregou');im.src=WLD.base()+'world_3.png?v='+WBV;
  fetch(WLD.base()+'world_3.json?v='+WBV).then(r=>r.json()).then(D=>{try{ceProps(D);}catch(e){console.warn('objetos 3',e);}}).catch(e=>console.warn('objetos 3',e));}
 function updCE(){const on=!NET.inst&&inCE(P.pos);CER.on=on;if(on&&!CER.ld)ceLoad();
- if(on&&CER.cl.length){const t=performance.now();CER.cl[0].diffuseTexture.uOffset=(t*.000006)%1;CER.cl[0].diffuseTexture.vOffset=(t*.000003)%1;if(CER.cl[1]){CER.cl[1].diffuseTexture.uOffset=(-t*.00001)%1;CER.cl[1].diffuseTexture.vOffset=(t*.000005)%1;}}}
+ if(on&&CER.cl.length){const t=performance.now();CER.cl.forEach((c,i)=>{const d=c.diffuseTexture;if(d){d.uOffset=(t*(i%2?-.000008:.000004)*(1+i*.3))%1;d.vOffset=(t*(.000002+i*.0000015))%1;}});}}
 /* disparo visível de monstro (flecha, magia sombria, fogo) */
 function umShot(mo,sid,kind){
  if(hyp(P.pos,mo.pos)>45)return;const me=!sid||(NET.room&&sid===NET.room.sessionId),o=me?null:NET.others.get(sid),tp=me?P.pos:o&&!o.gone?o.root.position:null;if(!tp)return;
@@ -6129,8 +6144,8 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
 /* v4.27.1: tamanho final em metros por modelo (o herói tem ~2,7 m): gente do tamanho de gente, brutos e golens maiores, chefes de 5 a 8,5 m — igual no mapa, nos calabouços e na guerra */
 const MSZ={mr_goblin:2.05,mr_goblin2:2.3,mr_esq:2.9,mr_esqg:2.9,mr_mumia:2.9,mr_mumiac:2.8,mr_cinza:3,mr_guardag:2.9,mr_pirata:2.8,mr_cultv:2.8,mr_cultf:2.8,mr_magog:2.8,mr_orc:3.2,mr_orcg:3.2,mr_xamag:3,mr_barbaro:3.9,mr_yeti:3.7,mr_yetig:4,mr_demo:3.1,mr_demon:3.2,mr_demog:3.2,mr_vazio:3.1,mr_pedra:3.6,mr_obsid:3.6,mr_magmas:4,
  anubis:3.2,golem_r:3.7,sacerd:3,areia:3,un_zb:2.9,un_zba:2.9,un_pir:2.9,un_cvg:3,un_lan:3,un_zarq:2.9,un_bobo:2.8,un_fant:2.9,un_pant:3.2,un_mago:3,un_fogo:3.1,un_zgue:3.1,un_mord:3.1,un_cei:3.3,un_gordo:3.4,un_brut:4.3,un_pes:4.2,un_esp:3.8,un_lord:4.2,un_cav:4,
- ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,bx_cobra:2.8,bx_cobra_ouro:2.8,bx_cobra_roxa:2.8,bx_cobra_magma:3,bx_lev2:5.6,bx_lev1c:5.6,bx_lev2l:5.4,bx_lev2e:5.2,bx_aranha:3.1,bx_aranha_g:3.3,bx_aranha_x:3.4,bx_aranha_c:2.9,bx_aranha_k:3.1,bx_sapo_r:2.3,bx_sapob:2.3,bx_sapoh:2.5,lobo_n:2.5,rat:2.4,bx_peg2:3.4,bx_peg2o:3.4,bx_lobo:2.9,bx_lobov:2.9,bx_cervo:3.7,bx_leao:3.5,bx_grifo:2.4,bx_grifoc:2.4,bx_morcego:2.9,bx_morcegog:2.9,bx_morcegov:2.9,bx_loboc:1.8,bx_lobop:2.1,bx_gosma:1.05,bx_sacer:3.1,bx_sacers:3.1,bx_sacera:3.1,bx_sacerm:3.1,bx_sacerp:3.1};
-const MSB={bx_dr1:9.5,bx_dr1r:9.5,bx_dr1m:11,bx_dr2:15,bx_dr3:10.5,bx_dr3f:12,bx_dr3a:11.5,bx_lev1:10.5,bx_lev2a:13,bx_aranha:7,bx_sapob:5.4,bx_grifoc:4.6,bx_gosmar:5};   /* chefes compridos: tamanho pelo comprimento */
+ ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,bx_cobra:2.8,bx_cobra_ouro:2.8,bx_cobra_roxa:2.8,bx_cobra_magma:3,bx_lev2:5.6,bx_lev1c:5.6,bx_lev2l:5.4,bx_lev2e:5.2,bx_aranha:3.1,bx_aranha_g:3.3,bx_aranha_x:3.4,bx_aranha_c:2.9,bx_aranha_k:3.1,bx_sapo_r:2.3,bx_sapob:2.3,bx_sapoh:2.5,lobo_n:2.5,rat:2.4,bx_peg2:3.4,bx_peg2o:3.4,bx_lobo:2.9,bx_lobov:2.9,bx_cervo:3.7,bx_leao:3.5,bx_grifo:2.4,bx_grifoc:2.4,bx_morcego:2.9,bx_morcegog:2.9,bx_morcegov:2.9,bx_ar_aco:3,bx_lb_aco:1.9,bx_mo_aco:2.4,mr_g_aco:3.5,mr_h_aco:3,mr_c_aco:3.1,bx_loboc:1.8,bx_lobop:2.1,bx_gosma:1.05,bx_sacer:3.1,bx_sacers:3.1,bx_sacera:3.1,bx_sacerm:3.1,bx_sacerp:3.1};
+const MSB={bx_dr1:9.5,bx_dr1r:9.5,bx_dr1m:11,bx_dr2:15,bx_dr3:10.5,bx_dr3f:12,bx_dr3a:11.5,bx_lev1:10.5,bx_lev2a:13,bx_aranha:7,bx_ar_aco:8,bx_sapob:5.4,bx_grifoc:4.6,bx_gosmar:5};   /* chefes compridos: tamanho pelo comprimento */
 const mBase=(T,k)=>{const o=(T.boss?1.6:1)*(T.sc||1)*(!T.boss&&/^(um|ce)_/.test(k||'')?1.4:1);let n=null;try{n=CR.pick(T.model||k,k);}catch(e){}const D=n&&CR.defs[n];if(!D||T.ph||/crys|gate|cond|chest|box/.test(k||''))return o;let v=D.sz*o;if(T.boss&&MSB[n])v=MSB[n];else if(T.boss){v=Math.max(v,5);if(!/^wb_/.test(k||''))v=Math.min(v,8.5);}else v=MSZ[n]||v;return v/D.sz;};
 function spawnMonster(zone,slot){
  const T=MT[zone.t];const id=++mid,lazy=true;   /* v3.0.3: mapa grande — o modelo do monstro só é montado quando ele chega a 70 m (antes só no iPhone) */const root=lazy?new BABYLON.TransformNode('m'+id,scene):buildMonster(T.model||zone.t,id,zone.t);if(!lazy&&T.tint)tintModel(root,T.tint,zone.t);
@@ -9100,8 +9115,10 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    const x=p[1],z=p[2],y=p[3],s=propSc(id,p[4]),fl=floatY&&(y<-.5||y>.5);
    if(thin&&I[5]<3&&((x*12.9898+z*78.233)%1+1)%1<.4)continue;
    const opts=(this.MAP[reg(x,z)]||{})[id];
-   if(opts&&opts.length){const a=opts[Math.floor(this.h(x,z)*opts.length)%opts.length],J=N[a];
-    if(J){const hs=this.HOUSE.test(id),ai=J[8]||0;
+   if(opts&&opts.length){let a=opts[Math.floor(this.h(x,z)*opts.length)%opts.length],J=N[a];const hs=this.HOUSE.test(id);
+    /* v4.38.0: objeto miúdo do mapa antigo (pedrinha, toco) não vira mais estátua, arco ou ruína em miniatura: vira moita, pedra ou caixote */
+    if(this.REAL&&!hs&&I[5]*s*1.5<(/^(mon|ruina|casa)-/.test(a)?4:2.5)&&/^(mon|est|ruina|cemiterio|casa|portal|fazenda|mercado|muro|arv)-/.test(a)&&!/^(est-maquinas-(9|10|11)|mercado-(1|3|10)|fazenda-[57]|arv-deserto-s-5)$/.test(a)){const R0=reg(x,z),L0={'300':['arv-deserto-s-5'],'-300':['pedra-geral-s-0','pedra-geral-s-7'],'-600':['pedra-geral-s-0','pedra-geral-s-7','pedra-geral-s-5'],'-900':['est-maquinas-11','est-maquinas-9','mercado-1'],um:['pedra-geral-s-7','pedra-geral-s-0','arbusto-9'],ce:['arbusto-10','arbusto-6','arbusto-3']}[R0]||['arbusto-0','arbusto-2','arbusto-3','arbusto-6','arbusto-8','arbusto-10'],b=L0[Math.floor(this.h(z*1.7,x*2.3)*L0.length)%L0.length];if(N[b]){a=b;J=N[b];}}
+    if(J){const ai=J[8]||0;
      /* casas 35% maiores (com colisão do mesmo tamanho); o resto como antes */
      /* v4.17.4: tamanho proporcional ao personagem: casas 35% maiores mas no máximo 13 m de altura e sem invadir a vizinha;
         o resto fica perto do tamanho do objeto antigo (no máximo 1,5x) */

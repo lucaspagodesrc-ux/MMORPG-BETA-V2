@@ -330,7 +330,7 @@ export class MonsterSim {
     /* separação entre monstros próximos — v3.0.7: grade espacial de 1,4 m (antes comparava todos com todos: ~1,1 milhão de pares a cada
        50 ms com ~1.500 monstros, o tick passava de 60 ms e o servidor derrubava as conexões). Só compara com as 9 casas vizinhas. */
     const L = this.list, C = 2.7, cell = new Map<number, number[]>(), key = (i: number, cx: number, cz: number) => (i * 8192 + cx + 4096) * 8192 + cz + 4096;
-    const corpo = (s: Sim) => s.boss || s.T.chest || s.T.node || s.T.dummy || s.T.gate ? 0.6 * s.bs : Math.max(s.inst ? 0.8 : 0.95, 0.6 * s.bs), nw = Date.now();   // v4.37.0: corpo de verdade: o bando cerca o jogador em roda, sem um entrar dentro do outro
+    const corpo = (s: Sim) => s.boss || s.T.chest || s.T.node || s.T.dummy || s.T.gate ? 0.6 * s.bs : Math.max(s.inst ? 0.8 : 0.95, Math.min(1.3, (s.T.h || 0) * (s.inst ? 0.27 : 0.34)), 0.6 * s.bs), nw = Date.now();   // v4.37.0: corpo de verdade: o bando cerca o jogador em roda, sem um entrar dentro do outro
     const ax: number[] = new Array(L.length), az: number[] = new Array(L.length), live: number[] = [];
     for (let i = 0; i < L.length; i++) { const m = L[i].m; if (!m.alive) continue; ax[i] = m.x; az[i] = m.z; live.push(i);
       const k = key(L[i].inst || 0, Math.floor(ax[i] / C), Math.floor(az[i] / C)); const c = cell.get(k); if (c) c.push(i); else cell.set(k, [i]); }

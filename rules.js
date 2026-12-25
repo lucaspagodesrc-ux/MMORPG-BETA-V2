@@ -1028,7 +1028,7 @@ Object.assign(MT, {
   mc_aut: mcMob('automaton', { n: 'Autômato Carrasco', lv: [135, 139], h: 3.3 }),
   mc_dro: mcMob('mdrone', { n: 'Drone Vigia', lv: [136, 140], fly: 1, rng: 6.5, atkInt: 2300, spd: 3.2, burst: 3, h: 2.1 }),
   mc_cor: mcMob('mraven', { n: 'Corvo de Ferro', lv: [136, 140], fly: 1, rng: 6, atkInt: 2400, spd: 3.6, burst: 2, dive: { every: 8000, mult: 1.5 }, h: 2.1 }),
-  mc_ser: mcMob('mcrawler', { n: 'Rastejante Serrador', lv: [141, 145], spd: 2.6, h: 2.6 }),
+  mc_ser: mcMob('mcrawler', {tint:'#8a929a', n: 'Rastejante Serrador', lv: [141, 145], spd: 2.6, h: 2.6 }),
   mc_ves: mcMob('mwasp', { n: 'Vespa de Aço', lv: [141, 145], fly: 1, rng: 5.5, atkInt: 2200, spd: 3.8, burst: 2, dive: { every: 6500, mult: 1.7 }, h: 4.4 }),
   mc_gol: mcMob('gearGolem', { n: 'Golem de Engrenagens', lv: [145, 149], spd: 2.3, rng: 2.8, atkInt: 1800, h: 4.4 }),
   mc_cei: mcMob('reaper', { n: 'Ceifador de Cromo', lv: [146, 150], spd: 3.2, rng: 2.6, h: 3.7 }),
