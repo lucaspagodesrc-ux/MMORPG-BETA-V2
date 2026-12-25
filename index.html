@@ -753,6 +753,9 @@ body.mob #skillbar .sk .rk{right:auto;left:50%;transform:translateX(-50%);bottom
 /* v4.18.1: molduras das habilidades (teste GM) */
 body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-color:#101820;border-radius:7px}body.skf:not(.mob) #skillbar .sk::after{content:"";position:absolute;inset:-2px;background:var(--skf) center/100% 100% no-repeat;pointer-events:none;z-index:3}body.skf:not(.mob) #skillbar .sk .key,body.skf:not(.mob) #skillbar .sk .rk,body.skf:not(.mob) #skillbar .sk .cnt{z-index:4;text-shadow:0 0 3px #000,0 0 2px #000}
 
+  body:not(.mob) #mpMini{z-index:3}
+  /* v4.38.1: botão sem estilo próprio não aparece mais branco, no padrão do navegador */
+  :where(button){background:linear-gradient(#4a3c18,#30260f);color:#ffe28a;border:1px solid #b8923f;border-radius:7px;padding:4px 11px;font-family:inherit;font-weight:700;cursor:pointer}:where(button:disabled){opacity:.5;cursor:default}
   /* v4.37.1: em telas de até 1440 px as caixas de conversa não cobrem mais a primeira e a última habilidade */
   body.alvoOn:not(.mob) #wbHud:not([style*="top"]){top:var(--alvoB,112px)}
   @media(min-width:1060px) and (max-width:1440px){body:not(.mob) #chatBox{max-width:calc(50vw - 330px)}body:not(.mob) #log{max-width:calc(50vw - 384px)}}
@@ -13900,7 +13903,7 @@ const SHP={on:(()=>{try{return localStorage.getItem('mmo_shp')!=='0';}catch(e){r
    add(P);for(const o of NET.others.values())add(o);for(const m of monsters)if(m.alive||m.dying)add(m);if(PV.on&&PV.o)L.length=0;L.sort((a,b)=>a[0]-b[0]);const K=new Set(L.slice(0,this.MAX).map(x=>x[1]));
    for(const o of [...this.E.keys()])if(!K.has(o))this.drop(o);
    this.nv=6;   /* v4.37.1: no máximo 6 cópias novas por vez */
-   for(const o of K){const ms=this.list(o);if(!ms.length){this.drop(o);continue;}let e=this.E.get(o);if(!e){e={m:this.mat(),C:new Map(),sh:(o.root._shd)||o.root.getChildren(n=>n.name==='sh',true)[0]};this.E.set(o,e);}
+   for(const o of K){const ms=this.list(o);if(!ms.length){this.drop(o);continue;}let e=this.E.get(o);if(!e){e={m:quiet(()=>this.mat()),C:new Map(),sh:(o.root._shd)||o.root.getChildren(n=>n.name==='sh',true)[0]};this.E.set(o,e);}
     const S=new Set(ms);for(const [m,c] of e.C)if(!S.has(m)||m.isDisposed()||c.isDisposed()){try{c.dispose(false,false);}catch(x){}e.C.delete(m);}
     for(const m of ms)if(!e.C.has(m)){if(this.nv<=0&&o!==P)break;this.nv--;const c=CR.semCaixa(()=>m.clone(m.name+'_shp',m.parent,true));if(!c)continue;c.__shp=1;c.__gh=1;c.skeleton=m.skeleton;c.material=e.m;c.isPickable=false;c.metadata={noPx:1};c.receiveShadows=false;c.renderOutline=false;c.renderingGroupId=0;c.alphaIndex=20;c.alwaysSelectAsActiveMesh=true;c.doNotSyncBoundingInfo=true;c.visibility=1;c.isVisible=true;e.C.set(m,c);}}}
   for(const [o,e] of this.E){const r=o.root;if(!r||r.isDisposed()){this.drop(o);continue;}let y=r.position.y;if(o.fly||o===P&&P.fly)try{y=WLD.hAt(r.position.x,r.position.z);}catch(x){}

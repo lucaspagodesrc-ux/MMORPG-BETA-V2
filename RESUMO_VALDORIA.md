@@ -817,6 +817,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.37.0** Monstros não se empilham mais: cercam o jogador em roda (corpo .95 m, 2ª fileira alcança o golpe; monsters.ts) e nascem virados para lados variados; objetos cartoon do deserto (est-deserto-*) trocados pelos realistas; gosma nova com ossos dentro (gosma.py), lobos novos sem asas (loboc.py), escorpião, esqueleto, pégaso e serpente do mar com cores menos berrantes.
 - **v4.37.1** Travamentos: copiar .glb não recalcula mais a caixa na CPU (instantiateModelsToScene), criatura entra aos poucos, sem boneco provisório, barra de habilidades só escreve o que muda, sombras no máx. 6 por vez (andando por Aurora: 9 engasgos de até 640 ms -> 0). Tela: conversas não cobrem habilidades, alvo e chefe de mundo não se sobrepõem, música abaixo dos buffs.
 - **v4.38.0** Céu com mar de nuvens de verdade e paredões lisos; pontes escuras; Mecânia com máquinas de aço e ferrugem (aco.py) no lugar das peças simples; rio tóxico das Terras Mortas sem faixa verde chapada; miniaturas de estátua/ruína viram pedra, moita ou caixote; bichos não brilham à noite; corpo dos monstros grandes maior no cerco.
+- **v4.38.1** Botões brancos do navegador trocados pelo dourado em todas as janelas, música atrás das janelas, material da sombra sem remarcar a cena.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
