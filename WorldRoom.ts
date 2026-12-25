@@ -46,7 +46,7 @@ const bodyR = (bs: number) => (bs > 2 ? 1.1 : 0.5) * bs;
 
 type Buff = { val: number; until: number };
 /* v1.69 — clone do Pierrot. k: "o" = Clones Ilusórios (giram em volta do dono e avançam nos monstros), "d" = clone do Florete Voador (isca: os monstros focam nele). tid = alvo (id do monstro ou "p"+sessão em PvP) */
-type PClone = { j: number; k: string; sm?: number; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
+type PClone = { hp?: number; mhp?: number; prov?: number; key?: string; j: number; k: string; sm?: number; x: number; z: number; tid: any; next: number; busy: number; sw: number; until: number; mult: number; inst: number; seek: number };
 type Sess = {
   bot?: boolean;   // v4.45.0
   client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number; sgold?: number;
@@ -223,6 +223,7 @@ export class WorldRoom extends Room<WorldState> {
     s.cls = (s.cls || []).filter((c) => c.k !== k && now < c.until);                      // lançar de novo substitui os clones do mesmo tipo
     for (const it of items) {
       const c: PClone = { j: it.j, k, x: it.x, z: it.z, tid: it.tid, next: now + 250, busy: 0, sw: 0, until: now + sk.dur * 1000, mult: (sk.cloneMult || 0.5) * 1.15, inst: p.inst || 0, seek: sk.seek || 7, sm: sk.vis ? 1 : 0 };   // v4.43.0: sm = invocado (esqueleto, zumbi, lobo): acompanha o dono sem ficar girando
+      if (sk.shp) { c.mhp = c.hp = Math.max(1, Math.round((this.stats(s).maxHp || 100) * sk.shp)); c.prov = sk.prov || 0.5; c.key = "i" + sid + "|" + it.j; this.sim.dropDecoy(c.key); }   // v4.47.0: vida própria
       s.cls.push(c);
       if (k === "d") this.sim.lure("d" + sid, c, c.inst, sk.dur * 1000, 9, sid);        // os monstros passam a focar o clone
     }
@@ -248,15 +249,15 @@ export class WorldRoom extends Room<WorldState> {
   }
   private clonesSend(s: Sess, p: any, now: number) {
     s.clAt = now + 100;
-    this.nearSend(p, "cl", { by: s.client.sessionId, c: (s.cls || []).map((c) => { const a: any[] = [c.j, c.k, Math.round(c.x * 10), Math.round(c.z * 10), typeof c.tid === "number" ? c.tid : 0, c.sw, Math.max(0, Math.round((c.until - now) / 100))]; if (typeof c.tid === "string") a.push(c.tid.slice(1)); return a; }) });
+    this.nearSend(p, "cl", { by: s.client.sessionId, c: (s.cls || []).map((c) => { const a: any[] = [c.j, c.k, Math.round(c.x * 10), Math.round(c.z * 10), typeof c.tid === "number" ? c.tid : 0, c.sw, Math.max(0, Math.round((c.until - now) / 100))]; if (typeof c.tid === "string") a.push(c.tid.slice(1)); if (c.mhp) { if (a.length < 8) a.push(""); a.push(Math.ceil(((c.hp || 0) / c.mhp) * 100)); } return a; }) });
   }
   /** IA dos clones (a cada passo do servidor): escolhem alvos, andam até eles e dão ataques básicos; sem alvo, os Ilusórios giram em volta do dono. */
   private clonesTick(now: number, dt: number) {
     for (const s of this.sess.values()) {
       let L = s.cls; if (!L || !L.length) continue;
       const p = this.playerOf(s);
-      if (!p || p.dead) { s.cls = []; if (p) this.clonesSend(s, p, now); continue; }
-      const n0 = L.length; L = s.cls = L.filter((c) => now < c.until && c.inst === (p.inst || 0));
+      if (!p || p.dead) { for (const c of L) if (c.key) this.sim.dropDecoy(c.key); s.cls = []; if (p) this.clonesSend(s, p, now); continue; }
+      const n0 = L.length; L = s.cls = L.filter((c) => { const ok = now < c.until && c.inst === (p.inst || 0) && (c.mhp === undefined || (c.hp || 0) > 0); if (!ok && c.key) this.sim.dropDecoy(c.key); return ok; });
       if (!L.length) { if (n0) this.clonesSend(s, p, now); continue; }
       const duel = !!(s.pv && s.pv.mode === "duel"), inst = p.inst || 0, F: any[] = [];
       if (!duel) for (const sim of this.sim.list) {
@@ -269,7 +270,7 @@ export class WorldRoom extends Room<WorldState> {
       const dist = (x: number, z: number, f: any) => Math.hypot(f.m.x - x, f.m.z - z);
       const orb = L.filter((c) => c.k !== "d");
       if (orb.length) {                     // cada clone num monstro diferente; se houver menos monstros que clones, eles dividem
-        const seek = Math.max(...orb.map((c) => c.seek)), cand = F.filter((f) => dist(p.x, p.z, f) <= seek + 0.5 * (f.bs || 1)).sort((a, b) => dist(p.x, p.z, a) - dist(p.x, p.z, b));
+        const seek = Math.max(...orb.map((c) => c.seek)), sm = orb.some((c) => c.sm), pre = "i" + s.client.sessionId + "|", cand = F.filter((f) => dist(p.x, p.z, f) <= seek + 0.5 * (f.bs || 1) || (sm && !f.pv && (f.aggro === s.client.sessionId || String(f.decoy || "").startsWith(pre)))).sort((a, b) => dist(p.x, p.z, a) - dist(p.x, p.z, b));
         const ids = new Set(cand.map(idOf)), cnt = new Map<any, number>();
         for (const c of orb) { if (c.tid != null && !ids.has(c.tid)) c.tid = null; if (c.tid != null) cnt.set(c.tid, (cnt.get(c.tid) || 0) + 1); }
         const free = cand.filter((f) => !cnt.get(idOf(f)));
@@ -286,7 +287,8 @@ export class WorldRoom extends Room<WorldState> {
         if (f) {
           const reach = 1.3 + 0.5 * (f.bs || 1), dx = f.m.x - c.x, dz = f.m.z - c.z, d = Math.hypot(dx, dz);
           if (d > reach) { const stp = Math.min(11 * dt, d - reach * 0.9); c.x += (dx / d) * stp; c.z += (dz / d) * stp; }
-          else if (now >= c.next && now >= c.busy) { c.next = now + iv; c.sw++; this.later(120, () => this.hit(s, f, c.mult, { basic: true, clone: true })); }
+          else if (now >= c.next && now >= c.busy) { c.next = now + iv; c.sw++; this.later(120, () => this.hit(s, f, c.mult, { basic: true, clone: true }));
+            if (c.key && !f.pv && Math.random() < (c.prov || 0)) { const df = st.def || 0; this.sim.provoke(f, c.key, c, inst, c.until, (raw) => { if ((c.hp || 0) > 0) c.hp = Math.max(0, (c.hp || 0) - Math.max((c.mhp || 1) * (f.boss ? 0.08 : 0.03), raw * (1 - df / (df + 80)))); }); } }
         } else if (c.sm) {                  // v4.43.0: invocados ficam em meia-lua atrás do dono e só andam quando ele se afasta
           const nn = orb.length, id = orb.indexOf(c), a = ((p as any).mvA ?? 0) + Math.PI + (id - (nn - 1) / 2) * 0.75, gx = p.x + Math.sin(a) * 2.4, gz = p.z + Math.cos(a) * 2.4, dx = gx - c.x, dz = gz - c.z, d = Math.hypot(dx, dz);
           { const ox = (c as any).px0 ?? p.x, oz = (c as any).pz0 ?? p.z, mv = Math.hypot(p.x - ox, p.z - oz); if (mv > 0.4) { (p as any).mvA = Math.atan2(p.x - ox, p.z - oz); (c as any).px0 = p.x; (c as any).pz0 = p.z; } else if ((c as any).px0 === undefined) { (c as any).px0 = p.x; (c as any).pz0 = p.z; } }

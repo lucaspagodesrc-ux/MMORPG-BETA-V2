@@ -830,6 +830,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.44.0** Cabelos antigos e barbas refeitos com mechas, tom de raiz e textura de fios; 4 barbas grandes (longa, viking com trança, duas tranças, de mago); Trança volta à escolha; +1 edição de visual para todos
 - **v4.45.0** Bots: 20 por personagem GM, faixa de nível (0-100, 100-200, 200-400, sorteado), fila de entrada e trava de carga; servidor bem mais leve (golpes só para quem está perto, monstros otimizados); sala aceita 400
 - **v4.46.0** Druida luta de machado (corpo a corpo, 8 machados por raridade)
+- **v4.47.0** Invocados com vida própria e barra (esqueleto, zumbi, lobo), provocam os monstros e lutam até cair ou o tempo acabar; ratazana, sapo e outros bichos com malha arredondada e textura
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

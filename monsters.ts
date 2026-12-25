@@ -143,6 +143,13 @@ export class MonsterSim {
     if (o.pull && !s.boss) { const dx = px - s.m.x, dz = pz - s.m.z, d = Math.hypot(dx, dz) || 1; if (d > 2) { s.m.x += (dx / d) * (d - 2); s.m.z += (dz / d) * (d - 2); } }
   }
   /** Isca: os monstros perto do clone (ou que já perseguiam o dono) passam a focar o clone por `ms`. O clone pode se mover (c é o próprio objeto dele). */
+  /** v4.47.0: um invocado provoca o monstro em que bateu: o monstro passa a lutar com ELE (hit recebe o dano do golpe) */
+  provoke(s: Sim, key: string, c: { x: number; z: number }, inst: number, until: number, hit: (d: number) => void) {
+    if (!s.m.alive || s.T.chest || s.T.node || s.T.dummy || s.T.wb || s.T.gate) return;
+    if (!this.decoys.has(key)) this.decoys.set(key, { c, inst, until, hit } as any);
+    if (!s.decoy || !this.decoys.has(s.decoy)) s.decoy = key;
+  }
+  dropDecoy(key: string) { this.decoys.delete(key); }
   lure(key: string, c: { x: number; z: number }, inst: number, ms: number, r: number, owner: string) {
     this.decoys.set(key, { c, inst, until: Date.now() + ms });
     for (const s of this.list) {
@@ -268,12 +275,12 @@ export class MonsterSim {
       const bR = T.br ? T.br * s.bs : (s.bs > 2 ? s.bs : 0);            // v1.78: corpo dos chefes enormes — param do lado de fora do jogador (não o "engolem")
       const RNG = bR ? Math.max(T.rng, bR + 1.3) : T.rng, STOP = bR ? Math.max(T.rng * 0.85, bR + 0.8) : T.rng * 0.85;
       const sl = now < s.slowUntil ? 0.4 : 1;
-      let dq: { x: number; z: number } | null = null;                 // isca (clone do Pierrot) que este monstro está focando
-      if (s.decoy) { const dc = this.decoys.get(s.decoy); if (dc && now < dc.until && dc.inst === s.inst) dq = dc.c; else s.decoy = undefined; }
+      let dq: { x: number; z: number } | null = null, dHit: ((d: number) => void) | undefined;                 // isca (clone do Pierrot) que este monstro está focando
+      if (s.decoy) { const dc = this.decoys.get(s.decoy); if (dc && now < dc.until && dc.inst === s.inst && !((dc as any).hit && dS > LSH * 1.3)) { dq = dc.c; dHit = (dc as any).hit; } else s.decoy = undefined; }
       if (dq) {
         const dP = HY(dq.x - m.x, dq.z - m.z);
         tx = dq.x; tz = dq.z; sp = rooted ? 0 : T.spd * sl; stop = STOP;
-        if (dP <= RNG && now - s.atkAt > T.atkInt) { s.atkAt = now; this.hooks.attack(m.id); }   // golpeia o clone (não fere ninguém)
+        if (dP <= RNG && now - s.atkAt > T.atkInt) { s.atkAt = now; this.hooks.attack(m.id); if (dHit) dHit(s.atk * rnd(0.85, 1.15)); }   // golpeia o clone do Pierrot (não fere ninguém) ou o invocado (tira a vida dele)
       } else if (s.aggro && cur && s.dive) {                          // v1.91: rasante — mergulha no ponto marcado e acerta quem estiver ali
         const dv = s.dive, dP = HY(dv.x - m.x, dv.z - m.z);
         tx = dv.x; tz = dv.z; sp = rooted ? 0 : Math.max(T.spd * 3.2, dP / 0.35); stop = 0.3;

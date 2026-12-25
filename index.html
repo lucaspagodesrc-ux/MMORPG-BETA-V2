@@ -3290,7 +3290,7 @@ var CR={defs:{
  /* cores por monstro (material -> cor). Sem paleta: a cor "tint" do monstro pinta os materiais principais. */
  PAL:{cobra:{DarkGreen:'#b8902a',LightGreen:'#ecd27a'},dg_d:{DarkGreen:'#4a2a5a',LightGreen:'#8a6a9a'},dg_sd:{DarkGreen:'#d8a82a',LightGreen:'#fff0a0'},
   vc_sal:{DarkGreen:'#8a1e0e',LightGreen:'#ff7a2a',Yellow:'#ffd04a'},dg_fc:{DarkGreen:'#6a1010',LightGreen:'#ff4a2a'},dg_kb:{DarkGreen:'#3a1a1a',LightGreen:'#ff6a1a',Yellow:'#ffb02a'},
-  au_lobo:{Grey:'#3e3648',Pink:'#c890a0'},au_esp:{Yellow:'#e6b13a',Black:'#2a2420'},au_orc:{Green:'#2f7fd8',Yellow:'#ffd23a',Red:'#1a1a2a'},espectro:{Main:'#6aa8d8',Belly:'#e8f6ff',Nose:'#4a6a9a'},dg_va:{Main:'#3a1a6a',Belly:'#b07aff'},
+  au_lobo:{Grey:'#5a4a3e',Pink:'#b98478'},au_esp:{Yellow:'#e6b13a',Black:'#2a2420'},au_orc:{Green:'#2f7fd8',Yellow:'#ffd23a',Red:'#1a1a2a'},espectro:{Main:'#6aa8d8',Belly:'#e8f6ff',Nose:'#4a6a9a'},dg_va:{Main:'#3a1a6a',Belly:'#b07aff'},
   mc_aut:{Main:'#5a7a8e'},mc_cei:{Main:'#3a3e48',Accent:'#c0c8d0'},mc_gol:{Main:'#8a4a1a'},mc_b1:{Main:'#5a6a5e',Accent:'#c8902a'}},
  ld:{},wait:[],mats:{}};
 function GLBMODE_(){try{return GLBMODE;}catch(e){return !/[?&]glb=0/.test(location.search);}}
@@ -3879,7 +3879,7 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mr_/.test(D.f)?'1':/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='ar_mago'?'3':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mr_/.test(D.f)?'1':/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='ar_mago'?'3':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':/^c_/.test(D.f)?'447':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^(ar|mr)_/.test(D.f)){e.k=D.sz/2;e.y0=0;}else if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
@@ -3893,6 +3893,7 @@ CR.mat=function(n,key,src,tint,vt){const D=CR.defs[n];if(D.mr)tint=null;const nm
  const m=new BABYLON.StandardMaterial('cr_'+id,scene);m.specularColor=new C3(.05,.05,.05);m.noTint=true;if(D.two){m.backFaceCulling=false;m.twoSidedLighting=true;}   /* v2.3.3: modelos com faces dos dois lados */
  let c=src&&src.albedoColor?src.albedoColor.toGammaSpace():new C3(.7,.7,.7);
  if(src&&src.albedoTexture){m.diffuseTexture=src.albedoTexture;c=new C3(1,1,1);}
+ else if(/^c_/.test(D.f)&&!/Eye|Teeth|Tongue|Purple|Wing|Hoof|Nose/i.test(nm)&&D.f!=='c_skel'){const k=/snake/.test(D.f)?'esc':/frog|pig/.test(D.f)?'pele':'pelo',a=CR.txs||(CR.txs={}),t=a[k]||(a[k]=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_cr_'+k+'.webp?v=1',scene,false,false));t.anisotropicFilteringLevel=4;m.diffuseTexture=t;m.bumpTexture=null;}   /* v4.47.0: bichos que eram lisos ganharam malha arredondada e textura de pelo, escama ou pele (cinza × cor do bicho) */
  if(pal&&pal[nm])c=C3.FromHexString(pal[nm]);
  else if(tint&&D.gray&&!(src&&src.albedoTexture))c=C3.FromHexString(tint);   /* v4.8: sem textura = a cor do monstro direto */
  else if(tint&&D.gray&&src&&src.albedoTexture){c=C3.FromHexString(tint);hatGray(src.albedoTexture,g=>{if(g)m.diffuseTexture=g;});}   /* v3.5.2: textura em cinza × cor (escorpiões bem diferentes entre si) */
@@ -10270,7 +10271,10 @@ function clPool(ow){let L=CLN.pool.get(ow);if(!L){L=[];CLN.pool.set(ow,L);}retur
 const INVOC={s:['inv_esq',1,1.05],z:['inv_zumbi',1,1.2],w:['inv_lobo',1,.95]};
 function invTake(c){const I=INVOC[c.k],L=INVOC['_'+c.k]||(INVOC['_'+c.k]=[]);let g=L.find(x=>!x.busy);if(!g){if(L.length>=24)return null;const r=buildMonster('inv',900000+Math.random()*1e5|0,I[0]);g={inv:1,root:r,o:{swingAt:0},m:{root:r,pos:r.position,alive:true,id:L.length,T:{},bs:I[2],lungeAt:0,riseAt:0}};L.push(g);}
  g.busy=true;g.root.setEnabled(true);g.root.scaling.setAll(I[2]);g.m.lungeAt=-1e9;g.m.riseAt=performance.now();return g;}
-function invAnim(c,now,d,dt){const g=c.rig,m=g.m;m.moving=(c.mvT=d>.12?now:c.mvT||0)>now-160;if(c.k!=='w'&&now-m.riseAt<900)g.root.position.y=-1.6*(1-(now-m.riseAt)/900);else g.root.position.y=0;if(g.o.swingAt!==g._sw){g._sw=g.o.swingAt;m.lungeAt=now;if(FX3.ok&&hyp(P.pos,m.pos)<26){const r=g.root,h=r.rotation.y;FX3.qual(.4);FX3.F.corte(r,h,1.2*m.bs,c.k==='z'?[.7,.8,.5]:[.9,.9,.85],{fix:{x:r.position.x,y:0,z:r.position.z},d:220,dl:160,sp:2.3,rol:(m.id%2?-.6:.6),op:.7});FX3.qual(FX3.LOWD()?.55:1);}}CR.anim(m,now);}
+/* v4.47.0: barrinha de vida do invocado (verde, amarela, vermelha), virada para a câmera */
+function invBar(c,g){if(!g.bar){const n=new BABYLON.TransformNode('invBar',scene),mk=(w,h,col,z)=>{const q=B.CreatePlane('ib',{width:w,height:h},scene),k='_b'+col;q.parent=n;q.position.z=z;q.isPickable=false;q.renderingGroupId=0;q.material=INVOC[k]||(INVOC[k]=(()=>{const t=new BABYLON.StandardMaterial('invb'+col,scene);t.disableLighting=true;t.emissiveColor=C3.FromHexString(col);t.backFaceCulling=false;t.fogEnabled=false;return t;})());return q;};n.parent=g.root;n.billboardMode=7;g.bar=n;g.bk=mk(1.06,.15,'#14110d',.01);g.fl=['#5fd06a','#e8c04a','#e0553f'].map(x=>mk(1,.09,x,0));}
+ const h=(c.k==='z'?2.75:c.k==='w'?1.75:2.45)/(g.root.scaling.y||1);g.bar.position.y=h;const v=Math.max(0,Math.min(1,(c.hp==null?100:c.hp)/100)),k=v>.55?0:v>.25?1:2;g.fl.forEach((q,i)=>{const on=i===k&&v>0;if(q.isEnabled(false)!==on)q.setEnabled(on);if(on){q.scaling.x=v;q.position.x=-(1-v)/2;}});}
+function invAnim(c,now,d,dt){const g=c.rig,m=g.m;if(c.hp!=null)invBar(c,g);m.moving=(c.mvT=d>.12?now:c.mvT||0)>now-160;if(c.k!=='w'&&now-m.riseAt<900)g.root.position.y=-1.6*(1-(now-m.riseAt)/900);else g.root.position.y=0;if(g.o.swingAt!==g._sw){g._sw=g.o.swingAt;m.lungeAt=now;if(FX3.ok&&hyp(P.pos,m.pos)<26){const r=g.root,h=r.rotation.y;FX3.qual(.4);FX3.F.corte(r,h,1.2*m.bs,c.k==='z'?[.7,.8,.5]:[.9,.9,.85],{fix:{x:r.position.x,y:0,z:r.position.z},d:220,dl:160,sp:2.3,rol:(m.id%2?-.6:.6),op:.7});FX3.qual(FX3.LOWD()?.55:1);}}CR.anim(m,now);}
 function clTake(ow){
  const L=clPool(ow);let g=L.find(x=>!x.busy);
  if(!g){const t=performance.now();if(L.length>=5||t<(CLN.buildAt||0))return null;CLN.buildAt=t+180;g=clRigNew(ow);if(!g)return null;L.push(g);}   /* sem boneco livre: cria no máximo um a cada 0,18 s (nunca vários no mesmo quadro) */
@@ -10286,7 +10290,7 @@ function netCl(m){
  const now=performance.now(),seen=new Set();
  for(const a of m.c||[]){const key=m.by+'|'+a[0];seen.add(key);let c=CLN.act.get(key);
   if(!c){c={by:m.by,j:a[0],k:a[1],x:a[2]/10,z:a[3]/10,sw:a[5],sw0:a[5],rig:null,spin:0,face:0};CLN.act.set(key,c);}
-  c.x=a[2]/10;c.z=a[3]/10;c.tid=a[4];c.sw=a[5];c.until=now+a[6]*100+200;c.ptid=a[7]||null;c.seenAt=now;}
+  c.x=a[2]/10;c.z=a[3]/10;c.tid=a[4];c.sw=a[5];c.until=now+a[6]*100+200;c.ptid=a[7]||null;c.seenAt=now;if(a[8]!=null){if(c.hp!=null&&a[8]<c.hp)c.hurtAt=now;c.hp=a[8];}}
  for(const [key,c] of CLN.act)if(c.by===m.by&&!seen.has(key))clDrop(key,c);
 }
 function netClSpin(m){const now=performance.now();for(const j of m.c||[]){const c=CLN.act.get(m.by+'|'+j);if(!c)continue;c.spin=now+450;c.spin0=now;ring(c.x,c.z,m.r||3,'#ff4a8a',420);}}
