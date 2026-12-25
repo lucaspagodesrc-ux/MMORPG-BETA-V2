@@ -304,7 +304,7 @@ class Bot {
       this.detour = null;
       if (now - this.stkT > 6000) { if (this.stkT && Math.hypot(this.stkP.x - this.pos.x, this.stkP.z - this.pos.z) < 0.5 && this.pos.x <= 450) {
           this.path = null; this.pathAt = 0; const a = rnd(0, 6.28);
-          for (let k = 0; k < 8; k++) { const qx = this.pos.x + Math.cos(a + k * 0.8) * 4, qz = this.pos.z + Math.sin(a + k * 0.8) * 4; if (R.walkAt(qx, qz)) { this.detour = { x: qx, z: qz, until: now + 2500 }; break; } } }
+          for (let k = 0; k < 8; k++) { const qx = this.pos.x + Math.cos(a + k * 0.8) * 4, qz = this.pos.z + Math.sin(a + k * 0.8) * 4; if (R.freeAt(qx, qz)) { this.detour = { x: qx, z: qz, until: now + 2500 }; break; } } }
         this.stkT = now; this.stkP = { x: this.pos.x, z: this.pos.z }; } }
     if (this.pos.x <= 450 && x <= 450) {                                // v3.0.0: no mapa, contorna rios, montanhas e muros (A*)
       const now = Date.now();

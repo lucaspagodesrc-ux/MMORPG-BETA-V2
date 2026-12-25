@@ -1,7 +1,7 @@
 // v3.0.0: caminhos no mundo único (A* na grade de 2 m do rules.js) — usado pelos bots para contornar rios, montanhas e muros.
 const R: any = require("./rules.js");
 const W = R.WORLD, NX: number = W.NX, NZ: number = W.NZ, CS: number = W.CS, G: Uint8Array = W.G;
-const ok = (c: number, r: number) => c >= 0 && r >= 0 && c < NX && r < NZ && (G[r * NX + c] & 8) !== 0;
+const ok = (c: number, r: number) => c >= 0 && r >= 0 && c < NX && r < NZ && (G[r * NX + c] & 8) !== 0 && !(W.SOL && W.SOL[r * NX + c]);   // v4.39.4: desvia também dos objetos sólidos do mapa
 const cellOf = (x: number, z: number): [number, number] => [Math.floor((x - W.X0) / CS), Math.floor((W.Z1 - z) / CS)];
 const posOf = (c: number, r: number) => ({ x: W.X0 + (c + 0.5) * CS, z: W.Z1 - (r + 0.5) * CS });
 /** linha reta livre (passos de meia célula) */

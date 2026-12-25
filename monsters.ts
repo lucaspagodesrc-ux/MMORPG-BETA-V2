@@ -98,8 +98,8 @@ export class MonsterSim {
       for (let k = 0; k < 30; k++) {                         // v3.0.0: nasce em chão andável (v3.0.4: 30 tentativas + ponto livre mais perto)
         const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * zone.r;
         m.x = clampX(zone.x + Math.cos(a) * r, zone.x); m.z = clampZ(zone.z + Math.sin(a) * r);
-        if (zone.x > 450 || R.walkAt(m.x, m.z)) break;
-        if (k === 29) { m.x = zone.x; m.z = zone.z; for (let r = 2; r < 20 && !R.walkAt(m.x, m.z); r += 2) for (let b = 0; b < 6.283; b += 0.5) { const qx = zone.x + Math.cos(b) * r, qz = zone.z + Math.sin(b) * r; if (R.walkAt(qx, qz)) { m.x = qx; m.z = qz; break; } } } }
+        if (zone.x > 450 || R.freeAt(m.x, m.z)) break;
+        if (k === 29) { m.x = zone.x; m.z = zone.z; for (let r = 2; r < 20 && !R.freeAt(m.x, m.z); r += 2) for (let b = 0; b < 6.283; b += 0.5) { const qx = zone.x + Math.cos(b) * r, qz = zone.z + Math.sin(b) * r; if (R.freeAt(qx, qz)) { m.x = qx; m.z = qz; break; } } } }
     }
     if (!T.dummy && !T.node && !T.chest) m.rot = rnd(-3.14, 3.14); s.sx = m.x; s.sz = m.z; s.aggro = null; s.returning = false; s.atkAt = 0; s.slowUntil = 0; s.stunUntil = s.rootUntil = s.liftUntil = s.tauntUntil = 0; m.st = 0; (m as any).db = 0; (s as any).ddUntil = (s as any).dotUntil = 0; s.markUntil = 0; s.slamAt = now + 6000; s.wanderAt = 0;
     s.contrib.clear(); s.xpp?.clear();
@@ -189,7 +189,7 @@ export class MonsterSim {
     }
     for (const a of [0, 0.785, -0.785, 1.571, -1.571]) {
       const c = Math.cos(a), sn = Math.sin(a), vx = ux * c - uz * sn, vz = ux * sn + uz * c, nx = m.x + vx * st, nz = m.z + vz * st;
-      if (R.walkAt(nx, nz)) { m.x = nx; m.z = nz; if (a === 0) s.stuckT = 0; else s.stuckT = (s.stuckT || 0) + 0.3; break; }
+      if (R.freeAt(nx, nz, m.x, m.z)) { m.x = nx; m.z = nz; if (a === 0) s.stuckT = 0; else s.stuckT = (s.stuckT || 0) + 0.3; break; }
       if (a === -1.571) s.stuckT = (s.stuckT || 0) + 1;
     }
     if ((s.stuckT || 0) > 8 && !s.path && now > (s.pathAt || 0)) {   // preso: caminho de verdade (no máximo 1 cálculo a cada 2 s por monstro)
