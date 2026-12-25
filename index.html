@@ -3029,7 +3029,8 @@ window.GMCAPA={NX:13,NY:17,SX:3,SY:2,Y0:.5,YA:1.45,LEN:1.24,W:.205,
   const A=this._a||(this._a=new Float64Array(NX*((NY-1)*SY+1)*3));for(let i=0;i<NX;i++)for(let j=0;j<fy;j++){const b=Math.min(NY-2,(j/SY)|0),t=j/SY-b,g=n=>(Math.max(0,Math.min(NY-1,n))*NX+i)*3;for(let a=0;a<3;a++)A[(j*NX+i)*3+a]=cr(p[g(b-1)+a],p[g(b)+a],p[g(b+1)+a],p[g(b+2)+a],t);}
   for(let j=0;j<fy;j++)for(let i=0;i<fx;i++){const b=Math.min(NX-2,(i/SX)|0),t=i/SX-b,g=n=>(j*NX+Math.max(0,Math.min(NX-1,n)))*3,k=(j*fx+i)*3;for(let a=0;a<3;a++)F[k+a]=cr(A[g(b-1)+a],A[g(b)+a],A[g(b+1)+a],A[g(b+2)+a],t)-(a?a===1?oy:oz:ox);}
   let sg=0;const N=o.N,D=.0085*o.s;for(let j=0;j<fy;j++)for(let i=0;i<fx;i++){const k=(j*fx+i)*3,l=(j*fx+Math.max(0,i-1))*3,r=(j*fx+Math.min(fx-1,i+1))*3,u=(Math.max(0,j-1)*fx+i)*3,d=(Math.min(fy-1,j+1)*fx+i)*3,ax=F[r]-F[l],ay=F[r+1]-F[l+1],az=F[r+2]-F[l+2],bx=F[d]-F[u],by=F[d+1]-F[u+1],bz=F[d+2]-F[u+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;const e=Math.sqrt(x*x+y*y+z*z)||1;N[k]=x/e;N[k+1]=y/e;N[k+2]=z/e;}
-  {const k=(2*fx+(fx>>1))*3;sg=N[k]*o.bk[0]+N[k+1]*o.bk[1]+N[k+2]*o.bk[2]<0?-1:1;}
+  /* v4.39.2: o lado de fora sai dos eixos do corpo (direita × baixo), que não mudam; antes vinha de um ponto do pano e, montado, trocava a cada quadro e a capa piscava */
+  {const h=o.hw,ax=h[0],ay=h[1],az=h[2],bx=-h[4],by=-h[5],bz=-h[6];sg=(ay*bz-az*by)*o.bk[0]+(az*bx-ax*bz)*o.bk[1]+(ax*by-ay*bx)*o.bk[2]<0?-1:1;}
   if(o.sg!==sg){o.sg=sg;o.mo.overrideMaterialSideOrientation=sg>0?BABYLON.Material.ClockWiseSideOrientation:BABYLON.Material.CounterClockWiseSideOrientation;o.ml.overrideMaterialSideOrientation=sg>0?BABYLON.Material.CounterClockWiseSideOrientation:BABYLON.Material.ClockWiseSideOrientation;}   /* fora só o tecido, dentro só o forro: um nunca atravessa o outro */
   for(let j=0;j<fy;j++)for(let i=0;i<fx;i++){const k=(j*fx+i)*3,e=Math.min(1,i/1.5,(fx-1-i)/1.5,(fy-1-j)/1.5)*D;for(let a=0;a<3;a++){const n=N[k+a]*sg;N[k+a]=n;o.NL[k+a]=-n;o.PO[k+a]=F[k+a]+n*e*.12;o.PL[k+a]=F[k+a]-n*e*.12;}}
   /* sombra no fundo das pregas (mais escuro onde o pano afunda) */
@@ -8960,7 +8961,7 @@ window.GMSKF={L:{nat:'🌿 Natureza',somb:'💀 Sombria',runa:'🔷 Pedra rúnic
  IC:{guerreiro:[10,2],cavaleiro:[13,3],arqueiro:[12,3],mago:[11,3],assassino:[12,3],pierrot:[10,2],tanque:[9,2]},
  IT:{Potion1_Filled_Red:0,Potion1_Filled_Blue:1,Potion6_Filled:2,Potion5_Filled:3,cavalo:4,veado:5,cavalo2:6,lobo:7,porco:8,ave:9,urso:10},
  IT2:{alazao:0,branco:1,pegaso:2,pegelo:3,lobal:4,cerval:5,leal:6},   /* v4.36.0: montarias novas */
- itI(k){try{const j=this.IT2[k];if(j!=null)return `<i class="gmit" style="background-image:url(${WLD.base()}props_mt_novas.webp?v=1);background-size:400% 200%;background-position:${(j%4)/3*100}% ${(j/4|0)*100}%"></i>`;const i=this.IT[k];if(i==null||!S)return null;return `<i class="gmit" style="background-image:url(${WLD.base()}props_skw_itens.webp?v=${WBV});background-position:${(i%4)/3*100}% ${(i/4|0)/2*100}%"></i>`;}catch(e){return null;}},   /* v4.18.9: poções e montarias pintadas (teste GM) */
+ itI(k){try{const j=this.IT2[k];if(j!=null)return `<i class="gmit" style="background-image:url(${WLD.base()}props_mt_novas.webp?v=2);background-size:400% 200%;background-position:${(j%4)/3*100}% ${(j/4|0)*100}%"></i>`;const i=this.IT[k];if(i==null||!S)return null;return `<i class="gmit" style="background-image:url(${WLD.base()}props_skw_itens.webp?v=${WBV});background-position:${(i%4)/3*100}% ${(i/4|0)/2*100}%"></i>`;}catch(e){return null;}},   /* v4.18.9: poções e montarias pintadas (teste GM) */
  ico(s,si){try{const c=S&&this.IC[S.cls];if(c&&si>=0&&si<c[0]){const R=c[1];return `<i class="skimg" style="background-image:url(${WLD.base()}props_skw_${S.cls}.webp?v=${WBV});background-size:500% ${R*100}%;background-position:${(si%5)*25}% ${R>1?(si/5|0)/(R-1)*100:0}%"></i>`;}}catch(e){}return s.i;},   /* v4.18.2: ícones pintados das habilidades (teste GM: Guerreiro) */
  ap(){const on=!!this.k&&typeof S!=='undefined'&&S&&this.L[this.k];{const b=document.getElementById('oSkf');if(b){const t=this.k&&this.L[this.k]?this.L[this.k]:'Padrão';if(b.textContent!==t)b.textContent=t;}}if(document.body.classList.contains('skf')!==!!on)document.body.classList.toggle('skf',!!on);if(on&&this._v!==this.k){this._v=this.k;document.body.style.setProperty('--skf',`url(${WLD.base()}props_skf_${this.k}.webp?v=${WBV})`);}}};   /* v4.18.1: molduras das habilidades (teste GM, só na tela do GM) */
 setInterval(()=>{try{GMSKF.ap();}catch(e){}},1500);
@@ -13476,7 +13477,7 @@ function updateRecall(dt,now){
    animações Idle, Walk, Run, IdleHead, IdlePaw (só 4 patas). Botão 🐎 (tecla V): 4 s de chamada e você já aparece montado.
    Montado: +30/45/60% de velocidade (pela raridade, RULES.MT_SPD). Sai no mesmo botão (desce normal) ou apertando uma habilidade (pulo; a habilidade não sai
    e não entra em recarga). A montaria fica parada 4 s e some. Ela não leva dano — quem leva é o personagem, como sempre. */
-const MTV='231';
+const MTV='232';
 const MTDEF={   /* v4.25.2: maiores, na proporção dos heróis novos. sc: escala • seat: [frente, altura] da sela no modelo • by: quanto os pés ficam abaixo da origem • voz: [som, tom] • passo: tom do passo • run/walk: velocidade em que a animação casa */
  cavalo:{sc:2.45,seat:[.004,.888],by:.655,legs:4,voz:['shriek2',1.45],pas:.75,run:7.2,walk:4},
  cavalo2:{sc:2.45,seat:[.003,.869],by:.627,legs:4,voz:['shriek2',1.3],pas:.72,run:7.2,walk:4},
@@ -13486,13 +13487,13 @@ const MTDEF={   /* v4.25.2: maiores, na proporção dos heróis novos. sc: escal
  ave:{sc:3.04,seat:[-.02,.90],legs:2,voz:['shriek',1.9],pas:1.25},
  urso:{sc:2.15,seat:[-.132,1.10],legs:4,voz:['giantG',.95],pas:.6},
  /* v4.36.0: cavalos de sela e bichos alados com a cela nova */
- alazao:{em:.22,sc:3.45,seat:[-.03,.605],legs:4,voz:['shriek2',1.4],pas:.8,run:6.8,walk:1.7},
- branco:{em:.22,sc:3.45,seat:[-.02,.606],legs:4,voz:['shriek2',1.5],pas:.8,run:6.6,walk:1.63},
- pegaso:{em:.22,sc:4.1,seat:[.0,.492],legs:4,voz:['shriek2',1.35],pas:.72,run:6.5,walk:1.6},
- pegelo:{em:.22,sc:4.8,seat:[-.03,.401],legs:4,voz:['shriek2',1.6],pas:.9,run:6.6,walk:1.64},
- lobal:{em:.22,sc:4.0,seat:[0,.457],legs:4,voz:['wargT',1.05],pas:1,run:6.7,walk:1.65},
- cerval:{em:.22,sc:4.8,seat:[.03,.363],legs:4,voz:['borb',.75],pas:.95,run:6.9,walk:1.7},
- leal:{em:.22,sc:4.6,seat:[-.10,.386],legs:4,voz:['giantG',1.25],pas:.65,run:7,walk:1.74}};
+ alazao:{em:.22,sc:4.2,seat:[-.03,.605],legs:4,voz:['shriek2',1.4],pas:.8,run:8.2,walk:2.05},
+ branco:{em:.22,sc:4.2,seat:[-.02,.606],legs:4,voz:['shriek2',1.5],pas:.8,run:8,walk:2},
+ pegaso:{em:.22,sc:4.7,seat:[.0,.492],legs:4,voz:['shriek2',1.35],pas:.72,run:7.4,walk:1.83},
+ pegelo:{em:.22,sc:5.5,seat:[-.03,.383],legs:4,voz:['shriek2',1.6],pas:.9,run:7.5,walk:1.88},
+ lobal:{em:.22,sc:4.5,wa:-.22,seat:[0,.448],legs:4,voz:['wargT',1.05],pas:1,run:7.5,walk:1.85},
+ cerval:{em:.22,sc:5.4,seat:[.03,.355],legs:4,voz:['borb',.75],pas:.95,run:7.7,walk:1.9},
+ leal:{em:.22,sc:4.75,wa:-.16,seat:[-.10,.372],legs:4,voz:['giantG',1.25],pas:.65,run:7.2,walk:1.8}};
 const MNT={ld:{},pool:{},mats:{},live:new Set(),cast:null,now:0};   /* now: o mesmo relógio do jogo (o do quadro) */
 /* carrega o modelo (uma vez) e já compila o material com esqueleto — para não engasgar quando a montaria aparece */
 MNT.load=function(id){if(!MTDEF[id])return Promise.reject('?');if(MNT.ld[id])return MNT.ld[id];
@@ -13509,28 +13510,30 @@ MNT.make=function(id){const D=MTDEF[id],ct=MNT.ct[id];
  const meshes=[];for(const r of I.rootNodes)for(const ms of r.getChildMeshes(false)){ms.material=MNT.mats[id];ms.isPickable=false;ms.alwaysSelectAsActiveMesh=false;meshes.push(ms);try{if(window.SHADOW&&SHADOW.addShadowCaster)SHADOW.addShadowCaster(ms);}catch(e){}}
  const AG={};for(const g of I.animationGroups){g.stop();g.enableBlending=true;g.blendingSpeed=.12;AG[g.name]=g;}
  const sh=shadowDisc(root,1);{const k=D.em?1.35:D.sc*.55;sh.scaling.set(.75*k,1.05*k*(D.em?1.15:1),1);}   /* sombra só da montaria (oval) */
- return {id,D,root,top,meshes,AG,cur:null,still:0,nextIdle:0,nextVoz:0,stepT:0,dead:0,owner:null};};
+ return {id,D,k:1,sh,root,top,meshes,AG,cur:null,still:0,nextIdle:0,nextVoz:0,stepT:0,dead:0,owner:null};};
 /* v4.39.0: forma das costas de cada montaria (altura por lado e profundidade, sem asas nem rabo), medida uma vez: a capa do cavaleiro pousa nela */
-MNT.dorso=function(o){const D=o.D;if(D._h!==undefined)return D._h;D._h=null;try{
+MNT.dorso=function(o){const D=o.D;if(D._h!==undefined)return D._h;D._h=null;const K_=D.sc*(o.k||1);try{
  const N=25,L=33,X=.55,Z0=-.95,Z1=.35,H=new Float32Array(N*L).fill(-9),V3=BABYLON.Vector3,inv=BABYLON.Matrix.Invert(o.root.computeWorldMatrix(true)),v=new V3();
  for(const m of o.meshes){const id=m.getIndices(),nv=m.getTotalVertices();if(!id||!nv)continue;const p=m.getPositionData?m.getPositionData(true,true):m.getVerticesData('position'),ji=m.getVerticesData('matricesIndices'),jw=m.getVerticesData('matricesWeights'),sk=m.skeleton,M=m.computeWorldMatrix(true).multiply(inv);
   const bad=new Set();if(sk)for(const b of sk.bones)if(/^(Asa|Rabo)|tail|wing/i.test(b.name))bad.add(sk.bones.indexOf(b));
-  const Q=new Float32Array(nv*3),R=new Uint8Array(nv);for(let i=0;i<nv;i++){V3.TransformCoordinatesFromFloatsToRef(p[i*3],p[i*3+1],p[i*3+2],M,v);Q[i*3]=v.x/D.sc;Q[i*3+1]=v.y/D.sc;Q[i*3+2]=v.z/D.sc;if(ji){let w=0;for(let k=0;k<4;k++)if(bad.has(ji[i*4+k]))w+=jw[i*4+k];if(w>.35)R[i]=1;}}
+  const Q=new Float32Array(nv*3),R=new Uint8Array(nv);for(let i=0;i<nv;i++){V3.TransformCoordinatesFromFloatsToRef(p[i*3],p[i*3+1],p[i*3+2],M,v);Q[i*3]=v.x/K_;Q[i*3+1]=v.y/K_;Q[i*3+2]=v.z/K_;if(ji){let w=0;for(let k=0;k<4;k++)if(bad.has(ji[i*4+k]))w+=jw[i*4+k];if(w>.35)R[i]=1;}}
   for(let t=0;t<id.length;t+=3){const a=id[t],b=id[t+1],c=id[t+2];if(R[a]||R[b]||R[c])continue;const e=Math.max(Math.hypot(Q[a*3]-Q[b*3],Q[a*3+2]-Q[b*3+2]),Math.hypot(Q[a*3]-Q[c*3],Q[a*3+2]-Q[c*3+2]),Math.hypot(Q[c*3]-Q[b*3],Q[c*3+2]-Q[b*3+2])),n=Math.max(1,Math.min(14,Math.ceil(e/.03)));
    for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const u=i/n,w=j/n,q=1-u-w,x=Q[a*3]*q+Q[b*3]*u+Q[c*3]*w,y=Q[a*3+1]*q+Q[b*3+1]*u+Q[c*3+1]*w,z=Q[a*3+2]*q+Q[b*3+2]*u+Q[c*3+2]*w,gx=Math.round((x+X)/(2*X)*(N-1)),gz=Math.round((z-Z0)/(Z1-Z0)*(L-1));if(gx<0||gz<0||gx>=N||gz>=L)continue;const k=gz*N+gx;if(y>H[k])H[k]=y;}}}
  const top=D.seat[1];for(let k=0;k<H.length;k++)if(H[k]>-9){H[k]=Math.min(H[k],top+.10);if(H[k]<top-.42)H[k]=-9;}   /* pernas e barriga não contam */
  D._h=(a,b)=>{const x=(a+X)/(2*X)*(N-1),z=(b-Z0)/(Z1-Z0)*(L-1);if(x<0||z<0||x>N-1||z>L-1)return null;const i=Math.min(N-2,x|0),j=Math.min(L-2,z|0),u=x-i,w=z-j,q=[H[j*N+i],H[j*N+i+1],H[(j+1)*N+i],H[(j+1)*N+i+1]],W=[(1-u)*(1-w),u*(1-w),(1-u)*w,u*w];let s=0,t=0;for(let k=0;k<4;k++)if(q[k]>-9){s+=q[k]*W[k];t+=W[k];}return t>.45?s/t:null;};}catch(e){console.warn('dorso',e);}
  return D._h;};
-window.MNTC=g=>{const h=g&&!g.dead&&MNT.dorso(g);if(!h)return null;const r=g.root,y=r.rotation.y,c=g._cs||(g._cs={});c.x=r.position.x;c.z=r.position.z;c.y=r.position.y;c.k=g.D.sc;c.fx=Math.sin(y);c.fz=Math.cos(y);c.h=h;return c;};
-MNT.get=function(id){const p=MNT.pool[id];const o=p&&p.length?p.pop():quiet(()=>MNT.make(id));o.root.setEnabled(true);if(o._vis&&o._vis!==1){o._vis=1;for(const m of o.root.getChildMeshes(false))m.visibility=1;}o.top.scaling.setAll(o.D.sc);o.dead=0;o.cur=null;o.still=MNT.now;o.nextVoz=MNT.now+8000+Math.random()*10000;MNT.live.add(o);MNT.play(o,'Idle');return o;};
+window.MNTC=g=>{const h=g&&!g.dead&&MNT.dorso(g);if(!h)return null;const r=g.root,y=r.rotation.y,c=g._cs||(g._cs={});c.x=r.position.x;c.z=r.position.z;c.y=r.position.y;c.k=g.D.sc*(g.k||1);c.fx=Math.sin(y);c.fz=Math.cos(y);c.h=h;return c;};
+/* v4.39.2: a montaria acompanha o corpo de quem monta: as novas têm o tamanho certo para o Assassino e crescem com a classe; as antigas são do tamanho do Guerreiro e só crescem para o Tanque */
+MNT.fit=function(D,o){const c=o&&(o.glbCls||o.cls),z=c==='tanque'?1.5:c==='guerreiro'||c==='cavaleiro'?1.34:1.2;return D.em?z/1.2:Math.max(1,z/1.34);};
+MNT.get=function(id,who){const p=MNT.pool[id];const o=p&&p.length?p.pop():quiet(()=>MNT.make(id));o.root.setEnabled(true);if(o._vis&&o._vis!==1){o._vis=1;for(const m of o.root.getChildMeshes(false))m.visibility=1;}{const D=o.D,k=o.k=MNT.fit(D,who),q=(D.em?1.35:D.sc*.55)*k;o.top.scaling.setAll(D.sc*k);o.top.position.y=(D.by||0)*D.sc*k;if(o.sh)o.sh.scaling.set(.75*q,1.05*q*(D.em?1.15:1),1);}o.dead=0;o.cur=null;o.still=MNT.now;o.nextVoz=MNT.now+8000+Math.random()*10000;MNT.live.add(o);MNT.play(o,'Idle');return o;};
 MNT.free=function(o){for(const n in o.AG)o.AG[n].stop();o.cur=null;o.root.setEnabled(false);o.owner=null;MNT.live.delete(o);(MNT.pool[o.id]||(MNT.pool[o.id]=[])).push(o);};
 MNT.play=function(o,n,sp,once){if(o.cur===n&&!once)return;const g=o.AG[n]||o.AG.Idle;if(!g)return;for(const k in o.AG)if(o.AG[k]!==g&&o.AG[k].isPlaying)o.AG[k].stop();g.start(!once,sp||1,g.from,g.to);o.cur=n;if(once){g.onAnimationGroupEndObservable.addOnce(()=>{if(o.cur===n){o.cur=null;MNT.play(o,'Idle');}});}};
 /* coloca a montaria embaixo de quem monta (pos = posição do cavaleiro; a sela fica nela) e escolhe a animação pelo movimento */
-MNT.drive=function(o,pos,yaw,spd,dt,now,near){
- const D=o.D,f=D.seat[0]*D.sc;o.root.position.set(pos.x-Math.sin(yaw)*f,0,pos.z-Math.cos(yaw)*f);o.root.rotation.y=yaw;
+MNT.drive=function(o,pos,yaw,spd,dt,now,near){o.wS=spd;o.wN=now;
+ const D=o.D,f=D.seat[0]*D.sc*(o.k||1);o.root.position.set(pos.x-Math.sin(yaw)*f,0,pos.z-Math.cos(yaw)*f);o.root.rotation.y=yaw;
  if(o.dead)return;
- if(spd>4.2){MNT.play(o,'Run',Math.min(1.5,spd/(D.run||7.5)));o.still=now;}
- else if(spd>.35){MNT.play(o,'Walk',Math.max(.6,Math.min(1.6,spd/(D.walk||2.6))));o.still=now;}
+ if(spd>4.2){MNT.play(o,'Run',Math.min(1.5,spd/((D.run||7.5)*(o.k||1))));o.still=now;}
+ else if(spd>.35){MNT.play(o,'Walk',Math.max(.6,Math.min(1.6,spd/((D.walk||2.6)*(o.k||1)))));o.still=now;}
  else if(o.cur==='Run'||o.cur==='Walk'||!o.cur)MNT.play(o,'Idle');
  /* parado há 1 minuto: balança a cabeça ou levanta uma pata de vez em quando */
  if(spd<=.35&&now-o.still>60000&&now>o.nextIdle&&o.cur==='Idle'){o.nextIdle=now+7000+Math.random()*6000;MNT.play(o,o.D.legs===4&&Math.random()<.5?'IdlePaw':'IdleHead',1,true);}
@@ -13539,9 +13542,17 @@ MNT.drive=function(o,pos,yaw,spd,dt,now,near){
  if(spd>.35){o.stepT-=dt*(spd>4.2?3.4:2.2);if(o.stepT<=0){o.stepT=1;const k=stepKind();AUD.smp('st_'+k[0],spd>4.2?.13:.09,k[1]*D.pas*(.9+Math.random()*.2));}}
  if(now>o.nextVoz){o.nextVoz=now+16000+Math.random()*20000;AUD.smp(D.voz[0],.32,D.voz[1]);}
 };
+/* v4.39.2: montarias aladas batem as asas ao andar: abrem e batem conforme a velocidade, a ponta segue a raiz com atraso; paradas, voltam a recolher */
+MNT.wT=0;scene.onAfterAnimationsObservable.add(()=>{const t=performance.now(),dt=Math.min(.1,(t-MNT.wT)/1000);MNT.wT=t;
+ for(const o of MNT.live){if(o.wB===undefined){const b={};for(const n of o.top.getChildTransformNodes(false)){const m=/^Asa([ABC])_([LR])$/.exec(n.name);if(m)b[m[1]+m[2]]=n;}o.wB=b.AL&&b.AR?b:null;o.wK=0;o.wP=Math.random()*6;o.wR=0;}
+  const b=o.wB;if(!b)continue;const sp=o.dead||MNT.now-(o.wN||0)>400?0:o.wS||0,run=sp>4.2?1:0;o.wK+=((sp>.35?1:0)-o.wK)*Math.min(1,dt*4);o.wR+=(run-o.wR)*Math.min(1,dt*4);if(o.wK<.01)continue;
+  const R=o.wR,k=o.wK;o.wP+=dt*(4.6+3.6*R);const p=o.wP,A=.27+.18*R,a0=-.16+(o.D.wa||0);
+  for(const [s,g] of [['L',1],['R',-1]])for(const [n,z,y] of [['A',a0+A*Math.sin(p),-.05+.14*Math.cos(p)],['B',a0*.4+A*.7*Math.sin(p-.7),.25*Math.max(0,Math.cos(p))],['C',A*.73*Math.sin(p-1.3),0]]){const q=b[n+s]&&b[n+s].rotationQuaternion;if(!q)continue;
+   const c=Math.cos(g*z/2),d=Math.sin(g*z/2),e=Math.cos(g*y/2),f=Math.sin(g*y/2);let X=-d*f,Y=c*f,Z=d*e,W=c*e;if(q.x*X+q.y*Y+q.z*Z+q.w*W<0){X=-X;Y=-Y;Z=-Z;W=-W;}
+   X=q.x+(X-q.x)*k;Y=q.y+(Y-q.y)*k;Z=q.z+(Z-q.z)*k;W=q.w+(W-q.w)*k;const l=Math.hypot(X,Y,Z,W)||1;q.set(X/l,Y/l,Z/l,W/l);}}});
 /* sela: altura do quadril do cavaleiro sentado */
 MNT.seatY=function(o,rider){const D=o.D;let hy=rider._hipsR===rider.root?rider._hipsH:null;if(hy==null){rider._hipsR=rider.root;const h=(rider.root.getChildTransformNodes(false)||[]).find(n=>/(^|\W)hips$/.test(n.name));hy=rider._hipsH=h?Math.max(.5,Math.min(1.4,h.getAbsolutePosition().y-rider.root.position.y)):.92;}
- return D.seat[1]*D.sc-hy+(RIDE.hy==null?-.02:RIDE.hy);};
+ return D.seat[1]*D.sc*(o.k||1)-hy+(RIDE.hy==null?-.02:RIDE.hy);};
 /* pernas abertas e dobradas por cima do pose normal (o jogo não tem animação de montar: o quadril fica parado e as pernas abraçam a sela) */
 const RQ={th:null,sh:null};
 function rideLegs(o){let b=o._rl;if(b&&(b.r!==o.root||(b.tL&&b.tL.isDisposed())))b=null;if(!b){const ns=o.root.getChildTransformNodes(false),f=s=>ns.find(n=>n.name===s||n.name.endsWith('.'+s)||n.name.endsWith(' '+s)||n.name.endsWith(s));b=o._rl={r:o.root,tL:f('thigh.L'),tR:f('thigh.R'),sL:f('shin.L'),sR:f('shin.R')};}
@@ -13572,7 +13583,7 @@ function mtCastTick(now){const c=MNT.cast;if(!c)return;
   mtCancel();mountUp(c.id);}}
 function mountUp(id){
  if(typeof SVV!=='undefined'&&SVV.on())return;   // v4.21.1: sem montaria na arena
- const o=MNT.get(id);o.owner=P;P.mnt={id,o,spd:RULES.mtSpd(id)};P._ride=true;P.moveTo=null;P.atkTarget=null;
+ const o=MNT.get(id,P);o.owner=P;P.mnt={id,o,spd:RULES.mtSpd(id)};P._ride=true;P.moveTo=null;P.atkTarget=null;
  MNT.drive(o,P.pos,P.root.rotation.y,0,0,MNT.now,false);
  if(!(SFX2.gen('mup',P)||[]).length){try{VFX.spawn('vortex',{x:P.pos.x,y:1,z:P.pos.z},3.2,'#ffe2b0',480,0);}catch(e){}ring(P.pos.x,P.pos.z,2.6,'#ffd28a',600);}
  AUD.smp('tele',.5,1.1);AUD.smp(o.D.voz[0],.4,o.D.voz[1]);
@@ -13607,7 +13618,7 @@ function mtRemote(o,p,pos,dt,now){MNT.now=now;const id=p&&!p.dead&&o.rig?p.mt||'
  if(o._mo&&o._mo.id!==id){if(!o._mo.dead){o._mo.dead=now;o._mo.owner=null;}o._mo=null;o._ride=false;o._rl=null;riderShadow(o,true);}
  if(!id||!MTDEF[id])return;
  if(!o._mo){if(!MNT.rdy||!MNT.rdy[id]||!MNT.ct||!MNT.ct[id]){if(!MNT.ld[id]&&now>=(MNT.nextLd||0)&&(o.d==null||o.d<40)){MNT.nextLd=now+1500;MNT.load(id).catch(()=>{});}return;}   /* v2.4.0: outro jogador montado: baixa uma montaria por vez e só mostra depois de pronta */
-  if(now<(MNT.nextGet||0))return;MNT.nextGet=now+150;o._mo=MNT.get(id);o._mo.owner=o;o._ride=true;if(o.d==null||o.d<30)SFX2.gen('mup',o);}
+  if(now<(MNT.nextGet||0))return;MNT.nextGet=now+150;o._mo=MNT.get(id,o);o._mo.owner=o;o._ride=true;if(o.d==null||o.d<30)SFX2.gen('mup',o);}
  const mo=o._mo,lx=o._mlx==null?pos.x:o._mlx,lz=o._mlz==null?pos.z:o._mlz,sp=dt>0?Math.hypot(pos.x-lx,pos.z-lz)/dt:0;o._mlx=pos.x;o._mlz=pos.z;
  o._msp=(o._msp||0)+(Math.min(12,sp)-(o._msp||0))*Math.min(1,dt*8);
  riderShadow(o,false);MNT.drive(mo,pos,o.root.rotation.y,o._msp,dt,now,o.d<26);if(o._msp>2&&o.d<26&&now>(o._rdT||0)){o._rdT=now+320;SFX2.gen('ride',o);}pos.y=MNT.seatY(mo,o)+(o._msp>4.2?Math.abs(Math.sin(now*.0108))*.07:0);}
