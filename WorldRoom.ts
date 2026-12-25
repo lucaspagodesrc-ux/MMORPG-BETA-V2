@@ -242,7 +242,7 @@ export class WorldRoom extends Room<WorldState> {
       if (!f && tgt && tgt.m.alive && Math.hypot(tgt.m.x - c.x, tgt.m.z - c.z) <= 7) f = tgt;
       if (!f) continue;
       const reach = 1.3 + 0.5 * (f.bs || 1), dx = f.m.x - c.x, dz = f.m.z - c.z, d = Math.hypot(dx, dz) || 1;
-      if (d > reach) { c.x += (dx / d) * (d - reach * 0.9); c.z += (dz / d) * (d - reach * 0.9); }   // o clone avança até o alvo
+      if (d > reach) { const ex = c.x + (dx / d) * (d - reach * 0.9), ez = c.z + (dz / d) * (d - reach * 0.9); if (c.inst && !this.livre(c.inst, c.x, c.z, ex, ez)) continue; c.x = ex; c.z = ez; }   // o clone avança até o alvo (v4.51.0: não através de parede ou portão)
       c.busy = now + 200 + n * 190; c.next = c.busy;
       for (let h = 0; h < n; h++) this.later(180 + h * 190, () => { if (!f.m.alive) return; c.sw++; this.hit(s, f, mult * c.mult, { ...so, clone: true }); });
     }
@@ -280,6 +280,7 @@ export class WorldRoom extends Room<WorldState> {
       }
       const st = this.stats(s), iv = 900 / ((st.atkSpd || 1) * (1 + this.buff(s, "aspd")));
       for (const c of L) {
+        const ox0 = c.x, oz0 = c.z;
         if (c.k === "d") {
           if (c.tid != null && !by.has(c.tid)) c.tid = null;
           if (c.tid == null) { let b: any = null, bd = 7; for (const f of F) { const d = dist(c.x, c.z, f); if (d < bd) { bd = d; b = f; } } if (b) c.tid = idOf(b); }
@@ -298,6 +299,7 @@ export class WorldRoom extends Room<WorldState> {
           const a = now * 0.0016 + c.j * 6.2832 / Math.max(1, orb.length), gx = p.x + Math.cos(a) * 1.9, gz = p.z + Math.sin(a) * 1.9, dx = gx - c.x, dz = gz - c.z, d = Math.hypot(dx, dz);
           if (d > 14) { c.x = gx; c.z = gz; } else if (d > 0.01) { const stp = Math.min(16 * dt, d); c.x += (dx / d) * stp; c.z += (dz / d) * stp; }
         }
+        this.cloneClamp(c, ox0, oz0, p, now);
       }
       if (now >= (s.clAt || 0)) this.clonesSend(s, p, now);
     }
@@ -518,8 +520,22 @@ export class WorldRoom extends Room<WorldState> {
   }
   /** Habilidades de salto/investida: o caminho não pode atravessar as paredes da dungeon. */
   private dgClamp(p: any, ox: number, oz: number) {
-    if (!p.inst) return; const I = this.dg.insts.get(p.inst); if (!I || !I.def.rooms) return;
+    if (!p.inst) return; const I = this.dg.insts.get(p.inst); if (!I) return;
     const q = this.dg.clampMove(I, ox, oz, p.x, p.z); p.x = q.x; p.z = q.z;
+  }
+  /** v4.51.0: a linha reta entre dois pontos passa livre? (paredes e portões do calabouço; muros, casas e água nos mapas) */
+  private livre(inst: number, ax: number, az: number, bx: number, bz: number): boolean {
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.4));
+    for (let i = 1; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (inst ? !this.dg.walk(inst, x, z, 0.3) : ax <= 450 && !R.walkAt(x, z)) return false; }
+    return true;
+  }
+  /** v4.51.0: invocados e clones respeitam paredes e portões; preso longe do alvo por 1,5 s, volta para perto do dono */
+  private cloneClamp(c: any, ox: number, oz: number, p: any, now: number) {
+    if (!c.inst) return; const I = this.dg.insts.get(c.inst); if (!I) return;
+    const want = Math.hypot(c.x - ox, c.z - oz); if (want < 0.001) return;
+    if (want > 6 || !this.dg.walk(c.inst, ox, oz, 0.3)) { if (!this.dg.walk(c.inst, c.x, c.z, 0.3)) { c.x = p.x; c.z = p.z; } c.stk = 0; return; }   // voltou de longe para o dono
+    const q = this.dg.clampMove(I, ox, oz, c.x, c.z); c.x = q.x; c.z = q.z;
+    if (Math.hypot(c.x - ox, c.z - oz) < want * 0.35) { if (!c.stk) c.stk = now; else if (now - c.stk > 1500) { c.x = p.x; c.z = p.z; c.tid = null; c.stk = 0; } } else c.stk = 0;
   }
   private later(ms: number, fn: () => void) { setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms); }
 
@@ -616,6 +632,7 @@ export class WorldRoom extends Room<WorldState> {
     const c = s.c, C = R.CLASSES[c.cls], i = m?.i;
     if (!Number.isInteger(i) || i < 0 || i >= C.skills.length) return;
     const rank = c.sk[i] || 0; if (!rank || c.level < C.skills[i].lv) return;
+    if (c.cls === "druida" && Date.now() < (s.fkU || 0) - 300 && R.formaTrava(c.cls, i, s.fk || "")) return;   // v4.51.0: lobisomem não vira urso nem chama lobos; urso só ataque básico
     if (s.form && Date.now() < s.form) return;                         // Metamorfose: só ataque básico
     if (this.isPaused(p)) return;
     if (C.skills[i].type === "foilStep" && s.foil && !s.foil.used && Date.now() < s.foil.until) {   // Passo de Bailarino de novo: troca de lugar com o florete cravado
@@ -687,7 +704,7 @@ export class WorldRoom extends Room<WorldState> {
       if (sk.mark && tgt) tgt.markUntil = now + sk.mark * 1000;
     }
     s.lastSkill = i; s.lastSkillAt = now;
-    if (sk.type === "transform" && (sk as any).form) { for (const k of ["haste", "aspd", "crit", "evade", "shield", "dmg", "defdmg"]) delete s.buffs[k]; s.fk = (sk as any).form; s.fkU = now + sk.dur * 1000; }   // v4.48.0: trocar de forma tira os atributos da outra
+    if (sk.type === "transform" && (sk as any).form) { for (const k of ["haste", "aspd", "crit", "evade", "shield", "dmg", "flat", "defdmg"]) delete s.buffs[k]; s.fk = (sk as any).form; s.fkU = now + sk.dur * 1000; }   // v4.48.0: trocar de forma tira os atributos da outra
     if (sk.type === "transform" && !(sk as any).form) s.form = now + sk.dur * 1000;
     let star: Sim[] = [];
     if (sk.type === "starJump" || sk.type === "chainPull") {
@@ -820,8 +837,8 @@ export class WorldRoom extends Room<WorldState> {
       }
       case "hexStar": {                     // v1.89 Estrela Sombria: voa pelas 6 pontas e fere quem estiver dentro da estrela
         const R0 = (sk as any).starR || 4.6, a0 = Math.atan2(p.x - hc!.x, p.z - hc!.z), tip = (k: number) => ({ x: hc!.x + Math.sin(a0 + k * Math.PI / 3) * R0, z: hc!.z + Math.cos(a0 + k * Math.PI / 3) * R0 });
-        const end = tip(3);
-        this.later(1450, () => { const pp = this.playerOf(s); if (!pp || pp.dead) return; const ox = pp.x, oz = pp.z; pp.x = clampX(end.x, pp.x); pp.z = clampZ(end.z, pp.inst); this.dgClamp(pp, ox, oz); s.t = Date.now(); s.budget = BURST; this.hitArea(s, hc!.x, hc!.z, R0 + 0.3, mult, so); });
+        const end = tip(3), st0 = { x: p.x, z: p.z };
+        this.later(1450, () => { const pp = this.playerOf(s); if (!pp || pp.dead) return; if (this.livre(pp.inst || 0, st0.x, st0.z, end.x, end.z)) { pp.x = clampX(end.x, pp.x); pp.z = clampZ(end.z, pp.inst); } else { pp.x = st0.x; pp.z = st0.z; } s.t = Date.now(); s.budget = BURST;   /* v4.51.0: parede ou portão no caminho: volta para onde estava */ this.hitArea(s, hc!.x, hc!.z, R0 + 0.3, mult, so); });
         s.tpAt = now + 1500; break;
       }
       case "cloak": {
@@ -922,6 +939,7 @@ export class WorldRoom extends Room<WorldState> {
       slam: (x, z, r, inst, t, c) => this.broadcast("slam", { x, z, r, inst, t, c }),
       wbHit: (sid, s, real) => this.wb && this.wb.hurt(sid, s, real),
       grid: (inst) => this.dg.gridStage(inst),
+      dormant: (s) => this.dg.dormant(s),
       walk: (inst, x, z, mg) => this.dg.walk(inst, x, z, mg),
     });
     this.dg = new Dungeons(this);
@@ -1222,6 +1240,10 @@ export class WorldRoom extends Room<WorldState> {
         client.send("gmwho", { L, t: Date.now() }); return;
       }
       client.send("botst", BOTS.status(s.charId));
+    });
+    this.onMessage("fmend", (client) => {      // v4.51.0: Druida saiu da forma antes do tempo (montou ou caiu)
+      const s = this.sess.get(client.sessionId); if (!s || s.c.cls !== "druida" || Date.now() >= (s.fkU || 0)) return;
+      s.fkU = 0; for (const k of ["haste", "aspd", "crit", "evade", "shield", "dmg", "flat", "defdmg"]) delete s.buffs[k];
     });
     this.onMessage("hp", (client, m) => {      // vida informada pelo cliente: usada só nas barras do grupo
       const p = this.state.players.get(client.sessionId);

@@ -3613,7 +3613,8 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   m.diffuseTexture=t;m.emissiveTexture=t;m.emissiveColor=new C3(1,1,1).scale(.10+GLOW(pl));m.diffuseColor=new C3(1,1,1);m.specularColor=new C3(.16,.16,.17);m.specularPower=38;m.backFaceCulling=false;m.twoSidedLighting=true;m.noTint=true;return m;}
  function lookOf(it){if(!it)return 'ferro';const og=it.mo&&RULES.OG&&RULES.OG[it.mo];if(og&&og.wd)return 'celeste';if(it.dc!=null)return 'terras';return {1:'dourada',2:'ferro',3:'sombria',4:'solar',5:'draconica',6:'astral'}[GLB.setOf(it)]||'ferro';}
  const kl=o=>o.cls0||o.glbCls||o.cls,typ=o=>TYP[kl(o)]||'h',hid=(o,ap)=>!!(ap&&ap.hh&&ap.hh.mo==='1');
- function want(o,ap){if(!on||!o||o.fzm)return null;if(ap&&ap.fz){const id=ap.fz.mo,z=fzOf(o,id);return z?{t:z.t,s:'fz_'+id,f:'fz_'+id,tx:null,z}:null;}let t=typ(o),s=lookOf(ap&&ap.armor);if(o._ov&&0)s=s;if(o===P&&GMMOD.cur){[t,s]=GMMOD.cur.split('_');}if(RP[o.cls0]&&!(o===P&&GMMOD.cur))return{t,s,f:RP[o.cls0],tx:null};const a=AR[t]&&AR[t][s];return a?{t,s,f:a[0],tx:a[1]||null}:null;}
+ function want(o,ap){if(!on||!o||o.fzm)return null;if(ap&&ap.fz){const id=ap.fz.mo,z=fzOf(o,id);return z?{t:z.t,s:'fz_'+id,f:'fz_'+id,tx:null,z}:null;}let t=typ(o),s=lookOf(ap&&ap.armor);if(o._ov&&0)s=s;if(o===P&&GMMOD.cur){[t,s]=GMMOD.cur.split('_');}if(RP[o.cls0]&&!(o===P&&GMMOD.cur))return{t,s,f:RP[o.cls0]+'_'+s,tx:null};   /* v4.51.0: 8 roupas próprias, uma por conjunto (ar_necro_<conjunto>, ar_druida_<conjunto>) */
+ const a=AR[t]&&AR[t][s];return a?{t,s,f:a[0],tx:a[1]||null}:null;}
  const HC={h:1.746,l:1.746,m:1.678,p:1.723};   /* altura da cabeça de cada corpo, antes da escala */
  const size=(o,t,z)=>{const q=z?typ(o):t,s=(q==='h'&&(o.glbCls||o.cls)==='tanque'?SIZE.t:SIZE[q])*(o.fem?.95:1);return z?s*HC[q]/HC[t]:s;};   /* v4.35.1: com fantasia, o personagem fica do tamanho da própria classe */
  /* ---------- montar ---------- */
@@ -3640,7 +3641,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   for(const m of H.ms){const c=/^Colar/.test(m.name),hl=/^Helm/.test(m.name);if(c)m.setEnabled(hd);if(hl)m.setEnabled(!hd);if(!m._src)m._src=m.material;m.material=mat(m._src,z||/^(necro|druida)/.test(w.f)?H.f.slice(3):w.f,w.tx,Math.min(9,pl),c);}
   H.h.scaling.setAll(size(o,w.t,z));const head=H.by.mixamorigHead,chest=H.by.mixamorigSpine2,cf=z?(z.x&&!hd?null:HEAD(w.f,w.t)[z.cap&&!hd?'cap':'bare']):HEAD(w.f,w.t)[hd?'bare':'cap'];
   if(head&&cf&&window.GMHEAD){const hood=!hd&&(z?z.cap:w.t==='l'),r=GMHEAD(o,hd||z&&!z.h&&!z.hr?1:z&&z.hr?3:2,(rt,c)=>{if(hood&&rt.parent===head)try{hoodFit(H,rt,cf,c);}catch(e){}},ap.lk&&ap.lk.mo);if(r){r.parent=head;r.position.set(0,cf[1],cf[2]);r.rotationQuaternion=Q.Identity();r.scaling.setAll(cf[0]);H.gc.push(r);if(hood)try{hoodFit(H,r,cf);}catch(e){console.warn('capuz',e);}}}
-  if((z?z.capa:ap.cape)&&chest){const dc=!z&&ar&&ar.dc!=null?RULES.DKC[ar.dc|0]:null;H.capa=GMCAPA.make({key:z?(w.t==='m'?'mago':'h_dourado'):w.f==='necro'?'l_terras':w.f==='druida'?'mago':w.f,kind:z?z.capa:w.t==='l'?'a':w.t==='h'?'p':'m',mats:w.f==='druida'?GMCAPA.mats('m',pl,null,scene,'d'):null,pl,dye:dc,bone:n=>H.by[n],bare:hd,scene,fem:o.fem});H.ct=0;if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r]){GHO.pm.add(m.material);ghostSt(m.material,0);}}
+  if((z?z.capa:ap.cape)&&chest){const dc=!z&&ar&&ar.dc!=null?RULES.DKC[ar.dc|0]:null;H.capa=GMCAPA.make({key:z?(w.t==='m'?'mago':'h_dourado'):/^necro/.test(w.f)?'l_terras':/^druida/.test(w.f)?'mago':w.f,kind:z?z.capa:w.t==='l'?'a':w.t==='h'?'p':'m',mats:/^druida/.test(w.f)?GMCAPA.mats('m',pl,null,scene,'d'):null,pl,dye:dc,bone:n=>H.by[n],bare:hd,scene,fem:o.fem});H.ct=0;if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r]){GHO.pm.add(m.material);ghostSt(m.material,0);}}
   if(o.nbw)try{weapons(H);}catch(e){console.warn('heroi arma',e);}
   /* asas e efeitos passam a usar o peito e a mão novos */
   if(chest){if(!o._chest0)o._chest0=o.glbChest;const k=.87,b=chest.position,p=V3.Zero();let n=chest;while(n&&/^mixamorig/.test(n.name)){p.addInPlace(n.position);n=n.parent;}o.glbChest={n:chest,sc:new V3(k,k,k),rq:Q.Identity(),ps:p.scale(-1)};try{WGR.apply(o,z&&z.asa?Object.assign({},ap,{wg:null}):ap);}catch(e){}}
@@ -7108,7 +7109,7 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cab5.glb',hf:'cab5.glb',bm:'bar5.glb',bm2:'bar5b.glb'}/* v4.50.0: cabelos e barbas modelados do zero (fios que nascem no couro, textura recortada props_mecha.webp; kit /home/claude/cabelo/salao.py) */,XC={},XFV='4500';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cab5.glb',hf:'cab5.glb',bm:'bar5.glb',bm2:'bar5b.glb',om:'cabelos_m.glb',of:'cabelos_f.glb'}/* v4.50.0: cabelos e barbas modelados do zero (fios que nascem no couro, textura recortada props_mecha.webp; kit /home/claude/cabelo/salao.py) */,XC={},XFV='4510';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
@@ -7125,7 +7126,9 @@ const GLB=(()=>{
  /* v4.6.0: cabelos novos têm mechas finas de um lado só: material dos dois lados */
  /* v4.50.0: cabelo novo = mechas recortadas (alfa) */
  function hairMatM(hex){let m=HMAT['m'+hex];if(m)return m;m=HMAT['m'+hex]=hairMat(hex).clone('hairM'+hex);const t=HMAT.tx||(HMAT.tx=(()=>{const q=new BABYLON.Texture((window.GLB_BASE||'modelos/')+'props_mecha.webp?v=1',scene,false,false);q.hasAlpha=true;q.anisotropicFilteringLevel=8;q.wrapU=q.wrapV=0;return q;})());m.albedoTexture=t;m.useAlphaFromAlbedoTexture=true;m.transparencyMode=1;m.alphaCutOff=.42;m.roughness=.46;m.albedoColor=C3.FromHexString(hex).toLinearSpace().scale(1.35);m.backFaceCulling=false;m.twoSidedLighting=false;return m;}
- const hairMatOf=(k,hex,two)=>/^(hm|hf|bm2?)$/.test(k)?hairMatM(hex):two?hairMat2(hex):hairMat(hex);
+ /* v4.51.0: cabelos 20 em diante voltaram à primeira versão: malha original e cor lisa, sem a textura de fios da v4.44.0 (om/of = 20 a 23; h3 = 24+) */
+ function hairMat0(hex,two){const k=(two?'z2':'z')+hex;let m=HMAT[k];if(m)return m;m=HMAT[k]=new BABYLON.PBRMaterial('hair0'+k,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.55;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();if(two){m.backFaceCulling=false;m.twoSidedLighting=true;}return m;}
+ const hairMatOf=(k,hex,two)=>/^(hm|hf|bm2?)$/.test(k)?hairMatM(hex):hairMat0(hex,two);
  function hairMat2(hex){let m=HMAT['2'+hex];if(m)return m;m=HMAT['2'+hex]=hairMat(hex).clone('hair2'+hex);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
  function hairMat(hex){let m=HMAT[hex];if(m)return m;m=HMAT[hex]=new BABYLON.PBRMaterial('hair'+hex,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.50;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();m.albedoTexture=fios();m.albedoColor=m.albedoColor.scale(1.18);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
  /* prende uma cópia da peça no osso da cabeça: local = peça (modelo) × inverso(cabeça parada) */
@@ -7179,7 +7182,7 @@ const GLB=(()=>{
   {const sk=root.getChildMeshes(false).find(m=>/Head0/.test(m.name)&&m.material);if(sk){const pf=[[.105,.09],[.092,.03],[.088,-.03],[.092,-.09],[.1,-.13],[.112,-.165]],nk=BABYLON.MeshBuilder.CreateLathe('gmNeck',{shape:pf.map(([r,y])=>new V3(r,y,0)),tessellation:20,sideOrientation:BABYLON.Mesh.DOUBLESIDE},scene);
    {const p=sk.getVerticesData('position'),uv=sk.getVerticesData('uv');if(p&&uv){sk.computeWorldMatrix(true);const W=sk.getWorldMatrix(),v=new V3();let b=0,bd=1e9,cx=0,cz=0,n=p.length/3;const Q=[];for(let i=0;i<n;i++){V3.TransformCoordinatesFromFloatsToRef(p[i*3],p[i*3+1],p[i*3+2],W,v);Q.push([v.x,v.y,v.z]);cx+=v.x/n;cz+=v.z/n;}for(let i=0;i<n;i++){const d=Q[i][1]+Math.hypot(Q[i][0]-cx,Q[i][2]-cz)*.5;if(d<bd){bd=d;b=i;}}const U=nk.getVerticesData('uv');for(let i=0;i<U.length;i+=2){U[i]=uv[b*2];U[i+1]=uv[b*2+1];}nk.setVerticesData('uv',U);}}   /* v4.49.1: só a cor da pele sob o queixo (antes a textura inteira do rosto dava a volta no pescoço) */
    nk.parent=root;nk.position.z=-.012;nk.scaling.z=.92;const nm=nk.material=sk.material.clone('gmNeckM');nm.backFaceCulling=false;nk.isPickable=false;nk.alwaysSelectAsActiveMesh=true;root.onDisposeObservable.add(()=>nm.dispose());}}
-  const lk=RULES.lkParse(lkS||(o===P&&S&&S.lk))||RULES.lkParse(LK_DEF),LO=RULES.LOOK,KX=RULES.LKX,hex=LO.hairCols[lk.hc][1],hN=hair===2?(lk.h>0?FZHAIR[o.fem?'f':'m']:0):hair===3?(lk.h>0?FZGOLA[o.fem?'f':'m']:0):lk.h,h2=hN>=KX.h,b2=lk.bd>=KX.bd,hk=h2?'h3'+(o.fem?'f':'m')+hN:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hN+'.glb';
+  const lk=RULES.lkParse(lkS||(o===P&&S&&S.lk))||RULES.lkParse(LK_DEF),LO=RULES.LOOK,KX=RULES.LKX,hex=LO.hairCols[lk.hc][1],hN=hair===2?(lk.h>0?FZHAIR[o.fem?'f':'m']:0):hair===3?(lk.h>0?FZGOLA[o.fem?'f':'m']:0):lk.h,h2=hN>=KX.h,b2=lk.bd>=KX.bd,hk=h2?'h3'+(o.fem?'f':'m')+hN:((h2?0:hN)>=20?(o.fem?'of':'om'):o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hN+'.glb';
   const add=(file,name,two,w)=>{const e=xload(file),go=()=>{if(root.isDisposed()||!e.m[name])return;const c=attachX({hd:H,top:{uniqueId:'gm'},rest:L.rest,hs:L.hs},e.m[name],name);c.name=w;c.material=hairMatOf(file,hex,two);if(hair>=2&&w==='gmHairM')try{flatHair(root,c,hair===3);}catch(er){console.warn('cabelo capuz',er);}if(cb)cb(root,c,w);};if(e.ok)go();else e.cb.push(go);};
   if(hair&&hN>0)add(hk,'Hair'+hN,h2,'gmHairM');if(!o.fem&&lk.bd>0)add('bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),false,'gmBeardM');return root;}
  /* assenta o cabelo: em cada direção a partir do centro da cabeça, a parte que passa da pele encolhe para 22% (elipsoide medido na cabeça do jogo) */
@@ -7197,7 +7200,7 @@ const GLB=(()=>{
   for(const n of[...L.head,...L.face,...L.skin])n.setEnabled(showHead);
   const hex=LO.hairCols[lk.hc][1];
   const KX=RULES.LKX,h2=hI>=KX.h,b2=lk.bd>=KX.bd;   /* v3.6: itens novos vêm dos arquivos *2 */
-  const hk=h2?'h3'+(o.fem?'f':'m')+hI:(o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hI+'.glb';
+  const hk=h2?'h3'+(o.fem?'f':'m')+hI:((h2?0:hI)>=20?(o.fem?'of':'om'):o.fem?'hf':'hm');if(h2&&!XF[hk])XF[hk]='cab3_'+(o.fem?'f':'m')+'_'+hI+'.glb';
   setX(o,L,'hairM',hk,'Hair'+hI,(hh||fArq||o.fzm)&&hI>0,hex,h2,fzD&&!fzNoFit(o));   /* v4.13.3: fantasia com chapéu = cabelo padrão encaixado; 🎩 chapéu escondido = cabelo do personagem */   /* cabelo só com o capacete/chapéu escondido; v4.6.0: novos (24+) em arquivo próprio */
   const masked=!hh&&(o.glbCls||o.cls)==='assassino';
   setX(o,L,'beardM','bm'+(b2?'2':''),'Beard'+(b2?lk.bd-KX.bd+1:lk.bd),!o.fem&&showHead&&!masked&&lk.bd>0,hex);
@@ -8843,6 +8846,10 @@ function bladeSpinFx(c,r,col){
 /* estrela de 6 pontas: desenho no chão (círculo + 2 triângulos) e o caminho do voo pelas pontas */
 const HEX_PATH=[0,2,4,0,3,5,1,3];
 function hexTips(c,R0,a0){return [0,1,2,3,4,5].map(k=>({x:c.x+Math.sin(a0+k*Math.PI/3)*R0,z:c.z+Math.cos(a0+k*Math.PI/3)*R0}));}
+/* v4.51.0: ponto atrás de portão fechado do calabouço */
+function dgTranc(p){return !!(NET.inst&&DG.cur)&&(DG.cur.rooms?!RULES.dgWalk(DG.cur,dgSt(),p.x,p.z,0):P.dgMaxZ!==undefined&&p.z>P.dgMaxZ);}
+/* v4.51.0: até onde a linha reta a→b vai sem bater em parede, portão fechado, muro ou água (devolve b se passar livre) */
+function ateLivre(a,b){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.4)),dg=NET.inst&&DG.cur;let u=a;for(let i=1;i<=n;i++){const q={x:a.x+(b.x-a.x)*i/n,z:a.z+(b.z-a.z)*i/n};if(dg?(dg.rooms?!RULES.dgWalk(dg,dgSt(),q.x,q.z,.3):(P.dgMaxZ!==undefined&&q.z>P.dgMaxZ-.5)):a.x<=450&&!RULES.walkAt(q.x,q.z))return u;u=q;}return b;}
 function hexStarFx(o,c,R0,col,mine){
  const root=o.root||o,start={x:root.position.x,z:root.position.z},a0=Math.atan2(start.x-c.x,start.z-c.z),T=hexTips(c,R0,a0),meshes=[],mats=[];
  const em=(hex,al)=>{const m=new BABYLON.StandardMaterial('hx',scene);m.disableLighting=true;m.emissiveColor=C3.FromHexString(hex);m.alpha=al;m.backFaceCulling=false;mats.push(m);return m;};
@@ -8851,11 +8858,11 @@ function hexStarFx(o,c,R0,col,mine){
  const seg=(a,b,mat,w,y)=>{const d=Math.hypot(b.x-a.x,b.z-a.z),m=B.CreateBox('hxs',{width:w,height:.02,depth:d},scene);m.material=mat;m.isPickable=false;m.position.set((a.x+b.x)/2,y,(a.z+b.z)/2);m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);m.scaling.z=.001;meshes.push(m);return m;};
  const lines=[];for(let i=1;i<HEX_PATH.length;i++){if(HEX_PATH[i-1]===0&&HEX_PATH[i]===3)continue;const a=T[HEX_PATH[i-1]],b=T[HEX_PATH[i]];lines.push({g:seg(a,b,glow,.6,.05),c:seg(a,b,core,.22,.07),i});}
  ring(c.x,c.z,R0,col,500);
- const SEG=170,t00=performance.now(),route=[start,...HEX_PATH.map(k=>T[k])];
+ const SEG=170,t00=performance.now(),route=[start,...HEX_PATH.map(k=>mine?ateLivre(start,T[k]):T[k])];if(mine){const f=T[HEX_PATH[HEX_PATH.length-1]];if(route[route.length-1]!==f)route.push(start);}   /* v4.51.0: não atravessa parede nem portão; se o fim cair do outro lado, volta para onde estava */
  if(mine){P.lock=t00+route.length*SEG+80;P.moveTo=null;}
  for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],tele=HEX_PATH[i-2]===0&&HEX_PATH[i-1]===3;
   later((i-1)*SEG,()=>{if(mine&&P.dead)return;const ln=lines.find(l=>l.i===i-1);
-   fx.push({t0:performance.now(),dur:SEG,upd:t=>{if(ln){ln.g.scaling.z=Math.max(.001,t);ln.c.scaling.z=Math.max(.001,t);const ra=route[i-1],rb=route[i];ln.g.position.set(ra.x+(rb.x-ra.x)*t/2,.05,ra.z+(rb.z-ra.z)*t/2);ln.c.position.set(ra.x+(rb.x-ra.x)*t/2,.07,ra.z+(rb.z-ra.z)*t/2);}
+   fx.push({t0:performance.now(),dur:SEG,upd:t=>{if(ln){ln.g.scaling.z=Math.max(.001,t);ln.c.scaling.z=Math.max(.001,t);const ra=T[HEX_PATH[i-2]]||start,rb=T[HEX_PATH[i-1]]||b;ln.g.position.set(ra.x+(rb.x-ra.x)*t/2,.05,ra.z+(rb.z-ra.z)*t/2);ln.c.position.set(ra.x+(rb.x-ra.x)*t/2,.07,ra.z+(rb.z-ra.z)*t/2);}
      if(mine){P.pos.x=a.x+(b.x-a.x)*t;P.pos.z=a.z+(b.z-a.z)*t;P.pos.y=Math.sin(Math.PI*t)*.6;P.root.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);}},
     done:()=>{if(mine)P.pos.y=0;smokeAt(b.x,b.z,4,.9);ring(b.x,b.z,1.1,col,260);}});
    if(tele)smokeAt(a.x,a.z,5,1);});}
@@ -8973,7 +8980,8 @@ function swordFire(o,on){
 /* v4.43.0: FORMAS do Druida — o corpo some e entra a criatura (lobisomem ou urso em pé), com as animações dela; acaba com o tempo, ao morrer ou ao montar */
 const FORMA={L:new Set(),
  set(o,k,ms){this.fim(o,1);const r=new BABYLON.TransformNode('forma',scene);r.parent=o.root;buildMonster('fm',890000+Math.random()*1e4|0,'fm_'+k,r);if(r._shd){r._shd.setEnabled(false);}const F=o.forma={k,r,o,ate:performance.now()+ms,sw:o.swingAt,sk:o.swSkA,x:0,z:0,sp:0,m:{root:r,pos:o.root.position,alive:true,id:2,T:{},bs:1,lungeAt:-1e9}};this.L.add(F);},
- fim(o,troca){const F=o&&o.forma;if(!F)return;o.forma=null;this.L.delete(F);try{F.r.dispose();}catch(e){}this.corpo(o,true);if(!troca&&FX3.ok){const p=o.root.position;FX3.F.fumaca(p.x,.1,p.z,12,1.1,[.45,.44,.42],{h:1.5,r:.6,l:.8,al:.5});FX3.F.poeira(p.x,p.z,1,7,{al:.34});}},
+ fim(o,troca){const F=o&&o.forma;if(!F)return;o.forma=null;if(!troca&&o===P&&performance.now()<F.ate-250){const nm=F.k==='urso'?'Forma de Urso':'Forma de Lobisomem';for(const k in P.buffs)if(P.buffs[k]&&P.buffs[k].nm===nm)delete P.buffs[k];if(NET.room)NET.room.send('fmend',{});}   /* v4.51.0: saiu da forma antes da hora (montou ou caiu): perde os bônus, no servidor também */
+  this.L.delete(F);try{F.r.dispose();}catch(e){}this.corpo(o,true);if(!troca&&FX3.ok){const p=o.root.position;FX3.F.fumaca(p.x,.1,p.z,12,1.1,[.45,.44,.42],{h:1.5,r:.6,l:.8,al:.5});FX3.F.poeira(p.x,p.z,1,7,{al:.34});}},
  corpo(o,on){const H=o.hero,g=n=>{if(n&&n.setEnabled&&n.isEnabled(false)!==on)n.setEnabled(on);};if(H){g(H.h);if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r])g(m);}else if(o.glbTop)g(o.glbTop);},
  garra(o,m){const F=o.forma;if(!F||!FX3.ok)return false;const p=o.root.position,h=Math.atan2(m.pos.x-p.x,m.pos.z-p.z);if(hyp(p,m.pos)>5.5+mReach(m)){return false;}FX3.qual(.7);const sc=F.k==='urso'?1.25:1;for(let i=-1;i<=1;i++){const l=i*.3*sc;FX3.F.corte({x:0,z:0},h,1.5*sc,[.93,.92,.88],{fix:{x:p.x+Math.sin(h)*.5+Math.cos(h)*l,y:0,z:p.z+Math.cos(h)*.5-Math.sin(h)*l},sp:2,ri:.72,d:210,dl:130+i*16,y:1.2,rol:(F.gi=!F.gi)?1.1:-1.1,op:.85});}FX3.qual(FX3.LOWD()?.55:1);try{AUD.smp2('garra',o===P?null:spat(p,26),.6,F.k==='urso'?.8:1.05,60);}catch(e){}return true;},
  tick(){const now=performance.now();for(const F of this.L){const o=F.o,r=o.root;if(!r||r.isDisposed()||now>F.ate||o.dead||(o===P?P.mnt:o._ride)||F.r.isDisposed()){this.fim(o);continue;}this.corpo(o,false);const p=r.position,d=Math.hypot(p.x-F.x,p.z-F.z);F.sp+=(((d>3?0:d)/Math.max(.008,(now-(F.t||now-16))/1000))-F.sp)*.2;F.t=now;F.x=p.x;F.z=p.z;F.m.moving=F.sp>.6;F.r.position.y=0;
@@ -10493,7 +10501,7 @@ function basicAttack(m,now){if(SVV.on())return;if(P.fly){flyNoAtk();return;}
  else if(C.ranged)shoot(P.pos,m,C.pcol,C.proj,()=>playerHit(m,bm,{basic:1}));else later(130,()=>playerHit(m,bm,{basic:1}));
 }
 const nearMonsters=(c,r)=>monsters.filter(m=>m.alive&&hyp(m.pos,c)<=r+(m.bs>2?1.1:.5)*m.bs);
-function nearestMonster(range){let b=null,bd=range;if(PKS.mode!=='duel')for(const m of monsters){if(!m.alive||(m.T.fac&&S&&m.T.fac===S.nat))continue;const d=hyp(P.pos,m.pos);if(d<=bd){bd=d;b=m;}}if(PKS.mode)for(const f of pkFoes()){const d=hyp(P.pos,f.pos);if(d<=bd){bd=d;b=f;}}return b;}
+function nearestMonster(range){let b=null,bd=range;if(PKS.mode!=='duel')for(const m of monsters){if(!m.alive||(m.T.fac&&S&&m.T.fac===S.nat)||(NET.inst&&dgTranc(m.pos)))continue;const d=hyp(P.pos,m.pos);if(d<=bd){bd=d;b=m;}}if(PKS.mode)for(const f of pkFoes()){const d=hyp(P.pos,f.pos);if(d<=bd){bd=d;b=f;}}return b;}
 function hitArea(c,r,mult,opts){for(const m of nearMonsters(c,r))playerHit(m,mult,opts);}
 const rk=i=>(S.sk&&S.sk[i])||0;
 function skStat(i){return RULES.skForma(S.cls,i,RULES.skStat(S.cls,i,rk(i)),P.forma?P.forma.k:'');}
@@ -10522,6 +10530,7 @@ function autoTick(now){
  if(now<(P.skUntil||0)||(S.cls!=='assassino'&&now<(P.actUntil||0))||P.roll||(P.lock||0)>now)return;
  const bar=S.bar||RULES.defBar(),C=CLASSES[S.cls],d=hyp(P.pos,m.pos);
  for(let k=0;k<8;k++){const sl=(AUTOS.ptr+k)%8,si=bar[sl];if(si==null||si<0||!C.skills[si]||!rk(si)||now<P.cd[si])continue;
+  if(P.forma&&RULES.formaTrava(S.cls,si,P.forma.k))continue;
   const s=skStat(si);if(AUTO_SKIP.has(s.type)||P.mp<(s.mp||0))continue;
   if(s.type==='heal'&&P.hp>D().maxHp*.7)continue;
   const self=['buff','heal','clone'].includes(s.type);if(self&&autoBuffOn(s))continue;
@@ -10537,6 +10546,7 @@ function castSkill0(i){if(SVV.on())return;
  if(P.mnt){dismount(true);return;}if(P.flip)return;   /* v2.2.9: apertar habilidade montado = desce da montaria (a habilidade não sai nem entra em recarga) */
  if(!rk(i)){toast(S.level>=C.skills[i].lv?'Aprenda esta habilidade em K':'Habilidade disponível no nível '+C.skills[i].lv);return;}
  if(P.barbUntil&&performance.now()<P.barbUntil){toast('😡 Metamorfose: só o ataque básico funciona');return;}
+ {const tv=P.forma&&RULES.formaTrava(S.cls,i,P.forma.k);if(tv){toast(tv);return;}}   /* v4.51.0: o que cada forma do Druida deixa usar */
  if(TOKEN&&!NET.room){toast('Sem conexão com o servidor.');return;}
  const s=skStat(i),now=performance.now();
  tgtFocus(Math.max(s.range||0,s.jrange||0,C.range)+6);   /* v2.3.8: sem alvo, a habilidade foca o inimigo mais perto */
@@ -10608,7 +10618,7 @@ function castSkill0(i){if(SVV.on())return;
   case 'multi':
    if(s.fan){fanFx(P.pos,tgt,s,()=>{if(tgt.alive&&!P.dead)playerHit(tgt,s.mult);});break;}
    for(let h=0;h<s.hits;h++)later(h*190,()=>{if(!tgt.alive||P.dead)return;if(pr)shoot(P.pos,tgt,s.color,pr,()=>playerHit(tgt,s.mult));else playerHit(tgt,s.mult);});break;
-  case 'transform':for(const k in s.buffs)addBuff(k,s.buffs[k],s.dur,s);if(s.form){for(const k of['haste','aspd','crit','evade','shield','dmg','defdmg'])if(!(k in s.buffs))delete P.buffs[k];FORMA.set(P,s.form,s.dur*1000);}else barbFx(P,s.dur);logMsg(`<span style="color:${s.color}">${s.i} ${s.n}!</span>`);break;
+  case 'transform':for(const k in s.buffs)addBuff(k,s.buffs[k],s.dur,s);if(s.form){for(const k of['haste','aspd','crit','evade','shield','dmg','flat','defdmg'])if(!(k in s.buffs))delete P.buffs[k];FORMA.set(P,s.form,s.dur*1000);}else barbFx(P,s.dur);logMsg(`<span style="color:${s.color}">${s.i} ${s.n}!</span>`);break;
   case 'stab3':[0,1,2].forEach(n=>later(120+n*180,()=>{if(P.dead)return;P.pos.x+=dirx*.35;P.pos.z+=dirz*.35;collide(P.pos,.4);}));break;
   case 'heal':{
    if(s.buffs)for(const k in s.buffs)addBuff(k,s.buffs[k],s.dur,s);
@@ -10690,7 +10700,7 @@ function renderSkills(){
  C.skills.forEach((s,i)=>{
   const r=rk(i),locked=S.level<s.lv,cost=RULES.skCost(r),st=skStat(i);
   const bp=bar.indexOf(i),keyTxt=bp<0?'sem atalho':(bp>=8?'Shift+'+(bp-7):'tecla '+(bp+1));
-  h+=`<div class="row2 ${locked&&!r?'dim':''}${SELSK===i?' picked':''}"${r?` draggable="true" data-dragsk="${i}"`:''}><div class="ri"${r?` data-pick="${i}" title="Clique para escolher e depois clique em um número"`:''}>${window.GMSKF?GMSKF.ico(s,i):s.i}</div><div class="rt"><b>${s.n}</b> <small style="display:inline">• Rank ${r}/${MAXRANK}${locked?' • Nv '+s.lv:''} • ${keyTxt}</small><small>${s.d}</small>${S.cls==='druida'&&RULES.FORMA_SK.lobo[i]?`<small>🐺 ${RULES.FORMA_SK.lobo[i].t}<br>🐻 ${RULES.FORMA_SK.urso[i].t}</small>`:''}<small>Mana ${st.mp} • Recarga ${st.cd.toFixed(1)}s${st.mult?' • Dano ×'+st.mult.toFixed(1):''}${st.pct?' • Cura '+Math.round(st.pct*100)+'%':''}${st.radius?' • Área '+st.radius.toFixed(1):''}${st.hits?' • '+st.hits+' golpes':''}${st.cloneMult?' • '+st.clones+(st.clones>1?' clones':' clone')+' ('+Math.round(st.cloneMult*100)+'% do ataque básico)':''}${st.dur&&st.cloneMult?' • Dura '+st.dur+'s':''}${st.stun?' • Atordoa '+(st.stun/1000).toFixed(1)+'s':''}${st.root?' • Imobiliza '+(st.root/1000).toFixed(1)+'s':''}${st.lift?' • Levanta '+(st.lift/1000).toFixed(1)+'s':''}${st.pull?' • Puxa':''}${st.clones?' • '+st.clones+' clone(s) • '+Math.round(st.cloneMult*100)+'% do dano cada':''}${s.after?' • Combo após: '+s.after.map(j=>C.skills[j].n).join(' / '):''}${st.defMult?' • +'+Math.round(st.defMult*100)+'% DEF em dano':''}${st.buffs&&st.buffs.defdmg?' • DEF→dano '+Math.round(st.buffs.defdmg*100)+'%':''}</small></div><div class="rb">${r>=MAXRANK?'<span class="ok">Máx</span>':`<button data-act="skup" data-id="${i}" ${locked||S.sp<cost?'disabled':''}>${r?'Melhorar':'Aprender'} (${cost})</button>`}</div></div>`;
+  h+=`<div class="row2 ${locked&&!r?'dim':''}${SELSK===i?' picked':''}"${r?` draggable="true" data-dragsk="${i}"`:''}><div class="ri"${r?` data-pick="${i}" title="Clique para escolher e depois clique em um número"`:''}>${window.GMSKF?GMSKF.ico(s,i):s.i}</div><div class="rt"><b>${s.n}</b> <small style="display:inline">• Rank ${r}/${MAXRANK}${locked?' • Nv '+s.lv:''} • ${keyTxt}</small><small>${s.d}</small>${S.cls==='druida'&&RULES.FORMA_SK.lobo[i]?`<small>🐺 ${RULES.FORMA_SK.lobo[i].t}</small>`:''}<small>Mana ${st.mp} • Recarga ${st.cd.toFixed(1)}s${st.mult?' • Dano ×'+st.mult.toFixed(1):''}${st.pct?' • Cura '+Math.round(st.pct*100)+'%':''}${st.radius?' • Área '+st.radius.toFixed(1):''}${st.hits?' • '+st.hits+' golpes':''}${st.cloneMult?' • '+st.clones+(st.clones>1?' clones':' clone')+' ('+Math.round(st.cloneMult*100)+'% do ataque básico)':''}${st.dur&&st.cloneMult?' • Dura '+st.dur+'s':''}${st.stun?' • Atordoa '+(st.stun/1000).toFixed(1)+'s':''}${st.root?' • Imobiliza '+(st.root/1000).toFixed(1)+'s':''}${st.lift?' • Levanta '+(st.lift/1000).toFixed(1)+'s':''}${st.pull?' • Puxa':''}${st.clones?' • '+st.clones+' clone(s) • '+Math.round(st.cloneMult*100)+'% do dano cada':''}${s.after?' • Combo após: '+s.after.map(j=>C.skills[j].n).join(' / '):''}${st.defMult?' • +'+Math.round(st.defMult*100)+'% DEF em dano':''}${st.buffs&&st.buffs.defdmg?' • DEF→dano '+Math.round(st.buffs.defdmg*100)+'%':''}</small></div><div class="rb">${r>=MAXRANK?'<span class="ok">Máx</span>':`<button data-act="skup" data-id="${i}" ${locked||S.sp<cost?'disabled':''}>${r?'Melhorar':'Aprender'} (${cost})</button>`}</div></div>`;
  });
  h+=`<div class="muted" style="margin:8px 0 4px">💃 <b>Danças</b>: arraste para a barra (ou clique e depois clique em um número) para dançar com uma tecla.</div><div class="edrow">${DANCAS.map((d,k)=>`<div class="edslot has${SELSK===100+k?' picked':''}" draggable="true" data-dragsk="${100+k}" data-pick="${100+k}" title="${d[2]}">${d[1]}</div>`).join('')}</div>`;
  if(S.gm)h+=`<div class="row2" style="border-color:#ffd54a"><div class="ri">✨</div><div class="rt"><b>Buff do GM</b> <small style="display:inline">• habilidade exclusiva de GM</small><small>Buffa jogadores por 5 min: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Quem recebe ganha estrelas girando ao redor. Também pelo clique em um jogador no mapa.</small><small>Usar: <button data-gmk="self">Em mim</button> <button data-gmk="near">Por perto (raio 30)</button> <button data-gmk="all">Todos online</button></small></div></div>`;
@@ -12792,11 +12802,11 @@ function lkHtml(fem){const L=RULES.LOOK,v=SEL.lk,nb=fem?L.browsF:L.browsM,X=L.x,
  /* v3.6.1: itens novos liberados para todos (continuam a numeração; os tirados não aparecem) */
  const gx=(k,st,n,names)=>!n?'':Array.from({length:n},(_,i)=>(OF[k]||[]).includes(st+i)&&v[k]!==st+i?'':`<button data-lk="${k}:${st+i}" class="${v[k]===st+i?'on':''}${TR[k]?' lkT':k==='bd'?' lkH':''}" title="${esc(names?names[i]:'Novo')}">${tb(k,st+i,(k==='bd'?KX.bd-1:k==='m'?KX.m:KX.e)+i+1)}</button>`).join('');
  const TW=fem?1740:2640,TR={e:[0,22],b:[22,16],m:[38,28]},TU=(window.GLB_BASE||'modelos/')+'lk_thumbs_'+(fem?'f':'m')+'.webp?v=1';   /* v4.15.3: miniaturas (lk_thumbs_m/f.webp: 60 px por item; linhas olhos, sobrancelhas, bocas) */
- const BU=(window.GLB_BASE||'modelos/')+'lk_beard_m.webp?v=1',bb=(i,lab)=>`<s style="background:url('${BU}') -${i*56}px 0/896px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura das barbas (lk_beard_m.webp) */
+ const BU=(window.GLB_BASE||'modelos/')+'lk_beard_m.webp?v=2',bb=(i,lab)=>`<s style="background:url('${BU}') -${i*56}px 0/1120px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura das barbas (lk_beard_m.webp) */
  const tb=(k,i,lab)=>k==='bd'?bb(i,lab):TR[k]?`<s style="height:${TR[k][1]}px;background:url('${TU}') -${i*60}px -${TR[k][0]}px/${TW}px 66px no-repeat"></s><i>${lab}</i>`:lab;
  const num=(k,n)=>Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${v[k]===i?'on':''}${TR[k]?' lkT':''}">${tb(k,i,i+1)}</button>`).join('');
  const sw=(k,list)=>list.map((x,i)=>`<button data-lk="${k}:${i}" class="sw${v[k]===i?' on':''}" style="background:${x[1]}" title="${esc(x[0])}"></button>`).join('');
- const HU=(window.GLB_BASE||'modelos/')+'lk_hair_'+(fem?'f':'m')+'.webp?v=1',hb=(i,lab)=>i>=75?`<s style="background:#3a5a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">💇</s><i>${lab}</i>`:`<s style="background:url('${HU}') -${i*56}px 0/4144px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura de cada cabelo (lk_hair_m/f.webp, 56 px por id) */
+ const HU=(window.GLB_BASE||'modelos/')+'lk_hair_'+(fem?'f':'m')+'.webp?v=2',hb=(i,lab)=>i>=75?`<s style="background:#3a5a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">💇</s><i>${lab}</i>`:`<s style="background:url('${HU}') -${i*56}px 0/4144px 56px no-repeat"></s><i>${lab}</i>`;   /* v4.15.4: miniatura de cada cabelo (lk_hair_m/f.webp, 56 px por id) */
  const hairs=L.hairs.map((x,i)=>(L.hairsOff||[]).includes(i)&&v.h!==i?'':`<button data-lk="h:${i}" class="lkH${v.h===i?' on':''}" title="${esc(x)}">${hb(i,i?i:'✕')}</button>`).join('');
  /* v4.6.0: cabelos em teste (só GM), numerados a partir de 24 */
  const hx=X.hairs.map((x,i)=>((OF.h||[]).includes(KX.h+i)||(KX.h+i>=75&&!lkGM()))?'':`<button data-lk="h:${KX.h+i}" class="lkH${v.h===KX.h+i?' on':''}" title="${esc(x)}">${hb(KX.h+i,KX.h+i)}</button>`).join('');

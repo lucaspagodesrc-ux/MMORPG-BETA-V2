@@ -29,6 +29,7 @@ export type Hooks = {
   slam: (x: number, z: number, r: number, inst: number, t?: number, c?: string) => void;   // aviso do ataque em área do chefe (t = duração em ms, c = cor)
   wbHit?: (sessionId: string, s: Sim, real: number) => void;           // dano num chefe de mundo (para ranking e vida dinâmica)
   grid?: (inst: number) => number;                                     // dungeon em grade: etapa atual (−1 = não é em grade → regras antigas)
+  dormant?: (s: any) => boolean;   // v4.51.0: monstro atrás de portão fechado
   walk?: (inst: number, x: number, z: number, margin: number) => boolean;   // dungeon em grade: o monstro pode pisar aqui? (margem = folga até a parede)
 };
 
@@ -232,6 +233,7 @@ export class MonsterSim {
       if (!m.alive) { if (!s.noResp && now - s.deadAt > T.resp * 1000) this.respawn(s, now); continue; }
       if (T.chest || T.node) continue;          // baús e cristais não se movem nem atacam
       const gst = s.inst && this.hooks.grid ? this.hooks.grid(s.inst) : -1;     // dungeon em grade: etapa atual
+      if (s.inst && this.hooks.dormant && this.hooks.dormant(s)) { if (s.aggro) s.aggro = null; continue; }   // v4.51.0: atrás de portão fechado (salas e Cripta): não sente ninguém
       if (gst >= 0 && (s.home || 0) > gst) continue;                           // monstro de sala ainda trancada: adormecido
       if (T.dummy) {                            // espantalho: parado, regenera rápido depois de 1s sem apanhar
         if (m.hp < m.maxHp && now - (s.lastDmgAt || 0) > 1000) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.05 * dt);
@@ -328,7 +330,7 @@ export class MonsterSim {
         if (d > stop) {
           const st = Math.min(sp * dt, d - stop);
           if (gst >= 0 && this.hooks.walk) this.stepGrid(s, dx / d, dz / d, st); else if (!s.inst && m.x <= 450) { const nx = m.x + (dx / d) * st, nz = m.z + (dz / d) * st;   // v3.0.0: não entra em rio, mar, montanha ou muro
-            this.stepW(s, tx, tz, dx / d, dz / d, st, now); } else { m.x += (dx / d) * st; m.z += (dz / d) * st; }
+            this.stepW(s, tx, tz, dx / d, dz / d, st, now); } else { const nx = m.x + (dx / d) * st, nz = m.z + (dz / d) * st; if (!s.inst || !this.hooks.walk || nz <= m.z || this.hooks.walk(s.inst, nx, nz, 0.4)) { m.x = nx; m.z = nz; } else m.x = nx; }
           m.rot = Math.atan2(dx, dz);
         }
       }
@@ -357,7 +359,7 @@ export class MonsterSim {
           const pa = !!(L[i].T.chest || L[i].T.node || L[i].T.dummy), pb = !!(L[j].T.chest || L[j].T.node || L[j].T.dummy);   // baús, cristais e espantalhos ficam parados: só o outro é empurrado
           if (pa && pb) continue;
           const k = (min - d) / (pa || pb ? 1 : 2) / d;
-          const ok = (x: number, z: number) => gi ? (this.hooks.walk && this.hooks.grid && this.hooks.grid(gi) >= 0 ? this.hooks.walk(gi, x, z, 0.4) : true) : (x > 450 || R.walkAt(x, z));   // nunca empurra para parede, rio ou mar
+          const ok = (x: number, z: number) => gi ? (this.hooks.walk ? this.hooks.walk(gi, x, z, 0.4) : true) : (x > 450 || R.walkAt(x, z));   // nunca empurra para parede, rio ou mar
           if (!pa && ok(ax[i] + dx * k, az[i] + dz * k)) { ax[i] += dx * k; az[i] += dz * k; a.x = ax[i]; a.z = az[i]; if (L[i].aggro) L[i].aperto = nw + 700; }
           if (!pb && ok(ax[j] - dx * k, az[j] - dz * k)) { ax[j] -= dx * k; az[j] -= dz * k; b.x = ax[j]; b.z = az[j]; if (L[j].aggro) L[j].aperto = nw + 700; } } } }
   }

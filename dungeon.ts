@@ -102,10 +102,10 @@ export class Dungeons {
   gridStage(instId: number): number { const i = this.insts.get(instId); return i && i.def.rooms ? i.stage : -1; }
   /** Monstro pode pisar aqui? (margem = folga até a parede) */
   walk(instId: number, x: number, z: number, margin: number): boolean {
-    const i = this.insts.get(instId); return !i || !i.def.rooms ? true : R.dgWalk(i.def, i.stage, x, z, margin);
+    const i = this.insts.get(instId); return !i ? true : !i.def.rooms ? z <= this.maxZ(i) - 0.5 : R.dgWalk(i.def, i.stage, x, z, margin);   // v4.51.0: portões da Cripta também param monstros
   }
   /** Monstro de uma sala que ainda está trancada: adormecido (não apanha, não ataca, não é alvo). */
-  dormant(sim: Sim): boolean { const i = this.insts.get(sim.inst); return !!(i && i.def.rooms && (sim.home || 0) > i.stage); }
+  dormant(sim: Sim): boolean { const i = this.insts.get(sim.inst); return !!(i && (i.def.rooms ? (sim.home || 0) > i.stage : sim.sz > this.maxZ(i))); }   // v4.51.0: na Cripta, quem nasceu depois do portão fechado também dorme
   startOf(def: any) { return { x: def.start.x !== undefined ? def.start.x : def.cx, z: def.start.z }; }
   /** Garante que o jogador está num lugar válido da instância (reconexão, volta do ingresso). */
   place(inst: Inst, p: any) {
@@ -114,6 +114,7 @@ export class Dungeons {
   }
   /** Movimento de jogador na grade: passo a passo (0,5 m), desliza pelas paredes e nunca atravessa uma parede, nem em saltos. */
   clampMove(inst: Inst, ox: number, oz: number, nx: number, nz: number) {
+    if (!inst.def.rooms) return { x: nx, z: Math.min(nz, this.maxZ(inst) - 0.5) };   // v4.51.0: Cripta
     const d = inst.def, st = inst.stage, ok = (x: number, z: number) => R.dgWalk(d, st, x, z, 0.3);
     if (!ok(ox, oz)) { if (ok(nx, nz)) return { x: nx, z: nz }; const s0 = this.startOf(d); return { x: s0.x, z: s0.z }; }   // posição antiga inválida: resgata
     const dist = Math.hypot(nx - ox, nz - oz), n = Math.max(1, Math.ceil(dist / 0.5)), sx = (nx - ox) / n, sz = (nz - oz) / n;
