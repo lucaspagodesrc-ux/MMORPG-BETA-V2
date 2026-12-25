@@ -2762,7 +2762,7 @@ const LOOK = {
     /* v2.2: penteados novos (Quaternius, CC0) */ 'Raspado', 'Repartido com topete', 'Longo solto', 'Dois coques', 'Raspado curtinho'],
   hairCols: [['Preto', '#1e1a22'], ['Castanho', '#5a3418'], ['Loiro', '#e0b050'], ['Ruivo', '#b8461e'], ['Prata', '#d4d8e2'], ['Azul', '#3a6ad8']],
   skins: [['Clara', '#f8dcc4'], ['Média clara', '#e8b88e'], ['Morena', '#b47a4c'], ['Escura', '#6a3e26']],
-  hairsOff: [1, 3, 6, 8, 16, 19, 23],   // v4.6.2: tirados também 1, 3, 6, 8, 16 • v2.2.1: cabelos tirados da escolha (quem já usa continua com ele; o número não muda)
+  hairsOff: [1, 3, 6, 8, 19, 23],   // v4.6.2: tirados também 1, 3, 6, 8, 16 • v2.2.1: cabelos tirados da escolha (quem já usa continua com ele; o número não muda)
   beards: ['Sem barba', 'Cavanhaque', 'Bigode', 'Bigode com voltinha', 'Cavanhaque + bigode', 'Barba + bigode', 'Barba grande + voltinha', 'Cavanhaque cheio']
 };
 const LK_DEF = 'n00002110';
@@ -2773,7 +2773,7 @@ LOOK.x = { eyesM: 35, eyesF: 20, mouthsM: 23, mouthsF: 8,
   /* v4.6.0: cabelos novos EM TESTE (só GM): 24 em diante, arquivos cab3_m_N.glb / cab3_f_N.glb (um por cabelo) */
   hairs: ["Franja + rabo (anime)", "Cacheado volumoso", "Curto bagunçado", "Curto ondulado", "Topete curto", "Repicado lateral", "Raspado nas laterais", "Despenteado", "Longo com rabo", "Repartido médio", "Tigela", "Penteado para trás", "Ondulado com volume", "Franja cheia", "Espetado bagunçado", "Coque com cabelo longo", "Anime topete", "Anime folhas", "Anime rabo alto", "Anime chanel", "Anime repicado", "Anime espetado", "Anime coque", "Anime cuia", "Anime meio preso", "Longo para trás", "Feminino 1", "Feminino 2", "Feminino 3", "Feminino 4", "Feminino 5", "Feminino 6", "Feminino 7", "Anime volumoso", "Juba selvagem", "Chanel liso", "Longo liso", "Oriental", "Mechas 1", "Mechas 2", "Mechas 3", "Mechas 4", "Mechas 5", "Mechas 6", "Mechas 7", "Mechas 8", "Mechas 9", "Mechas 10", "Mechas 11", "Mechas 12"],   // ids 75-80: cabelos em teste (só conta GM na criação)
   hairGM: false,   // v4.6.2: cabelos novos liberados para todos
-  beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada'],   // v3.6.1: barbas 9 a 13 tiradas
+  beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada', 'Barba longa', 'Barba viking com trança', 'Barba com duas tranças', 'Barba de mago'],   // v3.6.1: barbas 9 a 13 tiradas
   off: { e: [9 + 22], b: [9 + 27, 9 + 29], h: [50, 51, 52, 53, 54, 55, 56, 57, 58, 60, 61, 62, 64, 67] } };   // v4.6.2: tirados 50-57, 60, 62, 64, 67 • v4.6.1: cabelos 58 e 61 tirados (avaliação do dono)   // v3.6.1: tirados da escolha — olho novo 23, sobrancelhas novas 28 e 30
 const LKX = { e: 9, b: 9, m: 6, h: 24, bd: 8 };   // onde começam os itens novos
 const lkMax = () => ({ e: LKX.e + LOOK.x.eyesM - 1, b: LKX.b + LOOK.x.eyesM - 1, m: LKX.m + LOOK.x.mouthsM - 1, h: LKX.h + LOOK.x.hairs.length - 1, bd: LKX.bd + LOOK.x.beards.length - 1 });
@@ -2785,7 +2785,8 @@ const lkGMHair = s => { const o = lkParse(s); return !!(o && LOOK.x.hairGM && o.
 const lkNoGM = s => { const o = lkParse(s); if (!o || !(LOOK.x.hairGM && o.h >= LKX.h)) return s; o.h = 1; return lkStr(o); };
 /* v2.1.9: o visual escolhido na criação é definitivo. Para liberar UMA nova edição para todos (ex.: atualização com cabelos/rostos novos),
    aumente LOOK_VER (0 -> 1 -> 2...): quem personalizou numa versão menor pode editar mais uma vez. */
-const LOOK_VER = 3;   // v4.6.2: cabelos novos liberados -> mais uma edição para todos • v2.2: cabelos novos -> todos podem editar o visual 1 vez • v3.6.1: olhos, bocas e barbas novos -> mais uma edição para todos
+const LOOK_VER = 4;   // v4.44.0: cabelos e barbas refeitos + 4 barbas grandes -> mais uma edição para todos
+//   // v4.6.2: cabelos novos liberados -> mais uma edição para todos • v2.2: cabelos novos -> todos podem editar o visual 1 vez • v3.6.1: olhos, bocas e barbas novos -> mais uma edição para todos
 const lkCanEdit = c => !!c && (!!c.gm || !lkOk(c.lk) || (c.lkv | 0) < LOOK_VER);   // v3.6: GM edita quando quiser
 const lkX = s => { if (typeof s !== 'string' || !/^x\d{8}[0-5][0-3]\d{2}$/.test(s)) return null; const M = lkMax();
   const o = { e: +s.slice(1, 3), b: +s.slice(3, 5), m: +s.slice(5, 7), h: +s.slice(7, 9), hc: +s[9], s: +s[10], bd: +s.slice(11, 13) };

@@ -7064,17 +7064,23 @@ const GLB=(()=>{
   lookApply(o,ap);}
  /* v2.0: visual escolhido — pele, rosto em camadas, cabelo (18, unissex) e barba (6). Com capacete/chapéu visível o cabelo fica escondido. */
  const LK_DEF=RULES.LK_DEF;
- const XF={hm:'cabelos_m.glb',hf:'cabelos_f.glb',bm:'barbas_m.glb',bm2:'barbas2_m.glb'},XC={},XFV='463';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
+ const XF={hm:'cab4_m.glb',hf:'cab4_f.glb',bm:'bar4_m.glb',bm2:'bar4b_m.glb'}/* v4.44.0: refeitos com mechas, tom de raiz e textura de fios (kit /home/claude/cabelo) */,XC={},XFV='4440';   /* v4.6.0: cabelos em teste = um arquivo por cabelo (cab3_m_N / cab3_f_N), chave 'h3' */   /* v3.6: bm2 = barbas novas */   /* v2.2: versão própria dos cabelos/barbas (não força baixar os personagens de novo) */
  function xload(k){let e=XC[k];if(e)return e;e=XC[k]={ok:false,m:{},cb:[]};
   loadLoader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',XF[k]+'?v='+XFV,scene,null,'.glb')).then(ct=>{
    const I=ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true}),root=I.rootNodes[0];root.setEnabled(false);
-   for(const m of root.getChildMeshes(false)){m.computeWorldMatrix(true);e.m[m.name]={src:m,w:m.getWorldMatrix().clone()};}   /* posição da peça no "espaço do modelo" (igual ao corpo parado) */
+   for(const m of root.getChildMeshes(false)){m.computeWorldMatrix(true);try{fiosUV(m);}catch(er){}e.m[m.name]={src:m,w:m.getWorldMatrix().clone()};}   /* posição da peça no "espaço do modelo" (igual ao corpo parado) */
    e.ok=true;e.cb.splice(0).forEach(f=>{try{f();}catch(er){console.warn(er);}});}).catch(er=>console.warn('extra',k,er));
   return e;}
- const HMAT={};
+ const HMAT={};let FIOT=null;
+ /* v4.44.0: textura de fios (cinza, tinge com a cor escolhida). Cabelo sem coordenada de textura ganha uma na carga: ângulo em volta da cabeça (espelhado, sem emenda) × altura */
+ function fios(){if(FIOT)return FIOT;const W=128,H=128,d=new Uint8Array(W*H*4);let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,a=new Float32Array(W);
+  [[2,.55],[5,.45],[13,.3]].forEach(([st,k])=>{const n=Math.ceil(W/st),v=Array.from({length:n},R);for(let x=0;x<W;x++){const q=x/W*n,i=q|0,f=q-i;a[x]+=(v[i%n]*(1-f)+v[(i+1)%n]*f-.5)*k;}});
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=((x+Math.sin(y/H*6.2832)*1.6)%W+W)%W,i=q|0,f=q-i,g=Math.max(0,Math.min(255,(.86+(a[i]*(1-f)+a[(i+1)%W]*f)*.60)*255)),o=(y*W+x)*4;d[o]=d[o+1]=d[o+2]=g;d[o+3]=255;}
+  FIOT=BABYLON.RawTexture.CreateRGBATexture(d,W,H,scene,true,false,3);FIOT.wrapU=FIOT.wrapV=1;FIOT.anisotropicFilteringLevel=4;return FIOT;}
+ function fiosUV(m){if(!m.getTotalVertices||!m.getTotalVertices()||m.isVerticesDataPresent('uv'))return;const p=m.getVerticesData('position'),W=m.getWorldMatrix(),u=new Float32Array(p.length/3*2),v=new BABYLON.Vector3();for(let i=0,j=0;i<p.length;i+=3,j+=2){BABYLON.Vector3.TransformCoordinatesFromFloatsToRef(p[i],p[i+1],p[i+2],W,v);const x=v.x,z=v.z+.05,r=Math.hypot(x,z);u[j]=Math.abs(Math.atan2(x,z))/Math.PI*3.2;u[j+1]=(v.y-Math.min(.3,r)*.6)*1.5;}m.setVerticesData('uv',u);}
  /* v4.6.0: cabelos novos têm mechas finas de um lado só: material dos dois lados */
  function hairMat2(hex){let m=HMAT['2'+hex];if(m)return m;m=HMAT['2'+hex]=hairMat(hex).clone('hair2'+hex);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
- function hairMat(hex){let m=HMAT[hex];if(m)return m;m=HMAT[hex]=new BABYLON.PBRMaterial('hair'+hex,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.55;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();return m;}
+ function hairMat(hex){let m=HMAT[hex];if(m)return m;m=HMAT[hex]=new BABYLON.PBRMaterial('hair'+hex,scene);m.albedoColor=C3.FromHexString(hex).toLinearSpace();m.metallic=0;m.roughness=.50;m.environmentIntensity=.35;m.imageProcessingConfiguration=MATTE();m.albedoTexture=fios();m.albedoColor=m.albedoColor.scale(1.18);m.backFaceCulling=false;m.twoSidedLighting=true;return m;}
  /* prende uma cópia da peça no osso da cabeça: local = peça (modelo) × inverso(cabeça parada) */
  function attachX(L,ent,name){const c=ent.src.clone(name+'_'+L.top.uniqueId,null,true);c.makeGeometryUnique&&0;c.setEnabled(true);c.isPickable=false;c.alwaysSelectAsActiveMesh=true;
   const M=ent.w.multiply(BABYLON.Matrix.Invert(L.rest)),sc=new BABYLON.Vector3(),q=new BABYLON.Quaternion(),ps=new BABYLON.Vector3();M.decompose(sc,q,ps);if(L.hs&&L.hs!==1){sc.scaleInPlace(L.hs);ps.scaleInPlace(L.hs);}   /* v4.12.0: corpo novo = cabeça 24% menor; cabelo e barba acompanham */
