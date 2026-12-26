@@ -6666,17 +6666,14 @@ function spawnMonster(zone,slot){
 ZONES.forEach(z=>{for(let i=0;i<z.n;i++)spawnMonster(z,i);});
 /* ---- Arenas dos Chefes de Mundo: anel de pedras, runas no chão e um feixe de luz que só aparece quando o chefe é anunciado ou está vivo ---- */
 const WBA={};
+/* v4.56.0: arena dos chefes de mundo no estilo do mapa — o círculo ritual de pedra e as ruínas são montados em GMMUSE.arenas(); aqui fica só o facho de luz (aparece quando o chefe está vivo ou perto de nascer) */
 function buildWbArena(Z){
- const og=OG[Z.t]||{col:'#ffd27a'},col=og.col,stone=mat('wbst'+Z.t,'#6c6a78',null,null,'stone'),dark=mat('wbsd'+Z.t,'#3c3a46',null,null,'stone'),N=14;
- for(let i=0;i<N;i++){const a=i/N*6.283,x=Z.x+Math.cos(a)*(Z.r-1.2),zz=Z.z+Math.sin(a)*(Z.r-1.2),h=2.4+((i*7)%3)*.55;
-  const p=staticMesh(B.CreateBox('wbp',{width:1.1,height:h,depth:.8},scene));p.position.set(x,h/2,zz);p.rotation.y=-a+Math.PI/2;p.material=i%2?stone:dark;obstacles.push({x,z:zz,r:.8});
-  if(i%2===0){const f=staticMesh(B.CreateSphere('wbo',{diameter:.5,segments:6},scene));f.position.set(x,h+.4,zz);f.material=fxMat(col);}}
- const r1=staticMesh(B.CreateTorus('wbr1',{diameter:Z.r*1.35,thickness:.14,tessellation:56},scene));r1.position.set(Z.x,.1,Z.z);r1.material=fxMat(col);
- const r2=staticMesh(B.CreateTorus('wbr2',{diameter:Z.r*.62,thickness:.11,tessellation:40},scene));r2.position.set(Z.x,.1,Z.z);r2.material=fxMat(col);
- for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,l=staticMesh(B.CreateBox('wbl',{width:.12,height:.05,depth:Z.r*.62},scene));l.position.set(Z.x+Math.cos(a)*Z.r*.32,.09,Z.z+Math.sin(a)*Z.r*.32);l.rotation.y=-a+Math.PI/2;l.material=fxMat(col);}
- const beam=B.CreateCylinder('wbbeam',{height:70,diameter:2.6,tessellation:14},scene);beam.position.set(Z.x,35,Z.z);beam.isPickable=false;
- const bm=new BABYLON.StandardMaterial('wbbm'+Z.t,scene);bm.emissiveColor=C3.FromHexString(col);bm.diffuseColor=C3.Black();bm.specularColor=C3.Black();bm.alpha=.3;bm.disableLighting=true;bm.backFaceCulling=false;beam.material=bm;beam.setEnabled(false);
- WBA[Z.t]={beam,rings:[r1,r2],t0:rnd(0,6)};
+ const col={wb_a:'#35c79a',wb_s:'#ffa63a',wb_n:'#62b8ff'}[Z.t]||(OG[Z.t]||{col:'#ffd27a'}).col,t=new BABYLON.DynamicTexture('wbbT',{width:64,height:256},scene,true),c=t.getContext(),im=c.createImageData(64,256);
+ for(let y=0;y<256;y++)for(let x=0;x<64;x++){const u=(x+.5)/64*2-1,v=y/255,f=Math.min(1,Math.pow(v,.8))*(v>.97?(1-v)/.03:1),b=Math.pow(1-Math.abs(u),1.7)*.55+Math.pow(Math.max(0,1-Math.abs(u)*3.2),2)*.75,k=Math.round(Math.min(1,b*f)*255),i=(y*64+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=k;im.data[i+3]=255;}
+ c.putImageData(im,0,0);t.update(true);t.wrapU=t.wrapV=0;
+ const bm=new BABYLON.StandardMaterial('fxwbb'+Z.t,scene);bm.diffuseTexture=t;bm.emissiveColor=C3.FromHexString(col);bm.diffuseColor=C3.Black();bm.specularColor=C3.Black();bm.disableLighting=true;bm.backFaceCulling=false;bm.disableDepthWrite=true;bm.alpha=.999;bm.alphaMode=BABYLON.Engine.ALPHA_ADD;
+ const beam=B.CreatePlane('fxwbbeam',{width:5.2,height:34},scene);beam.material=bm;beam.position.set(Z.x,17+(WLD&&WLD.gy?0:0),Z.z);beam.billboardMode=2;beam.isPickable=false;beam.alphaIndex=60;beam.setEnabled(false);
+ WBA[Z.t]={beam,bm,col:C3.FromHexString(col),g:null,k:0,t0:rnd(0,6)};
 }
 for(const Z of ZONES)if(Z.wb&&!Z.sky)buildWbArena(Z);
 for(const Z of ZONES){if(Z.t!=='espantalho')continue;   // campo de treino: cerca de madeira (lado da cidade aberto) + chão de terra
@@ -9642,11 +9639,11 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
  /* v4.27.0: o que atrapalha sai do mapa — casa antiga dentro das cidades, árvore na frente de porta e portal, árvore na água, tudo que tapa o campo de treino. big = árvore/objeto alto */
  WET(x,z){if(z<-480)return false;for(const [a,b] of [[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(WLD.hAt(x+a,z+b)<-.18)return true;return false;},
  _lm0:null,LIMPA(x,z,big){if(!this.REAL)return false;let L=this._lm0;if(!L){L=this._lm0=new Map();const add=(o,R)=>{for(let a=Math.floor((o.x-R)/32);a<=Math.floor((o.x+R)/32);a++)for(let b=Math.floor((o.z-R)/32);b<=Math.floor((o.z+R)/32);b++){const k=a*1000+b;L.has(k)?L.get(k).push(o):L.set(k,[o]);}};
-   for(const q of RULES.CASAS)add({t:0,x:q[8],z:q[9],q},34);for(const n of RULES.NPCS)if(n.portal||n.dungeon||n.id==='arena_g')add({t:1,x:n.x,z:n.z},20);for(const b of RULES.WORLD.BR||[]){const n=Math.max(1,Math.round(Math.hypot(b[2]-b[0],b[3]-b[1])/5));for(let i=0;i<=n;i++)add({t:1,x:b[0]+(b[2]-b[0])*i/n,z:b[1]+(b[3]-b[1])*i/n},20);}for(const k of RULES.ZONES)if(k.t==='espantalho')add({t:2,x:k.x,z:k.z,r:k.r||9},(k.r||9)+24);}
+   for(const q of RULES.CASAS)add({t:0,x:q[8],z:q[9],q},34);for(const n of RULES.NPCS)if(n.portal||n.dungeon||n.id==='arena_g')add({t:1,x:n.x,z:n.z},20);for(const b of RULES.WORLD.BR||[]){const n=Math.max(1,Math.round(Math.hypot(b[2]-b[0],b[3]-b[1])/5));for(let i=0;i<=n;i++)add({t:1,x:b[0]+(b[2]-b[0])*i/n,z:b[1]+(b[3]-b[1])*i/n},20);}for(const k of RULES.ZONES)if(k.t==='espantalho'||k.wb&&!k.sky)add({t:2,w:k.wb,x:k.x,z:k.z,r:k.wb?16.5:k.r||9},(k.wb?16.5:k.r||9)+24);}
   for(const o of L.get(Math.floor(x/32)*1000+Math.floor(z/32))||[]){const dx=x-o.x,dz=z-o.z,f=(dx-dz)*.7071,l=Math.abs((dx+dz)*.7071);
    if(o.t===0){const q=o.q;if(Math.abs(x-q[10])<q[12]+(big?2.2:.8)&&Math.abs(z-q[11])<q[13]+(big?2.2:.8))return true;if(big?(f>-2&&f<17&&l<5.5):(f>-.8&&f<4&&l<2.4))return true;if(big){const ax=x-q[4],az=z-q[5],g=(ax-az)*.7071,m=Math.abs((ax+az)*.7071);if(g>0&&g<13&&m<q[6]*.42)return true;}}
    else if(o.t===1){if(big?(f>-2.5&&f<16&&l<5.5):Math.hypot(dx,dz)<3.4)return true;}
-   else{const d=Math.hypot(dx,dz);if(big?(d<o.r+4||f>0&&f<o.r+15&&l<o.r+1.5):d<o.r*.95)return true;}}
+   else{const d=Math.hypot(dx,dz);if(big||o.w?(d<o.r+4||f>0&&f<o.r+(o.w&&big?23:15)&&l<o.r+1.5):d<o.r*.95)return true;}}
   return false;},
  /* v4.31.1: CONTORNO das casas — linha de baixo do desenho em 21 colunas (0–999 = fração da altura; -1 = sem desenho), feita por vila/contorno.py.
     Serve para a colisão (o personagem não entra mais em escada, anexo ou quina) e para a profundidade (quem está na frente da linha aparece inteiro na frente da casa). */
@@ -9759,9 +9756,24 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
    if(t==='o'){if(this.REAL)continue;if(i===1)mk('moSh',c.sp,c.su,c.si,WLD.sm);mk('moPr',c.p,c.u,c.i,this._om(i));}
    else{mk('muSh',c.sp,c.su,c.si,this.SM[i]);if(c.xp)mk('muSh',c.xp,c.xu,c.xi,this.XM[i]);mk(t==='h'?'muHo':'muPr',c.p,c.u,c.i,(t==='h'?this.HM:this.PM)[i],c.a);}}},
  /* enfeites dos spots de monstros: os do monstro + peças da folha de spots da região */
+ /* v4.56.0: ARENAS DOS CHEFES DE MUNDO — [imagem, ângulo na tela (0 = direita, 90 = fundo), distância, altura em m]. As altas ficam no fundo; na frente só ruína baixa, para não esconder a luta. */
+ AREN:{wb_a:['aurora',[['mon-geral-s-0',62,15.2,7],['ruina-geral-s-5',90,16.4,8.4],['mon-geral-s-0',118,15.2,7,1],['ruina-geral-s-0',33,15.2,6.4],['ruina-geral-s-1',148,15.4,6],['est-geral-2',8,14.6,4.6],['est-geral-9',173,14.6,4.4],['est-geral-2',200,14.4,3.4,1],['pedra-geral-s-7',338,14.6,2.4],['est-geral-8',222,15,2.2],['ruina-geral-s-2',315,15.4,2.4],['pedra-geral-s-0',246,15.8,1.7],['est-geral-8',292,15.8,1.9,1]]],
+  wb_s:['solara',[['mon-deserto-s-0',60,15.2,7.6],['mon-deserto-s-3',90,16.2,8.2],['mon-deserto-s-0',120,15.2,7.6,1],['mon-deserto-s-2',32,15.2,6.6],['mon-deserto-s-4',149,15.4,5.6],['mon-deserto-s-5',7,14.8,4],['mon-deserto-s-2',174,14.8,4.8,1],['mon-deserto-s-7',202,14.6,2.4],['mon-deserto-s-7',336,14.6,2.3,1],['mon-deserto-s-5',225,15.4,2.1,1],['mon-deserto-s-6',313,15.4,1.8],['mon-deserto-s-7',250,15.8,1.6,1],['mon-deserto-s-7',290,15.8,1.7]]],
+  wb_n:['neve',[['mon-neve-s-0',61,15.2,7.4],['mon-neve-s-1',90,16.6,9],['mon-neve-s-0',119,15.2,7.4,1],['mon-neve-s-2',32,15.2,6.4],['mon-neve-s-5',149,15.4,5.6],['mon-neve-s-4',7,14.6,5],['mon-neve-s-4',174,14.6,5,1],['mon-neve-s-6',203,14.6,3],['mon-neve-s-7',335,14.8,2.6],['mon-neve-s-3',226,15.4,2.2],['mon-neve-s-6',312,15.4,2.3,1],['mon-neve-s-7',250,15.8,1.8,1],['mon-neve-s-3',290,15.8,1.7,1]]]},
+ arenas(){const N=this.IMG.n,AW=this.IMG.w,HS=this.IMG.hs,R45=.70711;let n=0;for(const Z of RULES.ZONES){const D=this.AREN[Z.t];if(!D||!Z.wb)continue;
+   for(const [id,g,r,H,fl] of D[1]){const J0=N[id];if(!J0)continue;const J=J0.slice(),a=g*Math.PI/180,rt=Math.cos(a)*r,up=Math.sin(a)*r,x=Z.x+(rt-up)*R45,z=Z.z+(rt+up)*R45;if(!RULES.WORLD.walk(x,z))continue;if(fl){J[0]=J0[0]+J0[2];J[2]=-J0[2];J[6]=1-J0[6];}
+    const ai=J[8]||0,hh=H/Math.max(.45,1-(J0[7]||0)-.06),ww=hh*J0[2]/J0[3],y=WLD.hAt(x,z)||0,k='n'+ai+'|w'+Z.t,c=this._ck[k]||(this._ck[k]={k:'n'+ai,p:[],u:[],i:[],sp:[],su:[],si:[]});this._quad(c,J,AW,HS[ai],x,y,z,ww,hh,!!(this.SHAD&&this.SHAD[id]),false);if(!J0[10]||ww*(1-J0[7])<=1.1)this.coll.push([x,z,Math.max(.6,ww*.26)]);n++;}
+   /* círculo de pedra: acompanha o relevo; por cima, as runas (somadas à cor) */
+   const S=24,w=Z.r*1.92,p=[],uv=[],ix=[];for(let i=0;i<=S;i++)for(let j=0;j<=S;j++){const x=Z.x+(j/S-.5)*w,z=Z.z+(i/S-.5)*w;p.push(x,Math.max(WLD.hAt(x,z),0)+.05,z);uv.push(j/S,i/S);}for(let i=0;i<S;i++)for(let j=0;j<S;j++){const a=i*(S+1)+j,b=a+S+1;ix.push(a,b,a+1,a+1,b,b+1);}
+   const nr=[];BABYLON.VertexData.ComputeNormals(p,ix,nr);if(nr[1]<0)for(let i=0;i<nr.length;i++)nr[i]*=-1;
+   const tx=s=>{const t=new BABYLON.Texture(WLD.base()+'props_wb_'+D[0]+s+'.webp?v=1',scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=0;t.anisotropicFilteringLevel=8;return t;};
+   const m0=new BABYLON.StandardMaterial('gmCaminhoWb'+D[0],scene);m0.diffuseTexture=tx('');m0.diffuseTexture.hasAlpha=true;m0.useAlphaFromDiffuseTexture=true;m0.transparencyMode=2;m0.diffuseColor=new C3(1.12,1.12,1.12);m0.specularColor=C3.Black();m0.disableDepthWrite=true;m0.zOffset=-3;m0.backFaceCulling=false;
+   const m1=new BABYLON.StandardMaterial('fxWbRuna'+D[0],scene);m1.diffuseTexture=tx('_g');m1.emissiveColor=C3.Black();m1.diffuseColor=C3.Black();m1.specularColor=C3.Black();m1.disableLighting=true;m1.alpha=.999;m1.alphaMode=BABYLON.Engine.ALPHA_ADD;m1.disableDepthWrite=true;m1.zOffset=-4;m1.backFaceCulling=false;
+   [m0,m1].forEach((mt,k)=>{const m=new BABYLON.Mesh(k?'gmCaminhoWbG':'gmCaminhoWb',scene),v=new BABYLON.VertexData();v.positions=p;v.uvs=uv;v.indices=ix;v.normals=nr;v.applyToMesh(m);m.material=mt;m.isPickable=false;m.alphaIndex=k?4:3;m.parent=WLD.root;m.freezeWorldMatrix();this.own.push(m);});
+   if(WBA[Z.t]){WBA[Z.t].g=m1;WBA[Z.t].beam.position.y=17+(WLD.gy(Z.x,Z.z)||0);}}return n;},
  deco(){const N=this.IMG.n,AW=this.IMG.w,HS=this.IMG.hs;let n_=0;
   for(const zn of (RULES.ZONES||[])){let rk;if(zn.x>450)continue;if(zn.z<-1095)rk='ce';else if(zn.z<-480)rk='um';else{try{rk=String(RULES.WORLD.regAt(zn.x,zn.z));}catch(e){continue;}}
-   if(!(rk in this.SPOT))continue;if(this._rk!==rk)continue;
+   if(!(rk in this.SPOT))continue;if(this._rk!==rk)continue;if(zn.wb&&this.AREN[zn.t])continue;
    const own=(this.DECO[zn.t]||[]).slice(0,3),sp=this.SPOT[rk],L_=own.slice();
    for(let j=0;!this.NOSPOT[zn.t]&&L_.length<6&&j<12;j++){const q=sp[Math.floor(this.h(zn.x+j*7.1,zn.z-j*3.3)*sp.length)%sp.length];if(L_.indexOf(q)<0)L_.push(q);}
    const n=L_.length,a0=this.h(zn.x,zn.z)*6.283;
@@ -9776,7 +9788,7 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
   const D=WLD.D;if(!D)return false;this.mats();this.coll=[];let n=0;
   n+=this.buildSet(D,WLD.root,null,false,false);
   for(const rk of ['0','300','-300','-600','-900','1200']){this._rk=rk;n+=this.deco();}
-  n+=this.casas('');this.flush(WLD.root);try{this.fumaca(WLD.root);}catch(e){console.warn('fumaça',e);}
+  n+=this.casas('');try{n+=this.arenas();}catch(e){console.warn('arenas',e);}this.flush(WLD.root);try{this.fumaca(WLD.root);}catch(e){console.warn('fumaça',e);}
   if(UMR.D){n+=this.buildSet(UMR.D,UMR.root,'um',true,false);this._rk='um';n+=this.deco();n+=this.casas('um');this.flush(UMR.root);this.FUM=[];try{this.umLights();}catch(e){console.warn('luzes TM',e);}}
   if(CER.D){n+=this.buildSet(CER.D,CER.root,'ce',false,true);n+=this.casas('ce');this.flush(CER.root);try{this.ceIslands();}catch(e){console.warn('ilhas',e);}}
   this.nNew=n;return true;
@@ -11536,7 +11548,9 @@ const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?(n/1e3).toFixed(0)+
 const wbMon=id=>monsters.find(m=>m.T.id===id);
 function wbSoon(d){const nx=RULES.wbNext(d,wbNow());return nx&&nx-wbNow()<=10*60e3?nx-wbNow():0;}
 function wbBanner(txt,col,ms){const e=$('wbBan');if(!e)return;e.textContent=txt;e.style.color=col||'#ffb347';e.style.display='block';clearTimeout(WB.banT);WB.banT=setTimeout(()=>{e.style.display='none';},ms||4000);}
-function wbBeams(){for(const d of RULES.WBOSS){const a=WBA[d.id];if(!a)continue;const w=WB.live[d.id],on=!!(w&&w.live)||!!wbSoon(d);if(a.beam.isEnabled()!==on)a.beam.setEnabled(on);}}
+function wbBeams(){for(const d of RULES.WBOSS){const a=WBA[d.id];if(!a)continue;const w=WB.live[d.id],on=!!(w&&w.live)||!!wbSoon(d);if(a.beam.isEnabled()!==on)a.beam.setEnabled(on);a.on=on;}}
+/* runas do círculo: brasa fraca o tempo todo; pulsam forte quando o chefe está para nascer ou vivo */
+scene.onBeforeRenderObservable.add(()=>{for(const k in WBA){const a=WBA[k];if(!a.g)continue;const t=performance.now()*.001+a.t0;a.k+=((a.on?1:0)-a.k)*.03;const v=(.16+.05*Math.sin(t*1.1))*(1-a.k)+a.k*(.85+.30*Math.sin(t*2.6));a.g.emissiveColor.copyFromFloats(a.col.r*v,a.col.g*v,a.col.b*v);if(a.on)a.bm.emissiveColor.copyFromFloats(a.col.r*(.8+.2*Math.sin(t*2.6)),a.col.g*(.8+.2*Math.sin(t*2.6)),a.col.b*(.8+.2*Math.sin(t*2.6)));}});
 function wbStatus(m){if(!m)return;WB.skew=(m.now||Date.now())-Date.now();WB.live={};for(const b of(m.list||[]))WB.live[b.id]=b;wbBeams();renderWbHud();if($('win-quest').style.display==='block'&&QW.tab==='b')renderQuest();}
 function wbMsg(m){
  if(!m)return;
