@@ -843,6 +843,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.56.0** Arenas dos chefes de mundo refeitas: círculo ritual de pedra entalhada com runas que acendem quando o chefe vem, ruínas do tema de cada região no lugar dos blocos, frente da arena sem árvores e facho de luz novo (arena/circ.py, GMMUSE.arenas)
 - **v4.57.0** Teste SÓ para GM de 3 formatos de cabeça (Painel do GM → Modelos): mesma cabeça e mesmas imagens de olho/sobrancelha/boca, molde em props_cabeca_molde.webp (GMCAB, kit /home/claude/rosto), cabelo e barba passam pelo mesmo molde. Pegadas molhadas por 9 s ao sair do rio (PEG tipo de chão 3). Ruas das cidades e círculo dos chefes rentes ao chão, sem zOffset: não cortam mais os pés.
 - **v4.57.1** Formato da cabeça (teste GM) saiu do Painel do GM e foi para a tela Editar visual/criação (linha GMCAB.linha, rascunho SEL.cab, salvo por personagem em localStorage gmcab2 ao salvar o visual).
+- **v4.58.0** Ícones novos das 12 habilidades do Necromante e do Druida (props_skw_necromante/druida.webp, GMSKF.IC). Santuário do Sol Poente com cenário novo (SOLC no index.html, kit /home/claude/solar, mapa_sol_*.webp; mesma planta/etapas/monstros). Cabelos 28,29,30,40,41,45 sem a capa por baixo (cabelo/semcapa.py, molde = cabeça real do jogo, XFV 4580). Teste de formatos de cabeça removido: fica só a cabeça atual.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
