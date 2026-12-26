@@ -839,6 +839,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.52.0** Necromante e Druida abertos a todos os jogadores (criação, armas, loja, receitas, leilão, bots e site com 8 classes); Forma de Urso no nível 20 e dano das invocações ajustado (zumbi = 3× a caveira); Yeti das montanhas de Aurora com pelo marrom; personagem sentado sobre a sela e balançando com o passo da montaria; lobisomem do Druida com um rabo só
 - **v4.53.0** Mascotes refeitos no estilo novo (Gosma com coroa, Mini Golem de pedra, Coruja, Espectro com lanterna, Dragãozinho e Fênix): modelos com esqueleto, asas batendo e passos, mesma luz das criaturas, sombra do corpo projetada no chão, ícones novos e imagem nova no site
 - **v4.54.0** Fumaça saindo da boca das chaminés (57 mapeadas nos desenhos das casas); bots batem no contorno das casas e contornam (colcasas.js, nav.ts); pegadas de 3 s na neve e na areia (pés, cascos e patas); neve e brasas por cima das ruas de pedra; dá para atravessar os rios a pé levando o dano da lava (250/s; o mar continua fechado); mascotes sobem os morros
+- **v4.55.0** Fantasma Lamentoso com modelo novo e 5 monstros novos nas Terras Mortas (Espectro do Véu, Vulto Encapuzado, Penitente de Mármore, Noiva Afogada e Dama Putrefata), 2 spots e 1 missão cada; modelos reduzidos de até 1,4 mi para 0,5–8 mil triângulos (mb_*.glb, fan/); capa afunda junto no rio
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

@@ -3791,13 +3791,19 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
  for(const k of ['zb','zba','pant','pir','cvg','lan','zarq','bobo','fant','gordo','cav','brut','mago','fogo','esp','zgue','pes','mord','cei','lord','b1','b2','b3'])CR.KEY['um_'+k]='un_'+k;}
 /* v4.8: monstros do ARQUIPÉLAGO CELESTE — modelos que já existiam, repintados (textura em cinza × cor do céu) e alguns com asas (wg_a1c presa no osso do peito).
    wing = [dy, dz, envergadura] (em metros, no tamanho do monstro). Os calabouços de lá usam as mesmas chaves (MT.ck). */
+/* v4.55.0: FANTASMAS E MORTAS-VIVAS das Terras Mortas (mb_*.glb: 0,5 a 8 mil triângulos, 137 a 560 KB; os originais tinham até 1,4 milhão de triângulos e 11 MB). Esqueleto e 6 clipes próprios (fan/anima.py).
+   O Fantasma Lamentoso ganhou modelo novo; o antigo fica só no Arquipélago (un_fantv). */
+{const CL={idle:'Idle',walk:'Walk',atk:'Attack',atk2:'Attack2',hit:'Hit',die:'Death'},F=(f,sz,o)=>Object.assign({f:'mb_'+f,sz,by:'h',noPx:1,two:1,lin:1,mr:1,clips:CL},o||{});
+ CR.defs.un_fantv=CR.defs.un_fant;
+ Object.assign(CR.defs,{un_fant:F('lamento',2.6,{y:.15}),un_veu:F('veu',2.8,{y:.15}),un_vulto:F('vulto',2.6),un_marm:F('marmore',2.8),un_noiva:F('noiva',2.6),un_dama:F('dama',3.0)});
+ for(const k of ['veu','vulto','marm','noiva','dama'])CR.KEY['um_'+k]='un_'+k;}
 {const cp=(b,o)=>Object.assign({},CR.defs[b],{gray:1,tintAll:1,main:null},o||{});
  Object.assign(CR.defs,{
   ce_harp:cp('bat',{sz:2.0,gray:0,tintAll:0}),ce_lobo:cp('lobo_n'),ce_vesp:cp('wasp',{gray:0,tintAll:0}),ce_sent:cp('gp_knight_armor_1',{sz:2.7,wing:[.15,-.3,3.0]}),
   ce_serp:cp('snake2',{gray:0,tintAll:0}),ce_gar:cp('gargula',{sz:2.6}),ce_mago:cp('gp_wizard_character_5',{sz:2.6}),ce_guar:cp('gp_knight_character_1',{sz:2.7}),
   ce_golem:cp('golem_r',{sz:2.8}),ce_peg:cp('un_cav',{wing:[.35,-.1,3.4],wbone:'spine'}),ce_bobo:cp('gp_jester_character_1',{sz:2.5}),ce_elem:cp('areia',{sz:2.7}),
   ce_assa:cp('gp_assassin_warrior',{sz:2.5}),ce_ogro:cp('ogro',{sz:3.2}),ce_cav:cp('gp_knight_warrior_2',{sz:2.8,wing:[.15,-.3,3.2]}),ce_dem:cp('demonio_v',{sz:2.7}),
-  ce_fan:cp('un_fant'),ce_col:cp('obsid',{sz:3.0}),ce_sac:cp('sacerd',{sz:2.6}),ce_arch:cp('gp_wizard_character_7',{sz:2.7}),
+  ce_fan:cp('un_fantv'),ce_col:cp('obsid',{sz:3.0}),ce_sac:cp('sacerd',{sz:2.6}),ce_arch:cp('gp_wizard_character_7',{sz:2.7}),
   ce_pal:cp('gp_armadura_amarela',{sz:2.9,wing:[.15,-.32,3.3]}),ce_val:cp('gp_ice_warrior_1',{sz:2.8,wing:[.15,-.3,3.1]}),
   ce_b1:cp('bat',{sz:4.6}),ce_b2:cp('musgo',{sz:5.4})});
  Object.assign(CR.PAL,{ce_vesp:{Yellow:'#3ad0d8',Black:'#f2f6fa'},ce_serp:{DarkGreen:'#2a9aa8',LightGreen:'#eef8ff',Yellow:'#ffd04a'}});
@@ -3922,7 +3928,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   else m.material=CR.mat(n,key,m.material,tint,vt);
   m.isPickable=!!meta;if(meta)m.metadata=meta;if(/^gp_/.test(n))m.alwaysSelectAsActiveMesh=true;   /* GM: modelo de teste nunca some por frustum culling */ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
- const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao|bx_peg|bx_lobo|bx_cervo|bx_leao|bx_grifo|bx_sacer|bx_morc|bx_gosma|bx_vespa|bx_drone|pt_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
+ const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao|bx_peg|bx_lobo|bx_cervo|bx_leao|bx_grifo|bx_sacer|bx_morc|bx_gosma|bx_vespa|bx_drone|pt_|mb_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
  const C_={n,D,top,G,cur:null,ms};if(D.mr&&G.Idle){const g=G.Idle;g.start(true,1,g.from,g.to);g.goToFrame(g.from+(g.to-g.from)*Math.random());C_.curG=g;C_.cur='idle';}if(D.arm)try{CR.arms.put(C_,meta);}catch(err){console.warn('arma mr',err);}if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}if(D.el)try{CR.elem(C_);}catch(err){console.warn('elemental',err);}
  return C_;};
@@ -4288,12 +4294,12 @@ WLD.hAt=(x,z)=>{if(z<-1095&&x<450)return CER.hAt(x,z);if(z<-480&&x<450)return UM
 WLD.gy=(x,z)=>{if(!WLD.H||x>440||z<-400)return 0;const h=WLD.hAt(x,z);return h>.05&&h<12?h:0;};
 /* v4.54.0: dentro do rio o corpo afunda até o leito (média das células vizinhas: a margem fica suave e a ponte não afunda) */
 WLD.wy=(x,z)=>{if(!WLD.H||x>440||z<-400)return 0;let s=0;for(const [a,b] of [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])if(RULES.waterAt(x+a,z+b))s+=Math.max(-1.15,Math.min(0,WLD.hAt(x+a,z+b)));return s/4;};
-{let L=[],on=false;const add=(o,p,seco)=>{if(!o||!p)return;let g=WLD.gy(p.x,p.z);if(!(g>0)&&!seco&&p.y<1)g=WLD.wy(p.x,p.z);if(g){p.y+=g;L.push(p,g);}},FIX=/^(ground|wTerr|wT|wSea|wStr|gm(Caminho|Water)|mu|shA|dbg|jt|cercaSh|elem)/;
+{let L=[],on=false;const add=(o,p,seco)=>{if(!o||!p)return;let g=WLD.gy(p.x,p.z);if(!(g>0)&&!seco&&p.y<3.5)g=WLD.wy(p.x,p.z);if(g){p.y+=g;L.push(p,g);}},FIX=/^(ground|wTerr|wT|wSea|wStr|gm(Caminho|Water)|mu|shA|dbg|jt|cercaSh|elem)/;
  WLD.up=()=>{if(on||INT.on||NET.inst||P.pos.x>445||P.pos.z<-400)return;on=true;
   const t=camera.target;let near=false;for(let a=-36;a<=36&&!near;a+=6)for(let b=-36;b<=36;b+=6)if(WLD.gy(t.x+a,t.z+b)>0||RULES.waterAt(t.x+a,t.z+b)){near=true;break;}if(!near)return;
   const R=new Set(),root=(o)=>{const q=o&&o.root;if(q&&!R.has(q)&&!(q.isDisposed&&q.isDisposed())&&Math.abs(q.position.x-t.x)<60&&Math.abs(q.position.z-t.z)<60){R.add(q);add(q,q.position);}};
   root(P);for(const o of NET.others.values())root(o);for(const m of monsters)root(m);for(const o of MNT.live)root(o);try{for(const l of PETM.list.values())for(const n of l.nodes)if(n.top&&!R.has(n.top)){R.add(n.top);add(n.top,n.top.position,true);}}catch(e){}   /* v4.54.0: mascotes sobem os morros (antes ficavam dentro do chão) */
-  for(const m of scene.meshes){if(m.parent||m._isWorldMatrixFrozen||R.has(m)||!m.isEnabled(false))continue;const p=m.position;if((p.x===0&&p.z===0)||Math.abs(p.x-t.x)>60||Math.abs(p.z-t.z)>60||FIX.test(m.name))continue;add(m,p,true);}};
+  for(const m of scene.meshes){if(m.parent||m._isWorldMatrixFrozen||R.has(m)||!m.isEnabled(false))continue;const p=m.position;if((p.x===0&&p.z===0)||Math.abs(p.x-t.x)>60||Math.abs(p.z-t.z)>60||FIX.test(m.name))continue;add(m,p,!/^(capa|gmcapa|gmTrail)/i.test(m.name));}};   /* v4.55.0: a capa é solta no mundo: afunda no rio junto com o dono */
  WLD.dn=()=>{if(!on)return;on=false;for(let i=0;i<L.length;i+=2)L[i].y-=L[i+1];L.length=0;};}
 scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{try{WLD.up();}catch(e){if(!WLD._e){WLD._e=1;console.warn('morro',e);}}});scene.onAfterRenderObservable.add(()=>WLD.dn());
 /* ---- material do chão: até 8 texturas pintadas misturadas por vértice (pesos em w0/w1) ---- */
@@ -6645,7 +6651,7 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||!P.pos||!scene)return;
 /* v4.9.2: monstros das Terras Mortas (um_) e do Arquipélago Celeste (ce_) 40% maiores — estavam pequenos perto do personagem (chefes ficam como estavam) */
 /* v4.27.1: tamanho final em metros por modelo (o herói tem ~2,7 m): gente do tamanho de gente, brutos e golens maiores, chefes de 5 a 8,5 m — igual no mapa, nos calabouços e na guerra */
 const MSZ={mr_goblin:2.05,mr_goblin2:2.3,mr_esq:2.9,mr_esqg:2.9,mr_mumia:2.9,mr_mumiac:2.8,mr_cinza:3,mr_guardag:2.9,mr_pirata:2.8,mr_cultv:2.8,mr_cultf:2.8,mr_magog:2.8,mr_orc:3.2,mr_orcg:3.2,mr_xamag:3,mr_barbaro:3.9,mr_yeti:3.7,mr_yetig:4,mr_demo:3.1,mr_demon:3.2,mr_demog:3.2,mr_vazio:3.1,mr_pedra:3.6,mr_obsid:3.6,mr_magmas:4,
- anubis:3.2,golem_r:3.7,sacerd:3,areia:3,un_zb:2.9,un_zba:2.9,un_pir:2.9,un_cvg:3,un_lan:3,un_zarq:2.9,un_bobo:2.8,un_fant:2.9,un_pant:3.2,un_mago:3,un_fogo:3.1,un_zgue:3.1,un_mord:3.1,un_cei:3.3,un_gordo:3.4,un_brut:4.3,un_pes:4.2,un_esp:3.8,un_lord:4.2,un_cav:4,
+ anubis:3.2,golem_r:3.7,sacerd:3,areia:3,un_zb:2.9,un_zba:2.9,un_pir:2.9,un_cvg:3,un_lan:3,un_zarq:2.9,un_bobo:2.8,un_fant:3,un_veu:3.2,un_vulto:2.9,un_marm:3.2,un_noiva:3,un_dama:3.6,un_pant:3.2,un_mago:3,un_fogo:3.1,un_zgue:3.1,un_mord:3.1,un_cei:3.3,un_gordo:3.4,un_brut:4.3,un_pes:4.2,un_esp:3.8,un_lord:4.2,un_cav:4,
  ce_assa:2.9,ce_sent:3.1,ce_guar:3.2,ce_val:3.2,ce_sac:3,ce_mago:3.1,ce_arch:3.2,ce_bobo:3,ce_cav:3.3,ce_pal:3.7,ce_dem:3.3,ce_gar:3.3,ce_elem:3.4,ce_fan:3,ce_peg:4,ce_golem:4.4,ce_col:4.6,ce_ogro:4.6,ce_lobo:2.7,ce_harp:2.5,ce_vesp:2.4,bx_cobra:2.8,bx_cobra_ouro:2.8,bx_cobra_roxa:2.8,bx_cobra_magma:3,bx_lev2:5.6,bx_lev1c:5.6,bx_lev2l:5.4,bx_lev2e:5.2,bx_aranha:3.1,bx_aranha_g:3.3,bx_aranha_x:3.4,bx_aranha_c:2.9,bx_aranha_k:3.1,bx_sapo_r:2.3,bx_sapob:2.3,bx_sapoh:2.5,lobo_n:2.5,rat:2.4,bx_peg2:3.4,bx_peg2o:3.4,bx_lobo:2.9,bx_lobov:2.9,bx_cervo:3.7,bx_leao:3.5,bx_grifo:2.4,bx_grifoc:2.4,bx_morcego:2.9,bx_morcegog:2.9,bx_morcegov:2.9,bx_vespa:2.9,bx_vespac:2.8,bx_vespaa:3,bx_drone:2.5,bx_ar_aco:3,bx_lb_aco:1.9,bx_mo_aco:2.4,mr_g_aco:3.5,mr_h_aco:3,mr_c_aco:3.1,bx_loboc:1.8,bx_lobop:2.1,bx_gosma:1.05,bx_sacer:3.1,bx_sacers:3.1,bx_sacera:3.1,bx_sacerm:3.1,bx_sacerp:3.1};
 const MSB={bx_dr1:9.5,bx_dr1r:9.5,bx_dr1m:11,bx_dr2:15,bx_dr3:10.5,bx_dr3f:12,bx_dr3a:11.5,bx_lev1:10.5,bx_lev2a:13,bx_aranha:7,bx_ar_aco:8,bx_sapob:5.4,bx_grifoc:4.6,bx_gosmar:5};   /* chefes compridos: tamanho pelo comprimento */
 const mBase=(T,k)=>{const o=(T.boss?1.6:1)*(T.sc||1)*(!T.boss&&/^(um|ce)_/.test(k||'')?1.4:1);let n=null;try{n=CR.pick(T.model||k,k);}catch(e){}const D=n&&CR.defs[n];if(!D||T.ph||/crys|gate|cond|chest|box/.test(k||''))return o;let v=D.sz*o;if(T.boss&&MSB[n])v=MSB[n];else if(T.boss){v=Math.max(v,5);if(!/^wb_/.test(k||''))v=Math.min(v,8.5);}else v=MSZ[n]||v;return v/D.sz;};
