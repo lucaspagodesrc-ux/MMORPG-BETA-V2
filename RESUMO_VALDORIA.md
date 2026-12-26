@@ -842,6 +842,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.55.0** Fantasma Lamentoso com modelo novo e 5 monstros novos nas Terras Mortas (Espectro do Véu, Vulto Encapuzado, Penitente de Mármore, Noiva Afogada e Dama Putrefata), 2 spots e 1 missão cada; modelos reduzidos de até 1,4 mi para 0,5–8 mil triângulos (mb_*.glb, fan/); capa afunda junto no rio
 - **v4.56.0** Arenas dos chefes de mundo refeitas: círculo ritual de pedra entalhada com runas que acendem quando o chefe vem, ruínas do tema de cada região no lugar dos blocos, frente da arena sem árvores e facho de luz novo (arena/circ.py, GMMUSE.arenas)
 - **v4.57.0** Teste SÓ para GM de 3 formatos de cabeça (Painel do GM → Modelos): mesma cabeça e mesmas imagens de olho/sobrancelha/boca, molde em props_cabeca_molde.webp (GMCAB, kit /home/claude/rosto), cabelo e barba passam pelo mesmo molde. Pegadas molhadas por 9 s ao sair do rio (PEG tipo de chão 3). Ruas das cidades e círculo dos chefes rentes ao chão, sem zOffset: não cortam mais os pés.
+- **v4.57.1** Formato da cabeça (teste GM) saiu do Painel do GM e foi para a tela Editar visual/criação (linha GMCAB.linha, rascunho SEL.cab, salvo por personagem em localStorage gmcab2 ao salvar o visual).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
