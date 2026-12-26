@@ -836,6 +836,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.49.1** Necromante e fantasia Ninja sem capuz: gola de volta (buraco no peito/pescoço); pescoço de todos sem a textura do rosto enrolada; versão feminina do Necromante/Druida com a textura certa
 - **v4.50.0** Cabelos e barbas modelados do zero (fios que nascem no couro cabeludo, textura de mechas com transparência; 1,3,6,8,23 voltam à escolha; 12 cabelos cab3 voltam ao original); Cripta das Areias com cenário novo (arenito, hieróglifos, tapete, portão, estátuas, luz de tochas gravada nos vértices).
 - **v4.51.0** Necromante e Druida com 8 roupas próprias por conjunto (ar_necro_<conj>, ar_druida_<conj>, m/f; kit fz/conj.py); cabelos 20-73 de volta à primeira versão e cor lisa; barbas 16-19 por cima do peito; miniaturas novas (svt/s_mini.js); esqueletos/zumbis 20 s, zumbi x1,5; Druida: trava lobo/urso, matilha só sem forma, urso = Fúria do Bárbaro (30 s, recarga 120 s); calabouços: monstros, invocados, clones e Estrela Sombria não passam por portão fechado.
+- **v4.52.0** Necromante e Druida abertos a todos os jogadores (criação, armas, loja, receitas, leilão, bots e site com 8 classes); Forma de Urso no nível 20 e dano das invocações ajustado (zumbi = 3× a caveira); Yeti das montanhas de Aurora com pelo marrom; personagem sentado sobre a sela e balançando com o passo da montaria; lobisomem do Druida com um rabo só
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

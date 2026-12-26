@@ -32,7 +32,7 @@ const PER = 20;                      // v4.45.0: 20 por personagem GM (antes 10)
 const TICK = 200;
 const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20) • v3.1.4: e precisa ter nação
 const SPEED = 6.4;                   // m/s a pé (o servidor aceita até 14)
-const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]) && !R.CLASSES[k].gm);   // v4.45.0: bots não usam as classes de teste do GM
+const ACTIVE = (): string[] => Object.keys(R.CLASSES).filter((k) => !(R.CLS_OFF && R.CLS_OFF[k]) && !R.CLASSES[k].gm);   // v4.45.0: bots não usam classes em teste • v4.52.0: Necromante e Druida entram no rodízio
 
 /* nomes de personagens de filmes de fantasia e ficção (Senhor dos Anéis, Matrix, Star Wars, Duna, Blade Runner...) e de anime (v4.1.0); 1 = feminino.
    Nunca com sufixo (II, III, Jr...): são 130+ nomes para no máximo 70 bots. */
@@ -60,6 +60,7 @@ const BANNED = new Set(["caio rocha"]);   // nomes que não podem ser usados (bo
 const STAT: Record<string, Record<string, number>> = {     // como cada classe distribui os pontos (proporção)
   guerreiro: { str: 3, vit: 1 }, cavaleiro: { str: 2, vit: 2 }, tanque: { vit: 2, str: 2 }, arqueiro: { agi: 3, vit: 1 },
   assassino: { agi: 2, str: 1, vit: 1 }, mago: { int: 3, vit: 1 }, pierrot: { int: 2, agi: 1, vit: 1 },
+  necromante: { int: 3, vit: 1 }, druida: { int: 3, vit: 1 },
 };
 /* portais (iguais aos do servidor) */
 const PORT: Record<string, { x: number; z: number; from: number; to: number; nat?: boolean; lvl?: number; tx: number; tz: number }> = {};   // v3.0.0: vem dos NPCs (Aurora ↔ cada cidade)
@@ -93,6 +94,7 @@ class Bot {
   room: any = null; c: any = null; sid = ""; timer: any = null; alive = true;
   pos = { x: 0, z: 5 }; hp = 1; mp = 1; dead = false; deadAt = 0; lastT = Date.now(); rg = 0; lastCombat = 0;
   mons = new Map<number, Mon>(); drops = new Map<number, any>();
+  fk = ""; fkU = 0;   // v4.52.0: forma do Druida
   cd: number[] = Array(16).fill(0); actUntil = 0; skUntil = 0; nextAtk = 0; potAt = 0; buffUntil: number[] = Array(16).fill(0);
   mode = "idle"; modeUntil = 0; tasks: Task[] = []; taskAt = 0; zone: any = null; path: { x: number; z: number }[] | null = null; pathTo = { x: 0, z: 0 }; pathAt = 0; zoneAt = 0; qAt = 0; prefT = ""; qTry: Record<string, number> = {}; qTryReset = 0; lvSeen = 0; tgt: Mon | null = null; wander: any = null; stuckT = 0;
   until = Date.now() + LIFE_MS;
@@ -222,10 +224,10 @@ class Bot {
     if (mi >= 0) this.act({ t: "mteq", i: mi });
   }
   power(c: any) { const d = R.stats(c); return (d.dmg || d.atk || 1) * (1 + Math.min(d.crit || 0, 60) / 100 * ((d.critMul || 1.5) - 1)) * (d.atkSpd || 1) + (d.def || 0) * 1.4 + (d.maxHp || 0) * 0.07; }
-  usable(it: any) { const c = this.c; return it && it.k === "eq" && c.level >= (it.req || 0) && (!it.cls || it.cls === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)); }
+  usable(it: any) { const c = this.c; return it && it.k === "eq" && c.level >= (it.req || 0) && (!it.cls || it.cls === R.wcOf(c.cls)) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)); }
   /** índice do item da mochila que deixa o personagem mais forte (ou -1) — "sabe" o que é item bom ou ruim */
   /** v4.9.1: raro (roxo+) ou perfeito da própria classe: o bot guarda para usar/aprimorar em vez de vender */
-  keepRare(it: any) { const c = this.c; return !!it && it.k === "eq" && !it.bd && (R.axPerfect(it) || (it.rar | 0) >= 3) && (!it.cls || it.cls === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)) && (it.req || 0) <= c.level + 25; }
+  keepRare(it: any) { const c = this.c; return !!it && it.k === "eq" && !it.bd && (R.axPerfect(it) || (it.rar | 0) >= 3) && (!it.cls || it.cls === R.wcOf(c.cls)) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)) && (it.req || 0) <= c.level + 25; }
   bestUpgrade() {
     const c = this.c, base = this.power(c); let bi = -1, bg = base * 1.01;
     (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it)) return; const k = R.eqKey(c, it), cur = c.eq && c.eq[k], p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
@@ -517,7 +519,7 @@ class Bot {
       if (!one) return; let have = this.potCount(kind); for (let k = 0; k < 8 && have < want; k++) { const n = (() => { try { return one.mk(c).n || 1; } catch { return 1; } })(); have += n;
         this.tasks.push({ x: shop.x + rnd(-1, 1), z: shop.z + rnd(1, 2), r: 2.2, reg: regOf(shop.x, shop.z), why: "comprar", fn: () => { const cost = (() => { try { return one.c(this.c); } catch { return 1e9; } })(); if (this.c.gold > cost * 2.5 && this.freeSlots() > 0) this.send("a", { t: "buy", npc: shop.id, id: one.id }); } }); } };
     buy("hp", 15 + Math.min(25, Math.floor(c.level / 4)));
-    if (["mago", "pierrot", "cavaleiro"].includes(c.cls) || c.level > 30) buy("mp", 8 + Math.min(15, Math.floor(c.level / 6)));
+    if (["mago", "pierrot", "cavaleiro"].includes(R.bcOf(c.cls)) || c.level > 30) buy("mp", 8 + Math.min(15, Math.floor(c.level / 6)));
     // v3.9.2: mascotes, montaria e gemas (escolhe a gema que mais aumenta a força e cabe no bolso)
     this.budget = (c.gold || 0) - this.reserve(); this.planPet(reg); this.planMount(); this.planGems(reg);   // um orçamento só para as três compras
     // aprimorar a arma (até +4) quando há material
@@ -608,7 +610,7 @@ class Bot {
     setTimeout(() => { const i = (this.c.inv || []).findIndex((s: any) => s && s.k === "mt" && s.id === id); if (i >= 0) this.send("a", { t: "mteq", i }); }, 600 + seq.length * 1200 + 1500);
     this.log("montaria:", id, need ? "(+" + need + " 💎)" : "");
   }
-  gemFits(gid: string) { const g = R.GEMD[gid]; if (!g) return false; const mag = ["mago", "pierrot"].includes(this.c.cls); if (g.k === "ampE") return !mag; if (g.k === "ampM") return mag; return true; }
+  gemFits(gid: string) { const g = R.GEMD[gid]; if (!g) return false; const mag = ["mago", "pierrot"].includes(R.bcOf(this.c.cls)); if (g.k === "ampE") return !mag; if (g.k === "ampM") return mag; return true; }
 
   /* ---------- caça ---------- */
   /* ---------- v4.0.0: calabouços ---------- */
@@ -699,10 +701,11 @@ class Bot {
     // habilidade
     if (now > this.skUntil && (c.cls === "assassino" || now > this.actUntil)) {
       const near = [...this.mons.values()].filter((m) => this.foeOk(m) && hyp(m, this.pos) < 6).length;
-      let best = -1, bs = 0;
+      let best = -1, bs = 0; const fk = now < this.fkU ? this.fk : "";
       C.skills.forEach((s0: any, i: number) => {
         const r = (c.sk && c.sk[i]) || 0; if (!r || c.level < s0.lv || now < this.cd[i]) return;
-        const s = R.skStat(c.cls, i, r); if (this.mp < s.mp) return;
+        if (R.formaTrava(c.cls, i, fk)) return;   // v4.52.0: formas do Druida
+        const s = R.skForma(c.cls, i, R.skStat(c.cls, i, r), fk); if (this.mp < s.mp) return;
         let sc = 0;
         if (s.type === "heal") sc = this.hp < d.maxHp * 0.55 ? 9 : 0;
         else if (SELFBUFF.includes(s.type)) sc = now > this.buffUntil[i] && dist < 9 ? 4 : 0;
@@ -722,12 +725,13 @@ class Bot {
     }
   }
   cast(i: number, T: { x: number; z: number; id: number; pid: string }, now: number, dist: number) {
-    const c = this.c, s = R.skStat(c.cls, i, c.sk[i]); const dx = T.x - this.pos.x, dz = T.z - this.pos.z;
+    const c = this.c, s = R.skForma(c.cls, i, R.skStat(c.cls, i, c.sk[i]), now < this.fkU ? this.fk : ""); const dx = T.x - this.pos.x, dz = T.z - this.pos.z;
     const m: any = { i, tid: T.pid ? 0 : T.id, dx, dz, tids: [] as number[] };
     if (T.pid) m.pid = T.pid;
     if (s.type === "hexStar" || s.type === "bomb") { m.cx = T.x; m.cz = T.z; }
     if (s.type === "starJump" || s.type === "chainPull") { const o = s.type === "chainPull" ? T : this.pos; m.tids = [...this.mons.values()].filter((q) => this.foeOk(q) && hyp(q, o) <= (s.type === "chainPull" ? (s.radius || 4) + 2 : (s.range || 8) + 4)).sort((a, b) => hyp(a, o) - hyp(b, o)).slice(0, s.cnt || s.jumps || 5).map((q) => q.id); if (!m.tids.length && !T.pid) return; }
     this.send("cast", m);
+    if (s.type === "transform" && s.form) { this.fk = s.form; this.fkU = now + (s.dur || 30) * 1000; }
     this.mp -= s.mp || 0; this.cd[i] = now + (s.cd || 1) * 1000 + 250; this.lastCombat = now;
     this.actUntil = now + R.animMs(c.cls, i); this.skUntil = now + R.castMs(c.cls, i, { dist, n: m.tids.length, hits: s.hits }) + 120;
     if (SELFBUFF.includes(s.type)) this.buffUntil[i] = now + (s.dur || 10) * 1000;

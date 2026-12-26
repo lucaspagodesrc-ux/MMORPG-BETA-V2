@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Valdoria Online — MMORPG grátis no navegador</title>
-<meta name="description" content="MMORPG grátis em português que roda no navegador e no celular, sem baixar nada. 7 classes, 15 calabouços com enigmas, guerra entre nações, guildas, montarias e mascotes. Jogue agora, sem cadastro.">
+<meta name="description" content="MMORPG grátis em português que roda no navegador e no celular, sem baixar nada. 8 classes, 15 calabouços com enigmas, guerra entre nações, guildas, montarias e mascotes. Jogue agora, sem cadastro.">
 <meta name="keywords" content="mmorpg, jogo online, rpg no navegador, mmorpg grátis, jogo de navegador, rpg online grátis, valdoria">
 <meta name="theme-color" content="#1a120c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Valdoria Online">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Valdoria Online — MMORPG grátis no navegador">
-<meta property="og:description" content="7 classes, 15 calabouços com enigmas, guerra entre nações, guildas, montarias e mascotes. Jogue agora no computador ou no celular — sem baixar e sem cadastro.">
+<meta property="og:description" content="8 classes, 15 calabouços com enigmas, guerra entre nações, guildas, montarias e mascotes. Jogue agora no computador ou no celular — sem baixar e sem cadastro.">
 <meta property="og:url" content="__SITE__/">
 <meta property="og:image" content="__SITE__/site/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Valdoria Online — heróis diante do castelo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Valdoria Online — MMORPG grátis no navegador">
-<meta name="twitter:description" content="7 classes, 15 calabouços, guerra entre nações, guildas, montarias e mascotes. Jogue grátis no navegador.">
+<meta name="twitter:description" content="8 classes, 15 calabouços, guerra entre nações, guildas, montarias e mascotes. Jogue grátis no navegador.">
 <meta name="twitter:image" content="__SITE__/site/og.jpg">
 <link rel="canonical" href="__SITE__/">
 <script>/* v1.88: idioma — o jogo é escrito em português; em English um tradutor leve troca os textos na tela (o dicionário lang_en.js só é baixado nesse caso) */
@@ -846,6 +846,8 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
   <span class="muted">Vender:</span> na conversa com a Mercadora, clique nos itens da mochila (ou da lista) para <b>selecionar vários</b> e venda de uma vez · <b>🧹 Organizar mochila</b> reordena tudo quando você clicar.<br>
   <span class="muted">Tanque:</span> use Gancho/Pisão/Correntes para controlar e Provocar para os monstros focarem VOCÊ.<br>
   <span class="muted">Pierrot:</span> tem SORTE (mais raros, slots e épicos já aprimorados); Clones atacam junto com você.<br>
+  <span class="muted">Necromante:</span> os esqueletos e zumbis duram 20 s e têm vida própria; eles chamam a atenção dos monstros por você.<br>
+  <span class="muted">Druida:</span> em lobisomem você continua lançando magias; em urso só o ataque básico funciona, muito mais forte. Os lobos só vêm fora das formas.<br>
   <span class="muted">Assassino:</span> use habilidades em sequência (brilho dourado) para fazer COMBOS.<br>
   <span class="muted">Portais 🌀:</span> o portal depois da Ponte do Rio Cristalino leva a <b>Solara</b> (nível 50+); lá há outro portal de volta. Clique no portal ou aperte E perto dele.<br>
   <span class="muted">Baú</span> na cidade: guarda itens compartilhados entre todos os seus personagens.<br>
@@ -861,18 +863,19 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <button data-gt="classes" class="on">⚔️ Classes</button><button data-gt="dg">🏰 Calabouços</button><button data-gt="war">⚙️ Guerra</button><button data-gt="guild">🛡️ Guildas</button><button data-gt="mt">🐎 Montarias</button><button data-gt="pet">🐾 Mascotes</button><button data-gt="scr">📜 Pergaminhos</button><button data-gt="gem">💎 Vendedora de gemas</button><button data-gt="ext">🔧 Extensor de slot</button><button data-gt="drop">🎁 Drop de itens</button><button data-gt="map">🗺️ Mapas</button>
 </div>
 
-<div class="gp on" data-gp="classes"><div><h3>Sete classes</h3>
+<div class="gp on" data-gp="classes"><div><h3>Oito classes</h3>
 <ul>
 <li><b>⚔️ Guerreiro</b> — montante nas duas mãos: muita vida e dano em área.</li>
 <li><b>🏹 Arqueiro</b> — ataca de longe, com crítico alto e mobilidade.</li>
 <li><b>🪄 Mago</b> — magia devastadora; frágil, mas com dano enorme.</li>
 <li><b>🥷 Assassino</b> — lâminas e sombras: golpes rápidos, venenos e correntes que prendem o inimigo.</li>
 <li><b>🛡️ Cavaleiro Pesado</b> — espada e escudo; transforma defesa em dano e protege o grupo.</li>
-<li><b>⛓️ Tanque</b> — o mais resistente: puxa, atordoa e provoca os monstros.</li>
 <li><b>🤡 Pierrot</b> — acrobata da sorte: crítico alto e mais chance de itens raros.</li>
+<li><b>💀 Necromante</b> — ergue esqueletos e zumbis que lutam ao lado dele, amaldiçoa e drena a vida do inimigo. <b>Novo!</b></li>
+<li><b>🌿 Druida</b> — magia de terra, vento e raio; chama lobos e vira lobisomem ou urso. <b>Novo!</b></li>
 </ul>
 <p>Cada classe tem <b>habilidades de dano, buffs para o grupo e debuffs</b>, e sobe até o <b>nível 300</b>.</p></div>
-<div class="gim"><img src="site/classes.webp" loading="lazy" alt="As sete classes de Valdoria lado a lado"></div></div>
+<div class="gim"><img src="site/classes.webp?v=2" loading="lazy" alt="As oito classes de Valdoria lado a lado"></div></div>
 
 <div class="gp" data-gp="dg"><div><h3>15 calabouços com enigmas</h3>
 <p>Do nível <b>50 ao 280</b>: Cripta das Areias, Cidadela Congelada, Fornalha dos Titãs, Fábrica de Ferrugem, Naufrágio do Leviatã, Mausoléu do Rei Caveira e outros.</p>
@@ -1624,7 +1627,7 @@ const VC={x:WCITY('v').x,z:WCITY('v').z}, TOWN4_R=WCITY('v').h;   // Vulcânia (
 const MC={x:WCITY('m').x,z:WCITY('m').z};               // Cidade das Máquinas (leste, Nv 130+, sem zona segura — PK entre nações)
 const SC={x:WCITY('s').x,z:WCITY('s').z}, TOWN2_R=WCITY('s').h;   // Solara (sudoeste)
 const MAP=80, TOWN_R=58, SAVE_KEY='mmorpg_proto_v3', OLD_KEY='mmorpg_proto_v2';
-const RULES=window.RULES,BC=c=>RULES.bcOf?RULES.bcOf(c):c,ALC=(...L)=>{for(const T of L)if(T)for(const k of RULES.CLS_GM||[])if(T[k]===undefined&&T[BC(k)]!==undefined)T[k]=T[BC(k)];};   /* v4.43.0: BC = classe de base; ALC = completa uma tabela por classe com as classes de teste (Necromante, Druida) */
+const RULES=window.RULES,BC=c=>RULES.bcOf?RULES.bcOf(c):c,ALC=(...L)=>{for(const T of L)if(T)for(const k of RULES.CLS_BC||[])if(T[k]===undefined&&T[BC(k)]!==undefined)T[k]=T[BC(k)];};   /* v4.43.0: BC = classe de base; ALC = completa uma tabela por classe com as classes de teste (Necromante, Druida) */
 const _RULES0=0;   // regras e dados compartilhados com o servidor (rules.js)
 const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máquinas
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
@@ -3736,6 +3739,8 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  /* depois das animações: pernas abertas na montaria, capa e rastro */
  scene.onAfterAnimationsObservable.add(()=>{const now=performance.now();let nc=0;for(const H of ALL){const o=H.o;if(H.h.isDisposed()){off(o);continue;}
    if(H.h.isEnabled())try{over(H,o,now);}catch(e){if(!H.oe){H.oe=1;console.warn('pose',e);}}
+   if((o.mnt||o._ride)&&H.cur==='L_ride'&&o._rb){const r=o._rb,q=(n,x,z)=>{const u=H.by[n];if(u&&u.rotationQuaternion)u.rotationQuaternion=u.rotationQuaternion.multiply(Q.FromEulerAngles(x,0,z||0));};   /* v4.52.0: tronco, cabeça e braços acompanham o galope */
+     q('mixamorigSpine',r.lean+r.v*.045);q('mixamorigSpine2',-r.v*.05);q('mixamorigHead',-r.lean*.7+r.v*.035);q('mixamorigLeftArm',r.v*.05,r.up*.35);q('mixamorigRightArm',r.v*.05,-r.up*.35);}
    if((o.mnt||o._ride)&&H.cur==='L_ride')for(const [n,sd] of [['mixamorigLeftUpLeg',1],['mixamorigRightUpLeg',-1]]){const u=H.by[n];if(u&&u.rotationQuaternion)u.rotationQuaternion=u.rotationQuaternion.multiply(Q.FromEulerAngles(0,0,sd*.42));}
    const vis=H.h.isEnabled(),rp=H.h.parent&&H.h.parent.getAbsolutePosition(),me=o===P,dist=me||!S||!rp?0:Math.hypot(rp.x-P.pos.x,rp.z-P.pos.z);
    if(H.capa){const far=dist>26||(!me&&nc>=5);GMCAPA.show(H.capa,vis&&!H.cloak);if(vis&&!H.cloak){H.cf=(H.cf||0)+1;if(!far||H.cf%4===0){const dt=H.ct?(now-H.ct)/1000:.016;H.ct=now;nc++;{const g=o.fly?null:o._mo||(o.mnt&&o.mnt.o);H.capa.sl=g&&window.MNTC?window.MNTC(g):null;}try{GMCAPA.step(H.capa,Math.max(.001,dt),o.fly?null:(o.mnt||o._ride)&&H.capa.hw?H.capa.hw[13]-.16*H.capa.s:(rp?rp.y:0)+.03);}catch(e){if(!H.ce){H.ce=1;console.warn('capa',e);}}}}}
@@ -3806,7 +3811,7 @@ const WINDW={apply(o,ap){const ar=ap&&ap.armor,wd=false&&!!(ar&&ar.mo&&OG[ar.mo]
   R=(f,sz,tx,arm,o)=>{const d=M(f,sz,tx,arm,o);d.clips=Object.assign({},CL,{rise:'Rise'});return d;},W=(dy,dz,w)=>({wing:[dy,dz,w],wbone:'mixamorigSpine2'});
  Object.assign(CR.defs,{
   /* mundo */
-  mr_goblin:M('gobl',1.9,'verde',null,{tv:['verde','mata','azul']}),mr_goblin2:M('gobg',2.2,'verde'),mr_yeti:M('yeti',2.9,'neve'),mr_yetig:M('yetig',3.0,'gelo'),mr_yetirei:M('yetig',3.2,'rei'),mr_wendigo:M('yeti',3.2,'cinza',null,{tv:['cinza','pardo']}),
+  mr_goblin:M('gobl',1.9,'verde',null,{tv:['verde','mata','azul']}),mr_goblin2:M('gobg',2.2,'verde'),mr_yeti:M('yeti',2.9,'marrom')/* v4.52.0: o Yeti das Montanhas vive perto de Aurora, sem neve */,mr_yetig:M('yetig',3.0,'gelo'),mr_yetirei:M('yetig',3.2,'rei'),mr_wendigo:M('yeti',3.2,'cinza',null,{tv:['cinza','pardo']}),
   mr_orc:M('orc',2.3,'verde',{R:'axe'},{tv:['verde','verde2']}),mr_orcg:M('orc',2.3,'gelo',{R:'axe'}),mr_chefeg:M('orcchefe',2.4,'gelo'),mr_xamag:M('orcx',2.3,'gelo',{R:'staff'}),mr_barbaro:M('orc',2.5,'tan',{R:'hammer'}),
   mr_esq:M('cavg',2.2,'osso'),mr_esqg:M('cavg',2.2,'gelo'),mr_demo:M('demo',2.0,'rubro'),mr_demon:M('demo',2.2,'negro'),mr_demog:M('demo',2.1,'gelo'),
   mr_obsid:M('cobs',2.5),mr_pedra:M('cobs',2.4,'pedra'),mr_gelo:M('cobs',2.4,'gelo'),mr_sol:M('cobs',2.4,'sol'),mr_magma:M('cmag',2.5),mr_magmas:M('cmag',3.3),mr_vazio:M('cmag',2.4,'vazio'),
@@ -3883,7 +3888,7 @@ CR.ready=n=>!!(CR.ld[n]&&CR.ld[n].ok);
 CR.fp={};   /* v3.4: um .glb baixado uma vez serve a todas as variações que usam o mesmo arquivo */
 CR.load=function(n){const D=CR.defs[n];if(!D||CR.ld[n])return;const e=CR.ld[n]={ok:false};
  (CR.fp[D.f]||(CR.fp[D.f]=new Promise(ok=>setTimeout(ok,0)).then(()=>GLB.loader()).then(()=>{if(D.lin)BABYLON.SceneLoader.OnPluginActivatedObservable.addOnce(l=>{if(l.name==='gltf')l.useSRGBBuffers=false;});   /* v2.3.3: textura lida como está (o material simples não reconverte sRGB) */
-  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mr_|^bx_leao|^bx_sapoh/.test(D.f)?'448':/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='ar_mago'?'3':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':/^c_/.test(D.f)?'447':'223'),scene,null,'.glb');}))).then(ct=>{
+  return BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/',D.f+'.glb?v='+(/^mr_|^bx_leao|^bx_sapoh/.test(D.f)?'452':/^mn_/.test(D.f)?'366':(['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas'].includes(D.f))?'238':D.f==='ar_mago'?'3':D.f==='mp_assassino_astral'||/^ar_/.test(D.f)?'1':/^mp_/.test(D.f)?'241':/^c_/.test(D.f)?'447':'223'),scene,null,'.glb');}))).then(ct=>{
   ct.animationGroups.forEach(g=>g.stop());e.ct=ct;
   const top=ct.meshes.find(m=>m.name==='__root__')||ct.meshes[0];const b=top.getHierarchyBoundingVectors(true,m=>!/(^|[^a-z])w_/.test(m.name||''));   /* v3.4: armas não contam na altura */
   const h=b.max.y-b.min.y,w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);e.k=D.sz/Math.max(.01,D.by==='h'?h:w);e.y0=-b.min.y*e.k+(D.y||0);if(/^(ar|mr)_/.test(D.f)){e.k=D.sz/2;e.y0=0;}else if(/^mp_/.test(D.f)&&!['mp_knight_character_1','mp_armadura_amarela','mp_armadura_celeste','mp_armadura_draconica','mp_armadura_terras_mortas','mp_assassino_astral'].includes(D.f)){e.k=1;e.y0=0;} /* modelos GM revisados ja tem altura 2,0; pose de descanso achatada enganava a medicao */
@@ -10936,7 +10941,7 @@ function updatePlayer(dt,now){
  // animação
  const sw=(now-P.swingAt)/260;
  if(P.fly)P.pos.y=RULES.FLY.h+Math.sin(now*.003)*.15;else if(P.jumpAt&&now-P.jumpAt<600&&!P.mnt)P.pos.y=1.3*Math.sin(Math.PI*(now-P.jumpAt)/600);   /* v4.8.2: voo e pulo */
- else if(!P.mnt)P.pos.y=P.moving&&!P.hero?Math.abs(Math.sin(now*.013))*.09:0;else P.pos.y=MNT.seatY(P.mnt.o,P)+(P.moving?Math.abs(Math.sin(now*.0108))*.07:0);
+ else if(!P.mnt)P.pos.y=P.moving&&!P.hero?Math.abs(Math.sin(now*.013))*.09:0;   /* montado: MNT cuida da altura */
  {const ph=Math.floor(now*.013/Math.PI);if(P.moving&&!P.roll&&!P.mnt&&ph!==P.stPh){P.stPh=ph;if(ph%2===0)AUD.step(...stepKind());}else if(!P.moving)P.stPh=-1;}   /* v2.2.6 passos */
  animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,MELEE.has(S.cls));
  gmFx(P,(S.gmu||0)>Date.now(),now);
@@ -11667,7 +11672,7 @@ function ahRender(onlyList){
  if(!onlyList||!$('ahBody')){
   let body='';
   if(AH.tab==='buy'){
-   const SL=[['','Todas'],...Object.keys(SLOTS).map(k=>[k,SLOTS[k]])],CL=[['','Todas'],...Object.keys(CLASSES).map(k=>[k,CLASSES[k].n])],RR=[[-1,'Todas'],...RAR.map((r,i)=>[i,r.n])];
+   const SL=[['','Todas'],...Object.keys(SLOTS).map(k=>[k,SLOTS[k]])],CL=[['','Todas'],...Object.keys(CLASSES).filter(k=>!CLASSES[k].bc).map(k=>[k,CLASSES[k].n])],RR=[[-1,'Todas'],...RAR.map((r,i)=>[i,r.n])];
    const AT=[['','Qualquer'],['str','Força'],['agi','Agilidade'],['int','Inteligência'],['vit','Vitalidade'],['atk','Ataque'],['def','Defesa'],['hp','Vida']];
    body=`<div class="fil" id="ahFil">
     <label>Nome<input data-f="q" value="${esc(f.q)}" placeholder="Buscar pelo nome" maxlength="40"></label>
@@ -11965,7 +11970,7 @@ function renderDialog(){
  if(dlg.tab==='guilda'&&document.activeElement&&/^gd/.test(document.activeElement.id||''))return;   // digitando o nome da guilda: não recria os campos
  let h=`<div class="dh"><b>${n.icon} ${n.name}</b><span class="muted">💰 ${S.gm?'∞':fmt(S.gold)}</span><button data-act="close">✕</button></div><div class="greet">${n.greet}${S.ms&&S.ms.to===n.id?'<div style="margin-top:6px"><button data-act="msd" class="dlvBtn">📨 Entregar carta</button></div>':''}</div><div class="tabs">`+n.tabs.map(t=>`<button class="tab ${t===dlg.tab?'on':''}" data-act="tab" data-id="${t}">${TABN[t]}</button>`).join('')+'</div><div class="dbody">';
  if(dlg.tab==='forja'){
-  h+=RECIPES.filter(r=>(!r.cls||r.cls===S.cls)&&(r.at||'ferreiro')===n.id).map(r=>{const okM=Object.keys(r.ing).every(k=>have(k)>=r.ing[k]),okG=S.gold>=r.gold;
+  h+=RECIPES.filter(r=>(!r.cls||r.cls===RULES.wcOf(S.cls))&&(r.at||'ferreiro')===n.id).map(r=>{const okM=Object.keys(r.ing).every(k=>have(k)>=r.ing[k]),okG=S.gold>=r.gold;
    const ing=Object.keys(r.ing).map(k=>`<span class="${have(k)>=r.ing[k]?'ok':'no'}">${MATS[k].i} ${MATS[k].n} ${have(k)}/${r.ing[k]}</span>`).join(' · ');
    return `<div class="row2"><div class="ri">${r.icon}</div><div class="rt"><b>${r.n}</b><small>${r.d}</small><div class="ing">${ing}</div></div><div class="rb"><div class="${okG?'ok':'no'}">💰 ${fmt(r.gold)}</div><button data-act="craft" data-id="${r.id}" ${okM&&okG?'':'disabled'}>Forjar</button></div></div>`;}).join('');
  }else if(dlg.tab==='corrida'){const RR=RULES.SKY,on=!!SKYC.race,now=Date.now(),wk=RULES.weekKey(now);
@@ -12784,7 +12789,7 @@ function pvSombra(now){const g=PV.sg;if(PV.luz)PV.luz.setEnabled(PV.on);if(PV.am
 function pvBg(){const L=PV.bg;if(!L)return;const a=engine.getRenderWidth()/engine.getRenderHeight()/(16/9);L.scale.set(Math.max(1,1/a),Math.max(1,a));L.isEnabled=!!PV.on;pvMar();}
 /* o mar acompanha a câmera e cobria a paisagem: some só nesta tela */
 function pvMar(){const q=PV.sea&&!PV.sea.isDisposed()?PV.sea:(PV.sea=scene.getMeshByName('wSea'));if(q){const m=PV.on?0:0x0FFFFFFF;if(q.layerMask!==m)q.layerMask=m;}}
-function maxAp(cls){const a=(m,p,r)=>({mo:m,plus:p,rar:r}),F='farao',ap={weapon:a(F,10,3),armor:a(F,10,3),helmet:a(F,10,3),boots:a(F,10,3),ring:a(F,10,3),ring2:a('dragao',10,3),bracelet:a(F,10,3),bracelet2:a('dragao',10,3),earring:a(F,10,3),earring2:a('dragao',10,3),cape:a('',0,0)};if(cls==='cavaleiro')ap.shield=a('dragao',10,3);return ap;}
+function maxAp(cls){const a=(m,p,r)=>({mo:m,plus:p,rar:r,il:100}),F='farao',ap={weapon:a(F,10,3),armor:a(F,10,3),helmet:a(F,10,3),boots:a(F,10,3),ring:a(F,10,3),ring2:a('dragao',10,3),bracelet:a(F,10,3),bracelet2:a('dragao',10,3),earring:a(F,10,3),earring2:a('dragao',10,3),cape:a('',0,0)};if(cls==='cavaleiro')ap.shield=a('dragao',10,3);return ap;}
 function pvShow(cls,ap,fem){pvStage();if(PV.o){try{PV.o.root.dispose();}catch(e){}PV.o=null;}
  const o={cls,swingAt:0,fem:fem?1:0,pv:1},r=buildModel(cls,o);r.parent=PV.tilt;r.position.set(0,0,0);o.root=r;PV.o=o;applyGear(o,ap);PV.on=true;pvCam();if(PV.face||PV.rot0==null){pvFront();if(PV.rot0==null)PV.rot0=PV.rot;}r.rotation.y=PV.rot;}   /* v4.32.1: começa de frente e só gira arrastando */
 function pvFront(){PV.rot=Math.atan2(Math.cos(camera.alpha),Math.sin(camera.alpha))-.35;}   /* v1.95: rosto de frente para a câmera (um pouco de lado) */
@@ -14124,7 +14129,17 @@ MNT.wT=0;scene.onAfterAnimationsObservable.add(()=>{const t=performance.now(),dt
    const c=Math.cos(g*z/2),d=Math.sin(g*z/2),e=Math.cos(g*y/2),f=Math.sin(g*y/2);let X=-d*f,Y=c*f,Z=d*e,W=c*e;if(q.x*X+q.y*Y+q.z*Z+q.w*W<0){X=-X;Y=-Y;Z=-Z;W=-W;}
    X=q.x+(X-q.x)*k;Y=q.y+(Y-q.y)*k;Z=q.z+(Z-q.z)*k;W=q.w+(W-q.w)*k;const l=Math.hypot(X,Y,Z,W)||1;q.set(X/l,Y/l,Z/l,W/l);}}});
 /* sela: altura do quadril do cavaleiro sentado */
-MNT.seatY=function(o,rider){const D=o.D;let hy=rider._hipsR===rider.root?rider._hipsH:null;if(hy==null){rider._hipsR=rider.root;const h=(rider.root.getChildTransformNodes(false)||[]).find(n=>/(^|\W)hips$/.test(n.name));hy=rider._hipsH=h?Math.max(.5,Math.min(1.4,h.getAbsolutePosition().y-rider.root.position.y)):.92;}
+/* v4.52.0: corpo novo: mede o quadril do herói já sentado (L_ride) e apoia o assento em cima do dorso; o dorso é seguido osso a osso, então o cavaleiro sobe e desce com o passo, com um pequeno salto no trote e no galope */
+MNT.BUM=.17;MNT.DORSO=/^(Dorso|body|spine_04|spine2)$/;
+MNT.bob=function(o){let n=o._dn;if(n===undefined)n=o._dn=o.top.getChildTransformNodes(false).find(q=>MNT.DORSO.test(q.name))||null;if(!n)return 0;const y=n.getAbsolutePosition().y-o.root.position.y,t=performance.now();if(o._bt===t)return o._bb;const dt=Math.min(.1,(t-(o._bt||t))/1000);o._bt=t;if(o._ba===undefined||Math.abs(y-o._ba)>1)o._ba=y;o._ba+=(y-o._ba)*Math.min(1,dt*1.1);return o._bb=y-o._ba;};
+MNT.sit=function(o,r,sp,dt){   /* altura do cavaleiro neste quadro */
+ const b=r._rb||(r._rb={y:0,vy:0,v:0,up:0,lean:0}),base=MNT.seatY(o,r),s=sp>.35?MNT.bob(o):0;dt=Math.min(.05,Math.max(.004,dt||.016));
+ const ov=s-(b.s0||0);b.s0=s;const vs=ov/dt;if(b.y<=s+.004){b.y=s;b.vy=Math.max(b.vy,Math.max(0,vs)*(sp>4.2?1.25:.9));}   /* encostado na sela: recebe o impulso do dorso */
+ b.vy-=9.8*1.5*dt;b.y+=b.vy*dt;if(b.y<s){b.y=s;b.vy=Math.max(0,vs);}b.y=Math.min(b.y,s+.16);
+ const k=Math.min(1,dt*14),vv=Math.max(-1.6,Math.min(1.6,b.vy));b.v+=(vv-b.v)*k;b.up+=(Math.min(.16,b.y-s)*5-b.up)*k;b.lean+=((sp>4.2?.16:sp>.35?.06:0)-b.lean)*Math.min(1,dt*4);return base+b.y;};
+MNT.seatY=function(o,rider){const D=o.D,H=rider.hero;if(H&&H.h&&!H.h.isDisposed()&&H.by&&H.by.mixamorigHips){if(H.cur==='L_ride'){const q=H.by.mixamorigHips.getAbsolutePosition().y-rider.root.getAbsolutePosition().y;if(q>.3&&q<2.6)rider._hy=rider._hyR===H?rider._hy+(q-rider._hy)*.12:q;rider._hyR=H;}
+  if(rider._hyR===H)return D.seat[1]*D.sc*(o.k||1)-rider._hy+MNT.BUM*(H.h.scaling.y||1.2)/1.2;}
+ let hy=rider._hipsR===rider.root?rider._hipsH:null;if(hy==null){rider._hipsR=rider.root;const h=(rider.root.getChildTransformNodes(false)||[]).find(n=>/(^|\W)hips$/.test(n.name));hy=rider._hipsH=h?Math.max(.5,Math.min(1.4,h.getAbsolutePosition().y-rider.root.position.y)):.92;}
  return D.seat[1]*D.sc*(o.k||1)-hy+(RIDE.hy==null?-.02:RIDE.hy);};
 /* pernas abertas e dobradas por cima do pose normal (o jogo não tem animação de montar: o quadril fica parado e as pernas abraçam a sela) */
 const RQ={th:null,sh:null};
@@ -14182,7 +14197,7 @@ function mtTick(dt,now){MNT.now=now;riderShadow(P,!P._ride);
  mtCastTick(now);
  if(P.mnt){const o=P.mnt.o;if(P.dead||NET.inst){dismount(false);}else{
   const sp=P.moving?6*(1+P.mnt.spd):0;MNT.drive(o,P.pos,P.root.rotation.y,sp,dt,now,true);
-  P.pos.y=MNT.seatY(o,P)+(sp>4.2?Math.abs(Math.sin(now*.0108))*.07:0);if(sp>0&&now>(P._rdT||0)){P._rdT=now+260;SFX2.gen('ride',P);}}}   /* v2.4.3 poeira da corrida */
+  P.pos.y=MNT.sit(o,P,sp,dt);if(sp>0&&now>(P._rdT||0)){P._rdT=now+260;SFX2.gen('ride',P);}}}   /* v2.4.3 poeira da corrida */
  for(const o of [...MNT.live]){if(o.dead){if(now-o.dead>4000)MNT.free(o);   /* 4 s depois de descer: some */
 }}
 }
@@ -14194,7 +14209,7 @@ function mtRemote(o,p,pos,dt,now){MNT.now=now;const id=p&&!p.dead&&o.rig?p.mt||'
   if(now<(MNT.nextGet||0))return;MNT.nextGet=now+150;o._mo=MNT.get(id,o);o._mo.owner=o;o._ride=true;if(o.d==null||o.d<30)SFX2.gen('mup',o);}
  const mo=o._mo,lx=o._mlx==null?pos.x:o._mlx,lz=o._mlz==null?pos.z:o._mlz,sp=dt>0?Math.hypot(pos.x-lx,pos.z-lz)/dt:0;o._mlx=pos.x;o._mlz=pos.z;
  o._msp=(o._msp||0)+(Math.min(12,sp)-(o._msp||0))*Math.min(1,dt*8);
- riderShadow(o,false);MNT.drive(mo,pos,o.root.rotation.y,o._msp,dt,now,o.d<26);if(o._msp>2&&o.d<26&&now>(o._rdT||0)){o._rdT=now+320;SFX2.gen('ride',o);}pos.y=MNT.seatY(mo,o)+(o._msp>4.2?Math.abs(Math.sin(now*.0108))*.07:0);}
+ riderShadow(o,false);MNT.drive(mo,pos,o.root.rotation.y,o._msp,dt,now,o.d<26);if(o._msp>2&&o.d<26&&now>(o._rdT||0)){o._rdT=now+320;SFX2.gen('ride',o);}pos.y=MNT.sit(mo,o,o._msp,dt);}
 function mtRemoteKill(o){if(o&&o._mo){MNT.free(o._mo);o._mo=null;}}
 /* quando equipa (ou ao entrar no jogo): já deixa o modelo baixado e compilado */
 let MT_EQ='';setInterval(()=>{try{const id=S&&S.mtq&&S.mtq.id||'';if(id!==MT_EQ){MT_EQ=id;if(id&&!IOS&&!(RULES.MTS[id]||{}).off)MNT.load(id).catch(()=>{});   /* iPhone: só carrega ao chamar a montaria (memória) */if(P.mnt&&P.mnt.id!==id)dismount(false);mtBtnSync();}}catch(e){}},1500);

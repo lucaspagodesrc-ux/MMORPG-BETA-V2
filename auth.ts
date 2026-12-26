@@ -30,7 +30,7 @@ async function ensureGm(accountId: number) {
   }
 }
 
-export const CLASSES = ["guerreiro", "arqueiro", "mago", "assassino", "cavaleiro", "tanque", "pierrot", ...R.CLS_GM];   // v4.43.0: Necromante e Druida (teste): só na conta GM
+export const CLASSES = ["guerreiro", "arqueiro", "mago", "assassino", "cavaleiro", "tanque", "pierrot", ...R.CLS_BC];   // v4.52.0: + Necromante e Druida, abertos a todos
 export type AuthUser = { id: number; username: string };
 
 export const signToken = (u: AuthUser) => jwt.sign({ id: u.id, username: u.username }, SECRET, { expiresIn: "30d" });
