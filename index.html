@@ -910,7 +910,7 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <ul><li>Eles <b>recolhem o drop</b> do chão por você — e você escolhe o que pegam (raridade, materiais, gemas, poções…).</li>
 <li>Mascotes têm <b>engastes</b> para gemas próprias (até 10 com extensores) que somam aos seus atributos.</li>
 <li>Adote com a Lina, em Aurora.</li></ul></div>
-<div class="gim"><img src="site/mascotes.webp" loading="lazy" alt="Dragãozinho e Fênix Solar seguindo o personagem"></div></div>
+<div class="gim"><img src="site/mascotes.webp?v=2" loading="lazy" alt="Os seis mascotes de Valdoria"></div></div>
 
 <div class="gp" data-gp="scr"><div><h3>Pergaminhos de opção</h3>
 <p>Os pergaminhos (gemas) dão <b>bônus fixos</b> ao equipamento quando engastados:</p>
@@ -1729,10 +1729,11 @@ const qi=n=>{{const g=window.GMSKF&&GMSKF.itI(n);if(g)return g;}const i=QIX[n];i
 const QIW={guerreiro:['Sword','Sword','Sword_Big','Sword_Big_Golden'],cavaleiro:['Sword','Sword','Sword_Golden','Sword_Golden'],assassino:['Dagger','Dagger','Dagger','Dagger_Golden'],arqueiro:['Bow_Wooden','Bow_Wooden','Bow_Wooden','Bow_Golden'],tanque:['Hammer_Double','Hammer_Double','Hammer_Double','Hammer_Double_Golden'],pierrot:['Sword','Sword','Sword_Golden','Sword_Big_Golden']};
 const QA=['Armor_Leather','Armor_Metal','Armor_Metal2','Armor_Golden'],QR=['Ring1','Ring2','Ring4','Ring5'],QP={hp:'Potion1_Filled_Red',mp:'Potion1_Filled_Blue',hp2:'Potion6_Filled',mp2:'Potion5_Filled'};
 const QM={osso:'Bone',ossogelo:'Bone',cristal:'Crystal5',cristalpuro:'Crystal5',nucleo:'Crystal4',essencia:'Crystal1',essenciagelo:'Snowflake1',nucleogelo:'Snowflake3',selo:'Coin_Star'};
+const PETIC={slime:0,golem:1,coruja:2,fant:3,drag:4,fenix:5},petIco=id=>PETIC[id]==null?'🐾':`<i class="gmit" style="background-image:url(${WLD.base()}props_pets.webp?v=1);background-size:300% 200%;background-position:${PETIC[id]%3*50}% ${(PETIC[id]/3|0)*100}%"></i>`;   /* v4.53.0: ícones dos mascotes tirados dos modelos novos */
 const eqIco=it=>{const r=Math.max(0,Math.min(3,it.rar|0));if(it.slot==='weapon'&&it.cls==='cavaleiro')return `<span class="ksi">${qi(QIW.cavaleiro[r])}<b>🛡️</b></span>`;   /* v2.3.3: espada e escudo */
  if(it.slot==='weapon'&&QIW[it.cls])return qi(QIW[it.cls][r]);if(it.slot==='armor')return qi(it.wb||(it.ilvl>=100&&r>=3)?'Armor_Black':QA[r]);if(it.slot==='ring'||it.slot==='ring2')return qi((it.ilvl>=100&&r>=3)?'Ring7':QR[r]);return '';};
 const ico=it=>{if(it.k==='eq'){const ic=eqIco(it)||it.icon;return it.plus||it.wb?`<span class="ig${it.plus>=7||it.wb?' hi'+(it.plus>=10?' s10':it.plus>=9?' s9':it.plus>=8?' s8':''):''}" style="--gp:${it.plus||8};--gc:${it.wb?'#ffcf4a':(it.mo&&OG[it.mo])?OG[it.mo].col:RAR[it.rar].c}">${ic}</span>`:ic;}
- return it.k==='wg'?wingSvg(col(it)):it.k==='mt'?((window.GMSKF&&GMSKF.itI(it.id))||((RULES.MTS[it.id]||{}).i||'🐎')):it.k==='fz'?((FZS[it.id]||{}).wv?wIco(FZS[it.id].wv,FZS[it.id].i):(FZS[it.id]||{}).i||'🎭'):it.k==='pet'?((PETS[it.id]||{}).i||'🐾'):it.k==='tix'?qi('Scroll'):it.k==='mat'?(MATS[it.id].gem?gemSvg(MATS[it.id].gem):(QM[it.id]?qi(QM[it.id]):MATS[it.id].i)):it.k==='pot'?(QP[it.id]?qi(QP[it.id]):POTS[it.id].i):qi('Coin');};
+ return it.k==='wg'?wingSvg(col(it)):it.k==='mt'?((window.GMSKF&&GMSKF.itI(it.id))||((RULES.MTS[it.id]||{}).i||'🐎')):it.k==='fz'?((FZS[it.id]||{}).wv?wIco(FZS[it.id].wv,FZS[it.id].i):(FZS[it.id]||{}).i||'🎭'):it.k==='pet'?petIco(it.id):it.k==='tix'?qi('Scroll'):it.k==='mat'?(MATS[it.id].gem?gemSvg(MATS[it.id].gem):(QM[it.id]?qi(QM[it.id]):MATS[it.id].i)):it.k==='pot'?(QP[it.id]?qi(QP[it.id]):POTS[it.id].i):qi('Coin');};
 const col=it=>it.k==='wg'?PRAR[(RULES.WINGS[it.id]||{rar:0}).rar].c:it.k==='mt'?PRAR[(RULES.MTS[it.id]||{rar:0}).rar].c:it.k==='fz'?PRAR[(FZS[it.id]||{rar:0}).rar].c:it.k==='pet'?PRAR[(PETS[it.id]||{rar:0}).rar].c:it.k==='mat'&&MATS[it.id].gem?GRADES[GEMD[MATS[it.id].gem].g].c:it.k==='mat'&&MATS[it.id].ext?'#c9a8ff':it.k==='eq'?(it.slot==='cape'?(it.cs==='m'?'#4d8dff':it.cs==='a'?'#9a6bff':'#e0483f'):it.wb?'#ffcf4a':RAR[it.rar].c):'#455568';
 /* =================== EVENTO: BOAS-VINDAS, INAUGURAÇÃO E NATAL =================== */
 const evtEndTxt=()=>'25/12/2026 às 23:59';
@@ -1798,7 +1799,7 @@ function tipOf(it,who){
  if(it.k==='mt'){const Z=RULES.MTS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🐎'} ${Z.n}</b><br><span style="color:${r.c}">Montaria ${r.n}</span> • +${Math.round(RULES.mtSpd(it.id)*100)}% de velocidade<br>${Z.d||''}<br><span class="muted">Vinculada (não vende nem troca)<br>Clique para equipar • chame com o botão 🐎 (tecla V)</span>`;}
  if(it.k==='fz'&&(FZS[it.id]||{}).wv){const Z=FZS[it.id],r=PRAR[Z.rar];return `<b style="color:${r.c}">${Z.i} ${Z.n}</b><br><span style="color:${r.c}">Fantasia de ${Z.sh?'escudo':'arma'} ${r.n}</span><br>Classe: ${Z.cl.map(c=>CLASSES[c].n).join(', ')}<br><span class="muted">Muda só o visual: a arma equipada continua valendo.<br>Só cai em calabouços • negociável na troca e no leilão</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
  if(it.k==='fz'){const Z=FZS[it.id]||{},r=PRAR[Z.rar||0];return `<b style="color:${r.c}">${Z.i||'🎭'} ${Z.n}</b><br><span style="color:${r.c}">Fantasia ${r.n}</span><br>♂ ${Z.m} • ♀ ${Z.f}<br><span class="muted">Muda só a aparência (a arma da classe continua na mão) e esconde a capa.<br>Veste a versão do sexo do personagem • ocupa 1 espaço • negociável na troca e no leilão • pode ir para o baú</span><br><span class="muted">Clique para vestir • janela 💎 Fantasias: tecla J</span>`;}
- if(it.k==='pet'){const P=PETS[it.id]||{},r=PRAR[P.rar||0];let h=`<b style="color:${r.c}">${P.i||'🐾'} ${P.n}</b><br><span style="color:${r.c}">Mascote ${r.n}</span><br>${P.d||''}<br>`;
+ if(it.k==='pet'){const P=PETS[it.id]||{},r=PRAR[P.rar||0];let h=`<b style="color:${r.c}">${petIco(it.id)} ${P.n}</b><br><span style="color:${r.c}">Mascote ${r.n}</span><br>${P.d||''}<br>`;
   h+=`<span class="muted">Engastes: ${it.sl||0}/${RULES.PET_MAXSL}</span> ${socksH(it)}<br>`;
   for(const id of (it.gm||[])){const g=id&&GEMD[id];if(g)h+=`<span style="color:${GRADES[g.g].c}">◆ ${g.o} ${RULES.gemTxt(g,RULES.PET_IL)}</span><br>`;}
   return h+'<span class="muted">Pega o ouro do chão sozinho • clique para equipar (até 2) • janela Mascotes: tecla P</span>';}
@@ -3921,7 +3922,7 @@ CR.build=function(host,n,key,tint,meta){const D=CR.defs[n],e=CR.ld[n];
   else m.material=CR.mat(n,key,m.material,tint,vt);
   m.isPickable=!!meta;if(meta)m.metadata=meta;if(/^gp_/.test(n))m.alwaysSelectAsActiveMesh=true;   /* GM: modelo de teste nunca some por frustum culling */ms.push(m);}
  if(D.wpn)for(const x of top.getChildren(null,false).slice()){const mm=(x.name||'').match(/(?:^|[^a-z])w_([a-z0-9]+)/);if(mm&&!D.wpn.includes(mm[1])){const i=ms.indexOf(x);if(i>=0)ms.splice(i,1);for(const c of (x.getChildMeshes?x.getChildMeshes(false):[]))if(ms.indexOf(c)>=0)ms.splice(ms.indexOf(c),1);try{x.dispose();}catch(_){}}}   /* v3.4: só as armas da variação */
- const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao|bx_peg|bx_lobo|bx_cervo|bx_leao|bx_grifo|bx_sacer|bx_morc|bx_gosma|bx_vespa|bx_drone)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
+ const G={};for(const g of I.animationGroups){g.stop();G[g.name.replace(/^.*\|/,'')]=g;if(/^(mn_|mp_|wg_|mr_|bx_dragao|bx_peg|bx_lobo|bx_cervo|bx_leao|bx_grifo|bx_sacer|bx_morc|bx_gosma|bx_vespa|bx_drone|pt_)/.test(D.f))for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=(D.f==='mp_knight_character_1'||/^mp_armadura_/.test(D.f))?.2:.09;}}   /* v3.4.3: troca de animação suave (sem estalo) */
  top.onDisposeObservable.add(()=>{for(const g of I.animationGroups)try{g.dispose();}catch(_){}for(const k of I.skeletons)try{k.dispose();}catch(_){}});
  const C_={n,D,top,G,cur:null,ms};if(D.mr&&G.Idle){const g=G.Idle;g.start(true,1,g.from,g.to);g.goToFrame(g.from+(g.to-g.from)*Math.random());C_.curG=g;C_.cur='idle';}if(D.arm)try{CR.arms.put(C_,meta);}catch(err){console.warn('arma mr',err);}if(D.wing)try{CR.wingOn(C_,I,e.k);}catch(err){console.warn('asa',err);}if(D.el)try{CR.elem(C_);}catch(err){console.warn('elemental',err);}
  return C_;};
@@ -12233,57 +12234,47 @@ $('titlesBody').addEventListener('click',e=>{const g=e.target.closest('[data-tg]
 /* =================== MASCOTES (v1.80) ===================
    Modelos em mascotes.glb (mesma pintura fosca dos personagens). Até 2 por personagem; os outros jogadores veem pelo campo "pt".
    Os seus mascotes pegam o ouro do chão sozinhos e, conforme a configuração (S.pcf), os itens — vão até o item e voltam. */
-const PETV='181',PETM={ct:null,st:0,list:new Map(),pickT:0};
-/* v2.4.0: mascotes leves — o material de cada mascote é preparado e compilado UMA vez (em segundo plano), cada cópia leva só as malhas
-   daquele mascote (antes copiava o arquivo inteiro, com os 40 materiais, a cada mascote que aparecia) e é montada com a cena "quieta" */
-function petLoad(){if(PETM.st)return;PETM.st=1;
- GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(window.GLB_BASE||'modelos/','mascotes.glb?v='+PETV,scene,null,'.glb')).then(ct=>{ct.animationGroups.forEach(a=>a.stop());PETM.ct=ct;
-  quiet(()=>{for(const pm of ct.materials){pm._petOk=1;pm.unlit=true;pm.metallic=0;pm.roughness=1;pm.environmentIntensity=0;pm.specularIntensity=0;pm.imageProcessingConfiguration=GLB.MATTE();pm.albedoColor=new C3(.93,.93,.93);}});
-  return Promise.race([Promise.all(ct.meshes.filter(m=>m.material&&m.getTotalVertices()>0).map(m=>m.material.forceCompilationAsync(m).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);
- }).then(()=>{if(PETM.ct)PETM.st=2;}).catch(e=>{PETM.st=-1;console.warn('mascotes',e);});}
-function petMk(id){return quiet(()=>petMk0(id));}
-function petMk0(id){
- const re=new RegExp('^Pet_'+id+'($|_)'),keep=new Set();
- for(const n of [...PETM.ct.transformNodes,...PETM.ct.meshes]){if(!re.test(n.name)&&!(n.parent&&re.test(n.parent.name)))continue;let p=n;while(p){keep.add(p);p=p.parent;}for(const d of n.getDescendants(false))keep.add(d);}
- const I=PETM.ct.instantiateModelsToScene(n=>n,false,{doNotInstantiate:true,predicate:e=>!(e instanceof BABYLON.Node)||keep.has(e)}),root=I.rootNodes[0];
- const top=new BABYLON.TransformNode('pet',scene);top.scaling.setAll((PETS[id]||{}).sc||.4);root.parent=top;
- for(const n of root.getDescendants(false)){if(/^Pet_/.test(n.name)&&!re.test(n.name)&&!(n.parent&&re.test(n.parent.name))){n.setEnabled(false);}}
- for(const m of root.getChildMeshes(false)){m.isPickable=false;m.alwaysSelectAsActiveMesh=true;const pm=m.material;
-
-  if(m.isEnabled()&&re.test(m.name)||m.parent&&re.test(m.parent.name))try{GINK_(m,.012);}catch(e){}}
- top._legs=root.getDescendants(false).filter(n=>/_leg[LR]$/.test(n.name)&&re.test(n.name));for(const l of top._legs){l.rotationQuaternion=null;l.rotation.set(0,0,0);}   /* pernas do Mini Golem */
- top.onDisposeObservable.add(()=>{for(const a of I.animationGroups)try{a.dispose();}catch(e){}});
- return top;}
+const PETM={list:new Map(),pickT:0};
+/* v4.53.0: mascotes no estilo novo — modelos com esqueleto e animação próprios (pt_*.glb; o Dragãozinho usa o corpo do dragão), a mesma pintura e luz
+   das criaturas do jogo e a sombra do corpo projetada no chão (SHP). Cada um só é baixado quando aparece. */
+{const C=(f,sz,by,o)=>Object.assign({f,sz,by,noPx:1,two:1,lin:1,mr:1,clips:{idle:'Idle',walk:'Walk'}},o||{});
+ Object.assign(CR.defs,{pt_slime:C('pt_slime',.70,'h'),pt_golem:C('pt_golem',1.12,'h'),pt_coruja:C('pt_coruja',.95,'h'),pt_fant:C('pt_fant',1.15,'h'),pt_fenix:C('pt_fenix',1.02,'h'),
+  pt_drag:C('bx_dragao3',2.1,'w',{tx:'bx_dragao3_fogo',clips:{idle:'Fly',walk:'Fly'}})});}
+const petOk=ids=>{let ok=true;for(const id of ids){const n='pt_'+id;if(!CR.ready(n)){ok=false;CR.load(n);}}return ok;};
+function petMk(id){return quiet(()=>{
+ const top=new BABYLON.TransformNode('pet',scene),c=CR.build(top,'pt_'+id,id,null,null);top._cr=c;
+ for(const m of c.ms)m.isPickable=false;
+ if(id==='drag')for(const n of c.top.getDescendants(false))if(n.name==='Cabeca')n.scaling.setAll(1.45);else if(/^Pe_|^Mao_/.test(n.name))n.scaling.setAll(1.2);   /* filhote: cabeça e patas maiores */
+ top._disc=shadowDisc(top,.42);return top;});}
 function petDisposeL(L){for(const n of L.nodes)try{n.top.dispose();}catch(e){}}
 /** os mascotes de cada personagem visível seguem o dono; os seus também buscam os itens */
 function petsTick(dt,now){
  if(!S)return;const want=[];
  if(P.root&&!P.root.isDisposed())want.push([P,(typeof SVV!=='undefined'&&SVV.on()?[]:(S.pets||[])).filter(Boolean).map(x=>x.id).filter(id=>PETS[id])]);
  for(const o of NET.others.values())if(o.root&&!o.root.isDisposed()&&o.pt&&o.d<40)want.push([o,o.pt.split(',').filter(id=>PETS[id])]);
- if(want.some(w=>w[1].length))petLoad();
  const seen=new Set();
- if(PETM.st===2)for(const [ow,ids] of want){
-  if(!ids.length)continue;let L=PETM.list.get(ow);const sig=ids.join(',');
+ for(const [ow,ids] of want){
+  if(!ids.length||!petOk(ids))continue;let L=PETM.list.get(ow);const sig=ids.join(',');
   if(L&&L.sig!==sig){petDisposeL(L);L=null;PETM.list.delete(ow);}
   const op=ow.root.position;
-  if(!L){if(ow!==P&&now<(PETM.nextMk||0)){continue;}PETM.nextMk=now+120;L={sig,nodes:ids.map((id,k)=>({id,k,top:petMk(id),x:op.x,z:op.z,yaw:0,ph:Math.random()*6,goal:null}))};PETM.list.set(ow,L);}   /* v2.4.0: outros jogadores entram na fila (não monta vários no mesmo quadro) */
+  if(!L){if(ow!==P&&now<(PETM.nextMk||0)){continue;}PETM.nextMk=now+120;L={sig,nodes:ids.map((id,k)=>({id,k,top:petMk(id),x:op.x,z:op.z,yaw:0,ph:Math.random()*6,goal:null,sh:null}))};for(const n of L.nodes)n.sh={root:n.top,fly:true,pet:1};PETM.list.set(ow,L);}   /* v2.4.0: outros jogadores entram na fila (não monta vários no mesmo quadro) */
   seen.add(ow);
   const yaw=ow.root.rotation.y,bx=-Math.sin(yaw),bz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),moving=ow===P?!!P.moving:hyp(op,{x:L.lx||op.x,z:L.lz||op.z})>.01;L.lx=op.x;L.lz=op.z;
   for(const n of L.nodes){const D=PETS[n.id],side=L.nodes.length>1?(n.k?-1:1):.6;
-   let tx=op.x+bx*1.25+rx*side*1.05,tz=op.z+bz*1.25+rz*side*1.05,spd=0;
+   let tx=op.x+bx*1.25+rx*side*(D.mv==='fly'?1.35:1.1),tz=op.z+bz*1.25+rz*side*(D.mv==='fly'?1.35:1.1),spd=0;
    if(n.goal){const d=n.goal;if(!drops.includes(d)||now-n.gAt>5000){n.goal=null;}else{tx=d.x;tz=d.z;spd=9;}}
    const dx=tx-n.x,dz=tz-n.z,dd=Math.hypot(dx,dz);
    if(dd>16){n.x=tx;n.z=tz;}else if(spd){const st=Math.min(dd,spd*dt);if(dd>1e-3){n.x+=dx/dd*st;n.z+=dz/dd*st;}}else{const k=Math.min(1,dt*4.5);n.x+=dx*k;n.z+=dz*k;}
    if(n.goal&&Math.hypot(n.goal.x-n.x,n.goal.z-n.z)<.55){const d=n.goal;n.goal=null;d.petAt=now;tryPickup(d,false);}
    const mv=dd>.08;if(mv)n.yaw=Math.atan2(dx,dz);else n.yaw+=((yaw-n.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*3);
    const t=now*.001+n.ph;let y=0,rz2=0;
-   if(D.mv==='fly')y=1.35+Math.sin(t*3.2)*.14;else if(D.mv==='float')y=.65+Math.sin(t*2.2)*.12;
-   else if(D.mv==='hop')y=Math.abs(Math.sin(t*(mv?9:4)))*(mv?.38:.12);else{rz2=mv?Math.sin(t*9)*.05:0;}
+   if(D.mv==='fly')y=1.15+Math.sin(t*1.7)*.10;else if(D.mv==='float')y=.42+Math.sin(t*1.6)*.09;
+   else if(D.mv==='hop')y=Math.abs(Math.sin(t*(mv?9:4)))*(mv?.30:.05);
    const T=n.top;{const en=!(ow!==P&&ow._hid);if(T.isEnabled()!==en)T.setEnabled(en);const vis=ow===P&&P._bush?.45:1;if(T._vis!==vis){T._vis=vis;for(const m of T.getChildMeshes(false))m.visibility=vis;}}   /* v4.4.3: mascote some junto na moita da arena */
-   if(T._legs&&T._legs.length){n.wp=(n.wp||0)+(mv?dt*9:0);const a=mv?Math.sin(n.wp)*.6:0;T._legs.forEach((l,j)=>{l.rotation.x+=((j?a:-a)-l.rotation.x)*Math.min(1,dt*12);});}   /* passos: uma perna para frente, a outra para trás */
+   {const c=T._cr;n.mvT=mv?now:n.mvT||0;CR.play(c,now-n.mvT<260?'walk':'idle',true,D.mv==='walk'?1.5:1);if(T._disc&&T._disc.isVisible)T._disc.position.y=.05-y;}
    T.position.set(n.x,y+(op.y||0),n.z);T.rotation.y=n.yaw;T.rotation.z=rz2;
    if(!n.sx){n.sx=1;n.fxT=now+6000+Math.random()*8000;SFX2.gen('pspawn',{root:T});}else if(!mv&&now>n.fxT){n.fxT=now+11000+Math.random()*10000;if(hyp(P.pos,{x:n.x,z:n.z})<28)SFX2.gen('pidle',{root:T});}   /* v2.4.3 aparece com fumaça; parado, às vezes solta corações */
-   if(D.mv==='hop'){const sq=1-Math.abs(Math.cos(t*(mv?9:4)))*.12;T.scaling.set(D.sc/Math.sqrt(sq),D.sc*sq,D.sc/Math.sqrt(sq));}}
+   if(D.mv==='hop'){const sq=1-Math.abs(Math.cos(t*(mv?9:4)))*.12;T.scaling.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));}}
   if(ow===P&&now>PETM.pickT){PETM.pickT=now+280;petAutoPick(L,now);}}
  for(const [ow,L] of PETM.list)if(!seen.has(ow)){petDisposeL(L);PETM.list.delete(ow);}
 }
@@ -12298,7 +12289,7 @@ function petShopHtml(){
  let h='<p class="muted">Mascotes acompanham você, pegam o ouro do chão sozinhos e recebem <b>gemas de mascote</b> (com os Gemólogos: 1/3 do valor das gemas normais, até 2 iguais por mascote, até 10 engastes). Você pode equipar até <b>2</b> (tecla <b>P</b>).</p>';
  const ks=Object.keys(PETS).sort((a,b)=>PETS[a].rar-PETS[b].rar);
  h+=ks.map(k=>{const P2=PETS[k],r=PRAR[P2.rar],cost=S.gm?0:P2.price,ok=S.gm||S.gold>=cost;
-  return `<div class="row2"><div class="ri" style="border-color:${r.c};font-size:22px">${P2.i}</div><div class="rt"><b style="color:${r.c}">${P2.n}</b> <small style="display:inline;color:${r.c}">${r.n}</small><small>${P2.d} • começa com ${P2.rar+2} engastes</small></div><div class="rb"><div class="${ok?'ok':'no'}">💰 ${S.gm?'Grátis (GM)':fmt(cost)}</div><button data-act="buypet" data-id="${k}" ${ok?'':'disabled'}>Adotar</button></div></div>`;}).join('');
+  return `<div class="row2"><div class="ri" style="border-color:${r.c};font-size:22px">${petIco(k)}</div><div class="rt"><b style="color:${r.c}">${P2.n}</b> <small style="display:inline;color:${r.c}">${r.n}</small><small>${P2.d} • começa com ${P2.rar+2} engastes</small></div><div class="rb"><div class="${ok?'ok':'no'}">💰 ${S.gm?'Grátis (GM)':fmt(cost)}</div><button data-act="buypet" data-id="${k}" ${ok?'':'disabled'}>Adotar</button></div></div>`;}).join('');
  return h+'<div class="row2"><div class="ri">🐾</div><div class="rt"><b>Seus mascotes</b><small>Equipar, guardar e escolher o que eles pegam do chão.</small></div><div class="rb"><button data-act="petwin">Abrir (P)</button></div></div>';}
 function renderPets(){
  const ps=S.pets||[null,null],cf=S.pcf||RULES.PCF0();
@@ -14525,7 +14516,8 @@ const SHP={on:(()=>{try{return localStorage.getItem('mmo_shp')!=='0';}catch(e){r
   return R.filter(m=>m.isEnabled()&&m.isVisible&&m.visibility>.5&&!m.__gh&&!m.__shp&&!m.isAnInstance&&m.getTotalVertices&&m.getTotalVertices()>8&&!(m.material&&(m.material.alpha<.5||m.material===GHO.mat||/^(fogo|gm|sk|sx)/.test(m.material.name||''))));},
  tick(now){if(!this.on||PERF.low||(SVV.on&&SVV.on())){if(this.E.size)for(const o of [...this.E.keys()])this.drop(o);return;}
   if(now>this.t){this.t=now+300;const L=[],t=camera.target,add=o=>{const r=o&&o.root;if(!r||r.isDisposed()||!r.isEnabled())return;const d=Math.hypot(r.position.x-t.x,r.position.z-t.z);if(d<(CR.VR||30)&&d<26)L.push([o===P?-1:d,o]);};
-   add(P);for(const o of NET.others.values())add(o);for(const m of monsters)if(m.alive||m.dying)add(m);if(PV.on&&PV.o)L.length=0;L.sort((a,b)=>a[0]-b[0]);const K=new Set(L.slice(0,this.MAX).map(x=>x[1]));
+   add(P);let mp=0;for(const [ow,l] of PETM.list)for(const n of l.nodes){const q=L.length;add(n.sh);if(ow===P&&L.length>q){L[q][0]=-.5;mp++;}}   /* v4.53.0: sombra dos mascotes */
+   for(const o of NET.others.values())add(o);for(const m of monsters)if(m.alive||m.dying)add(m);if(PV.on&&PV.o)L.length=0;L.sort((a,b)=>a[0]-b[0]);const K=new Set(L.slice(0,this.MAX+mp).map(x=>x[1]));
    for(const o of [...this.E.keys()])if(!K.has(o))this.drop(o);
    this.nv=6;   /* v4.37.1: no máximo 6 cópias novas por vez */
    for(const o of K){const ms=this.list(o);if(!ms.length){this.drop(o);continue;}let e=this.E.get(o);if(!e){e={m:quiet(()=>this.mat()),C:new Map(),sh:(o.root._shd)||o.root.getChildren(n=>n.name==='sh',true)[0]};this.E.set(o,e);}
