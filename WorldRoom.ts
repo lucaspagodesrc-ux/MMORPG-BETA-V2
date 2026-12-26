@@ -71,7 +71,7 @@ const PARTY_OFF_MS = 180_000;
 const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown" };
 
 export class WorldRoom extends Room<WorldState> {
-  maxClients = 400;   // v4.45.0: eram 100, contando os bots — o jogador nº 101 caía num mundo separado
+  maxClients = 1500;   // v4.45.0: eram 100, contando os bots — o jogador nº 101 caía num mundo separado
   private sess = new Map<string, Sess>();
   private sim!: MonsterSim;
   private dg!: Dungeons;
@@ -1207,6 +1207,7 @@ export class WorldRoom extends Room<WorldState> {
       p.x = x; p.z = z; s.budget = BURST; s.t = Date.now();
       client.send("correct", { x, z });
     });
+    BOTS.missaoDe = (sid, tipo) => { const o = this.sess.get(sid); if (!o || o.bot || !o.c || !o.c.quests) return false; const st = o.c.quests; for (const id in st) if (st[id] && !st[id].done) { const q = R.QUESTS.find((x: any) => x.id === id); if (q && q.tg === tipo && st[id].n < q.qty) return true; } return false; };   // v4.61.0
     // v2.5.0: bots — cada personagem GM lança/retira o seu esquadrão de 6 bots (somem sozinhos em 2 h)
     this.onMessage("bot", (client, m) => {
       const s = this.S(client); if (!s || !s.c.gm || !this.okRate(s, 2)) return;

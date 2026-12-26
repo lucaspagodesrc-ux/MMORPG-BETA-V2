@@ -128,8 +128,8 @@ export class MonsterSim {
   areaHit(s: Sim, x: number, z: number, r: number, mult: number, delay: number, color?: string) {
     this.hooks.slam(x, z, r, s.inst, delay, color);
     setTimeout(() => {
-      if (!s.m.alive) return;
-      this.state.players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !(s.T.fac && p.nt === s.T.fac) && !safe(p.x, p.z) && cxOf(p.x) === cxOf(x) && Math.hypot(p.x - x, p.z - z) < r) this.hooks.hit(id, s.atk * mult, s.m.id); });
+      if (!s.m || !s.m.alive) return;
+      this.state.players.forEach((p, id) => { if (!p.dead && !(p as any).fy && p.inst === s.inst && !(s.T && s.T.fac && p.nt === s.T.fac) && !safe(p.x, p.z) && cxOf(p.x) === cxOf(x) && Math.hypot(p.x - x, p.z - z) < r) this.hooks.hit(id, s.atk * mult, s.m.id); });
     }, delay);
   }
 

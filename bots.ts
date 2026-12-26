@@ -28,7 +28,7 @@ function wsClient() {
 
 const LIFE_MS = 2 * 3600_000;        // 2 horas (cada bot, contando da entrada dele)
 const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots entram um a cada 5 minutos
-const MAX_SQUADS = 9;                // v4.45.0: 9 personagens GM (com o Necromante e o Druida) × 20 bots = 180
+const MAX_SQUADS = 50;               // v4.61.0: sem o limite antigo de 180 (50 × 20 = 1.000, só para não estourar a memória por engano)
 const PER = 20;                      // v4.45.0: 20 por personagem GM (antes 10)
 const TICK = 200;
 const BOT_ARENA_LV = 50;             // v3.1.3: nível mínimo para o bot ir à Arena PK (o jogador entra no 20) • v3.1.4: e precisa ter nação
@@ -54,8 +54,8 @@ const NAMES: [string, number][] = [
 const SOBR = ["Ventoforte", "Pedraclara", "Lobocinza", "Corvonegro", "Rioprata", "Espinhal", "Geada", "Brasaviva", "Folhasseca", "Marealta", "Luanova", "Trovador"];
 const NOK = new Set<string>(); const nameOk = (n: string) => { if (!NOK.size) for (const [a] of NAMES) NOK.add(a.toLowerCase()); const q = n.toLowerCase(); if (NOK.has(q)) return true; const i = q.lastIndexOf(" "); return i > 0 && NOK.has(q.slice(0, i)) && SOBR.some((x) => x.toLowerCase() === q.slice(i + 1)); };
 const comSobrenome = (k: number): [string, number] => { const [n, f] = NAMES[k % NAMES.length]; return [n.includes(" ") || n.length > 9 ? "Aldric " + SOBR[k % SOBR.length] : n + " " + SOBR[Math.floor(Math.random() * SOBR.length)], n.includes(" ") || n.length > 9 ? 0 : f]; };
-/* v4.45.0: carga do servidor (0 a 1), média de ~10 s. Acima de CARGA_MAX nenhum bot novo entra: o jogo dos jogadores vem primeiro */
-const CARGA_MAX = 0.8; let CARGA = 0; { const { performance: pf } = require("perf_hooks"); let u = pf.eventLoopUtilization(); setInterval(() => { const v = pf.eventLoopUtilization(), d = pf.eventLoopUtilization(v, u); u = v; CARGA = CARGA * 0.5 + d.utilization * 0.5; }, 3000).unref(); }
+/* v4.45.0: carga do servidor (0 a 1), média de ~10 s. v4.61.0: só informa o GM — não segura mais a entrada nem tira bots (pedido do dono do jogo) */
+let CARGA = 0; { const { performance: pf } = require("perf_hooks"); let u = pf.eventLoopUtilization(); setInterval(() => { const v = pf.eventLoopUtilization(), d = pf.eventLoopUtilization(v, u); u = v; CARGA = CARGA * 0.5 + d.utilization * 0.5; }, 3000).unref(); }
 export const carga = () => CARGA;
 const BANNED = new Set(["caio rocha"]);   // nomes que não podem ser usados (bots que já tinham esse nome ganham outro)
 const STAT: Record<string, Record<string, number>> = {     // como cada classe distribui os pontos (proporção)
@@ -102,7 +102,8 @@ class Bot {
   pv = ""; foe = ""; pvAt = 0; pdownAt = 0; arenaUntil = 0; nextArena = 0; evtAt = 0; nextWar = 0;
   stayUntil = 0; fb = false; rev: { sid: string; until: number } | null = null;   // anti-vai-e-vem: tempo mínimo no spot • spot reserva ativo
   riding = false; rideAt = 0; fightAt = 0; budget = 0;
-  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + rnd(20, 50) * 60_000; dgPath: any = null; tgtAt = 0; dgLost = 0; dgDeaths = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
+  dg: { id: string; inst: number; stage: number; done: boolean; at: number } | null = null; dgNext = Date.now() + (process.env.BOT_TEST ? rnd(1, 3) : rnd(3, 12)) * 60_000; dgPath: any = null; tgtAt = 0; dgLost = 0; dgDeaths = 0;   // v4.0.0: calabouços   // v3.9.2: montaria
+  /* v4.61.0 */ eqAt = 0; eqFail: Record<string, number> = {}; lootT: any = null; lootU = 0; deaths: number[] = []; avoid = new Map<any, number>(); cedeAt = 0; vestAt = 0; dgFail: Record<string, number> = {}; dgGo = 0;
   lastAct = 0; hpSent = 0; recallAt = 0; nextTown = Date.now() + rnd(6, 12) * 60_000; lastPick = 0; deathLog = 0;
   constructor(public sq: Squad, public acc: { id: number; username: string }, public charId: string, public slot: number, public nat: number) {}
   dC: any = null; dAt: any = null;
@@ -125,7 +126,8 @@ class Bot {
     });
     room.onMessage("dgenter", (m: any) => { this.dgDeaths = 0; this.dg = { id: m.id, inst: m.inst, stage: 0, done: false, at: Date.now() }; this.pos = { x: m.x, z: m.z }; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgPath = null; this.tasks = []; this.ride(false); this.log("calabouço:", m.id); });
     room.onMessage("dg", (m: any) => { if (this.dg && m) { if (m.stage !== this.dg.stage) this.dgPath = null; this.dg.stage = m.stage | 0; this.dg.done = !!m.done; } });
-    room.onMessage("dgleave", (m: any) => { if (Number.isFinite(m && m.x)) this.pos = { x: m.x, z: m.z }; this.dg = null; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgNext = Math.max(this.dgNext, Date.now() + rnd(40, 80) * 60_000); this.nextTown = 0; });
+    room.onMessage("dgleave", (m: any) => { if (Number.isFinite(m && m.x)) this.pos = { x: m.x, z: m.z }; { const g = this.dg; if (g) { if (g.done) { delete this.dgFail[g.id]; this.log("calabouço concluído:", g.id, Math.round((Date.now() - g.at) / 1000) + "s"); } else { const d = R.DUNGEONS.find((x: any) => x.id === g.id); if (d) this.dgFail[g.id] = Math.max(0, this.c.level - d.minLevel - 25) + 12; this.log("calabouço abandonado:", g.id, "etapa", g.stage, "mortes", this.dgDeaths); } } }
+      this.dg = null; this.lootT = null; this.dgGo = 0; this.mons.clear(); this.drops.clear(); this.tgt = null; this.path = null; this.dgNext = Date.now() + rnd(8, 20) * 60_000; this.nextTown = 0; });
     room.onMessage("drop", (m: any) => this.drops.set(m.id, { id: m.id, item: m.item, x: m.x, z: m.z, free: Date.now() + (m.lock || 0) }));
     room.onMessage("drm", (m: any) => this.drops.delete(m.id));
     room.onMessage("mhit", (m: any) => this.hurtMon(Number(m.raw) || 0));
@@ -178,7 +180,7 @@ class Bot {
     if (this.hp <= 0) this.die();
   }
   die() {
-    if (this.dead) return; this.hp = 0; this.dead = true; this.deadAt = Date.now(); this.tgt = null; if (this.dg) this.dgDeaths++; this.tasks = []; this.riding = false;   // o servidor desmonta quem morre
+    if (this.dead) return; this.hp = 0; this.dead = true; this.deadAt = Date.now(); this.tgt = null; if (this.dg) this.dgDeaths++; else if (!this.pv) this.deaths.push(Date.now()); this.lootT = null; if (this.fraco() > 0) { this.zoneAt = 0; this.stayUntil = 0; } this.tasks = []; this.riding = false;   // o servidor desmonta quem morre
     if (this.pv) { if (Date.now() - this.pdownAt > 800) { this.pdownAt = Date.now(); this.send("pdown"); } }
     this.send("died");
   }
@@ -203,6 +205,7 @@ class Bot {
   afterSync() {
     const c = this.c; if (!c || this.dead) return;
     if (c.level !== this.lvSeen) { if (this.lvSeen) { this.stayUntil = 0; this.zoneAt = 0; this.qAt = 0; } this.lvSeen = c.level; }   /* v4.10.2: subiu de nível: olha missões e spot na hora */
+    if (this.equipar()) return;   // v4.61.0: equipar vem antes de gastar pontos (antes ficava por último e, com o limite de uma ação a cada 0,45 s, quase nunca chegava a vez)
     if (c.pts > 0) { const w = STAT[c.cls] || { str: 1, vit: 1 }, a = c.alloc || {}, tot = Object.values(w).reduce((x: number, y: number) => x + y, 0) as number, sum = Object.keys(w).reduce((x, k) => x + (a[k] || 0), 0) + 1;
       let best = "", bd = -1e9; for (const k in w) { const d = w[k] / tot - (a[k] || 0) / sum; if (d > bd) { bd = d; best = k; } }
       if (best && this.act({ t: "stat", k: best })) return; }
@@ -210,9 +213,19 @@ class Bot {
       C.skills.forEach((s: any, i: number) => { const r = (c.sk && c.sk[i]) || 0; if (c.level < s.lv || r >= R.MAXRANK || R.skCost(r) > c.sp) return; const k = r + (["buff", "heal", "clone", "cloak", "taunt", "foilStep", "dashBack"].includes(s.type) ? 3 : 0); if (k < br) { br = k; bi = i; } });
       if (bi >= 0 && this.act({ t: "skup", i: bi })) return; }
     if ((c.tut || 0) < 99) { if (this.act({ t: "tut", s: (c.tut || 0) < 9 ? 9 : 99 })) return; }
-    const up = this.bestUpgrade(); if (up >= 0 && this.act({ t: "equip", i: up })) return;
     this.petMountEquip();
   }
+  /** v4.61.0: veste o que melhora o personagem; lugar vazio veste qualquer peça que sirva. Também é chamada de tempos em tempos (não depende de chegar atualização) */
+  equipar(): boolean {
+    const up = this.bestUpgrade(); if (up < 0) return false;
+    const it = this.c.inv[up], k = JSON.stringify(it); if ((this.eqFail[k] || 0) > 3) return false;
+    if (!this.act({ t: "equip", i: up })) return true;   // ainda no intervalo entre ações: tenta de novo no próximo tick
+    this.eqFail[k] = (this.eqFail[k] || 0) + 1; if (Object.keys(this.eqFail).length > 60) this.eqFail = {};
+    this.log("equipou", R.nm(it)); return true;
+  }
+  vazios(): string[] { const e = (this.c && this.c.eq) || {}; return ["weapon", "helmet", "armor", "boots", "ring", "ring2", "bracelet", "bracelet2", "earring", "earring2"].filter((k) => !e[k]); }
+  /** v4.61.0: quantos níveis abaixo do dele o bot deve caçar: sem equipamento ou morrendo muito, escolhe monstros mais fracos */
+  fraco(): number { const now = Date.now(); this.deaths = this.deaths.filter((t) => now - t < 12 * 60_000); return Math.min(Math.floor(this.c.level * 0.5), Math.round(this.vazios().length * this.c.level * 0.02) + Math.max(0, this.deaths.length - 1) * 8); }
   /** v4.1.1: mascote ou montaria que caiu (ou foi comprada): equipa na hora — lugar vazio, ou troca pelo pior se a raridade for maior */
   petMountEquip() {
     const c = this.c, inv: any[] = c.inv || [], ps: any[] = Array.isArray(c.pets) ? c.pets : [null, null];
@@ -232,7 +245,8 @@ class Bot {
   bestUpgrade() {
     const c = this.c, base = this.power(c); let bi = -1, bg = base * 1.01;
     (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it)) return; const k = R.eqKey(c, it), cur = c.eq && c.eq[k], p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
-      let sc = p;
+      if ((this.eqFail[JSON.stringify(it)] || 0) > 3) return;
+      let sc = p; if (!cur) sc = Math.max(p, base * 1.011) * 1.0001;   // v4.61.0: lugar vazio: qualquer peça serve
       if (this.keepRare(it) && cur && (cur.plus || 0) > (it.plus || 0) && p > base * 0.8) {   // raro/perfeito: vale pelo que fica depois de aprimorado ao nível do atual
         const pot = this.power({ ...c, eq: { ...c.eq, [k]: { ...it, plus: cur.plus } } }); if (pot > base * 1.05) sc = Math.max(sc, pot * 0.99); }
       if (sc > bg) { bg = sc; bi = i; } });
@@ -247,7 +261,7 @@ class Bot {
       if (it.k === "eq") {
         if (this.usable(it)) {
           const k = R.eqKey(c, it), p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
-          if (p > base * 1.01) return;
+          if (p > base * 1.01 || !(c.eq && c.eq[k])) return;
         }
         // Itens vinculados, raros e aprimorados também são vendidos na loja normal.
         sell.push(i);
@@ -284,7 +298,8 @@ class Bot {
     if (this.nwS) { this.nwTick(now); return; }
     if (this.pv) { this.pvpTick(now); return; }
     if (this.rev && this.revengeTick(now)) return;   // levou golpe de jogador em zona PK: revida
-    if (now - this.lastPick > 700) this.loot(now);
+    if (now - this.eqAt > 2500) { this.eqAt = now; this.equipar(); }
+    if (this.loot(now)) return;
     if (this.tasks.length) { this.runTasks(now); return; }
     this.decide(now);
   }
@@ -382,6 +397,7 @@ class Bot {
     const c = this.c, d = this.D(), reg = regOf(this.pos.x, this.pos.z);
     if (reg === 600 || reg === 1800) { if (now - this.recallAt > 11_000) { this.recallAt = now; this.send("recall"); } return; }
     // 1) cidade: mochila cheia, sem poções, missões para entregar ou de tempos em tempos
+    if (this.vazios().length >= 2 && now > this.vestAt && (c.gold || 0) >= 1200 + c.level * 60) { this.vestAt = now + 4 * 60_000; if (this.planVestir()) return; }   // v4.61.0
     if (now > this.nextTown || this.freeSlots() <= 3 || (this.potCount("hp") < 3 && c.gold >= 150)) { this.planTown(now); if (this.tasks.length) return; }
     // 2) nação (Nv 50): metade do esquadrão em cada nação
     if (!c.nat && c.level >= R.NAT_LV) { const n = this.nearestNpc("nacao") || this.nearestNpc("nacao", 0); if (n) { this.task(n, () => this.act({ t: "nation", n: this.nat, npc: n.id }), "nação"); return; } }
@@ -403,6 +419,9 @@ class Bot {
     // anti-vai-e-vem: só reavalia o spot depois do tempo mínimo (stayUntil) e com intervalo sorteado, para o esquadrão não trocar de spot todo junto
     if (!this.zone || (now > this.zoneAt && now > this.stayUntil)) { const z = this.chooseZone(); if (z !== this.zone) { this.zone = z; this.wander = null; this.tgt = null; this.stayUntil = now + (this.fb ? rnd(3, 5) : rnd(5, 9)) * 60_000; if (z) this.log("spot:", z.t, "reg", z.reg, this.prefT ? "(missão)" : this.fb ? "(reserva: spot da missão cheio)" : "(XP)"); } this.zoneAt = now + rnd(15, 30) * 1000; }
     if (!this.zone) { const t = R.WORLD.CITY[0].sp; this.go(t[0], t[1], 3); return; }
+    /* v4.61.0: está aqui só para subir de nível e apareceu alguém com a missão deste spot: dá o lugar e procura outro */
+    if (this.zone && this.prefT !== this.zone.t && now > this.cedeAt) { this.cedeAt = now + 2000;
+      if (hyp(this.pos, this.zone) < this.zone.r + 30 && this.donoChegou(this.zone)) { const old = this.zone; this.avoid.set(old.t, now + 6 * 60_000); this.fb = true; this.zone = this.fallbackZone(); this.tgt = null; this.wander = null; this.stayUntil = now + rnd(3, 5) * 60_000; this.zoneAt = now + 60_000; if (this.zone !== old) { this.log("cedeu o spot", old.t, "para quem tem a missão → foi para", this.zone ? this.zone.t : "-"); return; } } }
     // perto do spot não pega portal: a borda do spot pode cruzar o bioma de outra região (regAt) e mandava o bot de volta pelo portal
     const atZone = hyp(this.pos, this.zone) < this.zone.r + 30;
     if (!atZone && !this.travel(this.zone.reg, now, this.zone.x, this.zone.z)) return;
@@ -417,19 +436,35 @@ class Bot {
   canGo(r: number) { const cur = regOf(this.pos.x, this.pos.z); return r === cur || !!this.nextHop(cur, r); }
   regOk(r: number) { const lv = this.c.level; return r === 0 || (r === 300 && lv >= 50) || (r === -300 && lv >= 75) || (r === -600 && lv >= 100) || (r === -900 && lv >= 130 && !!this.c.nat && (this.mode === "war" || lv < 172)) || (r === 1200 && lv >= 150) || (r === 1500 && lv >= 200) || (r === 2100 && lv >= 300); }   // o mapa é livre; o bot só vai onde aguenta
   qZones(q: any) { return HUNT().filter((z) => z.t === q.tg && this.regOk(z.reg)); }
-  doable(q: any) { const T = R.MT[q.tg], lv = this.c.level; if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv + 3 + UPL(lv) || T.lv[1] < lv - 22) return false; return this.qZones(q).length > 0; }
+  doable(q: any) { const T = R.MT[q.tg], lv = this.c.level, f = this.fraco(); if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv - f + 3 + UPL(lv) || T.lv[1] < lv - 22 - f) return false; return this.qZones(q).length > 0; }
   /** quantos OUTROS estão no spot: bots pelo spot escolhido (mesmo viajando) + jogadores de verdade pela posição */
   crowd(z: any) { let n = 0; const bs = new Set<string>(); for (const b of ALL) { if (b.sid) bs.add(b.sid); if (b !== this && b.alive && b.room && b.zone === z) n++; }
     const P = this.room && this.room.state && this.room.state.players; if (P) P.forEach((p: any, sid: string) => { if (sid !== this.sid && !bs.has(sid) && hyp(p, z) < z.r + 6) n++; }); return n; }
   /** tem vaga? (até 3 bots por spot; quem já está nele tolera um pouco mais) */
   free(z: any) { const cr = this.crowd(z); return z === this.zone ? cr < 4 : cr < 2; }
-  /** spot reserva: dentro da janela de nível (−20/+3), com vaga; prefere o mapa atual (sem portal), depois mais XP; sem vaga em lugar nenhum → o menos cheio */
+  /** v4.61.0: quem está no spot SÓ para subir de nível sai quando chega alguém da missão, então não ocupa vaga para quem tem a missão */
+  crowdM(z: any) { let n = 0; for (const b of ALL) if (b !== this && b.alive && b.room && b.zone === z && b.prefT !== z.t) n++; return Math.max(0, this.crowd(z) - n); }
+  freeM(z: any) { const cr = this.crowdM(z); return z === this.zone ? cr < 4 : cr < 2; }
+  /** chegou alguém (bot ou jogador) com a missão deste spot? */
+  donoChegou(z: any): boolean {
+    for (const b of ALL) if (b !== this && b.alive && b.room && b.zone === z && b.prefT === z.t && hyp(b.pos, z) < z.r + 22) return true;
+    const P = this.room && this.room.state && this.room.state.players; let sim = false;
+    if (P) P.forEach((p: any, sid: string) => { if (!sim && sid !== this.sid && !p.inst && hyp(p, z) < z.r + 12 && BOTS.missaoDe(sid, z.t)) sim = true; });
+    return sim;
+  }
+  evita(z: any) { const t = this.avoid.get(z.t); if (!t) return false; if (t < Date.now()) { this.avoid.delete(z.t); return false; } return true; }
+  /** spot reserva: qualquer spot VAZIO que o bot aguente (primeiro −20/+3 níveis; depois qualquer um mais fraco); sem nenhum vazio, um com vaga; em último caso o menos cheio.
+   *  v4.61.0: vazio vem antes de "com vaga", e a busca não para mais nos 20 níveis abaixo */
   fallbackZone() {
-    const cur = regOf(this.pos.x, this.pos.z), lv = this.c.level;
-    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= lv + SPOT_UP + UPL(lv) && z.hi >= lv - SPOT_DOWN); if (!zs.length) return null;
-    const fr = zs.filter((z) => this.free(z));
-    if (fr.length) return fr.sort((a, b) => ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
-    return zs.sort((a, b) => (this.crowd(a) - this.crowd(b)) || ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
+    const cur = regOf(this.pos.x, this.pos.z), lv = this.c.level - this.fraco();
+    const all = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= lv + SPOT_UP + UPL(lv) && !this.evita(z));
+    if (!all.length) {   // nível baixo: poucos tipos de monstro; aceita outro spot do mesmo tipo, desde que ninguém da missão esteja nele
+      const o = HUNT().filter((z) => this.regOk(z.reg) && z !== this.zone && z.lo <= lv + SPOT_UP + UPL(lv) && !this.donoChegou(z)); if (!o.length) return this.zone;
+      return o.sort((a, b) => (this.crowd(a) - this.crowd(b)) || (hyp(a, this.pos) - hyp(b, this.pos)))[0]; }
+    const perto = all.filter((z) => z.hi >= lv - SPOT_DOWN), ord = (L: any[]) => { const x = new Map(L.map((z) => [z, this.zoneXp(z)])); return L.sort((a, b) => ((a.reg === cur ? 0 : 1) - (b.reg === cur ? 0 : 1)) || ((x.get(b) as number) - (x.get(a) as number)))[0]; };
+    for (const L of [perto, all]) { const v = L.filter((z) => this.crowd(z) === 0); if (v.length) return L === perto ? ord(v) : v.sort((a, b) => b.hi - a.hi)[0]; }
+    const fr = perto.filter((z) => this.free(z)); if (fr.length) return ord(fr);
+    return (perto.length ? perto : all).sort((a, b) => (this.crowd(a) - this.crowd(b)) || (this.zoneXp(b) - this.zoneXp(a)))[0];
   }
   questWork(now: number): boolean {
     if (now < this.qAt) return false; this.qAt = now + 4000;
@@ -458,15 +493,17 @@ class Bot {
     const c = this.c, st = c.quests || {}; let blocked = false; this.fb = false;
     // missão ativa: o spot do alvo com vaga (o atual, se ainda tiver; senão o menos cheio e mais perto)
     for (const id of Object.keys(st)) { const q = R.QUESTS.find((x: any) => x.id === id); if (!q || st[id].done || st[id].n >= q.qty || !this.doable(q)) continue;
-      const zs = this.qZones(q).sort((a, b) => this.crowd(a) - this.crowd(b) || hyp(a, this.pos) - hyp(b, this.pos));
-      const z = (this.zone && zs.includes(this.zone) && this.free(this.zone)) ? this.zone : zs.find((x: any) => this.free(x));
+      const zs = this.qZones(q).sort((a, b) => this.crowdM(a) - this.crowdM(b) || hyp(a, this.pos) - hyp(b, this.pos));
+      const z = (this.zone && zs.includes(this.zone) && this.freeM(this.zone)) ? this.zone : zs.find((x: any) => this.freeM(x));
       if (z) { this.prefT = q.tg; return z; }
       blocked = true; }
     this.prefT = "";
     // todos os spots das missões ativas estão cheios: fica em outro spot disponível (−20/+3 níveis) em vez de brigar por vaga; volta quando abrir (reavalia a cada 4-7 min)
     if (blocked) { this.fb = true; return this.fallbackZone(); }
     // sem missão: o spot de mais XP com vaga; sem vaga em nenhum, o reserva
-    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= c.level + 2 + UPL(c.level)).sort((a, b) => this.zoneXp(b) - this.zoneXp(a));
+    const zs = HUNT().filter((z) => this.regOk(z.reg) && z.lo <= c.level - this.fraco() + 2 + UPL(c.level) && !this.evita(z)).sort((a, b) => this.zoneXp(b) - this.zoneXp(a));
+    if (this.zone && zs.includes(this.zone) && this.free(this.zone)) return this.zone;
+    for (const z of zs.slice(0, 12)) if (this.crowd(z) === 0) return z;
     for (const z of zs) if (this.free(z)) return z;
     this.fb = true; return this.fallbackZone() || (this.zone && zs.includes(this.zone) ? this.zone : (zs[0] || null));
   }
@@ -533,8 +570,16 @@ class Bot {
     // aprimorar a arma (até +4) quando há material
     // v4.9.1: aprimora o equipamento todo (arma primeiro, depois o de menor +), só com material e ouro sobrando — até 6 tentativas por visita
     const fe = this.nearestNpc("aprimorar", reg);
-    if (fe) for (let k = 0; k < 6; k++) this.task(fe, () => { const s = this.upPick(); if (s) this.send("a", { t: "up", npc: fe.id, ref: "eq:" + s }); }, "aprimorar");
+    if (fe && this.upPick()) for (let k = 0; k < 6; k++) this.task(fe, () => { const s = this.upPick(); if (s) this.send("a", { t: "up", npc: fe.id, ref: "eq:" + s }); }, "aprimorar");
     this.log("cidade:", this.tasks.map((t) => t.why).join(", "));
+  }
+  /** v4.61.0: ficou sem equipamento (evento acabou, vendeu...): compra caixas na loja de Aurora, que dão uma peça do nível dele, até preencher os lugares vazios */
+  planVestir(): boolean {
+    const box = (R.SHOPS.aurora || []).find((x: any) => x.id === "box"), n = R.NPCS.filter((q: any) => q.tabs && q.tabs.includes("comprar") && !q.shop && regOf(q.x, q.z) === 0).sort((a: any, b: any) => hyp(a, this.pos) - hyp(b, this.pos))[0]; if (!box || !n) return false;
+    const custo = box.c(this.c), qtd = Math.min(14, this.vazios().length * 2, Math.floor((this.c.gold || 0) * 0.7 / custo)); if (qtd < 1) return false;
+    this.tasks = []; this.task(n, () => { const idx = this.junk().sell; if (idx.length) this.send("a", { t: "sellmany", npc: n.id, idx }); }, "vender na loja");
+    for (let k = 0; k < qtd; k++) this.task(n, () => { if (this.vazios().length && this.freeSlots() > 1 && this.c.gold >= box.c(this.c)) this.send("a", { t: "buy", npc: n.id, id: "box" }); }, "comprar equipamento");
+    this.log("sem equipamento em", this.vazios().length, "lugares: compra até", qtd, "caixas"); return true;
   }
   /** v4.9.1: qual peça equipada aprimorar agora (ou "" se faltar material/ouro) */
   upPick(): string {
@@ -622,16 +667,23 @@ class Bot {
 
   /* ---------- caça ---------- */
   /* ---------- v4.0.0: calabouços ---------- */
+  /** v4.61.0: entra sempre que tem o ouro do ingresso (ou já tem o ingresso). Escolhe o calabouço mais forte que aguenta e pode pagar; se perder, só volta nele 12 níveis depois */
   planDungeon(now: number) {
-    this.dgNext = now + rnd(40, 80) * 60_000; if (Math.random() < 0.4 || this.pv) return false;
-    const c = this.c, def = R.DUNGEONS.filter((d: any) => c.level >= d.minLevel + 8 && c.level <= d.minLevel + 70).sort((a: any, b: any) => b.minLevel - a.minLevel)[0]; if (!def) return false;
-    const portal = R.NPCS.find((n: any) => n.dungeon === def.id); if (!portal) return false;
-    if (!(R.tixHave(c, def.id) > 0)) {
-      if ((c.gold || 0) < def.price * 3 + this.reserve() || this.freeSlots() < 2) return false;
-      const g = this.nearestNpc("dungeon", def.sellReg || def.reg || 300); if (!g) return false;
-      this.task(g, () => this.send("a", { t: "buyticket", npc: g.id, id: def.id }), "ingresso " + def.name);
+    this.dgNext = now + rnd(3, 6) * 60_000; if (this.pv || this.freeSlots() < 6) return false;
+    if (this.vazios().length > 3 || this.deaths.length > 2) return false;   // mal equipado: primeiro se veste
+    let em = 0; for (const b of ALL) if (b.dg || b.dgGo > now) em++; if (em >= Math.max(6, ALL.size * 0.3)) return false;   // no máximo 30% dos bots em calabouço ao mesmo tempo (cada um abre uma sala só dele)
+    const c = this.c, L = R.DUNGEONS.filter((d: any) => c.level >= d.minLevel + 25 + (this.dgFail[d.id] || 0) && c.level <= d.minLevel + 130).sort((a: any, b: any) => b.minLevel - a.minLevel);
+    for (const def of L) {
+      const portal = R.NPCS.find((n: any) => n.dungeon === def.id); if (!portal || !this.canGo(regOf(portal.x, portal.z))) continue;
+      const tem = R.tixHave(c, def.id) > 0, sr = def.sellReg || def.reg || 300;
+      if (!tem && ((c.gold || 0) < def.price + c.level * 150 || !this.canGo(sr))) continue;   // sem o dinheiro da entrada, não vai (sobra um troco para poções)
+      const L2 = this.npcs("dungeon", sr), g = L2.length ? L2.reduce((a: any, b: any) => (hyp(b, portal) < hyp(a, portal) ? b : a)) : null; if (!tem && !g) continue;
+      if (this.potCount("hp") < 8) { this.nextTown = 0; this.dgNext = now + 60_000; return false; }   // primeiro repõe as poções
+      if (!tem) this.task(g, () => { if (!(R.tixHave(this.c, def.id) > 0) && this.c.gold >= def.price) this.send("a", { t: "buyticket", npc: g.id, id: def.id }); }, "ingresso " + def.name);
+      this.task(portal, () => { if (R.tixHave(this.c, def.id) > 0) this.send("dgenter", { id: def.id }); }, "entrar em " + def.name);
+      this.dgGo = now + 5 * 60_000; this.log("calabouço escolhido:", def.name, "ouro", c.gold); return true;
     }
-    this.task(portal, () => this.send("dgenter", { id: def.id }), "entrar em " + def.name); return true;
+    return false;
   }
   /** grade do calabouço: distância (em células) de onde o bot está até cada célula aberta na etapa atual */
   dgField() {
@@ -658,10 +710,11 @@ class Bot {
   }
   dgTick(now: number) {
     const g = this.dg!;
+    if (g.done && !(g as any).fim) (g as any).fim = now;
+    if (g.done && now - (g as any).fim < 12_000) { this.loot(now); return; }   // v4.61.0: antes de sair, junta o que o chefe deixou
     if (g.done || now - g.at > 25 * 60_000 || this.dgDeaths >= 3) {   // terminou, demorou demais ou morreu 3 vezes (forte demais para ele): sai
-      if (this.dgDeaths >= 3 && !g.done) this.dgNext = now + rnd(90, 150) * 60_000;
       if (now - this.recallAt > 6000) { this.recallAt = now; this.send("dgexit", { btn: 1 }); } return; }   // terminou (ou demorou demais): sai
-    if (now - this.lastPick > 700) this.loot(now);
+    if (this.loot(now)) return;
     if (this.tgt && (!this.tgt.alive || !this.mons.has(this.tgt.id))) this.tgt = null;
     if (!this.tgt || now - this.tgtAt > 4000) {   // o monstro mais perto PELO CAMINHO (nada atrás de portão fechado)
       this.tgtAt = now; const F = this.dgPath = this.dgField(); let b: Mon | null = null, bd = 1e9;
@@ -678,13 +731,23 @@ class Bot {
     }
     this.go(this.wander.x, this.wander.z, 1.5);
   }
-  loot(now: number) {
-    if (this.tgt && this.tgt.alive && hyp(this.tgt, this.pos) < 8) return;
-    let best: any = null, bd = 14;
-    for (const d of this.drops.values()) { if (now < d.free) continue; const dist = hyp(d, this.pos); if (dist < bd && (d.item.k === "gold" || R.canAdd(this.c.inv, d.item))) { bd = dist; best = d; } }
-    if (!best) return;
-    this.lastPick = now;
-    if (bd <= 5) this.send("pick", { id: best.id }); else { this.tgt = null; this.go(best.x, best.z, 2); }
+  /** v4.61.0: junta o que caiu. Perto (até 6 m) pega na hora, mesmo lutando; mais longe, vai até o item quando não há inimigo em cima.
+   *  Antes ele desistia do item assim que achava outro monstro e, na prática, quase não pegava nada. Devolve true enquanto anda até um item. */
+  loot(now: number): boolean {
+    if (!this.drops.size || !this.c) return false;
+    const val = (d: any) => d && this.drops.has(d.id) && now >= d.free && (d.t || 0) < 5 && (d.item.k === "gold" || R.canAdd(this.c.inv, d.item));
+    if (now - this.lastPick > 350) {
+      let b: any = null, bd = 6; for (const d of this.drops.values()) { const q = hyp(d, this.pos); if (q < bd && val(d)) { bd = q; b = d; } }
+      if (b) { this.lastPick = now; b.t = (b.t || 0) + 1; this.send("pick", { id: b.id }); if (this.lootT === b) this.lootT = null; }
+    }
+    if (this.tgt && this.tgt.alive && this.tgt.hp < this.tgt.maxHp && hyp(this.tgt, this.pos) < 8) return false;   // termina a luta antes
+    if (this.lootT && (!val(this.lootT) || now > this.lootU)) { if (now > this.lootU) this.lootT.t = 9; this.lootT = null; }
+    if (!this.lootT && !this.tasks.length) {
+      let b: any = null, bd = 22; for (const d of this.drops.values()) { const q = hyp(d, this.pos); if (q >= 6 && q < bd && val(d)) { bd = q; b = d; } }
+      if (b) { this.lootT = b; this.lootU = now + 9000; }
+    }
+    if (!this.lootT) return false;
+    if (this.go(this.lootT.x, this.lootT.z, 3)) return false; return true;
   }
   foeOk(m: Mon) { if (this.dg) return m.alive && m.inst === this.dg.inst;   // v4.0.0: no calabouço vale tudo da instância (chefes também)
     return m.alive && (m.inst || 0) === 0 && !(R.MT[m.type] && R.MT[m.type].boss) && m.lvl <= this.c.level + 8 + UPL(this.c.level); }   /* v4.9.8: era +4 — spots e missões liberam monstros até +3 no nível mínimo (eles nascem até +4 acima disso) e, no 150–169, até +22: o bot ia ao spot e não batia em nada */
@@ -885,6 +948,7 @@ class Bot {
 const FAIXA: Record<string, [number, number]> = { a: [1, 100], b: [100, 200], c: [200, 400] };
 const sorteia = (f?: string) => (f === "s" ? pickF() : f && FAIXA[f] ? f : "");
 const pickF = () => ["a", "b", "c"][Math.floor(Math.random() * 3)];
+const LONGE = Date.UTC(2100, 0, 1);   // v4.61.0: sem validade própria, o item preso ao bot vencia junto com o evento de Natal — foi por isso que eles ficaram pelados
 /** põe o bot dentro da faixa (nível, pontos, habilidades, equipamento preso a ele). Quem já está na faixa não muda. */
 function nivelar(c: any, f?: string): boolean {
   const F = f ? FAIXA[f] : null; if (!F || (c.level >= F[0] && c.level <= F[1])) return false;
@@ -893,10 +957,10 @@ function nivelar(c: any, f?: string): boolean {
   const tot = R.PTS_PER_LEVEL * (lv - 1), main = Math.round(tot * 0.6); c.alloc = { str: 0, agi: 0, int: 0, vit: tot - main }; c.alloc[C.main] += main; c.pts = 0;
   c.sp = 0; c.sk = C.skills.map((s: any) => (lv >= s.lv ? Math.max(1, Math.min(R.MAXRANK, Math.round(1 + (lv / 400) * (R.MAXRANK - 1)))) : 0));
   if (c.cls === "tanque" || c.cls === "pierrot") c.sk[7] = 0;   // aprendida por missão
-  const mk = (slot: string) => { const it = R.genItem(slot, Math.max(1, lv - Math.floor(Math.random() * 6)), 1 + Math.floor(Math.random() * 2), c.cls, c.cls, 0, true); it.plus = Math.min(9, 2 + Math.floor(Math.random() * 6)); it.bd = 1; return R.cleanItem(it); };
+  const mk = (slot: string) => { const it = R.genItem(slot, Math.max(1, lv - Math.floor(Math.random() * 6)), 1 + Math.floor(Math.random() * 2), c.cls, c.cls, 0, true); it.plus = Math.min(9, 2 + Math.floor(Math.random() * 6)); it.bd = 1; it.bx = LONGE; return R.cleanItem(it); };
   c.eq = { ...c.eq, weapon: mk("weapon"), helmet: mk("helmet"), armor: mk("armor"), boots: mk("boots"), ring: mk("ring"), ring2: mk("ring"), bracelet: mk("bracelet"), bracelet2: mk("bracelet"), earring: mk("earring"), earring2: mk("earring") };
   if (c.eq.fz === undefined) delete c.eq.fz;
-  const cp = R.genCape && lv >= 40 ? R.genCape(Math.min(lv, 80), c.cls) : null; if (cp) { cp.bd = 1; c.eq.cape = R.cleanItem(cp); }
+  const cp = R.genCape && lv >= 40 ? R.genCape(Math.min(lv, 80), c.cls) : null; if (cp) { cp.bd = 1; cp.bx = LONGE; c.eq.cape = R.cleanItem(cp); }
   c.inv = (c.inv || []).map(() => null); c.inv[0] = { k: "pot", id: "hp", n: 60 }; c.inv[1] = { k: "pot", id: "mp", n: 60 }; c.gold = Math.max(c.gold || 0, lv * 3000);
   return true;
 }
@@ -952,18 +1016,17 @@ async function ensureBot(gmChar: string, cls: string, slot: number, sqIdx: numbe
 }
 
 export class BotManager {
-  fila: Promise<void> = Promise.resolve(); alta = 0;
-  /** carga alta por 30 s seguidos: tira um bot a cada 6 s até aliviar (os jogadores vêm primeiro) */
-  constructor() { setInterval(() => { if (CARGA < 0.93) { this.alta = 0; return; } if (++this.alta < 5) return; const q = [...this.squads.values()].sort((a, b) => b.bots.length - a.bots.length)[0]; if (!q || !q.bots.length) return; const b = q.bots.pop()!; ALL.delete(b); b.stop(); q.plan = q.plan.filter((p) => p.i !== b.slot); this.cheio = Date.now(); if (!q.bots.length && !q.pend) q.stop("carga"); else q.save(); }, 6000).unref(); }
-  cheio = 0; port = 0; squads = new Map<string, Squad>();
-  status(gmChar: string) { const q = this.squads.get(gmChar); let total = 0; for (const s of this.squads.values()) total += s.bots.length; return { load: Math.round(CARGA * 100), cheio: Date.now() - this.cheio < 60_000 ? 1 : 0, on: q ? 1 : 0, n: q ? q.bots.length : 0, pend: q ? q.pend : 0, next: q && q.pend ? Math.max(0, q.nextAt - Date.now()) : 0, left: q ? Math.max(0, q.until - Date.now()) : 0, total, squads: this.squads.size, max: MAX_SQUADS * PER, names: q ? q.bots.map((b) => (b.c ? `${b.c.name} (${b.c.cls}, Nv ${b.c.level}${b.c.nat ? ", " + R.NATIONS[b.c.nat].n : ""})` : "...")) : [] }; }
+  fila: Promise<void> = Promise.resolve();
+  /** v4.61.0: o WorldRoom informa se um jogador de verdade tem missão ativa para esse tipo de monstro */
+  missaoDe: (sid: string, tipo: string) => boolean = () => false;
+  port = 0; squads = new Map<string, Squad>();
+  status(gmChar: string) { const q = this.squads.get(gmChar); let total = 0; for (const s of this.squads.values()) total += s.bots.length; return { load: Math.round(CARGA * 100), cheio: CARGA > 0.9 ? 1 : 0, on: q ? 1 : 0, n: q ? q.bots.length : 0, pend: q ? q.pend : 0, next: q && q.pend ? Math.max(0, q.nextAt - Date.now()) : 0, left: q ? Math.max(0, q.until - Date.now()) : 0, total, squads: this.squads.size, max: MAX_SQUADS * PER, names: q ? q.bots.map((b) => (b.c ? `${b.c.name} (${b.c.cls}, Nv ${b.c.level}${b.c.nat ? ", " + R.NATIONS[b.c.nat].n : ""})` : "...")) : [] }; }
   /** entra um bot do plano; o bot sai sozinho em at + 2 h */
   private async join(sq: Squad, p: Plan): Promise<boolean> {
     if (sq.stopped) return false;
-    /* v4.45.0: fila única (um bot a cada 1,3 s) e só entra se o servidor estiver folgado */
-    const vez = this.fila; let solta: () => void = () => {}; this.fila = new Promise<void>((z) => (solta = z)); await vez; setTimeout(solta, CARGA > CARGA_MAX ? 5 : 1300);
+    /* v4.45.0: fila única (um bot a cada 1,3 s) */
+    const vez = this.fila; let solta: () => void = () => {}; this.fila = new Promise<void>((z) => (solta = z)); await vez; setTimeout(solta, 1300);
     if (sq.stopped) return false;
-    if (CARGA > CARGA_MAX) { this.cheio = Date.now(); return false; }
     try {
       const { acc, charId } = await ensureBot(sq.gmChar, p.c, p.i, sq.idx, p.f); p.f = ""; if (sq.stopped) return false;
       const b = new Bot(sq, acc, charId, p.i, (p.i % 2) + 1);   // 3 bots em cada nação
@@ -1011,7 +1074,7 @@ export class BotManager {
       console.log(`[bots] esquadrão de ${sq.gmName} voltou: ${ok} no jogo, ${later.length} a caminho`);
     }
   }
-  /** v4.11.7: o GM escolhe quantos bots quer no servidor (0 a 180): tira os que sobram ou completa (enche os esquadrões que já existem e abre novos) */
+  /** v4.11.7: o GM escolhe quantos bots quer no servidor (0 a 1.000): tira os que sobram ou completa (enche os esquadrões que já existem e abre novos) */
   async setTotal(n: number, gms: { id: string; name: string }[], faixa = ""): Promise<string> {
     if (process.env.BOTS_OFF) return "🤖 Bots desativados no servidor (BOTS_OFF).";
     if (!this.port) return "🤖 O servidor ainda está iniciando.";
@@ -1035,7 +1098,7 @@ export class BotManager {
     for (const g of keys) { if (need <= 0 || this.squads.size >= MAX_SQUADS) break; if (this.squads.has(g.id)) continue;
       const k = Math.min(PER, need); const t = await this.launch(g.id, g.name, true, k, faixa); if (this.squads.has(g.id)) need -= k; else if (!/já estão/.test(t)) break; }
     (async () => { for (const j of jobs) { if (j.sq.stopped) continue; j.sq.pend++; const ok = await this.join(j.sq, j.p); j.sq.pend = Math.max(0, j.sq.pend - 1); if (!ok) j.sq.plan = j.sq.plan.filter((p) => p !== j.p); j.sq.save(); await new Promise((r) => setTimeout(r, 900)); } })().catch(() => {});
-    return `🤖 Entrando: ${n - cur - need} bot(s) (total pedido: ${n}${need > 0 ? `; não coube tudo — limite de ${MAX}` : ""}). Entra um a cada segundo e pouco, enquanto o servidor aguentar.`;
+    return `🤖 Entrando: ${n - cur - need} bot(s) (total pedido: ${n}${need > 0 ? `; não coube tudo — limite de ${MAX}` : ""}). Entra um a cada segundo e pouco.`;
   }
   stop(gmChar: string, why = "GM") { const q = this.squads.get(gmChar); if (q) q.stop(why); }
   /** v2.6.3: de qual GM é o bot (nome do GM) */

@@ -3270,6 +3270,8 @@ function migrate(c) {
   if (Array.isArray(c.inv)) c.inv = c.inv.map(x => (x && x.k === 'eq' && x.slot === 'shield') ? null : (x && x.k === 'eq' && x.slot === 'weapon' && x.cls === 'cavaleiro' && !(x.def > 0)) ? cleanItem(x) : x);
   if (c.eq && c.eq.weapon && c.eq.weapon.cls === 'cavaleiro' && !(c.eq.weapon.def > 0)) c.eq.weapon = cleanItem(c.eq.weapon);
   if (!c.evt || typeof c.evt !== 'object' || typeof c.evt.got !== 'object') c.evt = { got: {} };
+  /* v4.61.0: o evento acabou em 25/12 e foi reaberto: quem perdeu os itens naquele dia pode pegar os pacotes de novo (quem ainda tem os itens, não) */
+  if (evtOn() && c.evt.ed !== EVT.ed) { const t = it => it && it.k === 'eq' && it.bd && !it.bx && String(it.name || '').startsWith('🎄'); if (!Object.values(c.eq || {}).some(t) && !(c.inv || []).some(t)) c.evt.got = {}; c.evt.ed = EVT.ed; }
   // v1.86: capítulos da história muito abaixo do seu nível (e não iniciados) ficam marcados como vividos, sem recompensa
   if (c.quests && typeof c.quests === 'object') for (const q of MAINQ) { if (c.quests[q.id]) continue; if (q.need <= c.level - 4) c.quests[q.id] = { n: q.qty, done: true, sk: 1 }; else break; }
   { const ps = Array.isArray(c.pets) ? c.pets.slice(0, PET_EQ).map(x => x ? cleanItem(x) : null).map(x => x && x.k === 'pet' ? x : null) : []; while (ps.length < PET_EQ) ps.push(null); c.pets = ps;   // v1.80: mascotes
@@ -3284,9 +3286,10 @@ function migrateStash(st) { st = Array.isArray(st) ? st : []; st = st.slice(0, S
 
 
 /* ====================== EVENTO: BÔNUS DE BOAS-VINDAS, INAUGURAÇÃO E NATAL ======================
-   Até 25/12/2026 23:59:59 (horário de Brasília) o NPC de eventos da Vila Aurora entrega um pacote de presentes a cada 10 níveis (10, 20 ... 100).
+   Até 31/12/2026 23:59:59 (horário de Brasília) o NPC de eventos da Vila Aurora entrega um pacote de presentes a cada 10 níveis (10, 20 ... 100).
    Pacote = conjunto completo +8 do nível, épico, com atributos e 2 engastes com gemas. Vinculado ao personagem, vence no fim do evento. */
-const EVT = { end: Date.UTC(2026, 11, 26, 2, 59, 59), lvs: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] };
+const EVT = { ed: 2, end: Date.UTC(2027, 0, 1, 2, 59, 59),   // v4.61.0: reaberto até 31/12/2026 23:59:59 (Brasília); ed = edição
+  lvs: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] };
 const evtOn = () => Date.now() <= EVT.end;
 function evtPack(cls, L) {
   const C = CLASSES[cls], r = Math.max(1, Math.round(L / 3)), amp = schoolOf(cls) === 'M' ? 'a_ampm' : 'a_ampe';
@@ -3414,7 +3417,7 @@ function act(sess, m, ctx) {
     for (const it of pack) if (!addItem(inv2, it)) return fail('Mochila cheia: libere pelo menos ' + pack.length + ' espaços para o pacote.');
     for (const it of pack) addItem(c.inv, it);
     c.evt.got[L] = 1; F('upOk'); T('🎁 Pacote do nível ' + L + ' recebido!');
-    L2('<span style="color:#ffd27a">🎁 Você recebeu o <b>Pacote de Presente do nível ' + L + '</b> (' + pack.length + ' itens +8 com engastes). Vencem em 25/12/2026 às 23:59.</span>');
+    L2('<span style="color:#ffd27a">🎁 Você recebeu o <b>Pacote de Presente do nível ' + L + '</b> (' + pack.length + ' itens +8 com engastes). Vencem em 31/12/2026 às 23:59.</span>');
     return done();
   }
   if (t === 'equip') {

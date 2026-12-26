@@ -12,7 +12,8 @@ import { WorldRoom } from "./WorldRoom";
 import { BOTS } from "./bots";
 
 // v3.0.7: um erro solto não fecha o processo (senão todos os jogadores caem de uma vez); fica registrado no log
-process.on("uncaughtException", (e) => console.error("[uncaught]", e && (e as any).stack || e));
+const onErr = (e: any) => console.error("[uncaught]", e && e.stack || e);
+process.on("uncaughtException", onErr);
 process.on("unhandledRejection", (e) => console.error("[unhandled]", e && (e as any).stack || e));
 
 async function main() {
@@ -124,6 +125,8 @@ async function main() {
   game.define("world", WorldRoom);
   const port = Number(process.env.PORT) || 3000;
   await game.listen(port);
+  /* v4.61.0: o Colyseus fecha o servidor INTEIRO quando qualquer erro escapa (ex.: um golpe de armadilha de calabouço). Aqui o erro só é registrado e o jogo continua */
+  for (const l of process.listeners("uncaughtException")) if (l !== onErr) process.removeListener("uncaughtException", l);
   { const run = () => guestCleanup().catch((e) => console.error("[convidados]", e)); setTimeout(run, 60_000); setInterval(run, 24 * 3600_000); }   // v4.2.0: limpa convidados abandonados
   BOTS.port = port;                                  // v2.5.0: os bots entram por aqui (WebSocket local)
   setTimeout(() => BOTS.restore().catch((e) => console.error("[bots] restore", e)), 4000);   // v2.6.4: bots que estavam no jogo antes de o servidor cair voltam
