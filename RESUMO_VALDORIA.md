@@ -849,6 +849,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.59.2** Página do jogo e prévia do link com os números atuais: 9 classes, 20 calabouços e oito regiões.
 - **v4.60.0** Arena da Sobrevivência: o personagem faz o movimento do Ataque Básico da classe (P.svA → HERO golpe()): correndo, tronco e braços golpeiam virados para o alvo e as pernas seguem; parado, corpo inteiro.
 - **v4.61.0** Bots: equipam primeiro e sempre (lugar vazio veste qualquer peça), juntam os itens, compram caixas quando ficam sem equipamento, entram sozinhos nos calabouços quando têm o ouro do ingresso (máx. 30% ao mesmo tempo), spot vazio quando o da missão está cheio e cedem o lugar a quem tem a missão (bot ou jogador, BOTS.missaoDe). Sem trava de carga nem limite de 180 (até 1.000). Ranking volta a mostrar todos os bots. Evento de Natal reaberto até 31/12 (EVT.ed=2: quem perdeu os itens pega de novo). Tutorial leva até a porta da casa do Capitão, dentro e na saída. Espírito da Tempestade novo (mr_elemr). Corrigido erro que derrubava o servidor quando uma armadilha de calabouço disparava; erro solto não fecha mais o servidor.
+- **v4.62.0** Cenário novo em 4 calabouços: Cidadela Congelada, Abismo do Vazio, Fornalha dos Titãs e Fábrica de Ferrugem (texturas mapa_cid/abi/forn/fab_*; construtor SOLC.CF, um item de configuração por calabouço). Monstros, etapas e planta não mudaram.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

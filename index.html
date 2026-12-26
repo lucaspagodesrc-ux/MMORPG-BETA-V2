@@ -8200,11 +8200,11 @@ let NPC_F=null;const allNpcs=()=>INT.on?INT.list():NET.inst?NPCS.concat(DG.objs)
 /* =================== DUNGEONS EM SALAS (grade): cenário por tema, portões, runas, altar e fogueiras =================== */
 const DGTH={
  sun:{clear:[.022,.015,.010],floor:'#dcbc7c',floorB:'#c7a35e',wall:'#cf9c5e',trim:'#a4713a',dark:'#6d4727',flame:'#ff9a3a',flameIn:'#ffe08a',pool:'255,190,90',metal:'#d2a63e',rune:'#ffcf5a',seal:'#ffd24a'},
- ice:{clear:[.04,.07,.13],floor:'#b4cde2',floorB:'#9ab8d2',wall:'#94b0c8',trim:'#d6e9f7',dark:'#506a82',flame:'#58d0ff',flameIn:'#e6faff',pool:'120,205,255',metal:'#8fb4d0',rune:'#7fe0ff',seal:'#9fe7ff'},
- lava:{clear:[.1,.035,.02],floor:'#77605a',floorB:'#5e4842',wall:'#684438',trim:'#b0562c',dark:'#2e1c1a',flame:'#ff7a1a',flameIn:'#ffe08a',pool:'255,110,40',metal:'#c8742e',rune:'#ffb04a',seal:'#ff8a2a'},
+ ice:{clear:[.012,.020,.034],floor:'#b4cde2',floorB:'#9ab8d2',wall:'#94b0c8',trim:'#d6e9f7',dark:'#506a82',flame:'#58d0ff',flameIn:'#e6faff',pool:'120,205,255',metal:'#8fb4d0',rune:'#7fe0ff',seal:'#9fe7ff'},
+ lava:{clear:[.026,.012,.009],floor:'#77605a',floorB:'#5e4842',wall:'#684438',trim:'#b0562c',dark:'#2e1c1a',flame:'#ff7a1a',flameIn:'#ffe08a',pool:'255,110,40',metal:'#c8742e',rune:'#ffb04a',seal:'#ff8a2a'},
  magma:{clear:[.07,.015,.02],floor:'#553840',floorB:'#422a34',wall:'#44222a',trim:'#c8401c',dark:'#1c0c10',flame:'#ff4a1a',flameIn:'#ffd27a',pool:'255,70,30',metal:'#a8523e',rune:'#ff7a4a',seal:'#ff5a2a'},
- void:{clear:[.03,.02,.07],floor:'#45366f',floorB:'#35295c',wall:'#2f2449',trim:'#7452bc',dark:'#170f2c',flame:'#b06aff',flameIn:'#f2deff',pool:'170,100,255',metal:'#6a58a0',rune:'#d09aff',seal:'#c070ff'},
- mech:{clear:[.05,.045,.05],floor:'#55575e',floorB:'#46484e',wall:'#3e3a3a',trim:'#7a4630',dark:'#1e1f24',flame:'#ff3a2a',flameIn:'#ffb08a',pool:'255,60,40',metal:'#6e727c',rune:'#ff5a3a',seal:'#ff4a2a',mech:1},
+ void:{clear:[.012,.008,.026],floor:'#45366f',floorB:'#35295c',wall:'#2f2449',trim:'#7452bc',dark:'#170f2c',flame:'#b06aff',flameIn:'#f2deff',pool:'170,100,255',metal:'#6a58a0',rune:'#d09aff',seal:'#c070ff'},
+ mech:{clear:[.018,.014,.013],floor:'#55575e',floorB:'#46484e',wall:'#3e3a3a',trim:'#7a4630',dark:'#1e1f24',flame:'#ff3a2a',flameIn:'#ffb08a',pool:'255,60,40',metal:'#6e727c',rune:'#ff5a3a',seal:'#ff4a2a',mech:1},
  mech2:{clear:[.035,.04,.06],floor:'#4a4e58',floorB:'#3c4049',wall:'#2c2e36',trim:'#a8301e',dark:'#16171c',flame:'#ff2a2a',flameIn:'#ff9a7a',pool:'255,40,40',metal:'#7a808c',rune:'#ff3a3a',seal:'#ff2a3a',mech:1},
  /* v3.0.0: calabouços da praia — casco do navio afundado e gruta de coral */
  ship:{clear:[.02,.06,.09],floor:'#7a5a3a',floorB:'#5e442c',wall:'#5a3e28',trim:'#9a7a4a',dark:'#2a1c12',flame:'#4ad0ff',flameIn:'#dff8ff',pool:'60,170,230',metal:'#b08a4a',rune:'#5ad8ff',seal:'#3ab8ff',sea:1},
@@ -8283,7 +8283,7 @@ function mkStatueObj(st,x,z,root,DM,stone,SOL){
   sph(1.15,0,4.2,-.12,DM.dark,{s:[1,.95,1]},8),box(.8,.55,.1,0,4.1,.42,DM.dark),sph(.12,-.2,4.12,.46,DM.cyan,null,4),sph(.12,.2,4.12,.46,DM.cyan,null,4),
   cyl(3.6,.14,.2,6,1.25,2.3,.2,DM.dark),sph(.55,1.25,4.25,.2,DM.cyan,null,6),tor(.8,.07,1.25,4.25,.2,DM.gold,{t:14,rx:1.5708}),
   cyl(1.3,.3,.7,8,-.85,2.9,.35,SM,{rz:-.5}),cyl(1.2,.3,.6,8,.95,2.9,.3,SM,{rz:.5}),box(.9,.12,.5,0,1.9,.5,DM.gold)];
- const m=SOL?SOL.obj('stm_'+st.id,'serpente',x,z,1.12,r):MERGE('stm_'+st.id,P_,.035);m.parent=r;if(!SOL)m.rotation.y=Math.PI*.75;m.isPickable=true;m.metadata={t:'n',ref:o};
+ const m=SOL?SOL.obj('stm_'+st.id,SOL.o.statue[0],x,z,SOL.o.statue[1],r):MERGE('stm_'+st.id,P_,.035);m.parent=r;if(!SOL)m.rotation.y=Math.PI*.75;m.isPickable=true;m.metadata={t:'n',ref:o};
  obstacles.push({x,z,r:1.3});o.root=r;o.pos=r.position;o.label=mkLabel(o.name,'npc');return o;
 }
 function buildGridDungeon(def){
@@ -8297,7 +8297,7 @@ function buildGridDungeon(def){
  const M={floor:mat('dgf'+id,th.floor,null,null,'stone'),floorB:mat('dgfb'+id,th.floorB,null,null,'stone'),wall:mat('dgw'+id,th.wall,null,null,'brick'),trim:mat('dgt'+id,th.trim,null,null,'stone'),dark:mat('dgd'+id,th.dark,null,null,'stone'),
   metal:mat('dgm'+id,th.metal,null,null,'metal'),cyan:fxMat(th.rune),gold:mat('dgg'+id,th.metal,null,null,'metal'),flame:fxMat(th.flame),flameIn:fxMat(th.flameIn),seal:fxMat(th.seal)};
  const lavaT=def.theme==='lava',ice=def.theme==='ice',vd=def.theme==='void'||def.theme==='magma',sun=def.theme==='sun'||lavaT,mch=!!th.mech;
- const SOL=id==='solar'?SOLC.faz(def,rec,root,g,cx):null;   /* v4.58.0: Santuário com o cenário novo */
+ const SOL=SOLC.CF[id]?SOLC.faz(def,rec,root,g,cx):null,SO_=SOL&&SOL.o;   /* cenário novo (Santuário, Cidadela, Abismo, Fornalha, Fábrica) */
  const wk=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&g.a[j*W+i]>0;
  if(!SOL){
  /* ---- chão: um bloco por sala (fica escurecido enquanto a sala está trancada) ---- */
@@ -8384,33 +8384,34 @@ function buildGridDungeon(def){
   const x=cx+o.at[0],z=o.at[1],oo=mkObj(o,x,z),r=new BABYLON.TransformNode('ob_'+o.id,scene);r.parent=root;r.position.set(x,0,z);const col=o.col||th.rune,gm=fxMat(col);
   let hit;
   if(o.kind==='rune'){
-   hit=SOL?SOL.obj('rnb_'+o.id,'disco',x,z,.92,r):MERGE('rnb_'+o.id,[cyl(.5,2.0,2.2,10,0,.25,0,M.dark),cyl(1.1,1.2,1.5,8,0,1.05,0,M.trim),cyl(.25,1.6,1.6,10,0,1.7,0,M.metal)],.03);
+   hit=SOL?SOL.obj('rnb_'+o.id,SO_.rune[0],x,z,SO_.rune[1],r):MERGE('rnb_'+o.id,[cyl(.5,2.0,2.2,10,0,.25,0,M.dark),cyl(1.1,1.2,1.5,8,0,1.05,0,M.trim),cyl(.25,1.6,1.6,10,0,1.7,0,M.metal)],.03);
    const gl=B.CreateSphere('rng',{diameter:.9,segments:6},scene);gl.scaling.y=1.4;gl.parent=r;gl.position.y=2.6;gl.material=gm;gl.isPickable=false;
    const hl=B.CreateTorus('rnh',{diameter:1.7,thickness:.08,tessellation:24},scene);hl.parent=r;hl.position.y=2.6;hl.material=gm;hl.isPickable=false;
    const bm=B.CreateCylinder('rnbm',{height:9,diameter:.9,tessellation:10},scene);bm.parent=r;bm.position.y=6;bm.material=dgBeamMat(col);bm.isPickable=false;
    const fl=B.CreateDisc('rnfl',{radius:2.4,tessellation:28,noFit:1},scene);fl.rotation.x=Math.PI/2;fl.parent=r;fl.position.y=.06;fl.material=gm;fl.isPickable=false;fl.visibility=.18;
    oo.set=lit=>{gl.visibility=lit?1:.32;hl.visibility=lit?1:.32;bm.setEnabled(!!lit);fl.visibility=lit?.5:.16;};oo.set(false);oo.spin=hl;oo.kind='rune';rec.runes[o.id]=oo;
-   if(SOL){gl.position.y=hl.position.y=4.75;bm.position.y=8.4;}obstacles.push({x,z,r:1.0});
+   if(SOL){gl.position.y=hl.position.y=SO_.rune[2];bm.position.y=SO_.rune[3];}obstacles.push({x,z,r:1.0});
   }else if(o.kind==='gen'){   // v1.91: gerador (carrega com gente perto)
-   hit=MERGE('gen_'+o.id,[cyl(.5,2.6,2.9,12,0,.25,0,M.dark),cyl(2.6,1.5,1.7,10,0,1.8,0,M.metal),tor(1.75,.16,0,1.0,0,M.trim,{t:16}),tor(1.75,.16,0,2.2,0,M.trim,{t:16}),cyl(.4,1.1,1.1,10,0,3.25,0,M.dark),box(.3,1.6,.3,1.1,1.1,0,M.dark),box(.3,1.6,.3,-1.1,1.1,0,M.dark)],.03);
-   const core=B.CreateSphere('genc',{diameter:1.1,segments:8},scene);core.parent=r;core.position.y=3.9;core.material=gm;core.isPickable=false;
+   hit=SOL?SOL.obj('gen_'+o.id,SO_.gen[0],x,z,SO_.gen[1],r):MERGE('gen_'+o.id,[cyl(.5,2.6,2.9,12,0,.25,0,M.dark),cyl(2.6,1.5,1.7,10,0,1.8,0,M.metal),tor(1.75,.16,0,1.0,0,M.trim,{t:16}),tor(1.75,.16,0,2.2,0,M.trim,{t:16}),cyl(.4,1.1,1.1,10,0,3.25,0,M.dark),box(.3,1.6,.3,1.1,1.1,0,M.dark),box(.3,1.6,.3,-1.1,1.1,0,M.dark)],.03);
+   const core=B.CreateSphere('genc',{diameter:1.1,segments:8},scene);core.parent=r;core.position.y=SOL?SO_.gen[2]:3.9;core.material=gm;core.isPickable=false;
    const rg=B.CreateTorus('genr',{diameter:12,thickness:.16,tessellation:56},scene);rg.parent=r;rg.position.y=.07;rg.material=gm;rg.isPickable=false;rg.visibility=.45;
    const bar=B.CreateCylinder('genb',{height:1,diameter:.5,tessellation:8},scene);bar.parent=r;bar.material=gm;bar.isPickable=false;bar.position.set(0,.6,1.9);
    oo.kind='gen';oo.set=(pct,on)=>{const k=Math.max(.02,pct/100);bar.scaling.y=k*3;bar.position.y=.1+k*1.5;core.visibility=pct>=100?1:.25+pct/140;core.scaling.setAll(pct>=100?1.25:1);rg.setEnabled(!!on&&pct<100);};oo.set(0,false);rec.gens=rec.gens||{};rec.gens[o.id]=oo;obstacles.push({x,z,r:1.6});
   }else if(o.kind==='lever'){   // v1.91: alavanca
-   hit=MERGE('lev_'+o.id,[box(2.0,1.3,1.2,0,.65,0,M.dark),box(2.2,.15,1.4,0,1.35,0,M.trim),box(1.4,.5,.06,0,.9,.62,M.metal)],.03);
+   hit=SOL?SOL.obj('lev_'+o.id,SO_.lever[0],x,z,SO_.lever[2],r):MERGE('lev_'+o.id,[box(2.0,1.3,1.2,0,.65,0,M.dark),box(2.2,.15,1.4,0,1.35,0,M.trim),box(1.4,.5,.06,0,.9,.62,M.metal)],.03);
    const pv=new BABYLON.TransformNode('levp',scene);pv.parent=r;pv.position.set(0,1.45,0);
    const arm=B.CreateCylinder('leva',{height:1.6,diameter:.14,tessellation:6},scene);arm.parent=pv;arm.position.y=.8;arm.material=M.metal;arm.isPickable=false;
    const knob=B.CreateSphere('levk',{diameter:.42,segments:6},scene);knob.parent=pv;knob.position.y=1.65;knob.material=gm;knob.isPickable=false;
    const lamp=B.CreateSphere('levl',{diameter:.5,segments:6},scene);lamp.parent=r;lamp.position.set(.7,1.6,.5);lamp.material=gm;lamp.isPickable=false;
-   oo.kind='lever';oo.set=on=>{pv.rotation.x=on?1.0:-1.0;lamp.visibility=on?1:.25;};oo.set(false);rec.levers=rec.levers||{};rec.levers[o.id]=oo;obstacles.push({x,z,r:1.1});
+   let l2=null;if(SOL){pv.setEnabled(false);lamp.position.set(0,3.5,0);l2=SOL.obj('lev2_'+o.id,SO_.lever[1],x,z,SO_.lever[2],r);l2.parent=r;l2.isPickable=true;l2.metadata={t:'n',ref:oo};}
+   oo.kind='lever';oo.set=on=>{pv.rotation.x=on?1.0:-1.0;lamp.visibility=on?1:.25;if(l2){l2.setEnabled(!on);hit.setEnabled(!!on);}};oo.set(false);rec.levers=rec.levers||{};rec.levers[o.id]=oo;obstacles.push({x,z,r:1.1});
   }else if(o.kind==='term'){   // v1.91: terminal da linha de montagem
-   hit=MERGE('term_'+o.id,[box(1.4,1.1,.9,0,.55,0,M.dark),box(1.3,.9,.12,0,1.45,-.25,M.metal,{rx:-.35}),box(1.05,.65,.04,0,1.47,-.17,M.seal,{rx:-.35}),box(1.5,.12,1.0,0,1.12,0,M.trim)],.03);
+   hit=SOL?SOL.obj('term_'+o.id,SO_.term[0],x,z,SO_.term[1],r):MERGE('term_'+o.id,[box(1.4,1.1,.9,0,.55,0,M.dark),box(1.3,.9,.12,0,1.45,-.25,M.metal,{rx:-.35}),box(1.05,.65,.04,0,1.47,-.17,M.seal,{rx:-.35}),box(1.5,.12,1.0,0,1.12,0,M.trim)],.03);
    oo.kind='term';obstacles.push({x,z,r:.9});
   }else if(o.kind==='stele'){
    const P_=[box(2.8,.5,1.5,0,.25,0,M.dark),box(2.1,4.6,.7,0,2.8,0,M.trim),box(2.4,.4,.95,0,5.3,0,M.dark)];
    for(let k=0;k<5;k++)P_.push(box(1.3-(k%2)*.5,.12,.05,(k%2?.2:-.1),1.2+k*.75,.38,M.cyan));
-   hit=SOL?SOL.obj('stl_'+o.id,'estela',x,z,1.08,r):MERGE('stl_'+o.id,P_,.03);obstacles.push({x,z,r:1.4});
+   hit=SOL?SOL.obj('stl_'+o.id,SO_.stele[0],x,z,SO_.stele[1],r):MERGE('stl_'+o.id,P_,.03);obstacles.push({x,z,r:1.4});
   }else if(o.kind==='bell'){   // v3.0.0: sino (acende e apaga junto com os vizinhos)
    hit=MERGE('bel_'+o.id,[box(2.6,.3,1.0,0,.15,0,M.dark),box(.25,3.6,.25,-1.1,1.95,0,M.trim),box(.25,3.6,.25,1.1,1.95,0,M.trim),box(2.6,.25,.35,0,3.75,0,M.trim)],.03);
    const bl=B.CreateCylinder('belb',{height:1.3,diameterTop:.55,diameterBottom:1.4,tessellation:12},scene);bl.parent=r;bl.position.y=2.75;bl.material=M.metal;bl.isPickable=false;
@@ -8439,8 +8440,8 @@ function buildGridDungeon(def){
    oo.kind='plate';oo.set=k=>{gl.visibility=.12+.88*Math.max(0,Math.min(1,k));};oo.set(0);(rec.plates=rec.plates||{})[o.id]=oo;
   }else{ // altar
    const P_=[cyl(.5,4.6,5.0,12,0,.25,0,M.dark),cyl(.5,3.6,4.0,12,0,.75,0,M.trim),cyl(1.7,1.4,1.9,10,0,1.85,0,M.dark),cyl(.45,3.0,2.5,12,0,2.9,0,M.metal)];
-   hit=SOL?SOL.obj('alt_'+o.id,'altar',x,z,1.12,r):MERGE('alt_'+o.id,P_,.03);obstacles.push({x,z,r:SOL?2.7:2.2});
-   const orb=B.CreateSphere('alo',{diameter:1.5,segments:8},scene);orb.parent=r;orb.position.y=SOL?6.4:4.1;orb.material=gm;orb.isPickable=false;oo.orb=orb;
+   hit=SOL?SOL.obj('alt_'+o.id,SO_.altar[0],x,z,SO_.altar[1],r):MERGE('alt_'+o.id,P_,.03);obstacles.push({x,z,r:SOL?2.7:2.2});
+   const orb=B.CreateSphere('alo',{diameter:1.5,segments:8},scene);orb.parent=r;orb.position.y=SOL?SO_.altar[2]:4.1;orb.material=gm;orb.isPickable=false;oo.orb=orb;
    const rr=defend?defend.r:8,rg=B.CreateTorus('alr',{diameter:rr*2,thickness:.16,tessellation:56},scene);rg.parent=r;rg.position.y=.07;rg.material=gm;rg.isPickable=false;rg.visibility=.5;oo.zone=rg;
    const ds=B.CreateDisc('ald',{radius:rr,tessellation:48,noFit:1},scene);ds.rotation.x=Math.PI/2;ds.parent=r;ds.position.y=.04;ds.material=gm;ds.isPickable=false;ds.visibility=.07;oo.zoneD=ds;
    oo.kind='altar';
@@ -8456,9 +8457,9 @@ function buildGridDungeon(def){
     const lg=mat('dglog'+id,'#5a3a20',null,null,'wood'),P_=[];
     for(let k=0;k<5;k++){const a=k/5*6.283;P_.push(cyl(1.5,.26,.3,6,Math.cos(a)*.42,.42,Math.sin(a)*.42,lg,{rz:Math.cos(a)*.55,rx:-Math.sin(a)*.55}));}
     for(let k=0;k<7;k++){const a=k/7*6.283;P_.push(sph(.5,Math.cos(a)*1.05,.18,Math.sin(a)*1.05,M.dark,{s:[1,.7,1]},4));}
-    const lm=MERGE('fire',P_,.03);lm.parent=r;
+    const lm=SOL&&SO_.fogo?SOL.fogo(x,z,r):MERGE('fire',P_,.03);lm.parent=r;
     const f1=B.CreateSphere('ff',{diameter:1.3,segments:6},scene);f1.scaling.y=1.6;f1.parent=r;f1.position.y=1.0;f1.material=fxMat('#ff8a2a');f1.isPickable=false;
-    const f2=B.CreateSphere('ff2',{diameter:.7,segments:6},scene);f2.scaling.y=1.6;f2.parent=r;f2.position.y=.85;f2.material=fxMat('#ffe28a');f2.isPickable=false;f1.__ph=f2.__ph=rec.flames.length*1.3;rec.flames.push(f1,f2);
+    const f2=B.CreateSphere('ff2',{diameter:.7,segments:6},scene);f2.scaling.y=1.6;f2.parent=r;f2.position.y=.85;f2.material=fxMat('#ffe28a');f2.isPickable=false;f1.__ph=f2.__ph=rec.flames.length*1.3;if(SOL&&SO_.fogo){f1.setEnabled(false);f2.setEnabled(false);}else rec.flames.push(f1,f2);
     const pl=B.CreateDisc('fpool',{radius:5.2,tessellation:24,noFit:1},scene);pl.rotation.x=Math.PI/2;pl.parent=r;pl.position.y=.05;pl.material=dgPoolMat('255,170,70');pl.isPickable=false;
     const rg=B.CreateTorus('fring',{diameter:st.cold.r*2,thickness:.14,tessellation:56},scene);rg.parent=r;rg.position.y=.07;rg.material=fxMat('#ffb15a');rg.isPickable=false;rg.visibility=.55;
     rec.fires.push({ring:rg,stage:def.stages.indexOf(st)});
@@ -8466,7 +8467,7 @@ function buildGridDungeon(def){
  });
  /* ---- v1.91: núcleo de energia da escolta (carrinho no trilho) ---- */
  {const es=def.stages.find(q=>q.k==='escort');if(es){const P0=es.path[0],P1=es.path[es.path.length-1],L=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]);
-   const rail=B.CreateBox('rail',{width:L,height:.1,depth:1.6},scene);rail.parent=root;rail.material=M.dark;rail.isPickable=false;rail.position.set(cx+(P0[0]+P1[0])/2,.06,(P0[1]+P1[1])/2);rail.rotation.y=-Math.atan2(P1[1]-P0[1],P1[0]-P0[0]);
+   const rail=B.CreateBox('rail',{width:L,height:.1,depth:1.6},scene);rail.parent=root;rail.material=M.dark;rail.isPickable=false;if(SOL)rail.setEnabled(false);rail.position.set(cx+(P0[0]+P1[0])/2,.06,(P0[1]+P1[1])/2);rail.rotation.y=-Math.atan2(P1[1]-P0[1],P1[0]-P0[0]);
    const cr=new BABYLON.TransformNode('cart',scene);cr.parent=root;const cm=MERGE('cartm',[box(1.8,.6,1.4,0,.55,0,M.metal),box(1.9,.12,1.5,0,.88,0,M.trim),cyl(.3,.5,.5,8,-.6,.25,.72,M.dark,{rx:Math.PI/2}),cyl(.3,.5,.5,8,.6,.25,.72,M.dark,{rx:Math.PI/2}),cyl(.3,.5,.5,8,-.6,.25,-.72,M.dark,{rx:Math.PI/2}),cyl(.3,.5,.5,8,.6,.25,-.72,M.dark,{rx:Math.PI/2}),cyl(.9,.5,.7,8,0,1.35,0,M.dark)],.03);cm.parent=cr;
    const core=B.CreateSphere('cartc',{diameter:1.0,segments:8},scene);core.parent=cr;core.position.y=2.0;core.material=fxMat('#7ad8ff');core.isPickable=false;
    const halo=B.CreateTorus('carth',{diameter:es.r*2,thickness:.12,tessellation:48},scene);halo.parent=cr;halo.position.y=.08;halo.material=fxMat('#7ad8ff');halo.isPickable=false;halo.visibility=.35;
@@ -8631,13 +8632,24 @@ function buildCripta(def){
  }
 /*FIMCRIPTA*/
 /*INISOLAR*/
-/** v4.58.0: Santuário do Sol Poente com o cenário novo (arenito solar, runas, tapete, portões com o sol, estátuas e braseiros).
+/** v4.58.0/v4.62.0: Santuário, Cidadela Congelada, Abismo do Vazio, Fornalha dos Titãs e Fábrica de Ferrugem com o cenário novo.
     Mesma planta, mesmas etapas e mesmos monstros; reaproveita o construtor da Cripta (CRP): 3D com textura + peças recortadas, luz das tochas gravada nos vértices. */
-const SOLC={J:{"w":1024,"h":1064,"n":{"guarda":[3,3,267,399,3.61,5.39],"altar":[275,3,458,384,6.19,5.19],"obelisco":[738,3,246,384,3.32,5.19],"serpente":[3,407,336,340,4.54,4.59],"estela":[344,407,164,333,2.22,4.5],"disco":[513,407,179,288,2.42,3.89],"pilar":[697,407,255,214,3.45,2.89],"entulho":[3,752,293,185,3.96,2.5],"cristal":[301,752,140,185,1.89,2.5],"areia":[446,752,295,155,3.99,2.09],"braz":[746,752,106,144,1.43,1.95],"anfora":[857,752,69,118,0.93,1.59],"tocha":[3,942,96,118,1.3,1.59]}},
+const SOLC={
+ /* cada calabouço: pre = prefixo das texturas, A = luz ambiente, C = cor do fogo [tochas/chão, muretas], fl = cor das chamas, em = brilho próprio (piso, piso escuro, parede, lisa, coluna, tapete, degrau, portão, peças),
+    esc = etapa em que o piso vira o escuro, o = peças dos objetos das missões, tap = tapetes [x0,z0,x1,z1,etapa,deitado], ch = braseiros do chão, L = peças */
+ CF:{
+  solar:{pre:'sol',J:{"w":1024,"h":1064,"n":{"guarda":[3,3,267,399,3.61,5.39],"altar":[275,3,458,384,6.19,5.19],"obelisco":[738,3,246,384,3.32,5.19],"serpente":[3,407,336,340,4.54,4.59],"estela":[344,407,164,333,2.22,4.5],"disco":[513,407,179,288,2.42,3.89],"pilar":[697,407,255,214,3.45,2.89],"entulho":[3,752,293,185,3.96,2.5],"cristal":[301,752,140,185,1.89,2.5],"areia":[446,752,295,155,3.99,2.09],"braz":[746,752,106,144,1.43,1.95],"anfora":[857,752,69,118,0.93,1.59],"tocha":[3,942,96,118,1.3,1.59]}},A:[.5224,.46,.44],C:[[1.02,.73,.44]],fl:['#ff8a2a'],em:[.30,.36,.30,.30,.34,.52,.30,.46,.40],esc:5,MU:1,pt:[1.0,.86,.68],o:{rune:['disco',.92,4.75,8.4],stele:['estela',1.08],altar:['altar',1.12,6.4],statue:['serpente',1.12]},ch:[[-10.4,-61],[10.4,-61],[-7,-20.5],[7,-20.5],[-13,14],[13,14],[-13,31],[13,31],[-4.6,54.6],[4.6,54.6],[-10,68.6],[10,68.6],[-12,102.6],[12,102.6],[-15.6,138],[15.6,138],[-15.6,170],[15.6,170]],L:[['guarda',-8.9,-58.2,{r:1.3}],['guarda',8.9,-58.2,{r:1.3,f:1}],['anfora',-11,-70.4,{}],['anfora',-10.2,-69.4,{s:.8}],['areia',-9.4,-77,{s:.9,r:1.1}],['entulho',9.6,-71,{s:.85,r:1.2}],['obelisco',-12.3,-44.2,{r:1.2,s:.9}],['cristal',-12.6,-48.6,{s:.8}],['entulho',12,-44.6,{s:.85,r:1.1}],['anfora',12.7,-48.8,{}],['areia',-12,-31.9,{s:.85,r:1}],['pilar',12,-32.6,{s:.9,r:1.1}],['obelisco',-22.3,-5.9,{r:1.2,s:.9}],['entulho',-21.8,-16.2,{s:.8,r:1.1}],['anfora',22.6,-5.4,{}],['anfora',21.8,-5,{s:.8}],['areia',21.6,-16.2,{s:.85,r:1.1}],['guarda',-16,38,{r:1.3}],['guarda',16,38,{r:1.3,f:1}],['obelisco',-16.2,9.6,{r:1.2}],['pilar',15.4,9,{r:1.2}],['anfora',-17,20,{}],['anfora',-16.4,21.6,{s:.82}],['entulho',-15.8,26.4,{s:.8,r:1.1}],['areia',15.6,24,{s:.85,r:1.1}],['guarda',-7.7,58,{r:1.2,s:.92}],['guarda',7.7,58,{r:1.2,s:.92,f:1}],['anfora',-9.1,43.4,{}],['anfora',-8.8,45,{s:.8}],['entulho',8,43,{s:.75,r:1}],['cristal',-12.4,71.4,{r:.8}],['cristal',-12.6,81,{s:1.25,r:1}],['cristal',-11.8,91.6,{s:1.05,r:.9}],['cristal',12,91.4,{s:1.2,r:1}],['cristal',12.6,78,{s:.85}],['guarda',-6.8,92.2,{r:1.2}],['guarda',6.8,92.2,{r:1.2,f:1}],['entulho',11.6,71.6,{s:.7,r:1}],['estela',-14.4,107.4,{r:1}],['estela',-14.4,114.4,{r:1}],['estela',-14.4,121.4,{r:1}],['guarda',-7,126.2,{r:1.2}],['guarda',7,126.2,{r:1.2,f:1}],['anfora',14.6,108,{}],['anfora',13.9,109,{s:.8}],['areia',13.4,123.4,{s:.85,r:1.1}],['pilar',13.4,114.6,{s:.9,r:1.1}],['obelisco',-18,143.4,{r:1.2}],['obelisco',-18,152.6,{r:1.2}],['obelisco',-18,161.8,{r:1.2}],['guarda',-7,175.9,{r:1.3}],['guarda',7,175.9,{r:1.3,f:1}],['guarda',-13,175.9,{r:1.3}],['guarda',13,175.9,{r:1.3,f:1}],['pilar',17.2,147,{r:1.2}],['entulho',17.2,158,{s:.85,r:1.1}],['areia',17,166,{s:.85,r:1.1}],['anfora',-18.8,167,{}],['anfora',-18.2,168.2,{s:.8}]]},
+  cidadela:{pre:'cid',J:{"w":1024,"h":1208,"n":{"trono":[3,3,316,392,4.51,5.6],"rei":[324,3,256,378,3.66,5.4],"guarda2":[585,3,226,378,3.23,5.4],"guarda":[3,400,251,364,3.59,5.2],"obelisco":[259,400,289,350,4.13,5.0],"band":[553,400,137,322,1.96,4.6],"band2":[695,400,161,322,2.3,4.6],"pilar":[3,769,259,294,3.7,4.2],"entulho":[267,769,271,168,3.87,2.4],"fogueira":[543,769,299,161,4.27,2.3,0.457,0.947],"braz":[847,769,109,161,1.56,2.3,0.506,0.954],"bau":[3,1068,129,133,1.84,1.9],"anfora":[137,1068,138,133,1.97,1.9],"tocha":[280,1068,104,119,1.49,1.7,0.69,0.926],"ossos":[389,1068,174,105,2.49,1.5]}},A:[.58,.63,.72],C:[[1.05,.66,.34],[.18,.62,.98]],fl:['#ff8a2a','#4ac8ff'],em:[.33,.38,.32,.34,.36,.48,.32,.46,.50],esc:6,colU:1,pt:[.86,.94,1.05],br:'braz',runa:'#7fe0ff',o:{statue:['rei',1.12],fogo:['fogueira',.95]},tap:[[-1.9,-79,1.9,-60,0,0],[12,-72.9,56,-69.1,1,1],[59.1,-26,62.9,6,3,0],[-24,22.1,24,25.9,5,1]],ch:[[-9,-63],[9,-63],[77.5,-28.5],[42.5,-28.5],[27,40],[52,41],[77,40],[27,10],[-44.5,58],[-16,58],[-44.5,34],[-16.5,100.5],[24.5,100.5],[-16.5,83],[24.5,66]],L:[["anfora",-10.5,-74,{}],["guarda",-10.5,-67.6,{"r":1.3}],["entulho",-9.1,-78.5,{"s":0.8,"r":1.1}],["band2",9.1,-78.5,{"r":0.5}],["band",17.3,-67.5,{"r":0.5,"s":0.85}],["entulho",30.5,-67.5,{"s":0.7,"r":1}],["ossos",36.2,-74.5,{"s":0.8}],["guarda2",41.5,-52,{"r":1.3}],["pilar",41.6,-41.2,{"r":1.3}],["ossos",41.5,-34,{}],["bau",48,-27.5,{"r":1}],["guarda",70,-27.5,{"r":1.3}],["entulho",78.4,-34,{"r":1.2}],["pilar",72,-64.5,{"r":1.3,"s":0.9}],["obelisco",86.3,-54,{"r":1.4}],["band",57.5,-2,{"r":0.5}],["band2",57.5,-18,{"r":0.5}],["obelisco",25.7,33.3,{"r":1.4}],["guarda",25.5,36.4,{"r":1.3}],["guarda2",40.8,42.5,{"r":1.3}],["guarda2",62.1,42.5,{"r":1.3,"f":1}],["entulho",78.4,19.3,{"r":1.2}],["pilar",78.4,30.7,{"r":1.3}],["ossos",35.2,7.5,{}],["anfora",72.2,42.5,{"r":0.9}],["bau",-7.2,28.5,{"r":1}],["anfora",4.8,28.5,{"r":0.9}],["band",14.4,28.5,{"r":0.5,"s":0.9}],["anfora",-9.6,19.5,{"r":0.9,"s":0.9}],["bau",9.6,19.5,{"r":1}],["obelisco",-46.3,41.2,{"r":1.4}],["obelisco",-46.3,50.8,{"r":1.4}],["guarda",-37.2,60.5,{"r":1.3}],["guarda",-28.2,60.5,{"r":1.3,"f":1}],["pilar",-39,31.5,{"r":1.3,"s":0.9}],["entulho",-13.5,55.6,{"r":1.1,"s":0.8}],["trono",-7,101.9,{"r":2,"s":1.12}],["obelisco",-13.6,102.3,{"r":1.4}],["obelisco",18.4,102.3,{"r":1.4}],["guarda2",-18.5,89.3,{"r":1.3}],["guarda2",-18.5,72.5,{"r":1.3}],["pilar",26.4,93.5,{"r":1.3}],["entulho",26.4,74.6,{"r":1.2}],["ossos",-8.6,63.5,{}],["band",23.2,63.5,{"r":0.5}]]},
+  abismo:{pre:'abi',J:{"w":1024,"h":1080,"n":{"sombra":[3,3,245,378,3.5,5.4],"portal":[253,3,358,378,5.11,5.4],"sombra2":[616,3,224,371,3.2,5.3],"obelisco":[3,386,257,371,3.67,5.3],"estela":[265,386,210,336,3.0,4.8],"pilar":[480,386,184,308,2.63,4.4],"altar":[669,386,325,280,4.64,4.0],"entulho":[3,762,252,189,3.6,2.7],"cristal":[260,762,113,154,1.61,2.2],"braz":[378,762,154,147,2.2,2.1,0.502,0.945],"ossos":[537,762,192,140,2.74,2.0],"bau":[734,762,136,133,1.94,1.9],"tocha":[875,762,131,126,1.87,1.8,0.548,0.936],"cristal2":[3,956,117,119,1.67,1.7]}},A:[.66,.60,.75],C:[[.62,.36,1.05]],fl:['#a050ff'],em:[.34,.38,.32,.34,.36,.44,.32,.46,.46],esc:5,colU:1,pt:[.92,.86,1.05],runa:'#b06aff',po:{1:'ponte'},o:{rune:['obelisco',.86,5.5,9.2],stele:['estela',1.1],altar:['altar',1.12,5.6]},tap:[[-1.9,-79,1.9,-60,0,0],[-1.9,4,1.9,40,3,0],[-1.9,64,1.9,76,4,0],[-1.9,100,1.9,108,5,0],[-1.9,134,1.9,144,6,0],[-1.9,168,1.9,182,7,0]],ch:[[-9,-63],[9,-63],[-17,-20],[17,-20],[-17,-11],[17,-11],[-9,33],[9,33],[-9,61],[9,61],[-13,97],[13,97],[-13,73],[13,73],[-21,131],[21,131],[-21,110],[21,110],[-15,165],[15,165],[-15,143],[15,143],[-19,209],[19,209],[-19,190],[19,190],[-19,177],[19,177]],L:[["sombra",-10.5,-73,{"r":1.4}],["entulho",-10.5,-66.4,{"s":0.85,"r":1.2}],["cristal",10.5,-68,{"r":0.8}],["ossos",-9.1,-78.5,{}],["pilar",9.1,-78.5,{"r":1.2,"s":0.9}],["sombra2",-18.5,-14,{"r":1.4}],["pilar",18.5,-14,{"r":1.2}],["obelisco",-8,2.5,{"r":1.4,"s":0.9}],["obelisco",8,2.5,{"r":1.4,"s":0.9}],["ossos",-10,-34.5,{}],["entulho",11.2,-34.5,{"r":1.2,"s":0.9}],["sombra",-20.5,46.7,{"r":1.4}],["cristal",-15.4,62.5,{"r":0.8}],["cristal2",15.8,62.5,{"r":0.6}],["pilar",20.5,46,{"r":1.2}],["entulho",-16.7,29.5,{"r":1.2,"s":0.9}],["ossos",16.7,29.5,{}],["sombra2",-14.5,80.5,{"r":1.4}],["sombra2",-14.5,90.4,{"r":1.4,"f":1}],["cristal",-7.2,98.5,{"r":0.8}],["cristal",7.8,98.5,{"r":0.8,"f":1}],["entulho",14.5,85,{"r":1.2}],["ossos",-8,71.5,{}],["obelisco",-22.5,120,{"r":1.4}],["cristal",-22.5,113,{"r":0.8}],["sombra",-14.4,132.5,{"r":1.4}],["sombra",14.4,132.5,{"r":1.4,"f":1}],["pilar",-7.5,132.5,{"r":1.2}],["entulho",7.5,132.5,{"r":1.2,"s":0.9}],["pilar",22.5,118.6,{"r":1.2}],["ossos",-9.6,107.5,{}],["cristal2",10.6,107.5,{"r":0.6}],["obelisco",-16.5,154,{"r":1.4}],["sombra2",-7.9,166.5,{"r":1.4}],["sombra2",7.9,166.5,{"r":1.4,"f":1}],["cristal",16.5,154,{"r":0.8}],["entulho",-9,141.5,{"r":1.2,"s":0.85}],["ossos",10.1,141.5,{}],["portal",-11.4,209.9,{"r":2}],["altar",11.4,210.1,{"r":2}],["obelisco",-5.3,210.5,{"r":1.4}],["obelisco",5.3,210.5,{"r":1.4}],["sombra",-20.5,198.7,{"r":1.4}],["cristal",-20.5,183.5,{"r":0.8}],["cristal",-20.5,204.4,{"r":0.8,"f":1}],["pilar",20.5,198.7,{"r":1.2}],["entulho",20.5,183.5,{"r":1.2}],["cristal2",-11,175.5,{"r":0.6}],["ossos",11.4,175.5,{}]]},
+  fornalha:{pre:'forn',J:{"w":1024,"h":1172,"n":{"forja":[3,3,313,462,4.47,6.6],"tita":[321,3,247,392,3.53,5.6],"ferreiro":[573,3,260,378,3.71,5.4],"obelisco":[3,470,270,378,3.86,5.4],"estela":[278,470,245,343,3.5,4.9],"bigorna":[528,470,253,322,3.61,4.6],"pilar":[786,470,168,294,2.4,4.2],"cristal":[3,853,179,182,2.56,2.6],"entulho":[187,853,256,161,3.66,2.3],"braz":[448,853,132,140,1.89,2.0,0.487,0.951],"anfora":[585,853,68,140,0.97,2.0],"bau":[658,853,131,133,1.87,1.9],"tocha":[794,853,97,126,1.39,1.8,0.696,0.937],"ossos":[3,1040,194,126,2.77,1.8],"anfora2":[202,1040,71,105,1.01,1.5]}},A:[.69,.59,.57],C:[[1.10,.58,.24]],fl:['#ff7a1a'],em:[.36,.44,.34,.36,.40,.44,.34,.48,.46],esc:5,colU:1,pt:[1.02,.84,.70],runa:'#ff9a3a',o:{rune:['obelisco',.84,5.4,9.0],stele:['estela',1.08],altar:['bigorna',1.1,6.2],statue:['ferreiro',1.12]},ch:[[-9.5,-60],[9.5,-60],[-22,-6],[22,-6],[-15,14],[15,14],[-15,31],[15,31],[-4.8,56],[4.8,56],[-11,69.5],[11,69.5],[-12.5,103],[12.5,103],[-16,138],[16,138],[-16.5,165],[16.5,165]],L:[["tita",-10.5,-68,{"r":1.4}],["anfora",-10.5,-74.2,{"r":0.7}],["pilar",10.5,-68,{"r":1.2}],["entulho",-9.1,-78.5,{"r":1.1,"s":0.85}],["ossos",9.1,-78.5,{"s":0.9}],["forja",-12.5,-46,{"r":2,"s":0.78}],["cristal",12.5,-46,{"r":1}],["anfora2",10.8,-43.5,{"r":0.6}],["bau",-12.5,-33,{"r":1}],["entulho",12.5,-33,{"r":1.1,"s":0.8}],["pilar",-22.5,-14.7,{"r":1.2,"s":0.9}],["ossos",-19.2,-16.5,{"s":0.9}],["cristal",22.5,-14.6,{"r":1}],["anfora",19.2,-16.5,{"r":0.7}],["forja",-13.7,38.1,{"r":2}],["forja",13.7,38.1,{"r":2}],["tita",-16.5,23,{"r":1.4}],["cristal",-16.5,11.2,{"r":1}],["pilar",16.5,23,{"r":1.2}],["entulho",16.5,11.2,{"r":1.2}],["ossos",-11.6,7.5,{}],["anfora",11.5,7.5,{"r":0.7}],["pilar",-8.5,45,{"r":1.2,"s":0.9}],["cristal",-8.5,54,{"r":1,"s":0.9}],["entulho",8.5,46,{"r":1.1,"s":0.8}],["tita",-12.5,78.6,{"r":1.4}],["cristal",-12.5,86.2,{"r":1}],["forja",-7.8,92.1,{"r":2}],["bigorna",7.8,92.5,{"r":1.5,"s":0.75}],["cristal",12.5,80,{"r":1}],["anfora",12.5,88.4,{"r":0.7}],["obelisco",-14.4,109.8,{"r":1.4}],["obelisco",-14.4,119.6,{"r":1.4}],["tita",-8,126.5,{"r":1.4}],["tita",8,126.5,{"r":1.4,"f":1}],["pilar",14.5,111.2,{"r":1.2}],["cristal",14.5,119.6,{"r":1}],["ossos",9.6,101.5,{}],["obelisco",-18.4,146.3,{"r":1.4}],["forja",-18.1,156,{"r":2}],["cristal",-18.5,167.3,{"r":1,"s":1.2}],["tita",-8,176.5,{"r":1.4}],["tita",8,176.5,{"r":1.4,"f":1}],["ferreiro",-14.4,176.4,{"r":1.4}],["ferreiro",14.4,176.4,{"r":1.4,"f":1}],["pilar",18.5,147.2,{"r":1.2}],["cristal",18.5,158.2,{"r":1,"s":1.2}],["entulho",-12,135.5,{"r":1.2}],["ossos",12.8,135.5,{}]]},
+  fabrica:{pre:'fab',J:{"w":1024,"h":984,"n":{"prensa":[3,3,245,350,3.5,5.0],"engren":[253,3,233,322,3.33,4.6],"nucleo":[491,3,287,308,4.1,4.4],"gerador":[3,358,243,301,3.47,4.3],"canos":[251,358,195,273,2.79,3.9],"cano":[451,358,248,203,3.54,2.9],"terminal":[704,358,164,189,2.34,2.7],"alav1":[873,358,144,182,2.06,2.6],"sucata":[3,664,234,182,3.34,2.6],"caixas":[242,664,158,175,2.26,2.5],"sucata2":[405,664,238,161,3.4,2.3],"bau":[648,664,123,133,1.76,1.9],"barril":[776,664,74,133,1.06,1.9],"barril2":[855,664,75,126,1.07,1.8],"barril3":[935,664,72,126,1.03,1.8],"lamp":[3,851,82,126,1.17,1.8],"ossos":[90,851,180,126,2.57,1.8],"alav0":[275,851,180,122,2.57,1.74],"corrente":[460,851,133,105,1.9,1.5]}},A:[.67,.59,.56],C:[[1.05,.62,.30]],fl:['#ff8a2a'],em:[.34,.40,.34,.34,.38,.46,.34,.46,.46],esc:5,colU:1,pt:[1.0,.88,.76],runa:'#ff5a3a',to:'lamp',br:'barril',ban:['painel',2.3,2.3,1.9],o:{gen:['gerador',1.0,5.2],lever:['alav0','alav1',1.15],term:['terminal',1.0]},tap:[[-1.9,-60,1.9,-26,1,0],[-38,198.1,38,201.9,8,1]],ch:[[-9.5,-63],[9.5,-63],[-23,13],[23,13],[-23,-17],[23,-17],[-17,49],[17,49],[-17,27],[17,27],[-13,83],[13,83],[-13,61],[13,61],[-27,121],[27,121],[-27,108],[27,108],[-15,153],[15,153],[-15,133],[15,133],[-13,185],[13,185],[-13,165],[13,165],[17,235],[51,235],[17,217],[51,217]],L:[["canos",-10.5,-73,{"r":1.3}],["caixas",-10.5,-67,{"r":1.2}],["barril",10.5,-69,{"r":0.7}],["barril3",10.5,-66,{"r":0.7}],["sucata",-9.1,-78.5,{"r":1.2,"s":0.9}],["caixas",9.1,-78.5,{"r":1.1,"s":0.85}],["engren",-24.5,-2,{"r":1.6}],["canos",-24.5,5.9,{"r":1.3}],["prensa",-14.6,14.5,{"r":1.7}],["nucleo",14.6,14.3,{"r":1.7}],["cano",-7.3,14.5,{"r":1.4}],["sucata",24.5,-2,{"r":1.3}],["barril2",24.5,7,{"r":0.7}],["caixas",-10.4,-18.5,{"r":1.2}],["corrente",11.4,-18.5,{}],["engren",-18.5,33.8,{"r":1.6}],["canos",-18.5,43.6,{"r":1.3}],["sucata",-10,50.5,{"r":1.3}],["engren",10,50.5,{"r":1.6,"f":1}],["sucata2",18.5,38,{"r":1.2}],["ossos",-10,25.5,{}],["barril3",11.2,25.5,{"r":0.7}],["caixas",-14.5,69.2,{"r":1.2}],["canos",-14.5,77,{"r":1.3}],["engren",-8,84.5,{"r":1.6}],["gerador",8,84.5,{"r":1.7}],["sucata",14.5,72,{"r":1.3}],["corrente",-8,59.5,{}],["engren",-28.5,111.8,{"r":1.6}],["canos",-21.6,122.5,{"r":1.3}],["cano",-14.4,122.5,{"r":1.4}],["prensa",-7.2,122.5,{"r":1.7}],["gerador",7.2,122.5,{"r":1.7}],["engren",15.6,122.5,{"r":1.6}],["caixas",22.8,122.5,{"r":1.2}],["sucata2",28.5,112.8,{"r":1.2}],["barril",-15,93.5,{"r":0.7}],["barril2",-12,93.5,{"r":0.7}],["sucata",15,93.5,{"r":1.2,"s":0.9}],["sucata",-16.5,143,{"r":1.3}],["sucata2",-9,154.5,{"r":1.2}],["prensa",9,154.5,{"r":1.7}],["sucata",16.5,143,{"r":1.3}],["ossos",-9,131.5,{}],["corrente",10.1,131.5,{}],["canos",-14.5,172.4,{"r":1.3}],["cano",-14.5,180.2,{"r":1.4}],["prensa",-8,186.5,{"r":1.7}],["prensa",8,186.5,{"r":1.7}],["caixas",14.5,175,{"r":1.2}],["barril3",-8,163.5,{"r":0.7}],["nucleo",15.7,221.1,{"r":1.7}],["engren",15.5,228.9,{"r":1.6}],["gerador",22,236.5,{"r":1.7}],["canos",27.6,236.5,{"r":1.3}],["prensa",41.2,236.5,{"r":1.7}],["engren",46.8,236.5,{"r":1.6}],["sucata",52.5,222.4,{"r":1.3}],["caixas",52.5,228.9,{"r":1.2}],["ossos",20,213.5,{}],["sucata2",48,213.5,{"r":1.2}]]}
+ },
  faz(def,rec,root,g,cx){
-  const B_=BABYLON,cs=g.cs,W=g.w,H=g.h,X0=cx+g.x0,Z0=g.z0,HB=1.5,HT=6;
-  const K=Object.assign(Object.create(CRP),{pre:'sol',J:SOLC.J,LS:[],AX:nimpAxes()});
-  K.luz=function(x,y,z,nx,ny,nz){const c=CRP.luz.call(this,x,y,z,nx,ny,nz);return [c[0]*1.02-.11,c[1]-.12,c[2]-.16,1];};   /* mais escuro longe do fogo, mais dourado perto dele */
+  const CF=SOLC.CF[def.id],JN=CF.J.n,B_=BABYLON,cs=g.cs,W=g.w,H=g.h,X0=cx+g.x0,Z0=g.z0,HB=1.5,HT=6;
+  const K=Object.assign(Object.create(CRP),{pre:CF.pre,J:CF.J,LS:[],AX:nimpAxes()});
+  /* luz do fogo gravada nos vértices; cada fonte tem a sua cor (l[5]) */
+  K.luz=function(x,y,z,nx,ny,nz){const w=[0,0];for(const l of this.LS){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d2=dx*dx+dy*dy+dz*dz,r=l[4];if(d2>r*r*7)continue;const d=Math.sqrt(d2)+.001,f=nx===undefined?.8:Math.max(.12,(dx*nx+dy*ny+dz*nz)/d*.75+.25);w[l[5]||0]+=l[3]*f/(1+d2/(r*r)*2.2)*Math.max(0,1-d2/(r*r*7));}
+   const T=w[0]+w[1],k=T>1.75?1.75/T:1,a=CF.A,p=CF.C[0],q=CF.C[1]||p;return [a[0]+k*(w[0]*p[0]+w[1]*q[0]),a[1]+k*(w[0]*p[1]+w[1]*q[1]),a[2]+k*(w[0]*p[2]+w[1]*q[2]),1];};
   const wk=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&g.a[j*W+i]>0;
   /* altura de cada célula: 0 = chão, HB = mureta (lado da câmera), HT = parede do fundo, -1 = fora */
   const A=new Float32Array(W*H).fill(-1),alt=(i,j)=>i>=0&&j>=0&&i<W&&j<H?A[j*W+i]:-1;
@@ -8649,23 +8661,25 @@ const SOLC={J:{"w":1024,"h":1064,"n":{"guarda":[3,3,267,399,3.61,5.39],"altar":[
   const FZ=trechos(0,(i,j)=>{const h=alt(i,j),v=alt(i,j-1);return h>0&&v<h?h+'|'+Math.max(0,v):null;});   /* faces viradas para -z: [j, i0, i1, …] */
   const TP=trechos(1,(i,j)=>{const h=alt(i,j);return h>0?''+h:null;});
   /* ---- fogo: tochas nas paredes altas, braseiros em cima das muretas ---- */
-  const CH=[[-10.4,-61],[10.4,-61],[-7,-20.5],[7,-20.5],[-13,14],[13,14],[-13,31],[13,31],[-4.6,54.6],[4.6,54.6],[-10,68.6],[10,68.6],[-12,102.6],[12,102.6],[-15.6,138],[15.6,138],[-15.6,170],[15.6,170]].map(b=>[cx+b[0],b[1]]);   /* braseiros no chão das salas */
+  const CH=CF.ch.map(b=>[cx+b[0],b[1]]);   /* braseiros no chão das salas */
   const TO=[],BR=[],COL=[],BAN=[],livre=(L,x,z,r)=>L.every(t=>Math.hypot(t[0]-x,t[1]-z)>r);
   const alto=(k)=>{const [h,b]=k.split('|');return +h===HT&&+b===0;};
   for(const [i,a,b,k] of FX)if(alto(k)){const x=X0+(i+1)*cs,z0=Z0+a*cs,L=(b-a)*cs,n=Math.max(1,Math.round(L/11));for(let q=0;q<=n;q++)if(livre(COL,x+.2,z0+L*q/n,3))COL.push([x+.2,z0+L*q/n]);if(L>=5)for(let q=0;q<n;q++){const z=z0+L*(q+.5)/n;TO.push([x,z,0]);if(L/n>=8)for(const s of [-.27,.27])BAN.push([x,z+L/n*s,0]);}}
   for(const [j,a,b,k] of FZ)if(alto(k)){const z=Z0+j*cs,x0=X0+a*cs,L=(b-a)*cs,n=Math.max(1,Math.round(L/11));for(let q=0;q<=n;q++)if(livre(COL,x0+L*q/n,z-.2,3))COL.push([x0+L*q/n,z-.2]);if(L>=3.5)for(let q=0;q<n;q++){const x=x0+L*(q+.5)/n;if(livre(TO,x,z,5))TO.push([x,z,1]);if(L/n>=8)for(const s of [-.27,.27])BAN.push([x+L/n*s,z,1]);}}
   for(const [i,a,b] of trechos(1,(i,j)=>alt(i,j)===HB&&wk(i-1,j)?'m':null)){const L=(b-a)*cs;if(L<6)continue;const n=Math.max(1,Math.round(L/13));for(let q=0;q<n;q++){const x=X0+(i+.5)*cs,z=Z0+a*cs+L*(q+.5)/n;if(livre(BR,x,z,8)&&livre(CH,x,z,5.5))BR.push([x,z]);}}
   for(const [j,a,b] of trechos(0,(i,j)=>alt(i,j)===HB&&wk(i,j+1)?'m':null)){const L=(b-a)*cs;if(L<6)continue;const n=Math.max(1,Math.round(L/13));for(let q=0;q<n;q++){const x=X0+a*cs+L*(q+.5)/n,z=Z0+(j+.5)*cs;if(livre(BR,x,z,8)&&livre(CH,x,z,5.5))BR.push([x,z]);}}
-  K.LS=[...TO.map(t=>t[2]?[t[0]-.4,4.0,t[1]-.9,1.35,5.4]:[t[0]+.9,4.0,t[1]+.3,1.35,5.4]),...BR.map(b=>[b[0]-.3,3.4,b[1]+.3,1.25,5.2]),...CH.map(b=>[b[0],2.2,b[1],1.35,5.4])];
+  K.LS=[...TO.map(t=>t[2]?[t[0]-.4,4.0,t[1]-.9,1.35,5.4]:[t[0]+.9,4.0,t[1]+.3,1.35,5.4]),...BR.map(b=>[b[0]-.3,3.4,b[1]+.3,1.25,5.2,CF.C[1]?1:0]),...CH.map(b=>[b[0],2.2,b[1],1.35,5.4])];
   /* ---- chão, tapete e disco solar de cada sala (escurecem enquanto a sala está trancada) ---- */
-  const MP=K.mat('piso',1,.30,.10),MS=K.mat('pisoe',1,.36,.10),MW=K.mat('parede',1,.30),ML=K.mat('lisa',0,.30),MC=K.mat('coluna',0,.34),MT_=K.mat('tapete',0,.52),MD=K.mat('degrau',0,.30);
-  const MO=K.mat('disco',0,.80);MO.diffuseTexture.hasAlpha=true;MO.useAlphaFromDiffuseTexture=true;MO.transparencyMode=2;MO.zOffsetUnits=-2;
+  const em=CF.em,MP=K.mat('piso',1,em[0],.10),MS=K.mat('pisoe',1,em[1],.10),MW=K.mat('parede',1,em[2]),ML=K.mat('lisa',0,em[3]),MC=K.mat('coluna',0,em[4]),MT_=K.mat('tapete',0,em[5]),MD=K.mat('degrau',0,em[6]);if(CF.colU)MC.diffuseTexture.wrapV=B_.Texture.WRAP_ADDRESSMODE;
+  let MO;if(!CF.runa){MO=K.mat('disco',0,.80);MO.diffuseTexture.hasAlpha=true;MO.useAlphaFromDiffuseTexture=true;MO.transparencyMode=2;}
+  else{MO=new B_.StandardMaterial('cripta_runa'+CF.pre,scene);MO.diffuseTexture=portalTex(CF.runa).f;MO.emissiveColor=new C3(1,1,1);MO.disableLighting=true;MO.useAlphaFromDiffuseTexture=true;MO.backFaceCulling=false;MO.specularColor=C3.Black();MO.alpha=.5;}MO.zOffsetUnits=-2;
   const so=(x,z)=>!wk(Math.floor((x-X0)/cs),Math.floor((z-Z0)/cs)),aoF=(x,y,z)=>{let k=1;for(const [r,p] of [[.9,.10],[2.1,.055]])for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if(so(x+a*r,z+b*r))k-=p;return Math.max(.5,k);};
   const piso=(nm,o,w,h,esc,u,v,mt,op,ao,pick)=>{const q=K.G();K.face(q,o,[w,0,0],[0,0,h],esc,u,v,ao);const m=K.mk(nm,q,mt,root);if(pick){m.isPickable=true;m.metadata={g:1};if(!rec.ground)rec.ground=m;}rec.floors.push({m,open:op});return m;};
-  let n=0;def.rooms.forEach((r,i)=>{const [x0,z0,x1,z1]=r.b,w=x1-x0,h=z1-z0,E=r.open>=5,esc=E?8:8.5;
-   piso('dgfl'+i,[cx+x0,0,z0],w,h,esc,(x0+100)/esc,(z0+100)/esc,E?MS:MP,r.open,aoF,1);
-   if(x0<=-4&&x1>=4&&x0===-x1&&z1<=134){const a=Math.max(z0,-79),b=z1;piso('dgcarpet'+i,[cx-1.9,.02,a],3.8,b-a,3.8,0,(a+100)/3.8,MT_,r.open);}
-   if(w*h>=260&&Math.min(w,h)>=14){const R=r.open===7?8.5:r.open===3?7.5:6,cz=(r.b[1]+r.b[3])/2-(r.open===3?1:0);const m=piso('dgrn'+(n++),[cx-R,.045,cz-R],2*R,2*R,2*R,0,0,MO,r.open);m.alphaIndex=0;}});
+  let n=0;def.rooms.forEach((r,i)=>{const [x0,z0,x1,z1]=r.b,w=x1-x0,h=z1-z0,E=r.open>=CF.esc,esc=E?(CF.MU?8:10.5):8.5,po=CF.po&&CF.po[i];
+   piso('dgfl'+i,[cx+x0,0,z0],w,h,esc,(x0+100)/esc,(z0+100)/esc,po?K.mat(po,1,.42,.2):E?MS:MP,r.open,aoF,1);
+   if(!CF.tap&&x0<=-4&&x1>=4&&x0===-x1&&z1<=134){const a=Math.max(z0,-79),b=z1;piso('dgcarpet'+i,[cx-1.9,.02,a],3.8,b-a,3.8,0,(a+100)/3.8,MT_,r.open);}
+   if(w*h>=260&&Math.min(w,h)>=14){const R=r.open===7?8.5:r.open===3?7.5:6,cz=(r.b[1]+r.b[3])/2-(r.open===3?1:0);const m=piso('dgrn'+(n++),[cx+(x0+x1)/2-R,.045,cz-R],2*R,2*R,2*R,0,0,MO,r.open);m.alphaIndex=0;}});
+  (CF.tap||[]).forEach(([x0,z0,x1,z1,op,dt],i)=>{const q=K.G(),w=x1-x0,h=z1-z0,e=dt?h:w;K.face(q,[cx+x0,.02,z0],[w,0,0],[0,0,h],e,0,0,aoF);if(dt)for(let k=0;k<q.u.length;k+=2){const u=q.u[k];q.u[k]=q.u[k+1];q.u[k+1]=u;}rec.floors.push({m:K.mk('dgcarpet'+i,q,MT_,root),open:op});});
   /* ---- paredes ---- */
   const gW=K.G(),gL=K.G(),gC=K.G(),gD=K.G(),gB=K.G();
   const aoW=(x,y)=>Math.min(1,.55+.45*Math.min(1,y/1.6))*(y>4.2?1-.30*Math.min(1,(y-4.2)/1.7):1);
@@ -8673,55 +8687,56 @@ const SOLC={J:{"w":1024,"h":1064,"n":{"guarda":[3,3,267,399,3.61,5.39],"altar":[
   for(const [j,a,b,k] of FZ){const [h,b0]=k.split('|').map(Number),z=Z0+j*cs,T=h===HT;K.face(T?gW:gL,[X0+a*cs,b0,z],[(b-a)*cs,0,0],[0,h-b0,0],T?6.4:5.5,(X0+a*cs)/(T?6.4:5.5),b0/(T?6.4:5.5)+.02,aoW);if(alto(k))K.cx(gD,X0+(a+b)/2*cs,0,z-.22,(b-a)*cs,.72,.44,2.4,{ao:aoW});}
   for(const [i,a,b,k] of TP)K.face(gL,[X0+i*cs,+k,Z0+a*cs],[cs,0,0],[0,0,(b-a)*cs],5.5,i*cs/5.5,(Z0+a*cs+200)/5.5,()=>+k===HT?.62:.92);
   /* colunas com base e capitel */
-  const col=(x,z,h,w)=>{K.cx(gC,x,.5,z,w,h-1.1,w,3.4,{v:.02,ao:(a,y)=>Math.min(1,.62+.38*Math.min(1,y/1.5))});K.cx(gL,x,0,z,w+.5,.62,w+.5,4);K.cx(gL,x,h-.62,z,w+.55,.62,w+.55,4);};
+  const fuste=(g,x,y,z,w,h,o)=>{const e=CF.colU?w*2.1:3.4,k=g.u.length;K.cx(g,x,y,z,w,h,w,e,o);if(CF.colU)for(let q=k;q<g.u.length;q+=2)g.u[q]*=e/w;};
+  const col=(x,z,h,w)=>{fuste(gC,x,.5,z,w,h-1.1,{v:.02,ao:(a,y)=>Math.min(1,.62+.38*Math.min(1,y/1.5))});K.cx(gL,x,0,z,w+.5,.62,w+.5,4);K.cx(gL,x,h-.62,z,w+.55,.62,w+.55,4);};
   for(const c of COL)col(c[0],c[1],HT+.45,1.35);
-  for(const b of BR)K.cx(gC,b[0],HB,b[1],1.25,.55,1.25,3.2);
+  for(const b of BR)K.cx(CF.colU?gL:gC,b[0],HB,b[1],1.25,.55,1.25,3.2);
   /* estandartes */
-  for(const t of BAN)t[2]?K.face(gB,[t[0]-.85,1.7,t[1]-.1],[1.7,0,0],[0,3.5,0],1.7):K.face(gB,[t[0]+.1,1.7,t[1]-.85],[0,0,1.7],[0,3.5,0],1.7);
+  {const [bw,bh,by]=CF.ban?CF.ban.slice(1):[1.7,3.5,1.7];for(const t of BAN)t[2]?K.face(gB,[t[0]-bw/2,by,t[1]-.1],[bw,0,0],[0,bh,0],bw):K.face(gB,[t[0]+.1,by,t[1]-bw/2],[0,0,bw],[0,bh,0],bw);}
   /* ---- portões com o sol entre as etapas ---- */
-  const MG=K.mat('portao',0,.46,.3),runs=new Map(),add=(key,k)=>{let a=runs.get(key);if(!a)runs.set(key,a=[]);a.push(k);};
+  const MG=K.mat('portao',0,em[7],.3),runs=new Map(),add=(key,k)=>{let a=runs.get(key);if(!a)runs.set(key,a=[]);a.push(k);};
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=g.a[j*W+i];if(!a)continue;if(i+1<W){const b=g.a[j*W+i+1];if(b&&b!==a)add('v:'+(i+1)+':'+(Math.max(a,b)-1),j);}if(j+1<H){const b=g.a[(j+1)*W+i];if(b&&b!==a)add('h:'+(j+1)+':'+(Math.max(a,b)-1),i);}}
   for(const [key,arr] of runs){const [dir,ln,op]=key.split(':');arr.sort((a,b)=>a-b);let s=arr[0],p=arr[0];const sg=[];for(let k=1;k<=arr.length;k++){if(k<arr.length&&arr[k]===p+1){p=arr[k];continue;}sg.push([s,p]);s=p=arr[k];}
-   for(const [s0,s1] of sg){const L=(s1-s0+1)*cs,mid=(s0+s1+1)/2*cs,N=Math.max(1,Math.round(L/6.4)),w=L/N,HG=5.4,q=K.G(),sv=K.luz;K.luz=()=>[1.0,.86,.68,1];
+   for(const [s0,s1] of sg){const L=(s1-s0+1)*cs,mid=(s0+s1+1)/2*cs,N=Math.max(1,Math.round(L/6.4)),w=L/N,HG=5.4,q=K.G(),sv=K.luz;K.luz=()=>[...CF.pt,1];
     for(let k=0;k<N;k++){const u0=q.u.length;K.face(q,[-L/2+k*w,0,0],[w,0,0],[0,HG,0],w);for(let u=u0+1;u<q.u.length;u+=2)q.u[u]*=w/HG;}
-    const m=K.mk('dggate',q,MG,root),e=K.G();for(let k=0;k<=N;k++)if(k&&k<N)K.cx(e,-L/2+k*w,0,.1,.8,HG+.3,.8,3.4);K.cx(e,0,HG,.1,L,.55,.9,4);const l=K.mk('dggate2',e,MC,root);l.parent=m;K.luz=sv;
+    const m=K.mk('dggate',q,MG,root),e=K.G();for(let k=0;k<=N;k++)if(k&&k<N)CF.colU?fuste(e,-L/2+k*w,0,.1,.8,HG+.3):K.cx(e,-L/2+k*w,0,.1,.8,HG+.3,.8,3.4);K.cx(e,0,HG,.1,L,.55,.9,4);const l=K.mk('dggate2',e,CF.colU?ML:MC,root);l.parent=m;K.luz=sv;
     const px=dir==='v'?X0+ln*cs:X0+mid,pz=dir==='v'?Z0+mid:Z0+ln*cs;if(dir==='v')m.rotation.y=-Math.PI/2;m.position.set(px,0,pz);rec.gates.push({m,open:+op});
     if(dir==='h'){for(const sx of [-1,1])col(px+sx*(L/2+.35),pz+.3,sx<0?6.2:3.1,1.5);}}}
-  K.mk('dgw_parede',gW,MW,root);K.mk('dgw_lisa',gL,ML,root);K.mk('dgw_coluna',gC,MC,root);K.mk('dgw_degrau',gD,MD,root);K.mk('dgban',gB,MT_,root);
+  K.mk('dgw_parede',gW,MW,root);K.mk('dgw_lisa',gL,ML,root);K.mk('dgw_coluna',gC,MC,root);K.mk('dgw_degrau',gD,MD,root);K.mk('dgban',gB,CF.ban?K.mat(CF.ban[0],0,.40):MT_,root);
   /* ---- peças ---- */
-  const MPc=new B_.StandardMaterial('cripta_pecas_sol',scene);{const t=K.tx('pecas');t.hasAlpha=true;MPc.diffuseTexture=t;MPc.useAlphaFromDiffuseTexture=true;MPc.transparencyMode=1;MPc.alphaCutOff=.45;MPc.emissiveColor=new C3(.40,.38,.36);MPc.specularColor=C3.Black();MPc.backFaceCulling=false;}
+  const MPc=new B_.StandardMaterial('cripta_pecas_'+CF.pre,scene);{const t=K.tx('pecas');t.hasAlpha=true;MPc.diffuseTexture=t;MPc.useAlphaFromDiffuseTexture=true;MPc.transparencyMode=1;MPc.alphaCutOff=.45;MPc.emissiveColor=new C3(em[8],em[8]*.95,em[8]*.9);MPc.specularColor=C3.Black();MPc.backFaceCulling=false;}
   const gp=K.G(),sh=K.G(),pc=(nm,x,z,o)=>{K.pc(gp,sh,nm,cx+x,z,o);if(o&&o.r)obstacles.push({x:cx+x,z,r:o.r});};
-  for(const t of TO)K.pc(gp,null,'tocha',t[2]?t[0]:t[0]+.35,t[2]?t[1]-.35:t[1],{y:3.35,e:.35,pu:.5,s:.95,f:t[2]});
-  for(const b of BR)K.pc(gp,null,'braz',b[0],b[1],{y:HB+.55,e:.2,pu:.6,s:.72});
-  for(const b of CH)pc('braz',b[0]-cx,b[1],{r:.7});
-  const L=[['guarda',-8.9,-58.2,{r:1.3}],['guarda',8.9,-58.2,{r:1.3,f:1}],['anfora',-11,-70.4,{}],['anfora',-10.2,-69.4,{s:.8}],['areia',-9.4,-77,{s:.9,r:1.1}],['entulho',9.6,-71,{s:.85,r:1.2}],
-   ['obelisco',-12.3,-44.2,{r:1.2,s:.9}],['cristal',-12.6,-48.6,{s:.8}],['entulho',12,-44.6,{s:.85,r:1.1}],['anfora',12.7,-48.8,{}],['areia',-12,-31.9,{s:.85,r:1}],['pilar',12,-32.6,{s:.9,r:1.1}],
-   ['obelisco',-22.3,-5.9,{r:1.2,s:.9}],['entulho',-21.8,-16.2,{s:.8,r:1.1}],['anfora',22.6,-5.4,{}],['anfora',21.8,-5,{s:.8}],['areia',21.6,-16.2,{s:.85,r:1.1}],
-   ['guarda',-16,38,{r:1.3}],['guarda',16,38,{r:1.3,f:1}],['obelisco',-16.2,9.6,{r:1.2}],['pilar',15.4,9,{r:1.2}],['anfora',-17,20,{}],['anfora',-16.4,21.6,{s:.82}],['entulho',-15.8,26.4,{s:.8,r:1.1}],['areia',15.6,24,{s:.85,r:1.1}],
-   ['guarda',-7.7,58,{r:1.2,s:.92}],['guarda',7.7,58,{r:1.2,s:.92,f:1}],['anfora',-9.1,43.4,{}],['anfora',-8.8,45,{s:.8}],['entulho',8,43,{s:.75,r:1}],
-   ['cristal',-12.4,71.4,{r:.8}],['cristal',-12.6,81,{s:1.25,r:1}],['cristal',-11.8,91.6,{s:1.05,r:.9}],['cristal',12,91.4,{s:1.2,r:1}],['cristal',12.6,78,{s:.85}],['guarda',-6.8,92.2,{r:1.2}],['guarda',6.8,92.2,{r:1.2,f:1}],['entulho',11.6,71.6,{s:.7,r:1}],
-   ['estela',-14.4,107.4,{r:1}],['estela',-14.4,114.4,{r:1}],['estela',-14.4,121.4,{r:1}],['guarda',-7,126.2,{r:1.2}],['guarda',7,126.2,{r:1.2,f:1}],['anfora',14.6,108,{}],['anfora',13.9,109,{s:.8}],['areia',13.4,123.4,{s:.85,r:1.1}],['pilar',13.4,114.6,{s:.9,r:1.1}],
-   ['obelisco',-18,143.4,{r:1.2}],['obelisco',-18,152.6,{r:1.2}],['obelisco',-18,161.8,{r:1.2}],['guarda',-7,175.9,{r:1.3}],['guarda',7,175.9,{r:1.3,f:1}],['guarda',-13,175.9,{r:1.3}],['guarda',13,175.9,{r:1.3,f:1}],['pilar',17.2,147,{r:1.2}],['entulho',17.2,158,{s:.85,r:1.1}],['areia',17,166,{s:.85,r:1.1}],['anfora',-18.8,167,{}],['anfora',-18.2,168.2,{s:.8}]];
+  const nT=CF.to||'tocha',nB=CF.br||'braz';
+  for(const t of TO)K.pc(gp,null,nT,t[2]?t[0]:t[0]+.35,t[2]?t[1]-.35:t[1],{y:3.35,e:.35,pu:.5,s:.95,f:t[2]});
+  for(const b of BR)K.pc(gp,null,nB,b[0],b[1],{y:HB+.55,e:.2,pu:.6,s:.72});
+  for(const b of CH)pc(nB,b[0]-cx,b[1],{r:.7});
+  const L=CF.L;
   for(const q of L)pc(q[0],q[1],q[2],q[3]);
   K.mk('cripta_pecas',gp,MPc,root).alwaysSelectAsActiveMesh=true;
   /* objeto da etapa com a peça nova (runa, estela, altar, estátua) */
-  const obj=(nome,nm,x,z,s,r)=>{const q=K.G();K.pc(q,sh,nm,0,0,{s});const c=K.luz(x,1.5,z);for(let i=0;i<q.c.length;i+=4){q.c[i]=Math.max(.8,c[0]*1.08);q.c[i+1]=Math.max(.72,c[1]*1.08);q.c[i+2]=Math.max(.66,c[2]*1.08);}for(let i=sh.p.length-12;i<sh.p.length;i+=3){sh.p[i]+=x;sh.p[i+2]+=z;}const m=K.mk(nome,q,MPc,r||root);return m;};
+  const obj=(nome,nm,x,z,s,r)=>{const q=K.G();K.pc(q,sh,nm,0,0,{s});const c=K.luz(x,1.5,z);for(let i=0;i<q.c.length;i+=4){q.c[i]=Math.max(.8*CF.pt[0],c[0]*1.08);q.c[i+1]=Math.max(.84*CF.pt[1],c[1]*1.08);q.c[i+2]=Math.max(.9*CF.pt[2],c[2]*1.08);}for(let i=sh.p.length-12;i<sh.p.length;i+=3){sh.p[i]+=x;sh.p[i+2]+=z;}const m=K.mk(nome,q,MPc,r||root);return m;};
   /* ---- chamas ---- */
   const FL=rec.fl3=[],{R,U,F}=K.AX,srcF=()=>{const m=new B_.Mesh('crfl',scene),v=new B_.VertexData(),p=[],w=.9,h=2.0;for(const [a,b] of [[-1,0],[1,0],[-1,1],[1,1]])p.push(R.x*a*w+U.x*(b*h-.16),R.y*a*w+U.y*(b*h-.16),R.z*a*w+U.z*(b*h-.16));v.positions=p;v.uvs=[0,0,1,0,0,1,1,1];v.indices=[0,1,2,1,3,2];v.applyToMesh(m,false);m.noFit=1;m.material=FOGO.mat('#ff8a2a');m.isPickable=false;return m;};
   /* chama presa num ponto da peça: h = altura na tela a partir da base, l = deslocamento lateral */
-  const cham=(x,y,z,h,l,pu,s)=>{const f=getInst('crfl',srcF);f.parent=root;f.isPickable=false;f.position.set(x+U.x*h+R.x*l-F.x*pu,y+U.y*h+R.y*l-F.y*pu,z+U.z*h+R.z*l-F.z*pu);f.__s=s;f.__ph=FL.length*1.7;FL.push(f);};
-  for(const t of TO)cham(t[2]?t[0]:t[0]+.35,3.35,t[2]?t[1]-.35:t[1],.86,t[2]?-.33:.33,1.6,.74);
-  for(const b of BR)cham(b[0],HB+.55,b[1],1.02,0,1.4,.82);
-  for(const b of CH)cham(b[0],0,b[1],1.45,0,1.7,1.05);
+  const cham=(x,y,z,h,l,pu,s,q)=>{const c=CF.fl[q||0]||CF.fl[0],f=getInst('crfl'+(c==='#ff8a2a'?'':c),()=>{const m=srcF();m.material=FOGO.mat(c);return m;});f.parent=root;f.isPickable=false;f.position.set(x+U.x*h+R.x*l-F.x*pu,y+U.y*h+R.y*l-F.y*pu,z+U.z*h+R.z*l-F.z*pu);f.__s=s;f.__ph=FL.length*1.7;FL.push(f);};
+  /* boca do fogo de cada peça (medida no recorte): [fração na largura, fração na altura] */
+  const boca=(nm,s,e,f)=>{const j=JN[nm],u=j[6]===undefined?.5:j[6],v=j[7]===undefined?.9:j[7];return [v*j[5]*s-e,(u-.5)*j[4]*s*(f?-1:1)];};
+  if(CF.MU){for(const t of TO)cham(t[2]?t[0]:t[0]+.35,3.35,t[2]?t[1]-.35:t[1],.86,t[2]?-.33:.33,1.6,.74);
+   for(const b of BR)cham(b[0],HB+.55,b[1],1.02,0,1.4,.82);for(const b of CH)cham(b[0],0,b[1],1.45,0,1.7,1.05);
+  }else{if(!CF.to)for(const t of TO){const [h,l]=boca('tocha',.95,.35*.95,t[2]);cham(t[2]?t[0]:t[0]+.35,3.35,t[2]?t[1]-.35:t[1],h,l,1.6,.78);}
+   for(const b of BR){const [h,l]=boca(nB,.72,.2*.72);cham(b[0],HB+.55,b[1],h,l,1.4,.86,1);}
+   for(const b of CH){const [h,l]=boca(nB,1,.17*JN[nB][4]);cham(b[0],0,b[1],h,l,1.7,1.1);}}
   scene.onBeforeRenderObservable.add(()=>{if(!root.isEnabled())return;const t=performance.now()*.011;for(const f of FL){const k=Math.sin(t+f.__ph)*.5+Math.sin(t*2.3+f.__ph*1.7)*.5,s=f.__s;f.scaling.set(s,s*(1+k*.14),s);}});
   /* moldura de pedra das saídas */
   const saida=ex=>{for(const m of ex.root.getChildMeshes(false))if(/^portal[FG]|^po$|^prf$/.test(m.name))m.setEnabled(false);
-   const a=K.G(),q=K.G(),sv=K.luz;K.luz=()=>[1.05,.92,.78,1];for(const sx of [-2.25,2.25]){K.cx(a,sx,.4,0,1.05,3.9,1.05,3.2);K.cx(q,sx,0,0,1.5,.45,1.5,4);}K.cx(q,0,4.25,0,6.1,.75,1.35,4);K.cx(q,0,5,0,5,.4,1.05,4);K.luz=sv;
+   const a=K.G(),q=K.G(),sv=K.luz;K.luz=()=>[CF.pt[0]*1.05,CF.pt[1]*1.06,CF.pt[2]*1.12,1];for(const sx of [-2.25,2.25]){fuste(a,sx,.4,0,1.05,3.9);K.cx(q,sx,0,0,1.5,.45,1.5,4);}K.cx(q,0,4.25,0,6.1,.75,1.35,4);K.cx(q,0,5,0,5,.4,1.05,4);K.luz=sv;
    for(const [gg,mt] of [[a,MC],[q,ML]]){const m=K.mk('dgsaida',gg,mt,ex.root);m.isPickable=true;m.metadata={t:'n',ref:ex};}};
   /* sombras de contato: um desenho só, depois que os objetos entram */
   const fim=()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),q=c.createRadialGradient(32,32,3,32,32,31);q.addColorStop(0,'rgba(0,0,0,.72)');q.addColorStop(.55,'rgba(0,0,0,.42)');q.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=q;c.fillRect(0,0,64,64);
    const t=new B_.DynamicTexture('solSh',{width:64,height:64},scene,true);t.getContext().drawImage(cv,0,0);t.hasAlpha=true;t.update(false);const m=new B_.StandardMaterial('cripta_glowsh2',scene);m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.disableLighting=true;m.emissiveColor=C3.Black();m.diffuseColor=C3.Black();m.specularColor=C3.Black();m.disableDepthWrite=true;m.zOffsetUnits=-4;m.backFaceCulling=false;for(let i=1;i<sh.p.length;i+=3)sh.p[i]=.06;K.mk('dgpoolsh',sh,m,root).alphaIndex=1;};
-  return {obj,saida,fim};
+  /* fogueira das salas de frio (pedaço novo + chama) */
+  const fogo=(x,z,r)=>{const o=CF.o.fogo,e=.17*JN[o[0]][4]*o[1],m=obj('fire',o[0],x,z,o[1],r),[h,l]=boca(o[0],o[1],e);cham(x,0,z,h-.55,l,1.6,1.7);return m;};
+  return {obj,saida,fim,fogo,o:CF.o};
  }};
 /*FIMSOLAR*/
 /** entra no cenário de uma dungeon (constrói na primeira vez; depois só reativa) */
@@ -14654,7 +14669,7 @@ const DKM=(()=>{
     if(pts.length){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);r=[Math.min(...xs)-7,Math.min(...zs)-7,Math.max(...xs)+7,Math.max(...zs)+7];}}
    if(r)out.push([def.cx+r[0],r[1],def.cx+r[2],r[3]]);}
   return out;}
- function brazBuild(rec,def){zones=zonesOf(def);braz=[];if(!zones.length||def.id==='cripta'||def.id==='solar')return;   /* a cripta tem os próprios braseiros */
+ function brazBuild(rec,def){zones=zonesOf(def);braz=[];if(!zones.length||def.id==='cripta'||SOLC.CF[def.id])return;   /* a cripta tem os próprios braseiros */
  
   const iron=new BABYLON.StandardMaterial('brzI',scene);iron.diffuseColor=C3.FromHexString('#2e2a28');iron.specularColor=new C3(.3,.25,.2);
   const fm=new BABYLON.StandardMaterial('brzF',scene);fm.emissiveColor=C3.FromHexString('#ff8a2a');fm.disableLighting=true;
