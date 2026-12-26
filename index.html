@@ -1036,6 +1036,7 @@ function init(){
  if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
  try{setup(new AC());}catch(e){ctx=null;return null;}return ctx;
 }
+addEventListener('pointerdown',()=>{setTimeout(init,0);},{once:true,capture:true});   /* v4.59.1: o som é preparado no 1º clique (tela de entrada), não no meio da 1ª luta */
 function applyVols(){
  if(M.el)M.el.volume=sq(cfg.mv);
  if(ctx){const t=ctx.currentTime;bus.gain.setTargetAtTime(cfg.sm?0:sq(cfg.sv)*.9,t,.03);mbus.gain.setTargetAtTime(cfg.mm?0:sq(cfg.mv)*.5,t,.03);}
@@ -9253,7 +9254,7 @@ function renderPartyBar(){
 const BFEL=new Map();
 function renderBuffs(now){
  const bb=$('buffbar'),hud=$('hud'),bw=$('buffwrap');if(!bb||!hud)return;
- if(!renderBuffs.t||now-renderBuffs.t>500){renderBuffs.t=now;const top=hud.offsetTop+hud.offsetHeight+8;if(bw.style.top!==top+'px')bw.style.top=top+'px';}   /* v4.15.1: mede o painel 2x por segundo (não todo quadro) */
+ if(!renderBuffs.t||now-renderBuffs.t>1500){renderBuffs.t=now;const top=hud.offsetTop+hud.offsetHeight+8;if(bw.style.top!==top+'px')bw.style.top=top+'px';}   /* v4.15.1: mede o painel 2x por segundo (não todo quadro) */
  renderPartyBar();
  const items=new Map();
  for(const k in P.buffs){const b=P.buffs[k];if(b.until<=now)continue;const key=b.nm||k,left=b.until-now,ex=items.get(key);
@@ -14690,10 +14691,10 @@ const DKM=(()=>{
  BABYLON.Animatable.prototype._animate=function(d){let w=this.__ow;if(w===undefined)w=this.__ow=dono(this.target);if(w&&!w.go)return true;return f.call(this,d);};
  BABYLON.Skeleton.prototype.prepare=function(a){const w=this.__anf;if(w&&!w.go&&this.__pz)return;this.__pz=1;return g.call(this,a);};
  scene.onBeforeAnimationsObservable.add(()=>{const n=performance.now();for(const w of ANIF.W)if(w.per<=0)w.go=true;else if(n-w.t>=w.per){w.go=true;w.t=n-Math.min(w.per*.5,n-w.t-w.per);}else w.go=false;});
- setInterval(()=>{try{if(!S)return;const t=P.pos;let n=0;for(const o of NET.others.values())if(o.hero)n++;
-   const pj=n<=5?0:n<=10?30:n<=18?45:62;for(const o of NET.others.values()){const w=o.hero&&o.hero.h.__anf;if(w)w.per=o.d<4&&n<14?0:o.d>22?Math.max(45,pj):pj;}
+ let FO=1;setInterval(()=>{try{if(!S)return;const t=P.pos;let n=0;{const c=!MOB&&PERF.g?PERF.g.c:99;FO=c<8?.5:c>10.5?1:FO;}const rz=v=>{v*=FO;return v<26?0:v;};   /* processador com folga: anima no dobro do ritmo */for(const o of NET.others.values())if(o.hero)n++;
+   const pj=n<=5?0:n<=10?30:n<=18?45:62;for(const o of NET.others.values()){const w=o.hero&&o.hero.h.__anf;if(w)w.per=o.d<4&&n<14?0:rz(o.d>22?Math.max(45,pj):pj);}
    let m=0;const L=[];for(const q of monsters){const c=q.root&&q.root._cr;if(!c||!c.top||!c.top.__anf||!q.alive&&!q.dying)continue;if(Math.abs(q.pos.x-t.x)>34||Math.abs(q.pos.z-t.z)>34){c.top.__anf.per=120;continue;}m++;L.push(q,c.top.__anf);}
-   const pm=m<=6?0:m<=14?30:m<=26?45:62;for(let i=0;i<L.length;i+=2)L[i+1].per=L[i].T&&L[i].T.boss?0:pm;}catch(e){}},300);}
+   const pm=m<=6?0:m<=14?30:m<=26?45:62;for(let i=0;i<L.length;i+=2)L[i+1].per=L[i].T&&L[i].T.boss?0:rz(pm);}catch(e){}},300);}
 /* =================== LOOP =================== */
 let last=performance.now();
 const PROF=/dbg/.test(location.search)?{t:0,n:0}:null;   // perfil por etapa do quadro (só no modo de teste ?dbg)
