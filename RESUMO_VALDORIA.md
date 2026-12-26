@@ -846,6 +846,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.58.0** Ícones novos das 12 habilidades do Necromante e do Druida (props_skw_necromante/druida.webp, GMSKF.IC). Santuário do Sol Poente com cenário novo (SOLC no index.html, kit /home/claude/solar, mapa_sol_*.webp; mesma planta/etapas/monstros). Cabelos 28,29,30,40,41,45 sem a capa por baixo (cabelo/semcapa.py, molde = cabeça real do jogo, XFV 4580). Teste de formatos de cabeça removido: fica só a cabeça atual.
 - **v4.59.0** Otimização geral: texturas decodificadas fora do fio principal, memória de vídeo quase pela metade, fim de vazamentos (esqueletos, materiais, texturas), multidão com FOTO animada dos jogadores (até 17 completos no PC, 8 no celular), regulador automático de resolução no PC, corpos antigos enxutos (58→20 MB) e montarias leves para os outros jogadores.
 - **v4.59.1** Som preparado no primeiro clique (não engasga na 1ª luta) e animações no dobro do ritmo quando o processador tem folga.
+- **v4.59.2** Página do jogo e prévia do link com os números atuais: 9 classes, 20 calabouços e oito regiões.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
