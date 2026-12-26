@@ -847,6 +847,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.59.0** Otimização geral: texturas decodificadas fora do fio principal, memória de vídeo quase pela metade, fim de vazamentos (esqueletos, materiais, texturas), multidão com FOTO animada dos jogadores (até 17 completos no PC, 8 no celular), regulador automático de resolução no PC, corpos antigos enxutos (58→20 MB) e montarias leves para os outros jogadores.
 - **v4.59.1** Som preparado no primeiro clique (não engasga na 1ª luta) e animações no dobro do ritmo quando o processador tem folga.
 - **v4.59.2** Página do jogo e prévia do link com os números atuais: 9 classes, 20 calabouços e oito regiões.
+- **v4.60.0** Arena da Sobrevivência: o personagem faz o movimento do Ataque Básico da classe (P.svA → HERO golpe()): correndo, tronco e braços golpeiam virados para o alvo e as pernas seguem; parado, corpo inteiro.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

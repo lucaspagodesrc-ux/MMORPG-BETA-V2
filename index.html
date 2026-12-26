@@ -3762,11 +3762,22 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  /* v4.35.1: asas do Anjo e do Diabrete batem: devagar parado, mais rápido correndo e forte voando; a ponta segue a raiz com atraso */
  function asas(H,o,now){const dt=Math.min(.1,Math.max(0,(now-(H.at0||now))/1000));H.at0=now;const fl=o.fly?1:0,r=Math.min(1,H.sp/6),e=x=>(H[x[0]]=(H[x[0]]==null?x[1]:H[x[0]]+(x[1]-H[x[0]])*Math.min(1,dt*4))),A=e(['aA',fl?.52:.13+.13*r]),W=e(['aW',fl?9:2.6+3.6*r]),B=e(['aB',fl?.05:-.06]);H.aP=(H.aP==null?(H.ph||0)*6:H.aP)+W*dt;
   for(const [s,k] of [['L',1],['R',-1]])for(const n of [1,2]){const b=H.by['asa'+s+n];if(!b)continue;const p=H.aP-(n-1)*.95,z=(Math.sin(p)*A*(n===2?.85:1)+(n===1?B:0))*k,y=Math.cos(p)*A*.32*k;b.rotationQuaternion=Q.RotationYawPitchRoll(y,0,z);}}
+ /* v4.60.0: golpe por cima da corrida (Arena da Sobrevivência): tronco e braços fazem o golpe básico da classe; as pernas seguem correndo. Parado, o corpo inteiro golpeia */
+ const PER=new Set(['Hips','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot']);
+ function golpe(H,o,now,dt){const a=o.svA;if(a&&a.t!==H.svT){H.svT=a.t;if(now-a.t<300){const c=kl(o),xb=XB[c],L=BAS[c]||BAS.guerreiro,n=L[(H.n3=(H.n3||0)+1)%L.length];if(xb||H.src[n]){H.ov={t0:a.t,d:a.d,y:a.y,xb,n};H.lastF=now;}}}
+  const V=H.ov;if(!V)return;const u=(now-V.t0)/V.d;if(u>=1||H.st==='die'||o.fly){H.ov=null;return;}
+  const k=Math.min(1,(now-V.t0)/80,(1-u)*V.d/150);H.ol=(H.ol||0)+((H.sp>.5?1:0)-(H.ol||0))*Math.min(1,dt*10);
+  const S=BN.map(b=>{const n=H.by['mixamorig'+b];return n&&n.rotationQuaternion?[n,n.rotationQuaternion.clone(),PER.has(b)?k*(1-H.ol):k]:null;});
+  if(V.xb){const q=V.xb,u0=q[3]||0;HPOSE.P[q[0]](H.R,Math.min(1,u0+u*(1-u0)),q[2]||{});}
+  else{const s=H.src[V.n],M=s.__ov||(s.__ov=s.targetedAnimations.filter(t=>t.animation.targetProperty==='rotationQuaternion').map(t=>[t.target.name,t.animation])),f=s.from+(s.to-s.from)*u;for(const [n,an] of M){const b=H.by[n];if(b&&b.rotationQuaternion)b.rotationQuaternion.copyFrom(an.evaluate(f));}}
+  for(const q of S)if(q)q[0].rotationQuaternion=Q.Slerp(q[1],q[0].rotationQuaternion,q[2]);
+  let d=V.y-o.root.rotation.y-H.h.rotation.y;d=Math.max(-1.25,Math.min(1.25,Math.atan2(Math.sin(d),Math.cos(d))))*k;if(Math.abs(d)>.03){H.R.turn('Spine',0,-d*.6,0);H.R.turn('Spine2',0,-d*.4,0);}}
  function over(H,o,now){if(H.w.z&&H.w.z.asa)asas(H,o,now);const dt=Math.min(.1,Math.max(.001,(now-(H.ot||now))/1000));H.ot=now;const fl=o.fly&&!(o===P?P.dead:o.dead);
   H.fk=Math.max(0,Math.min(1,(H.fk||0)+(fl?dt*3.2:-dt*3.2)));H.fs=(H.fs||0)+((Math.min(1,H.sp/7))-(H.fs||0))*Math.min(1,dt*3);
   if(H.fk>0){const ry=o.root.rotation.y;let dy=ry-(H.fy==null?ry:H.fy);dy=Math.atan2(Math.sin(dy),Math.cos(dy));H.fy=ry;H.fb=(H.fb||0)+(Math.max(-1,Math.min(1,dy/dt*.35))-(H.fb||0))*Math.min(1,dt*4);blend(H,HPOSE.ss(0,1,H.fk),R=>HPOSE.P.voo(R,now/1000+(H.ph||0)*6,{k:H.fs,b:H.fb}));}else H.fy=null;
   if(!H.h.rotationQuaternion){const ry=o.root.rotation.y;if(H.yv==null||o._ride||o.mnt)H.yv=ry;let d=ry-H.yv;d=Math.atan2(Math.sin(d),Math.cos(d));H.yv+=d*(1-Math.exp(-dt*16));const q=H.yv-ry;H.h.rotation.y=Math.abs(d)<.004?0:Math.atan2(Math.sin(q),Math.cos(q));}   /* v4.28.0: vira o corpo em ~0,15 s em vez de pular de uma direção para a outra */
   H.rk=Math.max(0,Math.min(1,(H.rk||0)+(H.run&&H.cur==='walk'?dt*5:-dt*5)));if(H.rk>0&&!fl){H.R.turn('Spine',.13*H.rk,0,0);H.R.turn('Neck',-.09*H.rk,0,0);}
+  if(o.svA)golpe(H,o,now,dt);
   const X=H.px;if(!X)return;const u=X.u0+(now-X.t0)/X.d*(1-X.u0),live=u<1&&(H.st==='sk'||H.st==='at');X.k=Math.max(0,Math.min(1,X.k+(live?dt*11:-dt*7)));
   if(!live&&X.k<=0){H.px=null;return;}blend(H,X.k,R=>HPOSE.P[X.n](R,Math.min(1,u),X.o));}   /* v4.34.1: sem flecha na mão: o disparo já mostra a flecha */
  /* depois das animações: pernas abertas na montaria, capa e rastro */
@@ -15173,9 +15184,11 @@ var SVV=(function(){
  const B0=20;   // dano base
  /* v4.21.1: mira no monstro mais perto (projéteis de longe sempre vão nos monstros) */
  const aim=(r,j,n,spr_)=>{const t=nearest(P.pos.x,P.pos.z,r||20);const y=t?Math.atan2(t.x-P.pos.x,t.z-P.pos.z):fdir();return n>1?y+(j-(n-1)/2)*(spr_||.2):y;};
+ /* o herói faz o movimento do golpe básico, virado para o alvo */
+ const golpeV=(y,c)=>{P.svA={t:performance.now(),y,d:Math.max(240,Math.min(620,c*1000*ST.cd*.85))};if(!P.moving&&P.root)P.root.rotation.y=y;};
  const FIRE={
-  bas(w,lv){const D=B0*(1+.3*(lv-1));if(G.mel==='c'){const y=aim(5);cone(y,2.6+.4*lv,1.0,D*1.3,{kb:1.2});fx('wind_slash',P.pos.x+Math.sin(y)*1.6,P.pos.z+Math.cos(y)*1.6,2.4+.3*lv,'#ffffff',{yaw:y});return 1.0;}
-   const t=nearest(P.pos.x,P.pos.z,16);if(!t)return .3;const y=Math.atan2(t.x-P.pos.x,t.z-P.pos.z);for(let j=0;j<1+(lv>=3?1:0);j++)shoot('arrow',P.pos.x,P.pos.z,y+(j-.5*(lv>=3?1:0))*.15,{d:D,spd:18,life:1.1,pierce:1+(lv>=2?1:0)});return .9;},
+  bas(w,lv){const D=B0*(1+.3*(lv-1));if(G.mel==='c'){const y=aim(5);golpeV(y,1);cone(y,2.6+.4*lv,1.0,D*1.3,{kb:1.2});fx('wind_slash',P.pos.x+Math.sin(y)*1.6,P.pos.z+Math.cos(y)*1.6,2.4+.3*lv,'#ffffff',{yaw:y});return 1.0;}
+   const t=nearest(P.pos.x,P.pos.z,16);if(!t)return .3;const y=Math.atan2(t.x-P.pos.x,t.z-P.pos.z);golpeV(y,.9);for(let j=0;j<1+(lv>=3?1:0);j++)shoot('arrow',P.pos.x,P.pos.z,y+(j-.5*(lv>=3?1:0))*.15,{d:D,spd:18,life:1.1,pierce:1+(lv>=2?1:0)});return .9;},
   c1(w,lv){/* contínuo: lâminas em volta */const n=[2,3,4,6][lv-1],R=2.3*ST.ae*(lv>3?1.3:1);w.st.b=w.st.b||[];while(w.st.b.length<n)w.st.b.push(spr('blade',1.9*ST.ae));w.st.a=(w.st.a||0)+.05*(lv>3?1.4:1);
    w.st.b.forEach((b,i)=>{const a=w.st.a*3+i/n*Math.PI*2;b.position.set(P.pos.x+Math.sin(a)*R,1,P.pos.z+Math.cos(a)*R);b.angle=sang(Math.sin(a),Math.cos(a));b.width=b.height=1.9*ST.ae*(lv>3?1.25:1);
     for(const m of G.mons)if(m.alive&&Math.hypot(m.x-b.position.x,m.z-b.position.z)<.9+m.r&&(!m.c1||now()-m.c1>400)){m.c1=now();hurt(m,B0*(.7+.3*lv)*(lv>3?1.6:1),{kb:1.5});}});return 0;},
