@@ -11,7 +11,8 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { pool } from "./db";
-import { findPath } from "./nav";
+import { findPath, livreBot } from "./nav";
+const CASA: any = require("./colcasas.js");   // v4.54.0: contorno das casas
 import { saveChar, signToken } from "./auth";
 const R: any = require("./rules.js");
 /* cliente do Colyseus para os bots, usando o "ws" SEM compressão (conexão local: comprimir só gastaria processador) */
@@ -306,16 +307,17 @@ class Bot {
   spd() { return SPEED * (this.riding && this.c && this.c.mtq ? 1 + R.mtSpd(this.c.mtq.id) : 1); }
   go(x: number, z: number, r = 1.2) {
     if (this.dg) return this.goDg(x, z, r);
+    if (x <= 450) { const q = CASA.empurra(x, z); if (q.b) { x = q.x; z = q.z; } }   // v4.54.0: destino dentro de uma casa vira o ponto mais perto do lado de fora
     if (Math.hypot(x - this.pos.x, z - this.pos.z) <= r) { this.path = null; return true; }
     if (!this.riding && Math.hypot(x - this.pos.x, z - this.pos.z) > 20 && Date.now() - this.fightAt > 4000) this.ride(true);
     { /* v3.1.7: desempacar — se em 6 s andou menos de 0,5 m (parede, casa, servidor corrigindo), refaz o caminho e dá 2,5 s de volta por um ponto livre ao lado */
       const now = Date.now();
       if (this.detour && now < this.detour.until && this.pos.x <= 450) { const dx = this.detour.x - this.pos.x, dz = this.detour.z - this.pos.z, d = Math.hypot(dx, dz);
-        if (d > 0.6) { const st = Math.min(d, this.spd() * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; } }
+        if (d > 0.6) { this.anda(dx, dz, d, Math.min(d, this.spd() * TICK / 1000)); return false; } }
       this.detour = null;
-      if (now - this.stkT > 6000) { if (this.stkT && Math.hypot(this.stkP.x - this.pos.x, this.stkP.z - this.pos.z) < 0.5 && this.pos.x <= 450) {
+      if (now - this.stkT > 3000) { if (this.stkT && Math.hypot(this.stkP.x - this.pos.x, this.stkP.z - this.pos.z) < 0.5 && this.pos.x <= 450) {
           this.path = null; this.pathAt = 0; const a = rnd(0, 6.28);
-          for (let k = 0; k < 8; k++) { const qx = this.pos.x + Math.cos(a + k * 0.8) * 4, qz = this.pos.z + Math.sin(a + k * 0.8) * 4; if (R.freeAt(qx, qz)) { this.detour = { x: qx, z: qz, until: now + 2500 }; break; } } }
+          for (let k = 0; k < 8; k++) { const qx = this.pos.x + Math.cos(a + k * 0.8) * 4, qz = this.pos.z + Math.sin(a + k * 0.8) * 4; if (livreBot(qx, qz)) { this.detour = { x: qx, z: qz, until: now + 2500 }; break; } } }
         this.stkT = now; this.stkP = { x: this.pos.x, z: this.pos.z }; } }
     if (this.pos.x <= 450 && x <= 450) {                                // v3.0.0: no mapa, contorna rios, montanhas e muros (A*)
       const now = Date.now();
@@ -324,11 +326,17 @@ class Bot {
         else if (!this.path) return false;   // sem verba de A* neste segundo: espera o próximo tick (se já tinha caminho, segue o antigo)
       }
       let w = this.path[0]; while (this.path.length > 1 && Math.hypot(w.x - this.pos.x, w.z - this.pos.z) < 1.2) { this.path.shift(); w = this.path[0]; }
-      if (this.path.length > 1) { const dx = w.x - this.pos.x, dz = w.z - this.pos.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, this.spd() * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st; this.send("move", { x: this.pos.x, z: this.pos.z }); return false; }
+      if (this.path.length > 1) { const dx = w.x - this.pos.x, dz = w.z - this.pos.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, this.spd() * TICK / 1000); this.anda(dx, dz, d, st); return false; }
     }
     const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz); if (d <= r) return true;
-    const st = Math.min(d - r * 0.6, this.spd() * TICK / 1000); this.pos.x += (dx / d) * st; this.pos.z += (dz / d) * st;
-    this.send("move", { x: this.pos.x, z: this.pos.z }); return false;
+    this.anda(dx, dz, d, Math.min(d - r * 0.6, this.spd() * TICK / 1000)); return false;
+  }
+  /** v4.54.0: um passo que não atravessa casa: encosta e escorrega pela parede; se a parede barrar de frente, refaz o caminho e contorna */
+  anda(dx: number, dz: number, d: number, st: number) {
+    const x0 = this.pos.x, z0 = this.pos.z; let x = x0 + (dx / d) * st, z = z0 + (dz / d) * st;
+    if (x <= 450) { const q = CASA.empurra(x, z); if (q.b) { const k = Math.hypot(q.x - x0, q.z - z0), m = Math.min(1, st / (k || 1)); x = x0 + (q.x - x0) * m; z = z0 + (q.z - z0) * m; if (k < st * 0.35 && Date.now() - this.pathAt > 700) this.path = null; } }
+    if (x <= 450 && !R.walkAt(x, z) && R.walkAt(x0, z0)) { if (R.walkAt(x, z0) && Math.abs(x - x0) > 0.05) z = z0; else if (R.walkAt(x0, z) && Math.abs(z - z0) > 0.05) x = x0; else { x = x0; z = z0; this.path = null; } }   // rio, muro: escorrega em vez de insistir
+    this.pos.x = x; this.pos.z = z; this.send("move", { x, z });
   }
   /* chegar em outra região: pelos portais (sempre passando por Aurora) */
   travel(to: number, now: number, gx?: number, gz?: number) {

@@ -992,7 +992,7 @@ export class WorldRoom extends Room<WorldState> {
       if (fl) { if (!R.flyOk(p.x, p.z, x, z, (s as any).flyReg)) { x = p.x; z = p.z; client.send("correct", { x, z }); } else if (R.walkAt(x, z)) (s as any).flyReg = R.regAt(x, z); }
       else if ((s as any).fly) { (s as any).fly = false; p.fy = 0; }
       if (!p.inst && !fl && p.x <= 450 && R.regAt(p.x, p.z) === R.FLY.reg && !R.walkAt(p.x, p.z) && !p.dead) { this.fall(s, p); return; }   // parou de voar em cima do vazio: cai
-      if (!fl && !p.inst && p.x <= 450 && x <= 450 && !R.walkAt(x, z) && R.walkAt(p.x, p.z)) { x = p.x; z = p.z; client.send("correct", { x, z }); }   // v3.0.0: rio, mar, montanha, muro
+      if (!fl && !p.inst && p.x <= 450 && x <= 450 && !R.passAt(x, z) && R.passAt(p.x, p.z)) { x = p.x; z = p.z; client.send("correct", { x, z }); }   // v3.0.0: rio, mar, montanha, muro
       if (p.x > 1650 && p.x <= 2600) { const A = R.ARENA, ax = x - A.x, az = z - A.z, ad = Math.hypot(ax, az), lim = A.r - 0.8; if (ad > lim) { x = A.x + (ax / ad) * lim; z = A.z + (az / ad) * lim; client.send("correct", { x, z }); } }   // Arena PK: arena redonda
       if (p.x > 2600) { const q = R.nwMove(p.x, p.z, x, z, this.nw.shut(s)); if (Math.abs(q.x - x) + Math.abs(q.z - z) > 0.05) { x = q.x; z = q.z; client.send("correct", { x, z }); } }   /* v4.11.0: muros e portas de energia */
       else if (p.x > 1650 && R.arenaWallAt(x, z, 0.3)) { const q = R.arenaPush(x, z, 0.45); x = q.x; z = q.z; client.send("correct", { x, z }); }   // v3.2.0: muros da arena
@@ -1112,7 +1112,7 @@ export class WorldRoom extends Room<WorldState> {
       const s = this.S(client), p = this.state.players.get(client.sessionId); if (!s || !p || !this.okRate(s, 1)) return;
       if (m && m.on) { if (p.dead || p.inst || p.x > 450 || p.mt || !(s.c as any).wg) { client.send("fly", { on: 0 }); return; } (s as any).fly = true; (s as any).flyReg = R.regAt(p.x, p.z); p.fy = 1; return; }
       (s as any).fly = false; p.fy = 0;
-      if (!p.dead && !p.inst && p.x <= 450 && !R.walkAt(p.x, p.z)) { if (R.regAt(p.x, p.z) === R.FLY.reg) this.fall(s, p); else { const q = R.nearWalk(p.x, p.z, 1) || R.townFor(p.x, p.z); p.x = q.x; p.z = q.z; s.budget = BURST; s.t = Date.now(); client.send("correct", { x: q.x, z: q.z }); } }   // v4.8.3: fora do Arquipélago só pousa no chão mais perto
+      if (!p.dead && !p.inst && p.x <= 450 && !R.passAt(p.x, p.z)) { if (R.regAt(p.x, p.z) === R.FLY.reg) this.fall(s, p); else { const q = R.nearWalk(p.x, p.z, 1) || R.townFor(p.x, p.z); p.x = q.x; p.z = q.z; s.budget = BURST; s.t = Date.now(); client.send("correct", { x: q.x, z: q.z }); } }   // v4.8.3: fora do Arquipélago só pousa no chão mais perto
     });
 
     this.onMessage("revive", (client) => {

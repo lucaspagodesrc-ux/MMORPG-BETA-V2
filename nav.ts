@@ -1,15 +1,20 @@
 // v3.0.0: caminhos no mundo único (A* na grade de 2 m do rules.js) — usado pelos bots para contornar rios, montanhas e muros.
 const R: any = require("./rules.js");
 const W = R.WORLD, NX: number = W.NX, NZ: number = W.NZ, CS: number = W.CS, G: Uint8Array = W.G;
-const ok = (c: number, r: number) => c >= 0 && r >= 0 && c < NX && r < NZ && (G[r * NX + c] & 8) !== 0 && !(W.SOL && W.SOL[r * NX + c]);   // v4.39.4: desvia também dos objetos sólidos do mapa
+/* v4.54.0: as casas valem pelo contorno desenhado (o mesmo do jogador): célula cujo centro cai dentro dela não serve de caminho */
+const CASA: any = require("./colcasas.js");
+const HB = new Uint8Array(NX * NZ); for (const q of CASA.C) { const R0 = 16; for (let x = q[0] - R0; x <= q[0] + R0; x += CS) for (let z = q[1] - R0; z <= q[1] + R0; z += CS) { const c = Math.floor((x - W.X0) / CS), r = Math.floor((W.Z1 - z) / CS); if (c >= 0 && r >= 0 && c < NX && r < NZ && CASA.dentro(W.X0 + (c + 0.5) * CS, W.Z1 - (r + 0.5) * CS)) HB[r * NX + c] = 1; } }
+const ok = (c: number, r: number) => c >= 0 && r >= 0 && c < NX && r < NZ && (G[r * NX + c] & 8) !== 0 && !(W.SOL && W.SOL[r * NX + c]) && !HB[r * NX + c];   // v4.39.4: desvia também dos objetos sólidos do mapa
 const cellOf = (x: number, z: number): [number, number] => [Math.floor((x - W.X0) / CS), Math.floor((W.Z1 - z) / CS)];
 const posOf = (c: number, r: number) => ({ x: W.X0 + (c + 0.5) * CS, z: W.Z1 - (r + 0.5) * CS });
 /** linha reta livre (passos de meia célula) */
 export function clear(x0: number, z0: number, x1: number, z1: number): boolean {
   const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / (CS * 0.5));
-  for (let i = 1; i <= n; i++) { const t = i / n, [c, r] = cellOf(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); if (!ok(c, r)) return false; }
+  for (let i = 1; i <= n; i++) { const t = i / n, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t, [c, r] = cellOf(px, pz); if (!ok(c, r) || CASA.dentro(px, pz, 0.45)) return false; }
   return true;
 }
+/** livre para bot: andável, sem objeto sólido e fora das casas */
+export const livreBot = (x: number, z: number): boolean => { const [c, r] = cellOf(x, z); return ok(c, r) && !CASA.dentro(x, z); };
 /** célula andável mais perto */
 function nearest(c: number, r: number): [number, number] | null {
   if (ok(c, r)) return [c, r];
