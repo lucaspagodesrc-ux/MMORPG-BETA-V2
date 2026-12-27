@@ -1,5 +1,6 @@
 import { bagExp, bagApply } from "./bag";
 import { Hunt } from "./hunt";
+import { Eventos } from "./eventos";
 import { rankOf } from "./rank";
 import { refLevel, REF_LEVEL } from "./referral";
 import { Room, Client, ServerError } from "colyseus";
@@ -465,6 +466,7 @@ export class WorldRoom extends Room<WorldState> {
     const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)) * (Date.now() < ((sim as any).ddUntil || 0) ? 1 - ((sim as any).ddV || 0) : 1), hp: sim.m.hp, maxHp: sim.m.maxHp });
     const hp0 = sim.m.hp; (sim as any).lastSid = sid;
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
+    if ((sim.T as any).iv) { r.dmg = r.crit ? 2 : 1; if (sim.m.alive) this.ev.hit(s, Math.min(r.dmg, hp0)); }   // v4.71.0: invasão: cada golpe vale 1 (crítico 2)
     const died = this.sim.damage(sid, sim, r.dmg, o.slow || 0);
     if ((sim.T as any).nw) this.nw.onDmg(s, sim, Math.min(r.dmg, hp0));
     this.broadcast("dmg", o.drain ? { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid, v: Math.round(Math.min(r.dmg, hp0) * o.drain) } : { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });   // v = vida sugada (Necromante e Druida)
@@ -515,6 +517,7 @@ export class WorldRoom extends Room<WorldState> {
     if (!sim.m.alive || sim.immune || (sim.inst && this.dg.dormant(sim))) return; const sid = s.client.sessionId;
     if ((sim.T as any).nw && !this.nw.canHit(s, sim)) return;
     const hp0 = sim.m.hp; if ((sim.T as any).nw) this.nw.onDmg(s, sim, Math.min(dmg, hp0)); (sim as any).lastSid = sid; (sim as any).dotUntil = Date.now() + 1400;   // v3.9.9: ícone de dano contínuo
+    if ((sim.T as any).iv) { dmg = Math.random() < 0.34 ? 1 : 0; if (!dmg) return; this.ev.hit(s, 1); }
     const died = this.sim.damage(sid, sim, dmg, slow);
     this.broadcast("dmg", { id: sim.m.id, d: dmg, c: 0, by: sid });
     this.hitXp(s, sim, Math.min(dmg, hp0), { dot: true });
@@ -557,14 +560,14 @@ export class WorldRoom extends Room<WorldState> {
     return Math.min(0.3, n * 0.1);
   }
   private hitXp(s: Sess, sim: Sim, real: number, o: any) {
-    const T = sim.T; if (T.dummy || T.wb || T.chest || (T as any).nw || !(real > 0) || !(sim.m.maxHp > 0)) return;
+    const T = sim.T; if (T.dummy || T.wb || T.chest || (T as any).iv || (T as any).nw || !(real > 0) || !(sim.m.maxHp > 0)) return;
     const sid = s.client.sessionId, xpp = sim.xpp || (sim.xpp = new Map());
     const paid = xpp.get(sid) || 0, frac = Math.min(real / sim.m.maxHp, 1 - paid); if (frac <= 0) return;
     xpp.set(sid, paid + frac);
     let k = 1 + this.partyBonus(s);
     if (o.aoe) k += 0.1;
     if (!o.basic && !o.dot && sim.inst) k += 0.2;
-    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (1 + R.twBonus(s.c)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s);   // v4.11.0: bônus da nação campeã do fim de semana • v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
+    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (1 + R.twBonus(s.c) + R.ghK()) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s);   // v4.11.0: bônus da nação campeã do fim de semana • v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
     (s as any).xpAcc = ((s as any).xpAcc || 0) + x;
     const now = Date.now(); if (now - ((s as any).xpAt || 0) >= 700) this.flushXp(s);
   }
@@ -591,6 +594,7 @@ export class WorldRoom extends Room<WorldState> {
   private onKill(sim: Sim) {
     if ((sim.T as any).nw) { this.nw.onKill(sim); return; }   /* v4.11.0 */
     if (sim.T.dummy) return;                                    // espantalho de treino: sem XP, drop ou missão
+    if ((sim.T as any).iv) return;                             // v4.71.0: invasão: prêmio no fim (eventos.ts)
     if (sim.T.wb) { this.wb.killed(sim); return; }              // chefe de mundo: ranking, prêmios por correio, relíquias
     const T = sim.T, mlvl = sim.m.lvl, mx = sim.m.x, mz = sim.m.z;
     if ((T as any).hunt) { this.hunt.open(this.sess.get((sim as any).lastSid), sim); return; }   // v3.8.0: Caça aos Baús
@@ -602,7 +606,7 @@ export class WorldRoom extends Room<WorldState> {
       if (share < 0.1 && sid !== sim.lastHitBy) return;               // quem só encostou não ganha
       const c = s.c, out: any[] = [];
       this.flushXp(s);                                               // paga o XP de golpe que ainda estava acumulado
-      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s) * (1 + R.twBonus(c))));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
+      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s) * (1 + R.twBonus(c) + R.ghK())));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
       c.kills = (c.kills || 0) + 1;
       out.push({ log: `<span style="color:#ffd27a">${T.n} Nv ${mlvl} derrotado! +${xp} XP</span>` });
       if (R.gainXp(c, xp)) { out.push({ lvl: c.level }); const p = this.state.players.get(sid); if (p) p.level = c.level; }
@@ -611,10 +615,11 @@ export class WorldRoom extends Room<WorldState> {
       out.push(...R.dwEv(c, "kill", { x: mx, z: mz, boss: !!T.boss, lvl: mlvl, tp: sim.m.type }));   // v3.0.4: com z (mundo único)          // missões diárias/semanais
       if (!sim.lazy) gpAdd(s, T.boss ? R.GP.boss : R.GP.kill);                          // Pontos de Guilda
       this.touch(s); this.sync(s); this.res(s, out);
-      const gf = (this.stats(s).gf || 0) + R.twBonus(c);                               // bônus de conjunto: mais ouro dos monstros
+      const gf = (this.stats(s).gf || 0) + R.twBonus(c) + R.ghK();                               // bônus de conjunto: mais ouro dos monstros
       const fin = T.boss && sid === sim.lastHitBy && (sim as any).lhSk && c.cls === "pierrot" ? R.FINISH_LUCK : 0;   // v1.69: golpe final do Pierrot com habilidade em chefe: mais sorte no drop
       if (fin) this.res(s, [{ log: `<span style="color:#6fdc7f">🍀 Golpe final do Pierrot: +${Math.round(fin * 100)}% de sorte neste drop!</span>` }], false);
       if (!sim.lazy || Math.random() < 0.5) for (const it of R.rollLoot(T, mlvl, c.cls, R.luckOf(c, this.buff(s, "luck") + fin))) { if (it.k === "gold" && gf) it.n = Math.round(it.n * (1 + gf)); if (it.k === "eq" && sim.inst) { const dk = this.dg.diffOf(sim.inst); if (dk > 1) R.dgDiffBoost(it, dk, c.cls); } this.addDrop(s, it, mx, mz, 0); }
+      if (R.anOn() && !sim.lazy && !s.bot) { if (T.boss) this.addDrop(s, { k: "mat", id: "fogos", n: R.ANV.pb }, mx, mz, 0); else if (Math.random() < R.ANV.p) this.addDrop(s, { k: "mat", id: "fogos", n: 1 }, mx, mz, 0); }   // v4.71.0: Ano Novo
       if (!sim.inst) {                                                  // ingresso de dungeon — v1.78: monstro comum do mapa 1% (fixo, a sorte não aumenta) / chefe 4% (com sorte)
         const reg = R.regAt(mx, mz), cand = R.DUNGEONS.filter((d: any) => (d.reg || 300) === reg && mlvl >= d.minLevel - 8);
         const dg = cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;   // v1.91: chance própria de cada calabouço (Solara menor; Cidade das Máquinas mínima)
@@ -934,7 +939,7 @@ export class WorldRoom extends Room<WorldState> {
 
   /* ---------- mensagens ---------- */
   private maintT?: NodeJS.Timeout;
-  hunt!: Hunt;
+  hunt!: Hunt; ev!: Eventos;
   onCreate() {
     this.autoDispose = false;   // v1.74: o mundo não é recriado quando o último jogador sai (senão chefes como o Dragão Rubro renasciam na hora)
     this.setState(new WorldState());
@@ -943,7 +948,7 @@ export class WorldRoom extends Room<WorldState> {
     this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); this.hunt.tick(); }, 60_000); auctionSweep(this);
     this.setPatchRate(50);
     this.sim = new MonsterSim(this.state, {
-      hit: (sid, dmg, mid) => this.sess.get(sid)?.client.send("mhit", { raw: dmg, id: mid }),
+      hit: (sid, dmg, mid) => { const o = this.sess.get(sid); if (o) o.client.send("mhit", { raw: mid >= R.IV.id0 && mid < R.NW.id0 ? Math.round(dmg * R.ivAtk(o.c.level)) : dmg, id: mid }); },   // v4.71.0: invasão bate conforme o nível
       attack: (mid, x) => this.broadcast("mat", x ? { id: mid, ...x } : { id: mid }),
       slam: (x, z, r, inst, t, c) => this.broadcast("slam", { x, z, r, inst, t, c }),
       wbHit: (sid, s, real) => this.wb && this.wb.hurt(sid, s, real),
@@ -952,7 +957,7 @@ export class WorldRoom extends Room<WorldState> {
       walk: (inst, x, z, mg) => this.dg.walk(inst, x, z, mg),
     });
     this.dg = new Dungeons(this); this.tw = new Torre(this);   // v4.68.0: Torre de Brutus
-    this.wb = new WorldBosses(this);
+    this.wb = new WorldBosses(this); this.ev = new Eventos(this);
     this.pvp = new Pvp(this);
     this.nw = new NWar(this);
     let nwAt = 0, last = Date.now(), sweepAt = 0, saveAt = 0, dgAt = 0, gmAt = 0, wbAt = 0, ptAt = 0, mvAt = 0;
@@ -970,7 +975,7 @@ export class WorldRoom extends Room<WorldState> {
         if (ch || this.sess.size) this.pushDrops();
       }
       if (now > gmAt) { gmAt = now + 1000; for (const s of this.sess.values()) if (s.c.gmu && s.c.gmu <= now) { s.c.gmu = 0; this.touch(s); this.sync(s); s.client.send("gmb", { on: 0 }); } }
-      if (now > dgAt) { dgAt = now + 1000; this.dg.tick(now); this.tw.tick(now); }
+      if (now > dgAt) { dgAt = now + 1000; this.dg.tick(now); this.tw.tick(now); this.ev.tick(now); }
       if (now > wbAt) { wbAt = now + 1000; if (this.clients.length) this.wb.tick(wbNow()); }
       if (this.sess.size) this.pvp.tick();
       if (now > nwAt) { nwAt = now + 250; this.nw.tick(); }   /* v4.11.0 */
@@ -1028,6 +1033,7 @@ export class WorldRoom extends Room<WorldState> {
       for (const sp of r.spawn) this.addDrop(s, sp.item, p.x, p.z, sp.life);
       p.level = s.c.level; this.touch(s);
       this.sync(s); this.res(s, r.out, r.ok);
+      { const f = m.t === "an" && r.ok && r.out.find((o: any) => o.fw); if (f) for (const [id, o] of this.sess) { if (o.bot) continue; const q = this.state.players.get(id); if (q && (q.inst || 0) === (p.inst || 0) && Math.hypot(q.x - p.x, q.z - p.z) < 70) o.client.send("fw", { x: p.x, z: p.z, n: f.fw }); } }   // v4.71.0: fogos
     });
     this.onMessage("rank", async (client, m) => {          // v3.9.0: ranking (nível, poder de ataque, guildas)
       const s = this.S(client); if (!s || !m || !this.okRate(s, 2)) return; const tab = ["lv", "pw", "gd", "ar"].includes(m.tab) ? m.tab : "lv";
@@ -1326,6 +1332,7 @@ export class WorldRoom extends Room<WorldState> {
       const text = m.text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 200);
       if (!text) return;
       { const gw = /^\/guerra(?:\s+(\S+))?$/i.exec(text); if (gw) { if (!s.c.gm) return; this.nw.gm(s, String(gw[1] || "").toLowerCase()); return; } }   /* v4.11.0 */
+      { const ge = /^\/evento(?:\s+(\S+))?$/i.exec(text); if (ge) { if (!s.c.gm) return; this.sysTo(s, this.ev.force(String(ge[1] || "").toLowerCase().replace("ã", "a"))); return; } }   /* v4.71.0 */
       const gb = /^\/chefe(?:\s+(\S+))?$/i.exec(text);                // GM: invoca um chefe de mundo na hora (teste/evento)
       if (gb) {
         if (!s.c.gm) return;

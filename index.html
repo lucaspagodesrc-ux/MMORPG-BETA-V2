@@ -259,6 +259,7 @@
   #wbHud .wbr{display:flex;justify-content:space-between;font-size:11.5px;color:#d7e0ea}
   #wbHud .wbme{margin-top:3px;font-size:11.5px}
   #wbHud{pointer-events:auto;cursor:grab;touch-action:none;user-select:none}#wbHud.drag{cursor:grabbing;opacity:.85}   /* v3.9.4: arrastável (duplo clique volta ao lugar) */
+  #evHud{display:none;position:fixed;left:50%;transform:translateX(-50%);top:150px;width:320px;padding:7px 12px;z-index:5;font-size:12px;border-color:#5a3a8a}#evHud .wbt{display:flex;justify-content:space-between;align-items:center;font-size:13px}#evHud .wbb{position:relative;height:17px;background:#1a1030;border:1px solid #5a3a8a;border-radius:8px;overflow:hidden;margin:4px 0}#evHud .wbb i{display:block;height:100%;background:linear-gradient(90deg,#6a2ab0,#c79bff)}#evHud .wbb span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:17px;text-shadow:0 1px 2px #000}#evHud .wbr{display:flex;justify-content:space-between;font-size:11.5px}#evHud .wbme{margin-top:3px;font-size:11.5px}#evHud .evb{margin-top:5px;width:100%}#evHud .wbt{padding-right:16px}body.mob #evHud{top:74px;width:230px;font-size:10.5px;padding:5px 8px}body.mob #evHud .wbt{font-size:11px}   /* v4.71.0 */
   #wbBan{display:none;position:fixed;top:19%;left:50%;transform:translateX(-50%);z-index:30;font-size:30px;font-weight:800;text-shadow:0 2px 8px #000,0 0 18px currentColor;pointer-events:none;white-space:nowrap;letter-spacing:.5px}
   .qdot{background:#e0483f;color:#fff;border-radius:8px;font-size:10px;padding:0 5px;margin-left:3px;display:inline-block;line-height:14px}
   .dwh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px;font-size:13px}
@@ -1668,7 +1669,7 @@ const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máqu
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
 const SLOT_ICON={shield:'🛡️',weapon:'⚔️',helmet:'🪖',armor:'🥋',boots:'👢',ring:'💍',ring2:'💍',bracelet:'📿',bracelet2:'📿',earring:'🧿',earring2:'🧿',cape:'🧥'};
 const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Evasão',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
-const TABN={torre:'🗼 Torre',oficio:'🎖️ Missões da Guilda',sobrev:'🏹 Sobrevivência',tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'⚔️ Guerra das Nações',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações',corrida:'🏁 Corrida',ibau:'🎁 Baú',carta:'📨 Cartas'};
+const TABN={anovo:'🎆 Ano Novo',torre:'🗼 Torre',oficio:'🎖️ Missões da Guilda',sobrev:'🏹 Sobrevivência',tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'⚔️ Guerra das Nações',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações',corrida:'🏁 Corrida',ibau:'🎁 Baú',carta:'📨 Cartas'};
 /* =================== ESTADO =================== */
 let S=null;            // dados do personagem (salvos)
 let dcache=null;
@@ -11002,7 +11003,7 @@ setInterval(()=>{try{autoMpTick();}catch(e){}},300);
 
 /* =================== IA DOS MONSTROS =================== */
 /* Monstros compartilhados: a posição, a vida e o estado vêm do servidor; aqui só se desenha. */
-const plateTxt=m=>(m.T.chest||m.T.dummy)?`${m.T.n}`:`${m.T.n} <span>Nv ${m.lvl}</span>`+((m.stv&4)?' ⏫':(m.stv&1)?' 💫':'')+((m.stv&2)?' ⛓️':'')+((m.stv&8)?' 🛡️':'');
+const plateTxt=m=>(m.T.chest||m.T.dummy||m.T.iv)?`${m.T.n}`:`${m.T.n} <span>Nv ${m.lvl}</span>`+((m.stv&4)?' ⏫':(m.stv&1)?' 💫':'')+((m.stv&2)?' ⛓️':'')+((m.stv&8)?' 🛡️':'');
 let DGSHELL=null;
 /** escudo do chefe (bit 8 do estado): bolha azul ao redor dele */
 function dgShell(m){
@@ -11077,7 +11078,7 @@ function huntDeco(m){const c=new C3(1,.82,.25),k='o';   /* v3.8.1: todos iguais 
  const ring=B.CreateTorus('hntr',{diameter:2.1,thickness:.09,tessellation:36},scene);ring.parent=hn;ring.position.y=.06;ring.material=mr;ring.isPickable=false;
  const ob=scene.onBeforeRenderObservable.add(()=>{if(m.root.isDisposed()||!HUNTV.has(m.id)&&m.hunt){scene.onBeforeRenderObservable.remove(ob);hn.dispose();return;}hn.position.copyFrom(m.root.position);hn.setEnabled(m.alive!==false&&Math.abs(m.root.position.x-P.pos.x)<90&&Math.abs(m.root.position.z-P.pos.z)<90);const t=performance.now()/1000;ring.rotation.y=t;const s=1+.08*Math.sin(t*3);ring.scaling.set(s,1,s);});}
 function huntMons(MS){const id0=RULES.HUNT.id0;
- MS.forEach(sm=>{if(sm.id<id0||sm.id>=RULES.NW.id0||HUNTV.has(sm.id)||!sm.alive||sm.inst)return;const T=MT[sm.type];if(!T)return;const m=spawnDg(sm.type,'h'+sm.id,'h'+sm.id);DGV.delete('h'+sm.id);m.dg=false;m.hunt=1;m.id=sm.id;m.pos.x=sm.x;m.pos.z=sm.z;huntDeco(m);HUNTV.set(sm.id,m);});
+ MS.forEach(sm=>{if(sm.id<id0||sm.id>=RULES.NW.id0||HUNTV.has(sm.id)||!sm.alive||sm.inst)return;const T=MT[sm.type];if(!T)return;const m=spawnDg(sm.type,'h'+sm.id,'h'+sm.id);DGV.delete('h'+sm.id);m.dg=false;m.hunt=1;m.id=sm.id;m.pos.x=sm.x;m.pos.z=sm.z;if(!T.iv)huntDeco(m);HUNTV.set(sm.id,m);});
  for(const [id,m] of HUNTV){const sm=MS.get(String(id));if(sm&&(sm.alive||performance.now()<(m.goneAt||(m.goneAt=performance.now()+3500))))continue;
   HUNTV.delete(id);const i=monsters.indexOf(m);if(i>=0)monsters.splice(i,1);if(P.sel===m)P.sel=null;try{m.root.dispose();}catch(e){}try{m.plate.remove();}catch(e){}}}
 function netMonsters(dt,now){
@@ -11839,7 +11840,7 @@ function renderQuest(){
  let h='<div class="qtabs">'+tabs.map(([k,n])=>`<button data-qtab="${k}" class="${QW.tab===k?'on':''}">${n}${k==='d'?dot(dwReady(0)):k==='w'?dot(dwReady(1)):''}</button>`).join('')+'</div>';
  if(QW.tab==='d')h+=dwHtml(0);
  else if(QW.tab==='w')h+=dwHtml(1);
- else if(QW.tab==='b')h+=wbHtml();
+ else if(QW.tab==='b')h+=EVC.list()+wbHtml();
  else{const act=QUESTS.filter(q=>S.quests[q.id]&&!S.quests[q.id].done),am=act.filter(q=>q.main),sq=act.filter(q=>!q.main);
   const row=q=>{const st=S.quests[q.id],rd=st.n>=q.qty;return `<div class="row2"><div class="ri">${q.main?'📖':'📜'}</div><div class="rt"><b>${q.t}</b>${q.main?` <small style="display:inline;color:#ffcf6b">${RULES.STORY_ACTS[q.act]}</small>`:''}<small>${q.d}</small><div class="ing ${rd?'ok':''}">Progresso: ${st.n}/${q.qty} ${qTg(q,st)}${rd?' — entregue a '+npcName(q.npc):''}</div><small>🎁 ${rwText(q.rw)}</small></div></div>`;};
   h+='<div class="dwh"><span>📖 História — O Prisma Partido</span></div>'+(am.length?am.map(row).join(''):`<div class="row2 dim"><div class="ri">📖</div><div class="rt">${storyHint()}</div></div>`);
@@ -12313,7 +12314,7 @@ function renderDialog(){
   else h+=`<p class="ok">🌟 Provação cumprida! Escolha o seu Caminho por <b>${fmt(RULES.SPEC_COST)}</b> 💰 — depois dá para trocar pagando ${fmt(RULES.SPEC_RESET)} 💰.</p>`;
   const can=S.gm?true:lv&&!sp&&q&&q.ok;
   h+=L.map(s=>`<div class="row2"><div class="ri" style="border-color:${s.c}">${s.i}</div><div class="rt"><b style="color:${s.c}">${s.n}</b> <small style="display:inline">— título "${s.t}"</small><small>${s.d}</small></div><div class="rb">${sp&&sp.id===s.id?'<span class="ok">✔ Seu Caminho</span>':can?`<button data-act="sppick" data-id="${s.id}" ${S.gm||S.gold>=RULES.SPEC_COST?'':'disabled'}>Escolher</button>`:''}</div></div>`).join('');
- }else if(dlg.tab==='mascotes'){h+=petShopHtml();}else if(dlg.tab==='evento'){h+=evtTabHtml();}else if(dlg.tab==='arena'){h+=arenaTabHtml();}else if(dlg.tab==='sobrev'){h+=SVV.tabHtml();}else if(dlg.tab==='oficio'){h+=OFC.tab(n);}else if(dlg.tab==='torre'){h+=TWR.tab();}else if(dlg.tab==='nacao'){h+=natTabHtml();}else if(dlg.tab==='dungeon'){
+ }else if(dlg.tab==='mascotes'){h+=petShopHtml();}else if(dlg.tab==='evento'){h+=evtTabHtml();}else if(dlg.tab==='arena'){h+=arenaTabHtml();}else if(dlg.tab==='sobrev'){h+=SVV.tabHtml();}else if(dlg.tab==='oficio'){h+=OFC.tab(n);}else if(dlg.tab==='torre'){h+=TWR.tab();}else if(dlg.tab==='anovo'){h+=EVC.tab();}else if(dlg.tab==='nacao'){h+=natTabHtml();}else if(dlg.tab==='dungeon'){
   h+=DUNGEONS.filter(d=>(d.sellReg||d.reg||300)===RULES.regOf(dlg.npc.x,dlg.npc.z)).map(d=>{const hv=RULES.tixHave(S,d.id),okL=S.level>=d.minLevel,okG=S.gold>=d.price;return `<div class="row2"><div class="ri">${d.icon}</div><div class="rt"><b>${d.name}</b> <small style="display:inline">(Nv ${d.minLevel}+ • ⏱ ${Math.round(d.time/60)} min • até 6 jogadores)</small><small>${d.desc}</small><small>🎟️ Você tem: <b>${hv}</b> ingresso(s)</small></div><div class="rb"><div class="${okG?'ok':'no'}">💰 ${d.price}</div><button data-act="buyticket" data-id="${d.id}" ${okL&&okG?'':'disabled'}>Comprar</button></div></div>`;}).join('')+'<p class="muted">O ingresso é gasto ao entrar. Se você sair (ou a conexão cair), tem <b>5 minutos</b> para voltar sem pagar de novo. Em grupo, o líder entra primeiro e os outros entram em seguida, cada um com seu ingresso. Depois, vá até o portal da dungeon e fale com ele.</p>';
  }else if(dlg.tab==='quebrar'){
   brkPrune();
@@ -12864,6 +12865,50 @@ $('ofBody').addEventListener('click',e=>{const a=e.target.closest('[data-ofs]');
 labels.addEventListener('click',e=>{const b=e.target.closest('.ofrk');if(!b)return;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2600);});   /* celular: toque mostra a guilda */
 setInterval(()=>{for(const e of document.querySelectorAll('[data-ofend]')){const s=Math.max(0,Math.ceil((+e.dataset.ofend-Date.now())/1000));e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}},1000);
 /* =================== v4.68.0: TORRE DE BRUTUS (tela): aba no Mestre, bênçãos, resumo e ranking =================== */
+/* =================== v4.71.0: EVENTOS DO MUNDO (cliente): Hora Dourada, Invasão do Vazio, Ano Novo =================== */
+const EVC={iv:null,ivAt:0,end:null,endAt:0,hide:0,
+ msg(m){if(!m)return;if(m.on){this.iv=m;this.ivAt=Date.now();}else{this.iv=null;this.hide=0;if(!m.quiet){this.end=m;this.endAt=Date.now();}}this.hud();},
+ ban(m){if(!S||!m)return;if(m.k==='gh1'){wbBanner('✨ HORA DOURADA: +50% XP e ouro','#ffd24a',5000);AUD.sfx('levelUp');}
+  else if(m.k==='iv'){wbBanner('🌀 INVASÃO DO VAZIO a leste de Aurora','#c79bff',6000);AUD.sfx('rare');this.hide=0;}
+  else if(m.k==='w'&&this.near())wbBanner(m.w===3?'👹 GENERAL DO VAZIO':'🌀 Onda '+m.w+' de 3',m.w===3?'#ff7a6a':'#c79bff',3000);},
+ near(){const I=RULES.IV;return P.root&&!NET.inst&&Math.hypot(P.pos.x-I.x,P.pos.z-I.z)<80;},
+ mark(){WP={x:RULES.IV.x,z:RULES.IV.z,rg:0};toast('📍 Fenda marcada: siga a seta');},
+ hud(){const h=$('evHud');if(!h)return;let t='';const now=Date.now();
+  if(S&&NET.room&&!NET.inst){
+   const g=RULES.ghEnd(now);if(g)t+=`<div class="wbt"><span>✨ <b style="color:#ffd24a">Hora Dourada</b> <small>+50% XP e ouro</small></span><span>⏱ ${mmss((g-now)/1000)}</span></div>`;
+   const q=this.iv&&now-this.ivAt<8000?this.iv:null,e=this.end&&now-this.endAt<22000?this.end:null,nx=RULES.ivNext(now)-now;
+   if(q&&!this.hide){const b=q.w===3&&q.mhp,pc=b?Math.max(0,q.hp/q.mhp*100):q.tot?100-q.left/q.tot*100:0;
+    t+=`<div class="wbt"><span>🌀 <b style="color:#c79bff">Invasão do Vazio</b> <small>${q.w?'onda '+q.w+'/3':'preparem-se'}</small></span><span>⏱ ${mmss((q.t-now)/1000)}</span></div><div class="wbb iv"><i style="width:${pc}%"></i><span>${b?'👹 General do Vazio — '+q.hp+' / '+q.mhp:q.w?'Restam '+q.left+' de '+q.tot:'A fenda está abrindo...'}</span></div>`
+     +q.top.map((a,i)=>`<div class="wbr"><span>${WBMED[i]} ${esc(a[0])}</span><b>${a[1]}</b></div>`).join('')+`<div class="wbme ${q.me?'':'muted'}">${q.me?`Seus golpes: <b>${q.me}</b>${q.me<RULES.IV.min?' (mínimo '+RULES.IV.min+' para o prêmio)':' ✔ prêmio garantido'}`:'Cada golpe vale 1, crítico vale 2: qualquer nível ajuda igual.'}</div>`+(this.near()?'':'<button class="evb" data-ev="mark">📍 Marcar no mapa</button>')+'<button class="hx" data-ev="hide" title="Fechar">×</button>';}
+   else if(e)t+=`<div class="wbt"><span>${e.win?'🏆 <b>Aurora está a salvo!</b>':'💨 <b>A fenda se fechou</b>'}</span></div><div class="wbme">Você: <b>#${e.pos}</b> de ${e.n} • ${e.pts} golpes<br>+${fmt(e.xp)} XP • 📬 ${fmt(e.gold)} 💰${e.dia?' • +'+e.dia+' 💎':''}${e.ex?'<br>🎭 <b style="color:#ffcf4a">'+esc(e.ex)+'</b>!':''}</div>`;
+   else if(!q&&nx<3e5)t+=`<div class="wbt"><span>🌀 <b style="color:#c79bff">Invasão do Vazio</b> em <b>${mmss(nx/1000)}</b></span></div><div class="wbme muted">Portão leste da Vila Aurora • todos os níveis</div>`;
+  }
+  if(h.__s!==t){h.innerHTML=t;h.__s=t;}const d=t?'block':'none';if(h.style.display!==d)h.style.display=d;},
+ list(){const now=Date.now(),F=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}),nx=RULES.ivNext(now),g=RULES.ghEnd(now);
+  return `<div class="row2"><div class="ri">🌀</div><div class="rt"><b>Invasão do Vazio</b> <small style="display:inline">todos os níveis</small><small>Uma fenda se abre diante do portão leste da Vila Aurora: 2 ondas e o General do Vazio, em 8 minutos. Cada golpe vale 1 (crítico 2), então qualquer nível ajuda igual. Prêmio: XP, ouro, essências, 5 💎 e chance de fantasia de arma.</small><small>Todo dia às <b>${RULES.IV.at.join(', ')}</b> (Brasília)</small></div><div class="rb">${this.iv&&now-this.ivAt<8000?'<b class="ok">AGORA</b><button data-ev="mark">📍 Marcar</button>':'<b>'+F(nx)+'</b>'}</div></div>`
+   +`<div class="row2"><div class="ri">✨</div><div class="rt"><b>Hora Dourada</b><small>30 minutos com +50% de XP e de ouro dos monstros, no mapa e nos calabouços.</small><small>Todo dia às <b>${RULES.GH.at.join(', ')}</b> (Brasília)</small></div><div class="rb">${g?'<b class="ok">AGORA</b><small>'+mmss((g-now)/1000)+'</small>':'<b>'+F(RULES.ghNext(now))+'</b>'}</div></div>`;},
+ /* Ano Novo: aba do Noel */
+ tab(){const on=RULES.anOn(),a=S.an||{p:0,g:0},n=S.inv.reduce((t,i)=>t+(i&&i.k==='mat'&&i.id==='fogos'?i.n:0),0);
+  let h=`<div class="evtbanner">🎆 Ano Novo de Valdoria • de <b>28/12</b> a <b>06/01</b></div><p class="muted">Durante o evento os monstros deixam cair 🎆 Fogos de Artifício (chefes deixam 3). Solte os fogos: cada um vale 1 faísca, e todos por perto veem o show. À meia-noite do dia 1º tem queima de fogos para o mundo inteiro.</p>`;
+  if(!on)return h+`<p class="no">${Date.now()<RULES.ANV.ini?'O evento começa em 28/12.':'O evento terminou. Feliz 2027!'}</p>`;
+  h+=`<div class="row2"><div class="ri">🎆</div><div class="rt"><b>Fogos na mochila: ${n}</b><small>Faíscas: <b>${a.p}</b></small></div><div class="rb"><button data-ev="solta" data-n="1" ${n?'':'disabled'}>Soltar 1</button><button data-ev="solta" data-n="10" ${n>1?'':'disabled'}>Soltar 10</button></div></div>`;
+  return h+RULES.AN_M.map((q,i)=>{const g=a.g>>i&1,ok=a.p>=q[0];return `<div class="row2${g?' dim':''}"><div class="ri">${g?'✅':ok?'🎁':'🔒'}</div><div class="rt"><b>${q[0]} faíscas</b><small>${RULES.anTxt(S,q)}</small></div><div class="rb">${g?'<small>Recebido</small>':`<button data-ev="pega" data-i="${i}" ${ok?'':'disabled'}>Receber</button>`}</div></div>`;}).join('');},
+ /* fogos: um foguete sobe e estoura em faíscas coloridas */
+ live:0,
+ boom(x,z){if(this.live>=(QLOW()?4:9))return;this.live++;const V=(a,b,c)=>new V3(a,b,c),C=[[1,.35,.3],[1,.8,.25],[.35,.75,1],[.55,1,.45],[.85,.45,1],[1,.95,.85]][Math.random()*6|0],y=5+Math.random()*3,x1=x+Math.random()*3-1.5,z1=z+Math.random()*3-1.5,t0=performance.now();
+  const em=BABYLON.MeshBuilder.CreateSphere('fwr',{diameter:.07,segments:6},scene),mt=scene.getMaterialByName('fwm')||(()=>{const q=new BABYLON.StandardMaterial('fwm',scene);q.disableLighting=true;q.emissiveColor=new C3(1,.9,.6);return q;})();em.material=mt;em.isPickable=false;em.position.set(x,1,z);
+  const ob=scene.onBeforeRenderObservable.add(()=>{const k=Math.min(1,(performance.now()-t0)/650);em.position.set(x+(x1-x)*k,1+(y-1)*(1-(1-k)*(1-k)),z+(z1-z)*k);if(k<1)return;scene.onBeforeRenderObservable.remove(ob);const p=em.position.clone();em.dispose();
+   const ps=new BABYLON.ParticleSystem('fw',QLOW()?70:150,scene);ps.particleTexture=ptex();ps.emitter=p;ps.createSphereEmitter(.12,0);ps.minEmitPower=4.2;ps.maxEmitPower=5.4;ps.minLifeTime=.9;ps.maxLifeTime=1.6;ps.minSize=.2;ps.maxSize=.46;ps.gravity=V(0,-3.2,0);ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_ADD;ps.addLimitVelocityGradient&&ps.addLimitVelocityGradient(0,5.4);ps.addLimitVelocityGradient&&ps.addLimitVelocityGradient(1,.9);ps.limitVelocityDamping=.12;
+   ps.color1=new BABYLON.Color4(C[0],C[1],C[2],1);ps.color2=new BABYLON.Color4(Math.min(1,C[0]+.3),Math.min(1,C[1]+.3),Math.min(1,C[2]+.3),1);ps.colorDead=new BABYLON.Color4(C[0]*.4,C[1]*.2,C[2]*.3,0);ps.manualEmitCount=QLOW()?70:150;ps.updateSpeed=.016;ps.start();AUD.sfx('explosion',p);
+   setTimeout(()=>{ps.dispose(false);this.live--;},2000);});},
+ fw(m){if(!S||!m||!P.root)return;if(m.show){if(NET.inst)return;for(let i=0;i<m.show;i++)setTimeout(()=>{const a=Math.random()*6.283,d=3+Math.random()*9;this.boom(P.pos.x+Math.cos(a)*d,P.pos.z+Math.sin(a)*d);},i*430);return;}
+  for(let i=0;i<Math.min(10,m.n|0);i++)setTimeout(()=>this.boom(m.x+Math.random()*3-1.5,m.z+Math.random()*3-1.5),i*300);}
+};
+const QLOW=()=>typeof MOB!=='undefined'&&!!MOB||document.body.classList.contains('mob');
+document.getElementById('ui').insertAdjacentHTML('beforeend','<div id="evHud" class="panel"></div>');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ev]');if(!b||b.disabled)return;const k=b.dataset.ev;if(k==='mark')EVC.mark();else if(k==='hide'){EVC.hide=1;EVC.hud();}else if(k==='solta')ACT({t:'an',op:'solta',n:+b.dataset.n});else if(k==='pega')ACT({t:'an',op:'pega',i:+b.dataset.i});});
+setInterval(()=>EVC.hud(),1000);
+for(const k in MT)if(MT[k].iv&&MT[k].lk&&typeof CR!=='undefined'&&CR.KEY&&CR.KEY[MT[k].lk])CR.KEY[k]=CR.KEY[MT[k].lk];   /* monstros da invasão: aparência de outro monstro */
 const TWR={bl:[],rk:null,at:0,
  tab(){if(NET.room&&performance.now()-this.at>15000){this.at=performance.now();NET.room.send('tw',{op:'rank'});}
   const c=S,t=c.tw||{m:0},m=t.m|0,wk=t.wk===RULES.weekKey(Date.now()),W=wk?(t.w||''):'',done=(W.match(/1/g)||[]).length,st=RULES.twStarts(c),B=Math.round(RULES.twBonus(c)*100),nx=Math.min(RULES.TWN,(Math.floor(m/10)+1)*10);
@@ -13340,6 +13385,7 @@ async function netJoin(){
   setTimeout(()=>{if(NET.room===room)room.send('mail',{op:'list'});},1500);
   room.onMessage('ward',m=>{if(!S)return;if(m.dur){wardSet(m.v,m.dur);if(!m.me)toast('🔰 '+m.by+' protegeu você com a Égide do Guardião!');}else{if(m.hit)floatText('🔰 -'+Math.round(m.hit),P.pos,'#7fd8ff');if(m.why==='duel'&&P.ward)toast('🔰 Égide cancelada: não funciona em duelo');wardSet(m.v);}});
   room.onMessage('rank',m=>rkRecv(m));   /* v3.9.0 */
+  room.onMessage('iv',m=>EVC.msg(m));room.onMessage('evb',m=>EVC.ban(m));room.onMessage('evf',m=>{if(m&&m.gh)RULES.GH.force=m.gh;});room.onMessage('fw',m=>EVC.fw(m));   /* v4.71.0 */
   room.onMessage('hunt',m=>{if(!S)return;toast('🧰 Caça aos Baús: '+m.n+' baús apareceram no mapa!');AUD.sfx('levelUp');});   /* v3.8.0 */
   room.onMessage('htrap',m=>huntTrap(m));
   room.onMessage('pdeb',m=>{if(!S)return;const sk=CLASSES[m.cls]&&CLASSES[m.cls].skills[m.i]||{i:'💀',n:'Maldição',color:'#ff4a6a'};   /* v3.7.0: Maldição Sombria em você */

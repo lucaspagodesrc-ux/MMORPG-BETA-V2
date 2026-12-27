@@ -319,7 +319,7 @@ export class MonsterSim {
         }
       } else if (s.returning) {
         tx = s.sx; tz = s.sz; sp = T.spd * 1.6; stop = 0.5;
-        m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.2 * dt);
+        if (!(T as any).iv) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.2 * dt);
         if (dS < 0.7) s.returning = false;
       } else {
         if (now > s.wanderAt) { for (let k = 0; k < 6; k++) { s.wx = s.sx + rnd(-4, 4); s.wz = s.sz + rnd(-4, 4); if (s.inst || m.x > 450 || R.walkAt(s.wx, s.wz)) break; s.wx = s.sx; s.wz = s.sz; } s.wanderAt = now + rnd(2500, 6500); }   // v3.0.4: só passeia para chão andável

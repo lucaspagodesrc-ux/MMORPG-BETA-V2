@@ -2701,10 +2701,11 @@ function titleList(c) {
   { const sp = specOf(c); if (sp) out.push({ id: 'sp:' + sp.id, t: sp.t, col: sp.c, dg: 'Caminho', icon: sp.i, need: 1, cur: 1, have: true, desc: 'Caminho escolhido: ' + sp.n }); }
   for (const f of [25, 50, 75, 100]) { const m = (c.tw && c.tw.m) | 0; out.push({ id: 'tw:' + f, t: TW_TIT[f][0], col: TW_TIT[f][1], dg: 'Torre de Brutus', icon: '🗼', need: f, cur: Math.min(m, f), have: m >= f, desc: 'Vença o andar ' + f + ' da Torre de Brutus' }); }
   { const d = !!(c.quests && c.quests.lg17 && c.quests.lg17.done), n = LGQ.filter(q => c.quests && c.quests[q.id] && c.quests[q.id].done).length; out.push({ id: 'lg:1', t: 'Caçador de Lendas', col: '#ffcf6b', dg: 'Ravena', icon: '🏆', need: LGQ.length, cur: n, have: d, desc: 'Complete todas as caçadas de Ravena, na Vila Aurora' }); }
+  if (c.an27) out.push({ id: 'an:27', t: 'Estrela de 2027', col: '#ffe27a', dg: 'Ano Novo', icon: '🎆', need: 1, cur: 1, have: true, desc: 'Junte 250 faíscas no evento de Ano Novo' });
   const b = brightProg(c); out.push({ id: 'bright', t: 'O mais brilhante', col: TCOL.bright, dg: 'Aprimoramento', icon: '✨', need: b.total, cur: b.n, have: !!c.tb, desc: 'Todas as peças equipadas em +10 (a capa não conta)' });
   return out;
 }
-const titleInfo = id => { if (id === 'lg:1') return { t: 'Caçador de Lendas', col: '#ffcf6b' }; if (/^tw:/.test(String(id))) { const q = TW_TIT[String(id).slice(3)]; return q ? { t: q[0], col: q[1] } : null; } if (id === 'bright') return { t: 'O mais brilhante', col: TCOL.bright, bright: 1 };
+const titleInfo = id => { if (id === 'lg:1') return { t: 'Caçador de Lendas', col: '#ffcf6b' }; if (id === 'an:27') return { t: 'Estrela de 2027', col: '#ffe27a' }; if (/^tw:/.test(String(id))) { const q = TW_TIT[String(id).slice(3)]; return q ? { t: q[0], col: q[1] } : null; } if (id === 'bright') return { t: 'O mais brilhante', col: TCOL.bright, bright: 1 };
   if (String(id).startsWith('sp:')) { for (const k in SPECS) { const sp = SPECS[k].find(x => 'sp:' + x.id === id); if (sp) return { t: sp.t, col: sp.c }; } return null; } const [d, st] = String(id).split(':'), dg = DUNGEONS.find(x => x.id === d); return dg && dg.titles && dg.titles[st] ? { t: dg.titles[st], col: TCOL[st] || '#fff' } : null; };
 const titleHave = (c, id) => titleList(c).some(x => x.id === id && x.have);
 /** Servidor chama ao concluir uma dungeon. Devolve os títulos novos. */
@@ -3268,6 +3269,7 @@ function migrate(c) {
   c.id = c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); c.name = typeof c.name === 'string' ? c.name : CLASSES[c.cls].n;   // nome vazio = o jogador ainda vai escolher (não preencher)
   c.kills = Math.max(0, Math.floor(c.kills) || 0);
   if (c.of) ofClean(c);
+  if (c.an27) c.an27 = 1; if (c.an) c.an = typeof c.an === 'object' ? { p: Math.max(0, Math.min(99999, Math.floor(Number(c.an.p)) || 0)), g: Math.max(0, Math.min(127, Math.floor(Number(c.an.g)) || 0)) } : { p: 0, g: 0 };
   if (c.tw) { const t = c.tw, I = (v, b) => Math.max(0, Math.min(b, Math.floor(Number(v)) || 0)); c.tw = t && typeof t === 'object' ? { m: I(t.m, TWN), wk: I(t.wk, 1e6), w: typeof t.w === 'string' ? t.w.replace(/[^01]/g, '').slice(0, TWN) : '', bf: I(t.bf, TWN), bt: I(t.bt, 9999) } : { m: 0 }; }
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
@@ -3462,6 +3464,7 @@ function act(sess, m, ctx) {
   }
   if (t === 'stat') { if (!STN[m.k] || c.pts <= 0) return fail(); c.alloc[m.k]++; c.pts--; F('ui'); return done(); }
   if (t === 'of') return ofAct(c, m, { T, L, F, fail, done, out, near: id => { const n = npcById(id); return !!n && (!ctx || !ctx.near || ctx.near(n)); }, xp: v => { if (v > 0 && gainXp(c, v)) out.push({ lvl: c.level }); } });   // v4.67.0: Guildas de Ofício
+  if (t === 'an') return anAct(c, m, { T, L, F, fail, done, out });   // v4.71.0: Ano Novo
   if (t === 'title') { const id = String(m.id || ''); if (id && !titleHave(c, id)) return fail('Título bloqueado'); c.title = id; return done(); }
   if (t === 'bar') { if (!Array.isArray(m.bar) || m.bar.length !== 16) return fail(); c.bar = cleanBar(m.bar); return done(); }
   if (t === 'skup') {
@@ -4080,7 +4083,7 @@ Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, o
 /* ====================== v4.70.0 — MISSÕES NOVAS ======================
    @evento = conta uma atividade em vez de um monstro (dwEv: @dg @wb @bau @enh @craft @pot @sock; @boss = qualquer chefe; @tw = andar da torre; @of = missão entregue às Guildas de Ofício).
    via = entregas: falar com cada NPC da lista (ação 'qn'). História: atos VI a VIII (hs59 em diante). Ravena (lenda): caçadas de lendas. Nina (nina): cartas. */
-Object.assign(QNAME, { '@dg': 'calabouços concluídos', '@wb': 'Chefes de Mundo', '@bau': 'baús do tesouro', '@enh': 'aprimoramentos', '@craft': 'itens forjados', '@pot': 'poções usadas', '@sock': 'gemas engastadas', '@boss': 'chefes', '@tw': 'andares da torre', '@of': 'missões das guildas', '@via': 'entregas' });
+Object.assign(QNAME, { '@dg': 'calabouços concluídos', '@wb': 'Chefes de Mundo', '@bau': 'baús do tesouro', '@enh': 'aprimoramentos', '@craft': 'itens forjados', '@pot': 'poções usadas', '@sock': 'gemas engastadas', '@boss': 'chefes', '@tw': 'andares da torre', '@of': 'missões das guildas', '@inv': 'invasões defendidas', '@via': 'entregas' });
 STORY_ACTS.push('Ato VI — A Maré do Vazio', 'Ato VII — O Reino dos Ossos', 'Ato VIII — O Trono do Céu');
 const LGQ = [];
 { const G = r => r < 50 ? r * 250 : r < 75 ? r * r * 2 : r < 100 ? r * r * 15 : r * r * 25;
@@ -4153,6 +4156,38 @@ NPCS.push(
   { id: 'lenda', name: 'Ravena, a Caçadora de Lendas', icon: '🏆', x: -4, z: 3.5, col: '#7a2f3a', tabs: ['missoes'], img: 'lyra', greet: 'Eu conto histórias de caçadas. As melhores são as que ainda não aconteceram.', hat: '#3a1a20' },
   { id: 'nina', name: 'Nina, a Mensageira', icon: '✉️', x: 3, z: 7.5, col: '#3a6aa8', tabs: ['missoes'], img: 'zafira', greet: 'Carta, pacote, recado, segredo: eu levo tudo. Bom... levava. Olha o meu pé!', hat: '#2a4a78' });
 Object.assign(R, { LGQ });
+
+/* ====================== v4.71.0 — EVENTOS DO MUNDO ======================
+   Horários de Brasília. GH = Hora Dourada (+50% XP e ouro dos monstros). IV = Invasão do Vazio (fenda a leste de Aurora, 3 ondas; cada golpe vale 1, crítico 2: qualquer nível ajuda igual).
+   ANV = Ano Novo (28/12 a 06/01): fogos caem dos monstros; soltar dá faíscas, e as faíscas valem presentes. Servidor: eventos.ts. */
+const evClock = (H, now) => { const D = 864e5, B = 3 * 36e5, d0 = Math.floor((now - B) / D) * D + B, o = []; for (const d of [-1, 0, 1]) for (const h of H) { const [a, b] = h.split(':'); o.push(d0 + d * D + a * 36e5 + b * 6e4); } return o.sort((x, y) => x - y); };
+const GH = { at: ['11:00', '17:00', '19:30', '22:30'], len: 30 * 6e4, k: .5, force: 0 };
+const ghEnd = now => { now = now || Date.now(); if (now < GH.force) return GH.force; const s = evClock(GH.at, now).find(t => now >= t && now < t + GH.len); return s ? s + GH.len : 0; };
+const ghOn = now => !!ghEnd(now), ghK = now => ghOn(now) ? GH.k : 0, ghNext = now => evClock(GH.at, now || Date.now()).find(t => t > (now || Date.now()));
+const IV = { at: ['10:15', '16:15', '20:10'], len: 8 * 6e4, x: 84, z: 1, id0: 2500000, min: 10, pFz: .3, place: 'diante do portão leste da Vila Aurora' };
+const ivNext = now => evClock(IV.at, now).find(t => t > now);
+const ivPay = (lv, k, win) => ({ gold: Math.round(dwGold(lv) * 2 * k / 1000) * 1000, xp: Math.round(xpNeed(Math.max(1, lv)) * .18 * k), dia: win ? 5 : 0 });
+{ const mk = (k, b, lk, o) => { const M = Object.assign({}, MT[b], { iv: 1, lk, nq: 1, lv: [1, 1], hp: 6, def: 0, eva: 0, xp: 0, gold: [0, 0], mats: {}, eq: 0, pot: 0, aggro: 16, leash: 34, boss: false }, o); delete M.wb; delete M.dg; delete M.rise; MT[k] = M; OG[k] = OG[b]; QNAME[k] = o.n; };
+  mk('iv_a', 'vc_cav', 'vc_cav', { n: 'Soldado do Vazio', atk: .55, spd: 3.1, tint: '#9a6aff' });
+  mk('iv_b', 'vc_dem', 'vc_dem', { n: 'Garra do Vazio', atk: .7, spd: 3.3, tint: '#7a3aff' });
+  mk('iv_g', 'dg_vboss', 'dg_vboss', { n: 'General do Vazio', atk: 1.1, boss: true, spd: 2.7, aggro: 26, leash: 40 }); }
+/** ataque de um monstro comum do nível do jogador (a invasão bate em cada um conforme o nível dele) */
+let _ivA = null; const ivAtk = lv => { if (!_ivA) { _ivA = []; for (const z of ZONES) { const T = MT[z.t]; if (T && !T.boss && !T.wb && !T.dummy && !T.chest && T.lv && T.atk > 3) _ivA.push([(T.lv[0] + T.lv[1]) / 2, T.atk]); } } let b = _ivA[0], d = 1e9; for (const q of _ivA) { const e = Math.abs(q[0] - lv); if (e < d) { d = e; b = q; } } return b[1]; };
+MATS.fogos = { n: 'Fogo de Artifício', i: '🎆', v: 50 };
+const ANV = { ini: Date.UTC(2026, 11, 28, 3), end: Date.UTC(2027, 0, 7, 3), vir: Date.UTC(2027, 0, 1, 3), p: .05, pb: 3 };
+const anOn = now => { now = now || Date.now(); return now >= ANV.ini && now < ANV.end; };
+const AN_M = [[10, 'ouro', 3], [25, 'dia', 10], [50, 'ouro', 8], [80, 'dia', 25], [120, 'arma', 1], [180, 'dia', 50], [250, 'fz', 1]];
+const anTxt = (c, q) => q[1] === 'ouro' ? '💰 ' + (dwGold(c.level) * q[2]).toLocaleString('pt-BR') + ' de ouro' : q[1] === 'dia' ? '💎 ' + q[2] + ' diamantes' : q[1] === 'arma' ? '⚔️ 1 fantasia de arma da sua classe' : '🎭 1 fantasia de personagem (sorteada)' + ' + título “Estrela de 2027”';
+function anAct(c, m, H) {
+  const { T, L, F, fail, done, out } = H; if (!anOn()) return fail('O evento de Ano Novo acontece de 28/12 a 06/01.'); const a = c.an = c.an || { p: 0, g: 0 };
+  if (m.op === 'solta') { const n = Math.min(m.n === 10 ? 10 : 1, have(c, 'fogos')); if (n < 1) return fail('Você não tem fogos. Eles caem dos monstros durante o evento.'); take(c, 'fogos', n); a.p = Math.min(99999, (a.p | 0) + n); out.push({ fw: n }); return done(); }
+  if (m.op === 'pega') { const i = m.i, q = AN_M[i]; if (!Number.isInteger(i) || !q || (a.g >> i) & 1 || (a.p | 0) < q[0]) return fail(); let it = null;
+    if (q[1] === 'arma') it = rollFw(c); if (q[1] === 'fz') { const K = Object.keys(FZS).filter(k => !FZS[k].wv); it = newFz(pick(K)); }
+    if (it && !addItem(c.inv, it)) return fail('Mochila cheia!'); a.g |= 1 << i; if (q[1] === 'ouro') c.gold = Math.min(GOLD_MAX, c.gold + dwGold(c.level) * q[2]); if (q[1] === 'dia') c.dia = Math.min(DIA_MAX, (c.dia | 0) + q[2]); if (q[1] === 'fz') c.an27 = 1;
+    F('rare'); T('🎁 ' + (it ? nm(it) : anTxt(c, q))); L('<span style="color:#ffd24a">🎆 Presente de Ano Novo: ' + (it ? nm(it) : anTxt(c, q)) + '</span>'); return done(); }
+  return fail(); }
+{ const n = NPCS.find(n => n.id === 'evento'); n.tabs.push('anovo'); }
+Object.assign(R, { GH, ghEnd, ghOn, ghK, ghNext, IV, ivNext, ivPay, ivAtk, evClock, ANV, anOn, AN_M, anTxt });
 Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
