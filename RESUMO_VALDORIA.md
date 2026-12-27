@@ -869,6 +869,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.76.2** Jarl do Norte: peito fechado com cota de malha (o vão do corpo base aparecia sem a gola), decote abaixo do queixo
 - **v4.76.3** Golas do Rei/Rainha e do Ajudante do Papai Noel assentadas nos ombros, em V na frente (pecas.py gola_pele/murca/peitilho): não tampam mais o rosto
 - **v4.76.4** Estelar (masc.) e Faraó (fem.): capa/colar abaixo do queixo. Conferidas as 34 versões de fantasia no jogo: nenhuma tampa o rosto
+- **v4.76.5** Memória: atlas dos cenários do mapa são soltos também dentro de calabouço/torre/arena (15 s), -122 MB. Medido e descartado: KTX2 (ETC1S perde qualidade 30 dB; UASTC download 4,5x) e VAT (ganho pequeno). TRELLIS.2: Space público tem API, mas cota anônima esgota; precisa da conta HF do dono
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
