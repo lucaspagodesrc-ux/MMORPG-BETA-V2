@@ -5035,7 +5035,7 @@ Math.random=__rand0; // volta ao aleatório normal depois de gerar o cenário
 const mBody=m=>((m&&m.root&&m.root._sr)||.8)*((m&&m.bs)||1);   /* raio do corpo = raio da sombra × escala */
 const mReach=m=>Math.max(0,mBody(m)-.9);
 function collideMobs(p,lp){const c=S&&CLASSES[S.cls],rng=c?c.range:2.4;
- for(const m of monsters){if(!m.alive||!m.root||!m.root.isEnabled())continue;const T=m.T||{};if(!T.boss&&!T.chest&&!T.node)continue;   /* v1.89: só chefes (de mapa, de calabouço e do mundo), baús e cristais têm corpo; monstros comuns não prendem o jogador */
+ for(const m of monsters){const T=m.T;if(!T||!T.boss&&!T.chest&&!T.node||!m.alive||!m.root)continue;const _x=p.x-m.pos.x,_z=p.z-m.pos.z;if(_x>40||_x<-40||_z>40||_z<-40||!m.root.isEnabled())continue;   /* v4.83.1: primeiro as contas baratas */   /* v1.89: só chefes (de mapa, de calabouço e do mundo), baús e cristais têm corpo; monstros comuns não prendem o jogador */
   const min=Math.min(rng+mReach(m)-.75,Math.max(.4+.55*(m.bs||1),.9*mBody(m)+.35)),dx=p.x-m.pos.x,dz=p.z-m.pos.z;if(Math.abs(dx)>min||Math.abs(dz)>min)continue;
   const d=Math.hypot(dx,dz);if(d>=min)continue;
   if(lp&&Math.abs(lp.x-p.x)+Math.abs(lp.z-p.z)<3){const d0=Math.hypot(lp.x-m.pos.x,lp.z-m.pos.z);if(d0<min){if(d<d0&&d>1e-4){p.x=m.pos.x+dx/d*d0;p.z=m.pos.z+dz/d*d0;}continue;}}   /* já estava encostado (o monstro veio até ele): fica parado, só não entra mais */
@@ -13575,7 +13575,7 @@ $('select').addEventListener('click',e=>{
 {const m=$('selMid');m.addEventListener('pointerdown',e=>{if(e.target.closest('#selAct'))return;PV.drag=e.clientX;});window.addEventListener('pointermove',e=>{if(PV.drag!==false&&PV.drag!==undefined&&PV.drag!==null){PV.rot+=(e.clientX-PV.drag)*.012;PV.drag=e.clientX;}});window.addEventListener('pointerup',()=>{PV.drag=false;});}
 window.addEventListener('beforeunload',()=>{save();});
 setInterval(save,10000);
-{let hk=0;setInterval(()=>{if(!S)return;hoverTick();updateHud();if(!document.hidden)drawMini();if(MB.open)mbDraw();if(hk++%8===0)updateNpcMarkers();updDgHud();updateDungeon();},120);}   /* v4.59.0: os sinais ❗❓ dos NPCs são refeitos 1x por segundo (eram 8x) */
+{let hk=0;const MMQ={x:0,z:0,n:9};setInterval(()=>{if(!S)return;hoverTick();updateHud();if(!document.hidden&&(MMQ.x!==P.pos.x||MMQ.z!==P.pos.z||MMQ.n++>2)){MMQ.x=P.pos.x;MMQ.z=P.pos.z;MMQ.n=0;drawMini();}if(MB.open)mbDraw();if(hk++%8===0)updateNpcMarkers();updDgHud();updateDungeon();},120);}   /* v4.59.0: os sinais ❗❓ dos NPCs são refeitos 1x por segundo (eram 8x) */
 
 /* =================== REDE: LOGIN, SAVE NO SERVIDOR, MULTIPLAYER =================== */
 const ONLINE=location.protocol.startsWith('http');let TOKEN=null;
@@ -15150,7 +15150,7 @@ const DKM=(()=>{
   /* v4.10.14: à noite as luminárias iluminam só pela poça de luz no chão (exata, embaixo da lanterna); a luz pontual fazia um ponto claro fora do poste */
   if(nk){}
   else if(!dg&&UMR.D&&UMR.D.fires)for(const f of UMR.D.fires){const d=Math.hypot(f[0]-p.x,f[1]-p.z);if(d<fd){fd=d;fx=[f[0],(WLD.hAt?WLD.hAt(f[0],f[1]):0)+1.6,f[1]];}}
-  if(fx){fire.setEnabled(true);fire.position.set(fx[0],fx[1],fx[2]);fire.intensity=(1.1+Math.sin(now*.017+2)*.12)*(nk?NF:1);}else fire.setEnabled(false);
+  if(fx){if(!fire.isEnabled(false))fire.setEnabled(true);fire.position.set(fx[0],fx[1],fx[2]);fire.intensity=(1.1+Math.sin(now*.017+2)*.12)*(nk?NF:1);}else if(fire.isEnabled(false))fire.setEnabled(false);   /* v4.83.1: ligar/desligar luz refaz a lista de luzes de todas as peças do mundo; só quando muda */
   /* sombras: lista de quem projeta (refeita 4x por segundo) */
   if(sg&&now>castAt){castAt=now+250;
    if(dg&&DG.rec&&statRoot!==DG.rec.root){statRoot=DG.rec.root;stat=staticOf(statRoot);const all=statRoot.getChildMeshes(false);for(const m of all)recv(m);dressMats(all);}
@@ -15205,7 +15205,8 @@ function octBuild(){
  o.dynamicContent=[...dyn];
  OCT.st=st;OCT.snap=new Float32Array(st.length*4);for(let i=0;i<st.length;i++)octSnap(st[i],i);
  if(!OCT.hooked){OCT.hooked=1;
-  scene.onNewMeshAddedObservable.add(m=>{if(OCT.o&&!OCT.dyn.has(m)){OCT.dyn.add(m);OCT.o.dynamicContent.push(m);}});
+  scene.onNewMeshAddedObservable.add(m=>{if(OCT.o&&!OCT.dyn.has(m)&&!m.isDisposed()){   /* v4.83.1: a Babylon avisa da criação DEPOIS (assíncrono): peça criada e já descartada (as que são fundidas numa só) entrava aqui morta e era conferida todo quadro para sempre — 1.381 só das Terras Mortas */
+   OCT.dyn.add(m);OCT.o.dynamicContent.push(m);}});
   scene.onMeshRemovedObservable.add(m=>{const o=OCT.o;if(!o)return;if(OCT.dyn.delete(m)){const a=o.dynamicContent,i=a.indexOf(m);if(i>=0)a.splice(i,1);}else o.removeMesh(m);});}
  if(PERF.dbg)console.log('octree',st.length,'parados',dyn.size,'móveis');
 }
@@ -15229,7 +15230,9 @@ function octAddTree(root){
  const o=OCT.o;if(!o||!root)return;const ent=new Set();
  for(const r of octRoots()){if(!r)continue;ent.add(r);for(const m of r.getChildMeshes(false))ent.add(m);}
  const add=[];for(const m of root.getChildMeshes(false)){if(ent.has(m)||!OCT.dyn.has(m)||m.skeleton||m.alwaysSelectAsActiveMesh||m.hasThinInstances)continue;add.push(m);}
- if(!add.length)return;
+ octAddList(add);
+}
+function octAddList(add){const o=OCT.o;if(!o||!add.length)return;
  for(const m of add){OCT.dyn.delete(m);m.computeWorldMatrix(true);}
  const rm=new Set(add);o.dynamicContent=o.dynamicContent.filter(m=>!rm.has(m));
  const st=OCT.st.filter(m=>!m.isDisposed()).concat(add);
@@ -15299,6 +15302,12 @@ function ghostTick(now){
    if(g.parent!==m.parent)g.parent=m.parent;if(!g.isEnabled())g.setEnabled(true);}}
   for(const [m,g] of GHO.map)if(!seen.has(m)){if(m.isDisposed()||!P||!P.root||!m.isDescendantOf(P.root)){g.dispose(false,false);GHO.map.delete(m);}else if(g.isEnabled())g.setEnabled(false);}
  }catch(e){console.warn('ghost',e);GHO.on=false;}}
+/* v4.83.1: enfeites do mapa criados depois da árvore (outras regiões, texturas novas) entram nela quando já estão parados e congelados; antes eram testados um a um todo quadro */
+function octTarde(now){if(now<(OCT.tq||0))return;OCT.tq=now+4000;const dc=OCT.o.dynamicContent,add=[],RT=[WLD.root,UMR.root,CER.root];let mortas=0;
+ for(const m of dc){if(m.isDisposed()){mortas++;continue;}if(!m.isWorldMatrixFrozen||m.skeleton||m.alwaysSelectAsActiveMesh||m.infiniteDistance||m.hasThinInstances||m.billboardMode||!m._boundingInfo||m.isAnInstance&&m.sourceMesh&&m.sourceMesh.skeleton)continue;
+  let t=m;while(t.parent)t=t.parent;if(!RT.includes(t))continue;if(!m.__ot){m.__ot=now;continue;}if(now-m.__ot>3500)add.push(m);}
+ if(mortas>40){for(const m of dc)if(m.isDisposed())OCT.dyn.delete(m);OCT.o.dynamicContent=dc.filter(m=>!m.isDisposed());}
+ if(add.length>=30||add.length&&now>(OCT.tr||0)){OCT.tr=now+30000;octAddList(add);}}
 function octTick(now){
  if(OCT.off||!S)return;
  if(!OCT.o){if(!OCT.at)OCT.at=now+2500;if(now>=OCT.at)try{octBuild();}catch(e){console.warn('octree',e);OCT.off=true;scene._selectionOctree=null;}return;}
@@ -15311,6 +15320,7 @@ function octTick(now){
  for(let k=0;k<600;k++){const i=OCT.i=(OCT.i+1)%n,m=st[i];if(!m||OCT.dyn.has(m)||m.isDisposed())continue;
   const w=m.computeWorldMatrix().m,j=i*4;
   if(Math.abs(w[12]-sn[j])+Math.abs(w[13]-sn[j+1])+Math.abs(w[14]-sn[j+2])>.05||Math.abs(w[0]+w[5]*3+w[10]*7+w[1]*11+w[8]*13-sn[j+3])>.02)octDyn(m);}
+ octTarde(now);
  /* raízes novas que já existiam antes (ex.: jogador que entrou logo no início) */
  for(const r of octRoots()){if(!r||r.__oct)continue;r.__oct=1;if(r instanceof BABYLON.AbstractMesh)octDyn(r);for(const m of r.getChildMeshes(false))octDyn(m);}
 }
