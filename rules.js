@@ -2259,7 +2259,12 @@ const FZS = {
   vampiro: { n: 'Conde da Meia-Noite', i: '🧛', rar: 2, m: 'Conde', f: 'Condessa' },
   realeza: { n: 'Majestade de Valdoria', i: '👑', rar: 3, m: 'Rei', f: 'Rainha' },
   anjo:    { n: 'Anjo da Aurora', i: '😇', rar: 3, m: 'Anjo Guardião', f: 'Anjo da Aurora' },
-  demonio: { n: 'Diabrete das Brasas', i: '😈', rar: 3, m: 'Diabrete', f: 'Diabinha' }};
+  demonio: { n: 'Diabrete das Brasas', i: '😈', rar: 3, m: 'Diabrete', f: 'Diabinha' },
+  /* v4.69.0 (nv = só no corpo novo) */
+  viking:  { n: 'Jarl do Norte', i: '🪓', rar: 1, m: 'Jarl', f: 'Valquíria', nv: 1 },
+  farao:   { n: 'Faraó Dourado', i: '🐍', rar: 2, m: 'Faraó', f: 'Rainha do Nilo', nv: 1 },
+  kitsune: { n: 'Espírito da Raposa', i: '🦊', rar: 3, m: 'Sacerdote de cinco caudas', f: 'Sacerdotisa de sete caudas', nv: 1 },
+  estelar: { n: 'Arquimago Estelar', i: '🌌', rar: 3, m: 'Arquimago', f: 'Astróloga', nv: 1 }};
 /* v4.30.0: ARMAS — visual de cada arma pelo número da lista (1–143). it.mv = modelo da arma; it.sv = escudo do Cavaleiro. Só aparência: os atributos não mudam.
    FANTASIAS DE ARMA: mesmas regras das fantasias (k:'fz'), com wv = nº do modelo e cl = classes. Não ficam na loja: só caem em calabouços (FW_DROP por conclusão).
    Vestidas à parte (c.wfq = arma, c.sfq = escudo); a arma equipada continua valendo, muda só o visual. */
