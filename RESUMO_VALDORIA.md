@@ -868,6 +868,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.76.1** Espelhos dos enigmas (Palácio do Trono e outros): oval com moldura dourada e reflexo (espelhoOval), antes pareciam telas
 - **v4.76.2** Jarl do Norte: peito fechado com cota de malha (o vão do corpo base aparecia sem a gola), decote abaixo do queixo
 - **v4.76.3** Golas do Rei/Rainha e do Ajudante do Papai Noel assentadas nos ombros, em V na frente (pecas.py gola_pele/murca/peitilho): não tampam mais o rosto
+- **v4.76.4** Estelar (masc.) e Faraó (fem.): capa/colar abaixo do queixo. Conferidas as 34 versões de fantasia no jogo: nenhuma tampa o rosto
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
