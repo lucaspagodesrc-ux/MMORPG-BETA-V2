@@ -432,6 +432,9 @@
   #ahWin .lnk{background:none;border:0;color:#7fc8ff;cursor:pointer;text-decoration:underline;padding:0 2px;font-size:11px}
   #ahWin .hbox{margin:4px 0 2px;padding:6px 8px;background:#0c1520;border:1px solid #243346;border-radius:8px;font-size:11.5px}
   #ahWin .hbox svg{display:block;margin:4px 0;background:#08111a;border-radius:6px}
+  #runTip{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:12px 20px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;background:#0c1520d9;border:1px solid #c9a227;border-radius:12px;color:#f3e6c0;font-size:19px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000;box-shadow:0 6px 24px #0008;pointer-events:none;z-index:7}
+  #runTip.on{opacity:1;visibility:visible}
+  #runTip kbd{font:inherit;padding:3px 12px;border-radius:7px;background:#f3e6c0;color:#1a1408;border-bottom:3px solid #a8842a;text-shadow:none}
   #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 16px;opacity:0;transition:opacity .2s;background:#101c2bdc;border:1px solid #7893ad;border-radius:9px;font-weight:700;pointer-events:none;z-index:15;white-space:nowrap}
   #death{display:none;position:absolute;inset:0;background:rgba(60,0,0,.55);z-index:12;place-items:center;flex-direction:column;gap:14px;font-size:30px;font-weight:800;align-items:center;justify-content:center}
   #death button{font-size:16px;padding:10px 20px;border-radius:9px;border:1px solid var(--gold);background:#3b3014;color:#ffe28a;font-weight:700;cursor:pointer}
@@ -969,6 +972,7 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <div id="loadScr" aria-live="polite"><img class="telaLogo" alt="Valdoria Online"><div id="loadTxt">Carregando…</div><div id="loadBar"><i></i></div><div id="loadTip"></div></div>
 <div id="netInfo" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:6;font-size:11px;color:#cbd6e2;background:rgba(10,15,23,.7);padding:2px 10px;border-radius:10px;pointer-events:none">🌐 conectando…</div>
 <div id="toast"></div>
+<div id="runTip"><span>Segure</span><kbd>Shift</kbd><span>para correr</span></div>
 <div id="tip"></div>
 <div id="tip2"></div>
 <button id="audioFab" title="Opções: áudio, idioma e nome">⚙️</button>
@@ -8164,6 +8168,15 @@ function vortexFx(cx,cz,c){
    q.a.position.set(px,y,pz);q.a.lookAt(new V3(cx+Math.sin(b+.2)*r,y,cz+Math.cos(b+.2)*r));q.a.scaling.setAll(.75*(p>.75?Math.max(.01,(1-p)/.25):1));}
  },done:()=>{for(const t of rs)t.dispose();for(const q of ar)q.a.dispose();}});
 }
+/* v4.80.1: aviso "Segure Shift para correr": aparece no meio da tela por 5 s depois de 30 s andando sem correr; volta a cada 30 s de caminhada.
+   Parado, correndo, montado, voando, caído ou no celular (joystick): não aparece, e some na hora se estiver aberto. Paradas curtas (até 2 s) não zeram a conta. */
+const RUNTIP={t:0,off:0,ate:0,on:false,ANDA:30,DURA:5000,
+ show(v){if(v===this.on)return;this.on=v;const e=$('runTip');if(e)e.classList.toggle('on',v);},
+ upd(now){const dt=Math.min(.25,Math.max(0,(now-(this.u||now))/1000));this.u=now;const ok=!P.dead&&!P.mnt&&!P.fly&&!P.fall&&!P.roll&&!JOY.on&&!JOY.x&&!JOY.y&&!keys.shift;
+  if(!ok){this.t=0;this.off=0;this.show(false);return;}
+  if(!P.moving){this.show(false);this.off+=dt;if(this.off>2)this.t=0;return;}
+  this.off=0;if(this.on){if(now>=this.ate){this.show(false);this.t=0;}return;}
+  this.t+=dt;if(this.t>=this.ANDA){this.t=0;this.ate=now+this.DURA;this.show(true);}}};
 let toastT=null;function toast(s){const el=$('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,1700);}
 /* chat: Enter abre já falando em particular com a última pessoa (deste login); Tab troca entre as conversas e o chat geral */
 const CHAT={to:null,list:[]};
@@ -11267,6 +11280,7 @@ function updateMonsters(dt,now){
 
 /* =================== PLAYER UPDATE =================== */
 function updatePlayer(dt,now){
+ RUNTIP.upd(now);
  if(P.dead&&P.flip){P.flip=null;P.root.rotation.x=0;P._ride=false;}
  mtTick(dt,now);
  if(P.flip){flipTick(now);if(!P.flip)P._ride=false;if(P.limbs&&P.limbs.glb)animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,false);return;}   /* v2.3.1 pulo ao descer */

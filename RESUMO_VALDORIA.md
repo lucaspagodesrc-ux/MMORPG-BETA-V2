@@ -876,6 +876,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.79.0** Barbas grandes 16-19 refeitas para todos (rentes à bochecha, caem retas) e apoiadas no peito da armadura vestida (peitoMap/barbaFit no index.html); 15 barbas das fotos em teste só GM (20-34, LOOK.x.beardT, barba_t_N.glb, lk_beard_t.webp, kit cabelo/barbas_t.py + empac_b.py + gt/mzb.mjs); 7º formato de cabeça 'Modelo 3D' tirado do glb do dono (rosto/ref3d, raio3d). Cabelos e barbas passam pelo molde de cada cabeça
 - **v4.79.1** Barbas grandes 16-19 voltaram às originais (bar5b.glb), a pedido do dono; barbaFit/peitoMap retirados. NÃO refazer essas quatro
 - **v4.80.0** 17 cabelos (93-99, 50-58, 60) e 15 barbas (20-34) das fotos LIBERADOS para todos (LOOK.x.teste=false), LOOK_VER 6 = mais uma edição de visual para cada personagem; barbas com metade dos triângulos. Formatos de cabeça continuam só GM
+- **v4.80.1** Aviso no meio da tela 'Segure Shift para correr': aparece após 30 s andando sem correr, fica 5 s e volta a cada 30 s de caminhada; some parado, correndo, montado, voando ou no celular (RUNTIP em index.html).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
