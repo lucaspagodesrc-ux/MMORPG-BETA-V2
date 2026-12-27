@@ -874,6 +874,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.77.1** Cabelos em teste T2, T3, T5, T7 e T15: fechado o risco de pele no meio da testa
 - **v4.78.0** Teste só GM: 6 formatos de cabeça (Oval, Careca clássica, V-line, Coreano V, V extremo, Manequim) feitos da cabeça atual com nariz e orelhas dela (props_cabeca_f.webp, kit rosto/maneq.py, FO2). meshopt_decoder.js agora é servido pelo próprio jogo (o jsDelivr falhava às vezes e nenhum modelo comprimido abria)
 - **v4.79.0** Barbas grandes 16-19 refeitas para todos (rentes à bochecha, caem retas) e apoiadas no peito da armadura vestida (peitoMap/barbaFit no index.html); 15 barbas das fotos em teste só GM (20-34, LOOK.x.beardT, barba_t_N.glb, lk_beard_t.webp, kit cabelo/barbas_t.py + empac_b.py + gt/mzb.mjs); 7º formato de cabeça 'Modelo 3D' tirado do glb do dono (rosto/ref3d, raio3d). Cabelos e barbas passam pelo molde de cada cabeça
+- **v4.79.1** Barbas grandes 16-19 voltaram às originais (bar5b.glb), a pedido do dono; barbaFit/peitoMap retirados. NÃO refazer essas quatro
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

@@ -2843,7 +2843,7 @@ LOOK.x = { eyesM: 35, eyesF: 20, mouthsM: 23, mouthsF: 8,
   hairGM: false,   // v4.6.2: cabelos novos liberados para todos
   beards: ['Bigode cheio', 'Bigode guidão', 'Bigode fino', 'Bigode ferradura', 'Barba cheia curta', 'Cavanhaque com bigode', 'Barba rala', 'Barba quadrada', 'Barba longa', 'Barba viking com trança', 'Barba com duas tranças', 'Barba de mago',
     /* v4.79.0: EM TESTE (só GM): 20 a 34 */ 'Cerrada em degradê', 'Curta com tufo', 'Cheia arredondada', 'Por fazer com cavanhaque', 'Lenhador', 'Maxilar marcado', 'Cavanhaque longo e sombra', 'Média encorpada', 'Degradê na costeleta', 'Contorno e bigode', 'Cavanhaque redondo', 'Cheia quadrada', 'Mosqueteiro', 'Contorno fino', 'Van Dyke'],
-  beardT: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34], beardV: 16,   // 16 em diante = arquivo próprio barba_t_N.glb (16-19 refeitas: rentes ao rosto e caindo retas)
+  beardT: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34], beardV: 20,   // 20 em diante = arquivo próprio barba_t_N.glb (v4.79.1: 16-19 voltaram às originais, a pedido do dono)
     // v3.6.1: barbas 9 a 13 tiradas
   off: { e: [9 + 22], b: [9 + 27, 9 + 29], h: [61, 62, 64, 67, 74, 75, 76, 77, 78, 79, 80] } };   // v4.6.2: tirados 50-57, 60, 62, 64, 67 • v4.6.1: cabelos 58 e 61 tirados (avaliação do dono)   // v3.6.1: tirados da escolha — olho novo 23, sobrancelhas novas 28 e 30
 const LKX = { e: 9, b: 9, m: 6, h: 24, bd: 8 };   // onde começam os itens novos
