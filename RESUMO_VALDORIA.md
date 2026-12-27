@@ -870,6 +870,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.76.3** Golas do Rei/Rainha e do Ajudante do Papai Noel assentadas nos ombros, em V na frente (pecas.py gola_pele/murca/peitilho): não tampam mais o rosto
 - **v4.76.4** Estelar (masc.) e Faraó (fem.): capa/colar abaixo do queixo. Conferidas as 34 versões de fantasia no jogo: nenhuma tampa o rosto
 - **v4.76.5** Memória: atlas dos cenários do mapa são soltos também dentro de calabouço/torre/arena (15 s), -122 MB. Medido e descartado: KTX2 (ETC1S perde qualidade 30 dB; UASTC download 4,5x) e VAT (ganho pequeno). TRELLIS.2: Space público tem API, mas cota anônima esgota; precisa da conta HF do dono
+- **v4.77.0** Teste só GM: 17 cabelos das fotos (LOOK.x.hairT, cab3_t_N.glb, props_mecha2.webp, lk_hair_t.webp; malhas _x = contas/tiara e _f = raspado em degradê; kit cabelo/testes.py + empac_t.py + gt/mzt.mjs; ids 93-99, 50-58 e 60) e cabeça nova no formato do manequim com o nariz e as orelhas da atual (GMCAB, props_cabeca_n.webp, kit rosto/maneq.py), escolhidos em Editar visual
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
