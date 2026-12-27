@@ -2264,7 +2264,16 @@ const FZS = {
   viking:  { n: 'Jarl do Norte', i: '🪓', rar: 1, m: 'Jarl', f: 'Valquíria', nv: 1 },
   farao:   { n: 'Faraó Dourado', i: '🐍', rar: 2, m: 'Faraó', f: 'Rainha do Nilo', nv: 1 },
   kitsune: { n: 'Espírito da Raposa', i: '🦊', rar: 3, m: 'Sacerdote de cinco caudas', f: 'Sacerdotisa de sete caudas', nv: 1 },
-  estelar: { n: 'Arquimago Estelar', i: '🌌', rar: 3, m: 'Arquimago', f: 'Astróloga', nv: 1 }};
+  estelar: { n: 'Arquimago Estelar', i: '🌌', rar: 3, m: 'Arquimago', f: 'Astróloga', nv: 1 },
+  /* v4.81.0: gm = em teste, só a conta GM vê e pega. Para liberar a todos, apague o "gm: 1" da linha */
+  cacador:    { n: 'Caçador de Dragões', i: '🐲', rar: 2, m: 'Caçador', f: 'Caçadora', nv: 1, gm: 1 },
+  inquisidor: { n: 'Inquisidor', i: '🎩', rar: 1, m: 'Inquisidor', f: 'Inquisidora', nv: 1, gm: 1 },
+  gelo:       { n: 'Realeza do Gelo', i: '❄️', rar: 3, m: 'Rei do Gelo', f: 'Rainha do Gelo', nv: 1, gm: 1 },
+  corsario:   { n: 'Capitão Corsário', i: '⚓', rar: 2, m: 'Corsário', f: 'Capitã Corsária', nv: 1, gm: 1 },
+  caido:      { n: 'Cavaleiro Caído', i: '🔥', rar: 3, m: 'Cavaleiro Caído', f: 'Cavaleira Caída', nv: 1, gm: 1 },
+  floresta:   { n: 'Guardião da Floresta', i: '🌿', rar: 2, m: 'Guardião', f: 'Guardiã', nv: 1, gm: 1 },
+  lich:       { n: 'Rei Lich', i: '💀', rar: 3, m: 'Rei Lich', f: 'Rainha Lich', nv: 1, gm: 1 },
+  cervo:      { n: 'Espírito do Cervo', i: '🦌', rar: 3, m: 'Espírito do Cervo', f: 'Espírito da Corça', nv: 1, gm: 1 }};
 /* v4.30.0: ARMAS — visual de cada arma pelo número da lista (1–143). it.mv = modelo da arma; it.sv = escudo do Cavaleiro. Só aparência: os atributos não mudam.
    FANTASIAS DE ARMA: mesmas regras das fantasias (k:'fz'), com wv = nº do modelo e cl = classes. Não ficam na loja: só caem em calabouços (FW_DROP por conclusão).
    Vestidas à parte (c.wfq = arma, c.sfq = escudo); a arma equipada continua valendo, muda só o visual. */
@@ -3556,7 +3565,7 @@ function act(sess, m, ctx) {
     L(`<span style="color:#7fd8ff">💱 Você trocou 💰 <b>${cost.toLocaleString('pt-BR')}</b> de ouro por 💎 <b>${n}</b> diamante${n > 1 ? 's' : ''}.</span>`); return done();
   }
   if (t === 'buyfz') {                                                    // v1.82: loja de fantasias (diamantes; GM grátis)
-    const Z = FZS[m.id]; if (!Z) return fail(); if (Z.wv && !c.gm) return fail('Fantasias de arma só caem em calabouços.'); const cost = c.gm ? 0 : fzPrice(m.id);
+    const Z = FZS[m.id]; if (!Z) return fail(); if (Z.wv && !c.gm) return fail('Fantasias de arma só caem em calabouços.'); if (Z.gm && !c.gm) return fail('Essa fantasia ainda não está disponível.'); const cost = c.gm ? 0 : fzPrice(m.id);
     if ((c.dia || 0) < cost) return fail('💎 Diamantes insuficientes.');
     if (!addItem(c.inv, newFz(m.id))) return fail('Mochila cheia: libere um espaço para a fantasia.');
     c.dia = (c.dia || 0) - cost; F('coin'); T('🎭 Nova fantasia: ' + Z.n);
@@ -4197,7 +4206,7 @@ function anAct(c, m, H) {
   const { T, L, F, fail, done, out } = H; if (!anOn()) return fail('O evento de Ano Novo acontece de 28/12 a 06/01.'); const a = c.an = c.an || { p: 0, g: 0 };
   if (m.op === 'solta') { const n = Math.min(m.n === 10 ? 10 : 1, have(c, 'fogos')); if (n < 1) return fail('Você não tem fogos. Eles caem dos monstros durante o evento.'); take(c, 'fogos', n); a.p = Math.min(99999, (a.p | 0) + n); out.push({ fw: n }); return done(); }
   if (m.op === 'pega') { const i = m.i, q = AN_M[i]; if (!Number.isInteger(i) || !q || (a.g >> i) & 1 || (a.p | 0) < q[0]) return fail(); let it = null;
-    if (q[1] === 'arma') it = rollFw(c); if (q[1] === 'fz') { const K = Object.keys(FZS).filter(k => !FZS[k].wv); it = newFz(pick(K)); }
+    if (q[1] === 'arma') it = rollFw(c); if (q[1] === 'fz') { const K = Object.keys(FZS).filter(k => !FZS[k].wv && !FZS[k].gm); it = newFz(pick(K)); }
     if (it && !addItem(c.inv, it)) return fail('Mochila cheia!'); a.g |= 1 << i; if (q[1] === 'ouro') c.gold = Math.min(GOLD_MAX, c.gold + dwGold(c.level) * q[2]); if (q[1] === 'dia') c.dia = Math.min(DIA_MAX, (c.dia | 0) + q[2]); if (q[1] === 'fz') c.an27 = 1;
     F('rare'); T('🎁 ' + (it ? nm(it) : anTxt(c, q))); L('<span style="color:#ffd24a">🎆 Presente de Ano Novo: ' + (it ? nm(it) : anTxt(c, q)) + '</span>'); return done(); }
   return fail(); }
