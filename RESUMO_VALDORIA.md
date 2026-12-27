@@ -880,6 +880,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.81.0** 8 fantasias novas (♂ e ♀): Caçador de Dragões, Inquisidor, Realeza do Gelo, Capitão Corsário, Cavaleiro Caído, Guardião da Floresta, Rei Lich (Necromante) e Espírito do Cervo (Druida). Em teste: só o GM vê (gm: 1 em FZS no rules.js; apagar libera). Fonte: fz/fant5.py.
 - **v4.82.0** Fantasias com efeito contínuo (em teste, só GM): 8 trajes (raio, choque, gelo, fumaça, fogo, veneno, luz, Vazio; fz/fant6.py) e 9 armas (144-152, armas_ke.glb; arm/armas2.py). Efeitos em FZFX (index.html): fogo por shader, resto por partículas, ligados por fx em FZS. Capas simuladas (GMCAPA) nas fantasias novas: a perna não fura mais. Cabelo nunca passa do chapéu/coroa (hoodFit com hat). Druida da altura do Cavaleiro Pesado.
 - **v4.82.1** Ajuste fino do cabelo sob chapéus e coroas (gorro de Natal e franja feminina).
+- **v4.83.0** Caminho automático novo (mkNav em rules.js: jogador, bots e monstros): ~12x mais rápido em média (longos até 35x) e o clique do jogador agora contorna as casas (colcasas.js também no navegador). GitHub, medidos e NÃO adotados: navcat 0.5 (3-5x mais lento que o nosso A* novo e perde 5-10% dos caminhos), Babylon 9.40 (mesma imagem e custo, +0,5 MB; abre com ?motor=9 para testar), Colyseus 0.18 (porta pronta em /home/claude/cs18; 60 clientes: mesma CPU e tráfego; exige Node 22 e a VPS tem Node 20).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

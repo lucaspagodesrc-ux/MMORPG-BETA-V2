@@ -1019,6 +1019,8 @@ var SRV_READY=(async()=>{if(!SRV||/^(localhost|127\.)/.test(location.hostname))r
  const ok=async u=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);const r=await fetch(u+'/health',{cache:'no-store',signal:c.signal});clearTimeout(t);return r.ok;}catch(e){return false;}};
  if(await ok(SRV))return;const px=location.origin+'/srv';if(await ok(px)){SRV=px;console.log('servidor: usando a ponte do site (/srv)');}})();</script>
 <script src="colyseus-client/colyseus.js"></script>
+<script src="colcasas.js?v=__BV__" onerror="0"></script>
+<script>function BJV(){return /[?&]motor=9\b/.test(location.search)?"9.40.0":"7.54.3";}</script>
 <script src="rules.js"></script>
 <script>
 /* =================== ÁUDIO: MÚSICA + EFEITOS SONOROS ===================
@@ -4798,22 +4800,14 @@ function wClamp(p){
  if(WD.walk(p.x,lz))p.z=lz;else if(WD.walk(lx,p.z))p.x=lx;else{p.x=lx;p.z=lz;}
  p.__wx=p.x;p.__wz=p.z;}
 /* ---- caminho (A*, 8 direções) para o clique no chão contornar rios, morros e muros ---- */
-const WNAV=(()=>{const NX=WD.NX,NZ=WD.NZ,CS=WD.CS,G=WD.G;const SO=WD.SOL,ok=(c,r)=>c>=0&&r>=0&&c<NX&&r<NZ&&(G[r*NX+c]&8)!==0&&!(SO&&SO[r*NX+c]);
+const WNAV=(()=>{const NX=WD.NX,NZ=WD.NZ,CS=WD.CS,G=WD.G;const SO=WD.SOL,CA=window.CASAS;let HB=null;
+ /* v4.83.0: o caminho do clique também respeita o contorno das casas (antes só o dos bots): o jogador empacava na parede */
+ if(CA){HB=new Uint8Array(NX*NZ);for(const q of CA.C)for(let x=q[0]-16;x<=q[0]+16;x+=CS)for(let z=q[1]-16;z<=q[1]+16;z+=CS){const c=Math.floor((x-WD.X0)/CS),r=Math.floor((WD.Z1-z)/CS);if(c>=0&&r>=0&&c<NX&&r<NZ&&CA.dentro(WD.X0+(c+.5)*CS,WD.Z1-(r+.5)*CS))HB[r*NX+c]=1;}}
+ const ok=(c,r)=>c>=0&&r>=0&&c<NX&&r<NZ&&(G[r*NX+c]&8)!==0&&!(SO&&SO[r*NX+c])&&!(HB&&HB[r*NX+c]);
  const cellOf=(x,z)=>[Math.floor((x-WD.X0)/CS),Math.floor((WD.Z1-z)/CS)],posOf=(c,r)=>({x:WD.X0+(c+.5)*CS,z:WD.Z1-(r+.5)*CS});
- const clear=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/(CS*.5));for(let i=1;i<=n;i++){const t=i/n,[c,r]=cellOf(x0+(x1-x0)*t,z0+(z1-z0)*t);if(!ok(c,r))return false;}return true;};
- const nearest=(c,r)=>{if(ok(c,r))return[c,r];for(let rad=1;rad<30;rad++)for(let dc=-rad;dc<=rad;dc++)for(const dr of[-rad,rad]){if(ok(c+dc,r+dr))return[c+dc,r+dr];if(ok(c+dr,r+dc))return[c+dr,r+dc];}return null;};
- const gS=new Float32Array(NX*NZ),from=new Int32Array(NX*NZ),seen=new Uint32Array(NX*NZ),done=new Uint32Array(NX*NZ);let stamp=0;
- function find(x0,z0,x1,z1,maxN){if(clear(x0,z0,x1,z1))return[{x:x1,z:z1}];const a=nearest(...cellOf(x0,z0)),b=nearest(...cellOf(x1,z1));if(!a||!b)return null;
-  stamp++;const S_=a[1]*NX+a[0],T=b[1]*NX+b[0],hp=[],hf=[];
-  const push=(i,f)=>{hp.push(i);hf.push(f);let k=hp.length-1;while(k>0){const p=(k-1)>>1;if(hf[p]<=hf[k])break;[hp[p],hp[k]]=[hp[k],hp[p]];[hf[p],hf[k]]=[hf[k],hf[p]];k=p;}};
-  const pop=()=>{const top=hp[0],lh=hp.pop(),lf=hf.pop();if(hp.length){hp[0]=lh;hf[0]=lf;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<hp.length&&hf[l]<hf[m])m=l;if(r<hp.length&&hf[r]<hf[m])m=r;if(m===k)break;[hp[m],hp[k]]=[hp[k],hp[m]];[hf[m],hf[k]]=[hf[k],hf[m]];k=m;}}return top;};
-  const h=i=>Math.hypot(i%NX-b[0],((i/NX)|0)-b[1]);seen[S_]=stamp;gS[S_]=0;from[S_]=-1;push(S_,h(S_));let n=0,found=false;
-  const D=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-  while(hp.length&&n++<(maxN||60000)){const i=pop();if(i===T){found=true;break;}if(done[i]===stamp)continue;done[i]=stamp;const c=i%NX,r=(i/NX)|0;
-   for(const [dc,dr,k] of D){const c2=c+dc,r2=r+dr;if(!ok(c2,r2))continue;if(dc&&dr&&(!ok(c+dc,r)||!ok(c,r+dr)))continue;const j=r2*NX+c2,g=gS[i]+k;if(done[j]===stamp||(seen[j]===stamp&&g>=gS[j]))continue;seen[j]=stamp;gS[j]=g;from[j]=i;push(j,g+h(j)*1.05);}}
-  if(!found)return null;const cells=[];for(let i=T;i!==-1;i=from[i])cells.push(i);cells.reverse();
-  const pts=cells.map(i=>posOf(i%NX,(i/NX)|0));pts[pts.length-1]={x:x1,z:z1};const out=[];let cur={x:x0,z:z0},k=0;
-  while(k<pts.length){let far=k;for(let j=Math.min(pts.length-1,k+40);j>k;j--)if(clear(cur.x,cur.z,pts[j].x,pts[j].z)){far=j;break;}out.push(pts[far]);cur=pts[far];k=far+1;}return out;}
+ const clear=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/(CS*.5));for(let i=1;i<=n;i++){const t=i/n,px=x0+(x1-x0)*t,pz=z0+(z1-z0)*t,[c,r]=cellOf(px,pz);if(!ok(c,r)||CA&&CA.dentro(px,pz,.45))return false;}return true;};
+ let NV=null;const find=(x0,z0,x1,z1,maxN)=>(NV||(NV=RULES.mkNav(ok,clear))).find(x0,z0,x1,z1,maxN||60000);   /* v4.83.0: código único em rules.js */
+ setTimeout(()=>{const f=()=>{if(!NV)NV=RULES.mkNav(ok,clear);};window.requestIdleCallback?requestIdleCallback(f,{timeout:8000}):f();},9000);
  return {find,clear};})();
 /** próximo ponto do caminho até o alvo (refaz o caminho se o alvo andou mais de 3 m) */
 function wSteer(t){if(INT.on||NET.inst||P.pos.x>450||t.x>450)return t;if(t===P.moveTo&&(RULES.waterAt(t.x,t.z)||RULES.waterAt(P.pos.x,P.pos.z))){P.wpath=null;return t;}   /* v4.54.0: clicou no rio (ou já está nele): vai reto */const S_=P.wpath;
@@ -7206,7 +7200,7 @@ const GLB=(()=>{
  for(const c of['cavaleiro','guerreiro','tanque','assassino','arqueiro','mago','pierrot']){FILES['nb_'+c]='nb_'+c+'.glb';FILES['nb_'+c+'_f']='nb_'+c+'_f.glb';}   /* v4.12.0: corpo novo (corpo único + armaduras encaixadas) • v4.13.0: para todos, ♂ e ♀ */
  for(const id in RULES.FZS){if(RULES.FZS[id].wv||RULES.FZS[id].nv)continue;FILES['nb_fz_'+id]='nb_fz_'+id+'.glb';FILES['nb_fz_'+id+'_f']='nb_fz_'+id+'_f.glb';}   /* v4.13.0: fantasias no corpo novo (rosto do personagem) */
  const NBV='4590';
- const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@7.54.3/babylon.glTF2FileLoader.min.js'];
+ const SCALE={cavaleiro:1.12,guerreiro:1.12,tanque:1.14,assassino:1.05,arqueiro:1.05,mago:1.05,pierrot:1.05},WIDE={}   /* v2.1: corpo antigo (o Tanque já vem mais largo do modelo) */,LOADER=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@'+BJV()+'/babylon.glTF2FileLoader.min.js','https://unpkg.com/babylonjs-loaders@'+BJV()+'/babylon.glTF2FileLoader.min.js'];
  try{if(BABYLON.MeshoptCompression)BABYLON.MeshoptCompression.Configuration={decoder:{url:'meshopt_decoder.js?v=0210'/* v4.78.0: servido pelo próprio jogo (o jsDelivr falhava às vezes e nenhum modelo abria) */}};}catch(er){}   /* v4.14.8: modelos comprimidos (EXT_meshopt_compression) = download 2x menor */
  let ldr=null,IPC=null;const GLBV='219';   /* troque ao atualizar os modelos para o navegador baixar de novo */
  /* acabamento fosco: os modelos não passam pelo contraste/saturação extra da cena (era isso que fazia brilhar) */
@@ -15865,8 +15859,9 @@ scene.executeWhenReady(()=>{$("loading").style.display="none";startFlow();});
 }
 loadBabylon([
   /* v2.3.2: versão fixa (a mesma do carregador de modelos). O endereço sem versão passou a entregar a 9.x, não testada no iPhone */
-  "https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js",
-  "https://unpkg.com/babylonjs@7.54.3/babylon.js"
+  /* v4.83.0: ?motor=9 no endereço abre com o Babylon 9.40 (teste). Medido: mesma imagem e mesmo custo, 0,5 MB a mais para baixar; por isso o padrão continua o 7.54 */
+  "https://cdn.jsdelivr.net/npm/babylonjs@"+BJV()+"/babylon.js",
+  "https://unpkg.com/babylonjs@"+BJV()+"/babylon.js"
 ], 0);
 </script>
 <div id="langPop" data-notr><b>🌐 Idioma / Language</b><button data-lang="pt">🇧🇷 Português</button><button data-lang="en">🇺🇸 English</button></div>

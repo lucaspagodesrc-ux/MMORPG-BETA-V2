@@ -46,6 +46,7 @@ async function main() {
   app.get("/config.js", (_q, r) => r.type("application/javascript").set("Cache-Control", "no-cache").send("window.GAME_SERVER=window.GAME_SERVER||'';"));
   app.get("/health", async (_q, r) => { await pool.query("select 1"); r.json({ ok: true, t: Date.now(), v: 4 }); });
   app.get("/rules.js", (_q, r) => r.set("Cache-Control", "no-cache").sendFile(path.join(__dirname, "rules.js")));
+  app.get("/colcasas.js", (_q, r) => r.set("Cache-Control", "public, max-age=86400").sendFile(path.join(__dirname, "colcasas.js")));   // v4.83.0: contorno das casas para o caminho automático
   app.get("/quarks.js", (_q, r) => r.set("Cache-Control", "public, max-age=604800").sendFile(path.join(__dirname, "quarks.js")));   // v4.76.0: babylon.quarks (MIT)
   app.get("/meshopt_decoder.js", (_q, r) => r.set("Cache-Control", "public, max-age=604800").sendFile(path.join(__dirname, "meshopt_decoder.js")));   // v4.78.0: abre os modelos comprimidos (MIT)
   app.get("/lang_en.js", (_q, r) => r.set("Cache-Control", "public, max-age=86400").sendFile(path.join(__dirname, "lang_en.js")));   // v1.88: tradução para inglês (só baixa quem escolhe English)
