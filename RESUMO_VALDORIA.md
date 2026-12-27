@@ -879,6 +879,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.80.1** Aviso no meio da tela 'Segure Shift para correr': aparece após 30 s andando sem correr, fica 5 s e volta a cada 30 s de caminhada; some parado, correndo, montado, voando ou no celular (RUNTIP em index.html).
 - **v4.81.0** 8 fantasias novas (♂ e ♀): Caçador de Dragões, Inquisidor, Realeza do Gelo, Capitão Corsário, Cavaleiro Caído, Guardião da Floresta, Rei Lich (Necromante) e Espírito do Cervo (Druida). Em teste: só o GM vê (gm: 1 em FZS no rules.js; apagar libera). Fonte: fz/fant5.py.
 - **v4.82.0** Fantasias com efeito contínuo (em teste, só GM): 8 trajes (raio, choque, gelo, fumaça, fogo, veneno, luz, Vazio; fz/fant6.py) e 9 armas (144-152, armas_ke.glb; arm/armas2.py). Efeitos em FZFX (index.html): fogo por shader, resto por partículas, ligados por fx em FZS. Capas simuladas (GMCAPA) nas fantasias novas: a perna não fura mais. Cabelo nunca passa do chapéu/coroa (hoodFit com hat). Druida da altura do Cavaleiro Pesado.
+- **v4.82.1** Ajuste fino do cabelo sob chapéus e coroas (gorro de Natal e franja feminina).
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
