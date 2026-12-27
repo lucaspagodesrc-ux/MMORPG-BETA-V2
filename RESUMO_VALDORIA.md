@@ -866,6 +866,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.75.0** Todos os NPCs moram em casas (só o Guardião da Arena fica na arena): Ravena, Nina, 5 sedes de guilda (Caçadores=Aurora, Heróis=Nevasca, Assassinos=Vulcânia, Artesãos=Máquinas, Exploradores=Maré) e Emissário em cada uma das 8 cidades; 3 casas novas (vila/nova2.js calcula posição). NPC com img usa a sala pintada desse NPC; rules.ofSede
 - **v4.76.0** Fitas nas magias (babylon.quarks 1.4.1 no Babylon 7.54 com ponte; módulo QK, quarks.js carregado depois de entrar, desliga no modo leve): rastro nos projéteis, brasas com turbulência nas explosões, respingo nos raios, espiral nas curas/nível, fogos. Muralhas com pedra do Material Maker (mapa_rl_muro2 + relevo). 219 modelos comprimidos com meshopt sem mudar triângulos (115 → 70 MB, comparados por imagem: iguais). Jarl do Norte sem gola (REGRA: nunca mais gola circular no pescoço)
 - **v4.76.1** Espelhos dos enigmas (Palácio do Trono e outros): oval com moldura dourada e reflexo (espelhoOval), antes pareciam telas
+- **v4.76.2** Jarl do Norte: peito fechado com cota de malha (o vão do corpo base aparecia sem a gola), decote abaixo do queixo
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
