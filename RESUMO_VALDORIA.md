@@ -855,6 +855,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.64.0** Cabelos 81-92 (mecha por mecha) liberados para todos os jogadores; LOOK_VER 5 = mais uma edição de visual para todos.
 - **v4.65.0** Cenário novo nos 14 calabouços que faltavam (20/20): piso, parede, colunas, portões, tapetes e objetos por tema; fogo na cor de cada lugar; céu no fundo dos Celestes; espelhos com vidro dos dois lados
 - **v4.66.0** 16 fantasias de arma novas com modelo próprio (Mago, Necromante, Tanque, Druida, Pierrot, Assassino, Arqueiro) em armas_kg.glb; caem em calabouços
+- **v4.67.0** Guildas de Ofício: 5 guildas de NPC (Caçadores, Heróis, Assassinos, Exploradores, Artesãos), prova de entrada, quadro com 3 missões, ranks E→SS (10/20/35/55/80/120 + prova), pagamento em ouro/XP/selos, loja de selos, venda melhor por rank, missões em grupo, rank ao lado do nome com dica, janela na tecla O; Emissário nas outras cidades
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

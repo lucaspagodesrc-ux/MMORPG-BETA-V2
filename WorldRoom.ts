@@ -128,7 +128,7 @@ export class WorldRoom extends Room<WorldState> {
     if (p.dead) return; (s as any).fly = false; p.fy = 0; p.dead = true; s.fkU = 0; p.mt = ""; (s as any).dbu = null; p.db = 0;
     s.client.send("fall", {}); const r = R.act(s, { t: "died" }, { now: Date.now() }); this.touch(s); this.sync(s); this.res(s, r.out);
   }
-  private sync(s: Sess) { if (s.c.gm) s.c.gold = R.GM_GOLD; const p = this.state.players.get(s.client.sessionId); if (p) { const ap = R.apOf(s.c); if (p.ap !== ap) p.ap = ap; const tt = s.c.title || ""; if (p.tt !== tt) p.tt = tt; const gb = (s.c.gmu || 0) > Date.now() ? 1 : 0; if (p.gb !== gb) p.gb = gb; const sp = s.c.spec || ""; if (p.sp !== sp) p.sp = sp; const pt = (Array.isArray(s.c.pets) ? s.c.pets : []).filter(Boolean).map((x: any) => x.id).join(","); if (p.pt !== pt) p.pt = pt; const nt = s.c.nat | 0; if (p.nt !== nt) p.nt = nt; } s.client.send("sync", { c: s.c, st: s.stash }); }
+  private sync(s: Sess) { if (s.c.gm) s.c.gold = R.GM_GOLD; const p = this.state.players.get(s.client.sessionId); if (p) { const ap = R.apOf(s.c); if (p.ap !== ap) p.ap = ap; const tt = s.c.title || ""; if (p.tt !== tt) p.tt = tt; const rk = R.ofTag(s.c); if (p.rk !== rk) p.rk = rk; const gb = (s.c.gmu || 0) > Date.now() ? 1 : 0; if (p.gb !== gb) p.gb = gb; const sp = s.c.spec || ""; if (p.sp !== sp) p.sp = sp; const pt = (Array.isArray(s.c.pets) ? s.c.pets : []).filter(Boolean).map((x: any) => x.id).join(","); if (p.pt !== pt) p.pt = pt; const nt = s.c.nat | 0; if (p.nt !== nt) p.nt = nt; } s.client.send("sync", { c: s.c, st: s.stash }); }
   private res(s: Sess, out: any[], ok = true) { gpFromOut(s, out); s.client.send("res", { ok, out }); }
   private addDrop(s: Sess, item: any, x: number, z: number, life: number) {
     const id = ++this.wdSeq, now = Date.now(), p = this.playerOf(s);
@@ -606,7 +606,7 @@ export class WorldRoom extends Room<WorldState> {
       if (R.gainXp(c, xp)) { out.push({ lvl: c.level }); const p = this.state.players.get(sid); if (p) p.level = c.level; }
       out.push(...R.questKill(c, sim.m.type));
       if (!sim.inst) out.push(...R.wgBossKill(c, sim.m.type));   // v3.4: missão das asas (chefes de spot do mundo)
-      out.push(...R.dwEv(c, "kill", { x: mx, z: mz, boss: !!T.boss, lvl: mlvl }));   // v3.0.4: com z (mundo único)          // missões diárias/semanais
+      out.push(...R.dwEv(c, "kill", { x: mx, z: mz, boss: !!T.boss, lvl: mlvl, tp: sim.m.type }));   // v3.0.4: com z (mundo único)          // missões diárias/semanais
       if (!sim.lazy) gpAdd(s, T.boss ? R.GP.boss : R.GP.kill);                          // Pontos de Guilda
       this.touch(s); this.sync(s); this.res(s, out);
       const gf = this.stats(s).gf || 0;                               // bônus de conjunto: mais ouro dos monstros
@@ -624,6 +624,13 @@ export class WorldRoom extends Room<WorldState> {
         this.broadcast("chat", { kind: "sys", text: `🐾 ${s.c.name} encontrou um mascote: ${R.nm(pet)} (${R.PRAR[R.PETS[pet.id].rar].n})!` });
       }
     });
+    /* v4.67.0: Guildas de Ofício em grupo — quem é do grupo e está por perto também avança, mesmo sem ter batido */
+    { const seen = new Set<number>(); sim.contrib.forEach((dmg, sid) => { const s = this.sess.get(sid); if (!s || !s.partyId || seen.has(s.partyId) || (total > 0 && dmg / total < 0.1 && sid !== sim.lastHitBy)) return; seen.add(s.partyId);
+      const pt = this.partyOf(s); if (!pt) return;
+      for (const id of pt.members) { const o = this.sess.get(id); if (!o || !o.c.of || ((sim.contrib.get(id) || 0) / (total || 1) >= 0.1) || id === sim.lastHitBy) continue;
+        const q = this.state.players.get(id); if (!q || q.dead || (q.inst || 0) !== (sim.inst || 0) || Math.hypot(q.x - mx, q.z - mz) > 45) continue;
+        const K = () => Object.values(o.c.of.g || {}).reduce((a: number, g: any) => a + ((g.q && g.q.n) || 0), 0), k0 = K(), out = R.ofEv(o.c, "kill", { x: mx, z: mz, boss: !!T.boss, lvl: mlvl, tp: sim.m.type });
+        if (out.length || K() !== k0) { this.touch(o); this.sync(o); if (out.length) this.res(o, out); } } }); }
     if (sim.inst) this.dg.onKill(sim);
   }
 

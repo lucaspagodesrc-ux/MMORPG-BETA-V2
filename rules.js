@@ -2976,6 +2976,7 @@ function dwSync(c, now) {
 /** um evento do jogo (abate, calabouço, aprimorar...) avança as missões do dia e da semana */
 function dwEv(c, ev, a) {
   const out = []; if (!c) return out; dwSync(c); a = a || {};
+  if (c.of) out.push(...ofEv(c, ev, a));                         // v4.67.0: Guildas de Ofício
   if (c.spq) out.push(...spEv(c, ev, a));                       // Provação dos Caminhos (nível 100)
   for (const w of [0, 1]) { const box = w ? c.wq : c.dq;
     for (const q of box.q) {
@@ -3258,6 +3259,7 @@ function migrate(c) {
     b.q = b.q.slice(0, 8).filter(q => q && DWT[q.id]).map(q => ({ id: q.id, n: Math.max(0, Math.floor(q.n) || 0), need: Math.max(1, Math.floor(q.need) || 1), done: q.done ? 1 : 0, got: q.got ? 1 : 0, xp: Math.max(0, Math.floor(q.xp) || 0), gold: Math.max(0, Math.floor(q.gold) || 0), ...(q.reg !== undefined ? { reg: Number(q.reg) || 0 } : {}) })); } }
   c.id = c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); c.name = typeof c.name === 'string' ? c.name : CLASSES[c.cls].n;   // nome vazio = o jogador ainda vai escolher (não preencher)
   c.kills = Math.max(0, Math.floor(c.kills) || 0);
+  if (c.of) ofClean(c);
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
   { const n0 = v => Math.max(0, Math.min(99999999, Math.floor(v) || 0));
@@ -3450,6 +3452,7 @@ function act(sess, m, ctx) {
     const j = c.inv.indexOf(null); if (j < 0) return fail('Mochila cheia!'); c.inv[j] = it; c.eq[m.slot] = null; return done();
   }
   if (t === 'stat') { if (!STN[m.k] || c.pts <= 0) return fail(); c.alloc[m.k]++; c.pts--; F('ui'); return done(); }
+  if (t === 'of') return ofAct(c, m, { T, L, F, fail, done, out, near: id => { const n = npcById(id); return !!n && (!ctx || !ctx.near || ctx.near(n)); }, xp: v => { if (v > 0 && gainXp(c, v)) out.push({ lvl: c.level }); } });   // v4.67.0: Guildas de Ofício
   if (t === 'title') { const id = String(m.id || ''); if (id && !titleHave(c, id)) return fail('Título bloqueado'); c.title = id; return done(); }
   if (t === 'bar') { if (!Array.isArray(m.bar) || m.bar.length !== 16) return fail(); c.bar = cleanBar(m.bar); return done(); }
   if (t === 'skup') {
@@ -3484,9 +3487,10 @@ function act(sess, m, ctx) {
   if (t === 'sell' || t === 'sellmany') {
     if (!npcFor('vender')) return fail('Chegue perto de um comerciante.');
     const idx = t === 'sell' ? [m.i] : (Array.isArray(m.idx) ? [...new Set(m.idx)] : []);
+    const sN = npcById(m.npc), sK = !sN.tabs.includes('oficio') ? 1 : sN.of ? ofSell(c, sN.of) : Math.max(...Object.keys(OFG).map(g => ofSell(c, g)));   // v4.67.0: a guilda paga mais conforme o rank
     let total = 0, n = 0;
     for (const i of idx) { if (!intIn(i, 0, c.inv.length) || !c.inv[i] || c.inv[i].k === 'fz' || c.inv[i].k === 'mt') continue; const it = c.inv[i], q = (t === 'sell' && !m.all && it.n > 1) ? 1 : (it.n || 1);
-      total += sellPrice(it) * q; n++; if (t === 'sell' && !m.all && it.n > 1) it.n--; else c.inv[i] = null; }
+      total += Math.round(sellPrice(it) * sK) * q; n++; if (t === 'sell' && !m.all && it.n > 1) it.n--; else c.inv[i] = null; }
     if (!n) return fail('Nada para vender.'); c.gold += total; F('coin');
     if (t === 'sellmany') { L(`💰 Você vendeu <b>${n}</b> item(ns) por <b style="color:#ffe28a">${total}</b> ouro.`); T('Vendido: ' + n + ' item(ns) por ' + total + ' 💰'); }
     return done();
@@ -3909,6 +3913,112 @@ R.CASA = {}; for (const q of R.CASAS) if (q[1]) R.CASA[q[1]] = q;
   bando('grifo', Object.assign({}, MT.sacerdote, { n: 'Grifo das Dunas', lv: [72, 75], model: 'lobo', spd: 3.8, rng: 2.4, atkInt: 1300, h: 2.8 }), { sf: 'do Grifo', col: '#c89a5a', col2: '#4a3018', ft: 'eyes' }, 'sacerdote', 'Penhasco dos Grifos', '#a8804a', 'grifos das dunas');
   bando('vc_leao', Object.assign({}, MT.vc_cav, { n: 'Leão das Brasas', lv: [127, 131], model: 'lobo', spd: 3.8, rng: 2.6, h: 3.2, sc: 1 }), { sf: 'do Leão das Brasas', col: '#ffa03a', col2: '#3a2018', ft: 'fur' }, 'vc_cav', 'Covil dos Leões das Brasas', '#a8501a', 'leões das brasas'); }
 /*FIMCASAS*/
+/* ====================== GUILDAS DE OFÍCIO (v4.67.0) ======================
+   Não confundir com a guilda dos jogadores. São 5 guildas de NPC; o personagem pode entrar em várias e cada uma tem o seu rank (E → SS).
+   Entrar: cumprir a prova de entrada. Subir: OF_NEED[r] pontos de missão (fácil/média = 1, difícil = 2) + a Prova de Promoção.
+   Quadro: 3 missões por guilda (fácil, média, difícil) sorteadas pelo personagem + nº de missões já feitas (cliente e servidor chegam às mesmas).
+   Pagamento em ouro na entrega, no NPC; também dá XP e Selos (moeda da loja da guilda). Venda no NPC da guilda: +2,5% por rank (SS = +15%).
+   c.of = { g: { id: { st: 0|1, r, n, tot, s: selos, q: missão ativa, rr, d: dia, dn: entregas do dia } }, sh: id mostrado ao lado do nome ('' = nenhum) }
+   Missão q = { k, d: dificuldade, need, n, t?/reg?/m?/np?, end?, e: prova de entrada, p: prova de promoção, ok } */
+const OF_RK = ['E', 'D', 'C', 'B', 'A', 'S', 'SS'], OF_COL = ['#a8b0ba', '#8fcf7a', '#5fc8e0', '#5a94ff', '#b07aff', '#ffb03a', '#ff5a4a'];
+const OF_NEED = [10, 20, 35, 55, 80, 120], OF_DAY = 15, OF_LV = 10, OF_DN = ['Fácil', 'Média', 'Difícil'];
+const OFG = {
+  cac: { n: 'Guilda dos Caçadores', s: 'Caçadores', i: '🏹', c: '#7fc85a', d: 'Mantém os monstros longe das estradas. Missões de caçada: espécies, regiões e feras-chefe.' },
+  her: { n: 'Guilda dos Heróis', s: 'Heróis', i: '🛡️', c: '#ffcf4a', d: 'Para quem encara o que os outros evitam: chefes, calabouços e chefes de mundo.' },
+  ass: { n: 'Guilda dos Assassinos', s: 'Assassinos', i: '🗡️', c: '#d05a8a', d: 'Contratos com hora marcada: alvos definidos e pouco tempo. Se o prazo acabar, o contrato é perdido.' },
+  exp: { n: 'Guilda dos Exploradores', s: 'Exploradores', i: '🧭', c: '#5fc8e0', d: 'Mapas, entregas e tesouros: patrulhas em regiões, cartas para outras cidades e a Caça aos Baús.' },
+  art: { n: 'Guilda dos Artesãos', s: 'Artesãos', i: '⚒️', c: '#e09a5a', d: 'Abastece Valdoria: entrega de materiais, forja, aprimoramentos e poções.' } };
+/* monstros comuns e chefes do mapa, por nível (montado uma vez) */
+let _ofM = null;
+const ofMobs = () => { if (_ofM) return _ofM; const C = {}, B = {}; for (const z of ZONES) { const T = MT[z.t]; if (!T || T.wb || T.dummy || T.chest || T.node || /^(espantalho|wb_)/.test(z.t) || !T.lv) continue; const rg = regOf(z.x, z.z); if (!(rg in REGN) && rg !== 0) continue; ((T.boss ? B : C)[z.t] = (T.boss ? B : C)[z.t] || { t: z.t, lv: T.lv[1], reg: rg, n: 0, z: [] }).n += z.n || 1; } const S = o => Object.values(o).sort((a, b) => a.lv - b.lv); return (_ofM = { c: S(C).filter(x => x.n >= 5), b: S(B) }); };
+const ofHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h | 0; };
+const ofNear = (L, list, up, rng, dn) => { let a = list.filter(x => x.lv >= L - (dn || 14) && x.lv <= L + up); if (a.length < 2) a = list.slice().sort((x, y) => Math.abs(x.lv - L) - Math.abs(y.lv - L)).slice(0, 3); return a[Math.floor(rng() * a.length)]; };
+const ofEm = n => n.replace(/^o /, 'no ').replace(/^a /, 'na ').replace(/^as /, 'nas ').replace(/^(?!n[oa]s? )/, 'em ');
+const OF_POST = [['mercador', 0, 'Mira (Vila Aurora)'], ['mercador2', 50, 'Hakim (Solara)'], ['mercador3', 75, 'Frida (Nevasca)'], ['mercador4', 100, 'Ember (Vulcânia)']];
+/** cria uma missão: g = guilda, d = dificuldade 0..2, r = rank */
+function ofMake(g, d, r, L, rng) {
+  const M = ofMobs(), f = [1, 1.8, 3][d] * (1 + .22 * r), up = 2 + r + d * 2, N = (a) => Math.max(1, Math.round(a * f)), q = { d, n: 0, need: 1 };
+  const kill = (a) => { const m = ofNear(L, M.c, up, rng, 14 - d * 3); q.k = 'mob'; q.t = m.t; q.need = N(a); };
+  const boss = (a) => { const m = ofNear(L, M.b, up + 6, rng); q.k = 'mob'; q.t = m.t; q.need = Math.max(1, Math.round(a * (1 + .18 * r))); };
+  const u = rng();
+  if (g === 'cac') { if (d === 2 && r >= 2 && u < .5) boss(2); else if (u < .72) kill(14); else { q.k = 'reg'; q.reg = bandReg(L); q.need = N(18); } }
+  else if (g === 'her') { if (d === 0) { if (u < .5 || L < 20) kill(16); else { q.k = 'boss'; q.need = 1 + (r >> 1); } } else if (d === 1) { if (u < .6 || L < 50) { q.k = 'boss'; q.need = 2 + Math.round(r * .8); } else { q.k = 'dg'; q.need = 1 + (r > 3 ? 1 : 0); } } else if (L < 50) { q.k = 'boss'; q.need = 4 + r; } else if (u < .7) { q.k = 'dg'; q.need = 2 + Math.round(r * .5); } else { q.k = 'wb'; q.need = 1 + (r >= 4 ? 1 : 0); } }
+  else if (g === 'ass') { if (d === 2 && u < .55) { boss(1); q.min = Math.max(25, 45 - r * 3); } else { kill(d === 2 ? 11 : 12); q.min = Math.max(6, Math.round([10, 14, 18][d] - r * .5)); } }
+  else if (g === 'exp') { if (d === 2 && u < .35) { q.k = 'bau'; q.need = 1 + (r > 2 ? 1 : 0); } else if (d < 2 && u < .45) { const P = OF_POST.filter(p => L >= p[1]), p = P[Math.floor(rng() * P.length)]; q.k = 'post'; q.np = p[0]; q.need = 1; } else { q.k = 'reg'; const R_ = [0, 300, -300, -600, 1200, 1500, 2100].filter((_, i) => L >= [1, 50, 75, 100, 170, 200, 300][i]); q.reg = R_[Math.max(0, R_.length - 1 - Math.floor(rng() * 2))]; q.need = N(15); } }
+  else { const o = u < .5 ? 'mat' : u < .7 ? 'pot' : u < .87 || L < 20 ? 'enh' : 'craft'; q.k = o; if (o === 'mat') { const mb = ofNear(L, M.c, up, rng, 12), ks = Object.keys(MT[mb.t].mats || {}).filter(x => MATS[x] && x !== 'essencia'); q.m = ks.length ? ks[Math.floor(rng() * Math.min(2, ks.length))] : 'ferro'; q.need = N(10); q.from = mb.t; } else q.need = N(o === 'pot' ? 15 : 2); }
+  return q;
+}
+/** quadro da guilda: 3 missões (sempre as mesmas até entregar uma ou pedir outras) */
+function ofBoard(c, g) { const o = (c.of && c.of.g && c.of.g[g]) || {}, L = Math.max(1, c.level | 0); return [0, 1, 2].map(d => ofMake(g, d, o.r | 0, L, dwRng(ofHash(c.name + g + (o.tot | 0) + ':' + (o.rr | 0) + ':' + d)))); }
+const ofEntry = (c, g) => { const L = Math.max(1, c.level | 0), q = ofMake(g, 1, 0, L, dwRng(ofHash('entrada' + c.name + g))); if (g === 'exp') { q.k = 'post'; q.np = L >= 50 ? 'mercador2' : 'mercador'; q.need = 1; delete q.reg; } if (g === 'her') { q.k = 'boss'; q.need = 2; delete q.t; delete q.reg; } if (g === 'art') { q.k = 'mat'; q.m = 'ferro'; q.need = 20; } q.e = 1; return q; };
+const ofExam = (c, g) => { const o = c.of.g[g], q = ofMake(g, 2, Math.min(6, (o.r | 0) + 1), Math.max(1, c.level | 0), dwRng(ofHash('prova' + c.name + g + o.r))); q.p = 1; q.need = Math.max(1, Math.round(q.need * (q.k === 'dg' || q.k === 'wb' || q.k === 'bau' || q.k === 'post' ? 1 : 1.25))); if (q.min) q.min = Math.round(q.min * 1.1); return q; };
+const ofTxt = q => { const n = q.need, M_ = q.t && MT[q.t]; return q.k === 'mob' ? `Derrote ${n}× ${M_ ? M_.n : q.t}` + (M_ ? ` (Nv ${M_.lv[0]}${M_.lv[1] !== M_.lv[0] ? '–' + M_.lv[1] : ''})` : '') : q.k === 'reg' ? `Derrote ${n} monstros ${ofEm(REGN[q.reg])}` : q.k === 'boss' ? `Derrote ${n} chefe${n > 1 ? 's' : ''} (de região ou de calabouço)` : q.k === 'dg' ? `Conclua ${n} calabouço${n > 1 ? 's' : ''}` : q.k === 'wb' ? `Participe da derrota de ${n} Chefe${n > 1 ? 's' : ''} de Mundo` : q.k === 'bau' ? `Abra ${n} baú${n > 1 ? 's' : ''} na Caça aos Baús` : q.k === 'post' ? `Leve uma carta lacrada para ${(OF_POST.find(p => p[0] === q.np) || [])[2]}` : q.k === 'mat' ? `Entregue ${n}× ${MATS[q.m].i} ${MATS[q.m].n}` + (q.from && MT[q.from] ? ` (cai de ${MT[q.from].n})` : '') : q.k === 'pot' ? `Use ${n} poções` : q.k === 'enh' ? `Aprimore equipamentos ${n} vezes` : `Forje ${n} ite${n > 1 ? 'ns' : 'm'}`; };
+/** pagamento: acompanha o nível, a dificuldade e o rank */
+const ofPay = (c, g, q) => { const L = Math.max(1, c.level | 0), r = ((c.of && c.of.g && c.of.g[g]) || {}).r | 0, k = q.e ? 1 : q.p ? 3 * (1 + .3 * r) : [.35, .6, 1.1][q.d] * (1 + .3 * r); return { gold: Math.round(dwGold(L) * k / 100) * 100, xp: Math.max(10, Math.round(xpNeed(L) * (q.e ? .05 : q.p ? .3 : [.04, .07, .14][q.d]))), s: q.e ? 1 : q.p ? 10 + r * 5 : [1, 2, 4][q.d] + (r >> 1), pt: q.e || q.p ? 0 : q.d === 2 ? 2 : 1 }; };
+const ofSell = (c, g) => { const o = c.of && c.of.g && c.of.g[g]; return o && o.st ? 1 + .025 * Math.min(6, o.r | 0) : 1; };
+/* loja de Selos: r = rank mínimo naquela guilda */
+const OF_SHOP = [
+  { id: 'pot', n: '10 poções de vida', i: '❤️', c: 3, r: 0, mk: c => ({ k: 'pot', id: c.level >= 75 ? 'hp2' : 'hp', n: 10 }) },
+  { id: 'potm', n: '10 poções de mana', i: '💧', c: 3, r: 0, mk: c => ({ k: 'pot', id: c.level >= 75 ? 'mp2' : 'mp', n: 10 }) },
+  { id: 'ess', n: '5 essências', i: '✨', c: 6, r: 1, mk: () => ({ k: 'mat', id: 'essencia', n: 5 }) },
+  { id: 'eq', n: 'Equipamento Raro+ do seu nível', i: '🎁', c: 25, r: 2, mk: c => genItem(pick(slotPool(c.cls)), Math.max(1, c.level | 0), Math.max(2, rarRoll(2)), c.cls, c.cls, 0, true) },
+  { id: 'scr', n: 'Pergaminho de gema', i: '📜', c: 40, r: 3, lv: 50, mk: c => rollScroll(c.cls, c.level) },
+  { id: 'fw', n: 'Fantasia de arma da sua classe', i: '⚔️', c: 400, r: 4, mk: c => newFz(pick(FWK.filter(k => FZS[k].cl.includes(c.cls)))) },
+  { id: 'pet', n: 'Mascote surpresa', i: '🐾', c: 600, r: 5, mk: () => rollPet() }];
+const ofO = c => { if (!c.of || typeof c.of !== 'object') c.of = { g: {}, sh: '' }; if (!c.of.g) c.of.g = {}; return c.of; };
+/** um evento do jogo avança as missões ativas (kill traz o tipo em a.tp) */
+function ofEv(c, ev, a) {
+  const out = []; if (!c || !c.of || !c.of.g) return out; a = a || {}; const now = Date.now();
+  for (const g in c.of.g) { const o = c.of.g[g], q = o.q; if (!q || q.ok || !OFG[g]) continue;
+    if (q.end && now > q.end) { o.q = null; out.push({ toast: `⌛ ${OFG[g].s}: o prazo do contrato acabou.`, log: `<span style="color:#ff9a6a">⌛ <b>${OFG[g].n}</b>: o prazo acabou e o contrato foi perdido. Pegue outro no quadro.</span>` }); continue; }
+    if (ev === 'kill') { if (!(q.k === 'mob' ? a.tp === q.t : q.k === 'reg' ? regOf(a.x, a.z) === q.reg : q.k === 'boss' && a.boss)) continue; }
+    else if (ev !== q.k || q.k === 'mat' || (ev === 'post' && a.np !== q.np)) continue;
+    q.n = Math.min(q.need, (q.n | 0) + 1);
+    if (q.n >= q.need) { q.ok = 1; delete q.end; out.push({ toast: `${OFG[g].i} ${OFG[g].s}: missão cumprida! Volte ao quadro da guilda.`, sfx: 'questDone', log: `<span style="color:${OFG[g].c}">${OFG[g].i} <b>${OFG[g].n}</b>: "${ofTxt(q)}" cumprida. Entregue ao NPC da guilda para receber.</span>` }); } }
+  return out;
+}
+/** ações da aba "Guildas de Ofício" (NPC com tabs 'oficio') */
+function ofAct(c, m, H) {
+  const { T, L, F, fail, done, near } = H, g = String(m.g || ''), G = OFG[g], op = m.op, now = Date.now();
+  if (op === 'show') { const O = ofO(c); if (g && !(O.g[g] && O.g[g].st)) return fail('Você não faz parte dessa guilda.'); O.sh = g; T(g ? `Rank mostrado: ${G.s}` : 'Rank escondido'); return done(); }
+  if (op === 'post') { if (!near(m.npc)) return fail(); const o = ofEv(c, 'post', { np: String(m.npc) }); if (!o.length) return fail(); H.out.push(...o); return done(); }
+  if (!G) return fail(); if (op === 'drop') { const o = ofO(c).g[g]; if (!o || !o.q) return fail(); o.q = null; T('Missão abandonada'); return done(); }
+  const n = npcById(m.npc); if (!n || !n.tabs.includes('oficio') || (n.of && n.of !== g) || !near(m.npc)) return fail('Fale com um representante dessa guilda.');
+  if (c.level < OF_LV) return fail('As guildas aceitam aventureiros a partir do nível ' + OF_LV + '.');
+  const O = ofO(c), o = O.g[g], dk = dayKey(now);
+  if (op === 'join') { if (o) return fail('Você já começou aqui.'); O.g[g] = { st: 0, r: 0, n: 0, tot: 0, s: 0, rr: 0, d: dk, dn: 0, q: ofEntry(c, g) }; const q = O.g[g].q; if (q.min) q.end = now + q.min * 60000; F('questAccept'); T('📜 Prova de entrada: ' + ofTxt(q)); return done(); }
+  if (!o) return fail('Primeiro faça a prova de entrada.');
+  if (o.d !== dk) { o.d = dk; o.dn = 0; }
+  if (op === 'take') { if (o.q) return fail('Você já tem uma missão desta guilda.'); let q;
+    if (!o.st) q = ofEntry(c, g); else if (m.i === 'p') { if (o.r >= 6 || o.n < OF_NEED[o.r]) return fail('Ainda faltam missões para a promoção.'); q = ofExam(c, g); }
+    else { if (o.dn >= OF_DAY) return fail(`Limite de ${OF_DAY} missões por dia nesta guilda. Volte amanhã (04:00).`); q = ofBoard(c, g)[m.i | 0]; }
+    if (!q) return fail(); if (q.min) q.end = now + q.min * 60000; o.q = q; F('questAccept'); T('📜 ' + ofTxt(q)); return done(); }
+  if (op === 'reroll') { if (!o.st || o.q) return fail(); const cost = c.gm ? 0 : Math.round(dwGold(Math.max(1, c.level)) * .15 / 100) * 100; if (c.gold < cost) return fail('Ouro insuficiente'); c.gold -= cost; o.rr = ((o.rr | 0) + 1) % 1e6; F('coin'); return done(); }
+  if (op === 'give') { const q = o.q; if (!q) return fail();
+    if (q.k === 'mat') { if (have(c, q.m) < q.need) return fail('Faltam materiais.'); take(c, q.m, q.need); q.ok = 1; }
+    if (!q.ok) return fail('A missão ainda não terminou.');
+    const P = ofPay(c, g, q); c.gold += P.gold; o.s = (o.s | 0) + P.s; o.q = null; F('coin'); H.xp(P.xp);
+    L(`<span style="color:${G.c}">${G.i} <b>${G.n}</b>: +${P.gold.toLocaleString('pt-BR')} 💰, +${P.xp.toLocaleString('pt-BR')} XP e +${P.s} selo${P.s > 1 ? 's' : ''}.</span>`);
+    if (q.e) { o.st = 1; if (!O.sh) O.sh = g; F('levelUp'); T(`${G.i} Bem-vindo à ${G.n}! Rank E`); }
+    else if (q.p) { o.r = Math.min(6, (o.r | 0) + 1); o.n = 0; F('levelUp'); T(`🎖️ Promovido! ${G.s}: Rank ${OF_RK[o.r]}`); H.out.push({ ofup: { g, r: o.r } }); }
+    else { o.tot = (o.tot | 0) + 1; o.dn = (o.dn | 0) + 1; o.n = Math.min(o.r < 6 ? OF_NEED[o.r] : 9999, (o.n | 0) + P.pt); T(`${G.i} +${P.gold.toLocaleString('pt-BR')} 💰`); if (o.r < 6 && o.n >= OF_NEED[o.r]) T('🎖️ Prova de promoção liberada!'); }
+    return done(); }
+  if (op === 'buy') { const S_ = OF_SHOP.find(x => x.id === m.id); if (!S_ || !o.st) return fail(); if (o.r < S_.r) return fail('Precisa do rank ' + OF_RK[S_.r] + ' nesta guilda.'); if (S_.lv && c.level < S_.lv) return fail('Precisa do nível ' + S_.lv + '.'); if ((o.s | 0) < S_.c) return fail('Selos insuficientes.'); const it = S_.mk(c); if (!canAdd(c.inv, it)) return fail('Mochila cheia!'); o.s -= S_.c; addItem(c.inv, it); F('coin'); T('Trocado: ' + nm(it)); return done(); }
+  return fail();
+}
+/** limpa o registro salvo (nunca confia no que veio do banco) */
+function ofClean(c) { const o = c.of, I = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v)) || 0)); if (!o || typeof o !== 'object' || typeof o.g !== 'object') { delete c.of; return; } const g = {}; for (const k in OFG) { const x = o.g && o.g[k]; if (!x || typeof x !== 'object') continue; const q = x.q; g[k] = { st: x.st ? 1 : 0, r: I(x.r, 0, 6), n: I(x.n, 0, 9999), tot: I(x.tot, 0, 1e6), s: I(x.s, 0, 1e6), rr: I(x.rr, 0, 1e6), d: I(x.d, 0, 1e6), dn: I(x.dn, 0, 99), q: q && typeof q === 'object' && typeof q.k === 'string' && (q.k !== 'mob' || MT[q.t]) && (q.k !== 'mat' || MATS[q.m]) ? q : null }; } c.of = { g, sh: g[o.sh] && g[o.sh].st ? o.sh : '' }; }
+/** texto sincronizado para os outros verem: "guilda:rank" */
+const ofTag = c => { const o = c.of, k = o && o.sh, g = k && o.g[k]; return g && g.st ? k + ':' + (g.r | 0) : ''; };
+/* representantes: um por guilda na praça da Vila Aurora e um Emissário (todas as guildas) nas outras cidades */
+NPCS.push(
+  { id: 'of_cac', name: 'Rastreadora Isolde, dos Caçadores', icon: '🏹', x: -12, z: -12, col: '#4a7a3a', tabs: ['oficio', 'vender'], of: 'cac', img: 'skadi', greet: 'Toda fera deixa rastro. Mostre que sabe segui-lo e terá lugar entre os Caçadores.', hat: '#2f5a2a' },
+  { id: 'of_her', name: 'Capitão Leandro, dos Heróis', icon: '🛡️', x: -6, z: -13, col: '#b08a2a', tabs: ['oficio', 'vender'], of: 'her', img: 'valen', greet: 'Um herói é só alguém que não recuou. Quer provar que é um?', hat: '#8a6a1a' },
+  { id: 'of_ass', name: 'Véu, dos Assassinos', icon: '🗡️', x: 0, z: -13.5, col: '#6a2a4a', tabs: ['oficio', 'vender'], of: 'ass', img: 'vc_vulkar', greet: 'Nomes, prazos e silêncio. É só disso que cuidamos aqui.', hat: '#2a1020' },
+  { id: 'of_exp', name: 'Cartógrafa Elia, dos Exploradores', icon: '🧭', x: 6, z: -13, col: '#3a8aa0', tabs: ['oficio', 'vender'], of: 'exp', img: 'kira', greet: 'Meus mapas têm muitos espaços em branco. Ajude-me a preenchê-los.', hat: '#1f5a70' },
+  { id: 'of_art', name: 'Mestra Dorothea, dos Artesãos', icon: '⚒️', x: 12, z: -12, col: '#a8622a', tabs: ['oficio', 'vender'], of: 'art', img: 'vc_kessa', greet: 'Reino nenhum fica de pé sem quem o construa. Traga material e disposição.', hat: '#6a3a1a' });
+for (const [i, rg, im] of [['s', 300, 'arauto_s'], ['n', -300, 'bjorn'], ['v', -600, 'arauto_v'], ['p', 1200, 'mare_pesc'], ['u', 1500, 'anselmo'], ['c', 2100, 'arauto_a']]) { const C = WORLD.CITY.find(x => x.reg === rg); if (!C) continue; const p = R.nearWalk(C.x + 5, C.z - 5, 3); NPCS.push({ id: 'of_' + i, name: 'Emissário das Guildas', icon: '🎖️', x: p.x, z: p.z, col: '#8a6a3a', tabs: ['oficio', 'vender'], img: im, greet: 'Represento as cinco guildas nesta cidade. Pegue e entregue missões aqui mesmo.', hat: '#5a4420' }); }
+Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, ofBoard, ofEntry, ofExam, ofTxt, ofPay, ofEv, ofSell, ofTag, ofMobs });
 Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;

@@ -70,6 +70,7 @@ export class Hunt {
     this.room.later(4000, () => this.room.sim.removeOne(sim));
     if (!s || !s.c) return;
     const nm = s.c.name, left = this.live.length;
+    { const o = R.dwEv(s.c, "bau", {}); if (o.length) this.room.res(s, o); this.room.touch(s); this.room.sync(s); }   // v4.67.0: missões dos Exploradores
     if (sim.bad) {
       const P = R.HUNT.pun[Math.floor(Math.random() * R.HUNT.pun.length)], now = Date.now();
       if (P.nohp) s.noHpUntil = now + P.nohp * 1000;
