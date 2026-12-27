@@ -4,7 +4,7 @@
 # Variável de ambiente no Cloudflare: GAME_SERVER = https://SEUJOGO.duckdns.org
 set -e
 rm -rf dist && mkdir -p dist/colyseus-client dist/modelos dist/audio dist/telas dist/fx
-cp index.html rules.js lang_en.js quarks.js dist/
+cp index.html rules.js lang_en.js quarks.js meshopt_decoder.js dist/
 BV="${CF_PAGES_COMMIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || date +%s)}"; BV="${BV:0:10}"; sed -i "s/__BV__/$BV/g" dist/index.html
 # v4.2.0: endereço público do site para a prévia do link (WhatsApp/Discord/Facebook pedem endereço completo). Defina SITE_URL no Cloudflare (ex.: https://valdoria.pages.dev).
 SITE="${SITE_URL:-${CF_PAGES_URL:-}}"; SITE="${SITE%/}"; sed -i "s#__SITE__#$SITE#g" dist/index.html
