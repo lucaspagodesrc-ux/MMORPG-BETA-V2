@@ -5,7 +5,7 @@ import { pool } from "./db";
 import { sendMail } from "./mail";
 const R: any = require("./rules.js");
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-type Run = { f: number; from: number; t0: number; end: number; state: "luta" | "pausa" | "bencao"; mobs: Set<any>; q: any; lives: number; secs: number; hzAt: number; opts: Map<string, any[]>; total: number; tot: Map<string, { gold: number; xp: number; dia: number; items: string[] }> };
+type Run = { f: number; from: number; t0: number; end: number; state: "luta" | "pausa" | "escada" | "subindo"; avis?: number; mobs: Set<any>; q: any; lives: number; secs: number; hzAt: number; opts: Map<string, any[]>; total: number; tot: Map<string, { gold: number; xp: number; dia: number; items: string[] }> };
 
 export class Torre {
   private runs = new Map<number, Run>();
@@ -22,7 +22,7 @@ export class Torre {
     const p = this.h.state.players.get(s.client.sessionId), c = s.c; if (!p) return;
     const err = (text: string) => this.send(s, { st: "err", text });
     if (m.op === "rank") { this.rank().then((rows) => this.send(s, { st: "rank", rows })).catch(() => {}); return; }
-    if (m.op === "bless") { const I = this.h.dg.insts.get(p.inst), r = I && this.runs.get(I.id); if (!r || r.state !== "bencao") return; const o = r.opts.get(s.client.sessionId), b = o && o[m.i | 0]; if (!b) return; r.opts.delete(s.client.sessionId); this.bless(s, b, r, I); if (!r.opts.size) r.end = Math.min(r.end, Date.now() + 2500); return; }
+    if (m.op === "bless") { const I = this.h.dg.insts.get(p.inst), r = I && this.runs.get(I.id); if (!r || r.state !== "escada") return; const o = r.opts.get(s.client.sessionId), b = o && o[m.i | 0]; if (!b) return; r.opts.delete(s.client.sessionId); this.bless(s, b, r, I); return; }
     if (m.op !== "start") return;
     if (p.dead || p.inst || p.x > 450 || (s.pv && s.pv.mode)) return err("Saia do combate e de calabouços antes de subir a torre.");
     const npc = R.NPCS.find((n: any) => n.tabs && n.tabs.includes("torre") && Math.hypot(n.x - p.x, n.z - p.z) <= 9); if (!npc) return err("Fale com o Mestre Brutus para entrar na torre.");
@@ -45,13 +45,13 @@ export class Torre {
   }
   info(inst: any) {
     const r = this.runs.get(inst.id), q = r && r.q, left = r ? [...r.mobs].filter((x: any) => x.m.alive).length : 0, n = r ? r.mobs.size : 0;
-    const text = !r ? "" : r.state === "luta" ? (q.chefe ? "👹 Derrote o CHEFE do andar!" : q.sub ? "⚔️ Derrote o subchefe e a guarda!" : "Derrote todos os monstros") : r.state === "bencao" ? "✨ Escolham uma bênção" : `Prepare-se para o andar ${r.f}`;
-    return { id: inst.def.id, name: inst.def.name, stage: 0, total: 1, text, cur: r && r.state === "luta" ? n - left : 0, need: r && r.state === "luta" ? n : 0, maxZ: 1e9, endsAt: inst.endsAt, done: false, paused: 0, canPause: false, lv: 1, fx: r ? { tw: { f: r.f, n: R.TWN, lives: r.lives, st: r.state } } : undefined };
+    const text = !r ? "" : r.state === "luta" ? (q.chefe ? "👹 Derrote o CHEFE do andar!" : q.sub ? "⚔️ Derrote o subchefe e a guarda!" : "Derrote todos os monstros") : r.state === "escada" || r.state === "subindo" ? `⬆️ Suba a escada para o andar ${r.f}` : `Prepare-se para o andar ${r.f}`;
+    return { id: inst.def.id, name: inst.def.name, stage: 0, total: 1, text, cur: r && r.state === "luta" ? n - left : 0, need: r && r.state === "luta" ? n : 0, maxZ: 1e9, endsAt: inst.endsAt, done: false, paused: 0, canPause: false, lv: 1, fx: r ? { tw: { f: r.f, n: R.TWN, lives: r.lives, st: r.state, bl: r.state === "luta" ? 0 : 1 } } : undefined };
   }
   private floor(inst: any, r: Run, now: number) {
     const n = Math.max(1, inst.members.size), q = R.twFloor(r.f, n), cx = inst.def.cx, b = inst.def.rooms[0].b; r.q = q; r.mobs = new Set(); r.state = "luta"; r.t0 = now; r.end = now + (q.secs + r.secs) * 1000; r.hzAt = now + 6000; inst.endsAt = r.end;
     for (const [t, k, boss] of q.list) for (let i = 0; i < k; i++) {
-      let sim: any = null; for (let tr = 0; tr < 12 && !sim; tr++) sim = this.h.dg.spawnLazy(inst, t, boss ? cx : cx + rnd(b[0] + 3, b[2] - 3), boss ? b[3] - 10 : rnd(b[1] + 16, b[3] - 3), !boss || q.chefe === false);
+      let sim: any = null; for (let tr = 0; tr < 12 && !sim; tr++) sim = this.h.dg.spawnLazy(inst, t, boss ? cx : cx + rnd(b[0] + 3, b[2] - 3), boss ? b[3] - 10 : rnd(b[1] + 14, b[3] - 8), !boss || q.chefe === false);
       if (!sim) continue; const hp = q.hp * (boss && q.sub ? .55 : 1); sim.m.maxHp = Math.round(sim.m.maxHp * hp); sim.m.hp = sim.m.maxHp; sim.atk *= q.k; sim.def *= q.k; r.mobs.add(sim); }
     this.h.dg.fx(inst, { k: "twf", f: r.f, n: R.TWN, chefe: q.chefe ? 1 : 0, sub: q.sub ? 1 : 0, nm: q.chefe || q.sub ? R.MT[q.list[q.list.length - 1][0]].n : "" });
     this.h.dg.sendState(inst);
@@ -71,8 +71,8 @@ export class Torre {
     r.total += secs; for (const x of r.mobs) if (x.m.alive) { x.m.alive = false; x.m.hp = 0; }
     if (f >= R.TWN) { this.end(inst, r, "topo"); return; }
     r.f++;
-    if (f % 10 === 0) { r.state = "bencao"; r.end = now + 20_000; r.opts.clear(); for (const s of this.mem(inst)) { const L = R.TW_BL.slice(), o: any[] = []; while (o.length < 3) o.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); r.opts.set(s.client.sessionId, o); this.send(s, { st: "bless", f, opts: o.map((b) => ({ i: b.i, n: b.n, d: b.d })), end: r.end }); } }
-    else { r.state = "pausa"; r.end = now + 4500; }
+    r.state = "escada"; r.end = now + 60_000; r.avis = 0; r.opts.clear();   // v4.74.0: a escada abre; sobe quem chegar nela (ou sozinho em 60 s)
+    if (f % 10 === 0) { for (const s of this.mem(inst)) { const L = R.TW_BL.slice(), o: any[] = []; while (o.length < 3) o.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); r.opts.set(s.client.sessionId, o); this.send(s, { st: "bless", f, opts: o.map((b) => ({ i: b.i, n: b.n, d: b.d })), end: r.end }); } }
     inst.endsAt = r.end; this.h.dg.sendState(inst);
   }
   private bless(s: any, b: any, r: Run, inst: any) {
@@ -81,6 +81,15 @@ export class Torre {
   }
   /** alguém usou "Renascer" dentro da torre: gasta uma vida do grupo */
   revived(s: any, inst: any) { const r = this.runs.get(inst.id); if (!r) return; r.lives--; if (r.lives < 0) { this.end(inst, r, "vidas"); return; } this.h.dg.say(inst, `<span style="color:#ff9a6a">💀 ${s.c.name} caiu e voltou. Vidas restantes: <b>${r.lives}</b>.</span>`); this.h.dg.sendState(inst); }
+  /** v4.74.0: já pode subir? Todos os vivos na escada = na hora; alguém nela = o resto tem 6 s; ninguém = 60 s */
+  private naEscada(inst: any, r: Run, now: number) {
+    const e = R.twEsc(inst.def), V = this.h.dg.alive(inst), L = V.filter(([, p]: any) => Math.hypot(p.x - e.x, p.z - e.z) < e.r);
+    if (V.length && L.length === V.length) return true;
+    if (L.length && !r.avis) { r.avis = 1; r.end = Math.min(r.end, now + 6000); inst.endsAt = r.end; this.h.dg.say(inst, `<span style="color:#ffe28a">⬆️ ${this.h.sess.get(L[0][0])?.c.name || "Alguém"} chegou à escada. O grupo sobe em 6 segundos: peguem os itens!</span>`); this.h.dg.sendState(inst); }
+    return now > r.end;
+  }
+  /** o que ficou no chão some quando o grupo sobe */
+  private limpa(inst: any, now: number) { let n = 0; for (const [id, d] of [...this.h.wd]) if (d.inst === inst.id) { this.h.delDrop(id); n++; } if (n) for (const s of this.mem(inst)) this.h.pushDropsFor(s, now); }
   end(inst: any, r: Run, why: string) {
     const last = r.f - (why === "topo" ? 0 : 1);
     for (const s of this.mem(inst)) { this.clean(s); this.send(s, { st: "end", why, from: r.from, to: last, secs: r.total, tot: r.tot.get(s.client.sessionId), m: s.c.tw.m }); }
@@ -101,10 +110,15 @@ export class Torre {
             r.hzAt = now + (r.q.chefe ? 5500 : 9000); const who = this.h.dg.alive(inst), src = [...r.mobs].filter((x) => x.m.alive).sort((a, b) => b.atk - a.atk)[0];
             if (src) for (const [, p] of who) for (let i = 0; i < (r.q.chefe ? 2 : 1); i++) this.h.sim.areaHit(src, p.x + rnd(-3, 3), p.z + rnd(-3, 3), 3.2, 1.3, 1700, inst.def.col); }
           if (Math.floor(now / 1000) % 2 === 0) this.h.dg.sendState(inst);
+        } else if (r.state === "escada" && !this.naEscada(inst, r, now)) {
+          if (Math.floor(now / 1000) % 2 === 0) this.h.dg.sendState(inst);
+        } else if (r.state === "escada") { r.state = "subindo"; r.end = now + 1100; for (const s of this.mem(inst)) this.send(s, { st: "sobe", f: r.f, n: R.TWN }); this.h.dg.sendState(inst);
         } else if (now > r.end) {
+          this.limpa(inst, now);
           for (const [sid, o] of r.opts) { const s = this.h.sess.get(sid); if (s && s.tw) this.bless(s, o[0], r, inst); } r.opts.clear();
           const d = R.twDef(r.f); let I = inst;
           if (d.id !== inst.def.id) { I = this.h.dg.create(d); this.runs.delete(id); this.runs.set(I.id, r); const L = this.mem(inst); inst.members.clear(); for (const s of L) this.put(s, I); this.h.dg.close(inst, ""); }
+          else if (r.f > r.from) for (const s of this.mem(inst)) { const sid = s.client.sessionId, p = this.h.state.players.get(sid), st = this.h.dg.startOf(inst.def); if (!p) continue; p.x = st.x + rnd(-2, 2); p.z = st.z + rnd(-1, 1); p.mt = ""; s.budget = 40; s.t = s.tpAt = now; this.send(s, { st: "pos", x: p.x, z: p.z, f: r.f }); }
           this.floor(I, r, now);
         }
       } catch (e) { console.error("[torre]", e); this.end(inst, r, "erro"); }

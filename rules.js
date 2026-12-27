@@ -4041,6 +4041,8 @@ const TWN = 100, TW = { lives: 3, near: 15, prize: [100, 60, 40, 15, 15, 15, 15,
 const TORRE = [['crypt', '#7aff9a'], ['lava', '#ff8a2a'], ['void', '#c070ff'], ['storm', '#c8a8ff'], ['palace', '#ffe8a8']].map(([theme, col], i) => ({ id: 'torre' + (i + 1), name: 'Torre de Brutus', icon: '🗼', theme, col, torre: 1, cx: 750 + i * 150, minLevel: 1, price: 0, time: 86400, ilvl: [1, 400],
   rooms: [{ b: [-20, 1560, 20, 1598], open: 0 }], start: { x: 750 + i * 150, z: 1568 }, pa: [0, 1562], pb: [0, 1596], objs: [], titles: {}, stages: [{ k: 'torre', text: 'Suba a torre', room: [-20, 1560, 20, 1598] }] }));
 const dgDef = id => DUNGEONS.find(d => d.id === id) || TORRE.find(d => d.id === id);
+/** pé da escada para o próximo andar (v4.74.0) */
+const twEsc = def => ({ x: def.cx, z: 1596.4, r: 2.4 });
 const twDef = f => TORRE[Math.min(4, Math.floor((f - 1) / 20))];
 const twLv = f => Math.max(3, f * 4);
 /** o que nasce no andar f para n jogadores */
@@ -4074,7 +4076,7 @@ const TW_BL = [
   { id: 'casca', i: '🛡️', n: 'Casca de Pedra', d: '−10% de dano recebido', b: { twshd: .10 } }, { id: 'vento', i: '💨', n: 'Passo do Vento', d: '+6% de esquiva', b: { twev: 6 } },
   { id: 'vigor', i: '❤️', n: 'Vigor', d: 'Cura completa agora e +1 vida para o grupo', b: {}, heal: 1, life: 1 }, { id: 'tempo', i: '⏳', n: 'Ampulheta', d: '+20 s em cada andar', b: {}, secs: 20 }];
 const TW_TIT = { 25: ['Aprendiz da Torre', '#9fe7b0'], 50: ['Escalador da Torre', '#7fd6ff'], 75: ['Senhor da Torre', '#c79bff'], 100: ['Lenda da Torre', '#ffb347'] };
-Object.assign(R, { TWN, TW, TORRE, dgDef, twDef, twLv, twFloor, twPay, twFirst, twSync, twStarts, twClear, twBonus, TW_BL, TW_TIT, weekEnd });
+Object.assign(R, { TWN, TW, TORRE, dgDef, twDef, twEsc, twLv, twFloor, twPay, twFirst, twSync, twStarts, twClear, twBonus, TW_BL, TW_TIT, weekEnd });
 /* representantes: um por guilda na praça da Vila Aurora e um Emissário (todas as guildas) nas outras cidades */
 NPCS.push(
   { id: 'of_cac', name: 'Rastreadora Isolde, dos Caçadores', icon: '🏹', x: -12, z: -12, col: '#4a7a3a', tabs: ['oficio', 'vender'], of: 'cac', img: 'skadi', greet: 'Toda fera deixa rastro. Mostre que sabe segui-lo e terá lugar entre os Caçadores.', hat: '#2f5a2a' },
