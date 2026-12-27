@@ -2700,10 +2700,11 @@ function titleList(c) {
   for (const d of DUNGEONS) { const cur = (c.dgc && c.dgc[d.id]) || 0; for (const st of TSTEPS) if (d.titles && d.titles[st]) out.push({ id: d.id + ':' + st, t: d.titles[st], col: TCOL[st], dg: d.name, icon: d.icon, need: st, cur: Math.min(cur, st), have: cur >= st, desc: st === 1 ? 'Conclua ' + d.name + ' 1 vez' : 'Conclua ' + d.name + ' ' + st + ' vezes' }); }
   { const sp = specOf(c); if (sp) out.push({ id: 'sp:' + sp.id, t: sp.t, col: sp.c, dg: 'Caminho', icon: sp.i, need: 1, cur: 1, have: true, desc: 'Caminho escolhido: ' + sp.n }); }
   for (const f of [25, 50, 75, 100]) { const m = (c.tw && c.tw.m) | 0; out.push({ id: 'tw:' + f, t: TW_TIT[f][0], col: TW_TIT[f][1], dg: 'Torre de Brutus', icon: '🗼', need: f, cur: Math.min(m, f), have: m >= f, desc: 'Vença o andar ' + f + ' da Torre de Brutus' }); }
+  { const d = !!(c.quests && c.quests.lg17 && c.quests.lg17.done), n = LGQ.filter(q => c.quests && c.quests[q.id] && c.quests[q.id].done).length; out.push({ id: 'lg:1', t: 'Caçador de Lendas', col: '#ffcf6b', dg: 'Ravena', icon: '🏆', need: LGQ.length, cur: n, have: d, desc: 'Complete todas as caçadas de Ravena, na Vila Aurora' }); }
   const b = brightProg(c); out.push({ id: 'bright', t: 'O mais brilhante', col: TCOL.bright, dg: 'Aprimoramento', icon: '✨', need: b.total, cur: b.n, have: !!c.tb, desc: 'Todas as peças equipadas em +10 (a capa não conta)' });
   return out;
 }
-const titleInfo = id => { if (/^tw:/.test(String(id))) { const q = TW_TIT[String(id).slice(3)]; return q ? { t: q[0], col: q[1] } : null; } if (id === 'bright') return { t: 'O mais brilhante', col: TCOL.bright, bright: 1 };
+const titleInfo = id => { if (id === 'lg:1') return { t: 'Caçador de Lendas', col: '#ffcf6b' }; if (/^tw:/.test(String(id))) { const q = TW_TIT[String(id).slice(3)]; return q ? { t: q[0], col: q[1] } : null; } if (id === 'bright') return { t: 'O mais brilhante', col: TCOL.bright, bright: 1 };
   if (String(id).startsWith('sp:')) { for (const k in SPECS) { const sp = SPECS[k].find(x => 'sp:' + x.id === id); if (sp) return { t: sp.t, col: sp.c }; } return null; } const [d, st] = String(id).split(':'), dg = DUNGEONS.find(x => x.id === d); return dg && dg.titles && dg.titles[st] ? { t: dg.titles[st], col: TCOL[st] || '#fff' } : null; };
 const titleHave = (c, id) => titleList(c).some(x => x.id === id && x.have);
 /** Servidor chama ao concluir uma dungeon. Devolve os títulos novos. */
@@ -2982,6 +2983,7 @@ function dwSync(c, now) {
 /** um evento do jogo (abate, calabouço, aprimorar...) avança as missões do dia e da semana */
 function dwEv(c, ev, a) {
   const out = []; if (!c) return out; dwSync(c); a = a || {};
+  if (c.quests) { if (ev !== 'kill') out.push(...questKill(c, '@' + ev)); else if (a.boss) out.push(...questKill(c, '@boss')); }   // v4.70.0: missões por atividade
   if (c.of) out.push(...ofEv(c, ev, a));                         // v4.67.0: Guildas de Ofício
   if (c.spq) out.push(...spEv(c, ev, a));                       // Provação dos Caminhos (nível 100)
   for (const w of [0, 1]) { const box = w ? c.wq : c.dq;
@@ -3300,7 +3302,7 @@ function migrate(c) {
   /* v4.61.0: o evento acabou em 25/12 e foi reaberto: quem perdeu os itens naquele dia pode pegar os pacotes de novo (quem ainda tem os itens, não) */
   if (evtOn() && c.evt.ed !== EVT.ed) { const t = it => it && it.k === 'eq' && it.bd && !it.bx && String(it.name || '').startsWith('🎄'); if (!Object.values(c.eq || {}).some(t) && !(c.inv || []).some(t)) c.evt.got = {}; c.evt.ed = EVT.ed; }
   // v1.86: capítulos da história muito abaixo do seu nível (e não iniciados) ficam marcados como vividos, sem recompensa
-  if (c.quests && typeof c.quests === 'object') for (const q of MAINQ) { if (c.quests[q.id]) continue; if (q.need <= c.level - 4) c.quests[q.id] = { n: q.qty, done: true, sk: 1 }; else break; }
+  if (c.quests && typeof c.quests === 'object') for (const q of MAINQ) { if (c.quests[q.id]) continue; if (q.act < 5 && q.need <= c.level - 4) c.quests[q.id] = { n: q.qty, done: true, sk: 1 }; else break; }   // v4.70.0: os atos VI a VIII são novos: ninguém pula
   { const ps = Array.isArray(c.pets) ? c.pets.slice(0, PET_EQ).map(x => x ? cleanItem(x) : null).map(x => x && x.k === 'pet' ? x : null) : []; while (ps.length < PET_EQ) ps.push(null); c.pets = ps;   // v1.80: mascotes
     c.pcf = cleanPcf(c.pcf); if (c.acf) c.acf = cleanPcf(c.acf); }
   { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }
@@ -3642,6 +3644,11 @@ function act(sess, m, ctx) {
     if (!intIn(m.i, 0, stash.length)) return fail(); const it = stash[m.i]; if (!it) return fail(); stash[m.i] = null; if (!addItem(c.inv, it)) { stash[m.i] = it; return fail('Mochila cheia!'); } return done();
   }
   if (t === 'rcs' || t === 'rcx' || t === 'ibau' || t === 'msg' || t === 'msd') { const r = skyAct(c, m, ctx, out, spawn); return r === true ? done() : fail(typeof r === 'string' ? r : ''); }   // v4.9: céu
+  if (t === 'qn') {   // v4.70.0: entregas (missões da mensageira Nina): fale com cada destinatário
+    const n = npcById(m.npc); if (!n || (ctx && ctx.near && !ctx.near(n))) return fail('Chegue perto do NPC.'); let ok = 0;
+    for (const q of QUESTS) { if (!q.via || !q.via.includes(n.id)) continue; const st = c.quests[q.id]; if (!st || st.done) continue; st.v = st.v || {}; if (st.v[n.id]) continue; st.v[n.id] = 1; ok = 1; st.n = q.via.filter(i => st.v[i]).length;
+      if (st.n >= q.qty) { F('questDone'); T('Missão concluída: ' + q.t); L(`<span style="color:#6fdc7f">📜 Missão "${q.t}" pronta! Fale com ${npcById(q.npc).name}.</span>`); } else { F('questAccept'); T('✉️ Entrega feita'); } }
+    return ok ? done() : fail(); }
   if (t === 'qa' || t === 'qt') {
     const q = QUESTS.find(x => x.id === m.id); if (!q) return fail(); const n = npcById(q.npc); if (ctx && ctx.near && !ctx.near(n)) return fail('Chegue perto do NPC.');
     if (!qOpen(c, q)) return fail();
@@ -3649,12 +3656,12 @@ function act(sess, m, ctx) {
     if (t === 'qa' && q.need && c.level < q.need) return fail('Missão disponível a partir do nível ' + q.need + '.');
     if (t === 'qa') { if (st) return fail(); c.quests[q.id] = { n: 0, done: false }; F('questAccept'); T('Missão aceita!'); return done(); }
     if (!st || st.done || st.n < q.qty) return fail();
-    st.done = true; F('questDone'); c.gold += q.rw.gold; if (q.rw.sp) c.sp += q.rw.sp;
+    st.done = true; F('questDone'); c.gold += q.rw.gold; if (q.rw.sp) c.sp += q.rw.sp; if (q.rw.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + q.rw.dia);
     const give = it => { if (!addItem(c.inv, it)) spawn.push({ item: it, life: 0 }); };
-    if (q.rw.pot) give({ k: 'pot', id: 'hp', n: q.rw.pot.hp }); if (q.rw.eq) give(genItem(q.rw.eq.slot, q.rw.eq.ilvl, q.rw.eq.rar, c.cls, c.cls, 0, true));
+    if (q.rw.pot) give({ k: 'pot', id: q.rec >= 150 ? 'hp2' : 'hp', n: q.rw.pot.hp }); if (q.rw.wfz) { const K = FWK.filter(k => FZS[k].cl.includes(c.cls) && FZS[k].rar === 3); if (K.length) give(newFz(pick(K))); } if (q.rw.eq) give(genItem(q.rw.eq.slot, q.rw.eq.ilvl, q.rw.eq.rar, c.cls, c.cls, 0, true));
     L(`<span style="color:#6fdc7f">📜 Missão "${q.t}" concluída! Recompensa recebida.</span>`); T('Missão entregue!');
     if (gainXp(c, q.rw.xp)) out.push({ lvl: c.level });
-    if (q.main) { const nx = storyNext(c), ae = !nx || nx.act !== q.act; L(ae ? `<span style="color:#ffe28a">📖 <b>${STORY_ACTS[q.act]}</b> concluído!${nx ? ' Começa o <b>' + STORY_ACTS[nx.act] + '</b>: fale com ' + npcById(nx.npc).name + ' (Nv ' + nx.need + ').' : ' Você fechou a rachadura do Vazio... por enquanto. A história continua em breve.'}</span>` : `<span style="color:#ffe28a">📖 Próximo capítulo: fale com <b>${npcById(nx.npc).name}</b>${c.level < nx.need ? ' (a partir do Nv ' + nx.need + ')' : ''}.</span>`); }
+    if (q.main) { const nx = storyNext(c), ae = !nx || nx.act !== q.act; L(ae ? `<span style="color:#ffe28a">📖 <b>${STORY_ACTS[q.act]}</b> concluído!${nx ? ' Começa o <b>' + STORY_ACTS[nx.act] + '</b>: fale com ' + npcById(nx.npc).name + ' (Nv ' + nx.need + ').' : ' O céu está em silêncio pela primeira vez em mil anos. A história continua em breve.'}</span>` : `<span style="color:#ffe28a">📖 Próximo capítulo: fale com <b>${npcById(nx.npc).name}</b>${c.level < nx.need ? ' (a partir do Nv ' + nx.need + ')' : ''}.</span>`); }
     return done();
   }
   if (t === 'socket' || t === 'extend') {
@@ -4004,7 +4011,7 @@ function ofAct(c, m, H) {
   if (op === 'give') { const q = o.q; if (!q) return fail();
     if (q.k === 'mat') { if (have(c, q.m) < q.need) return fail('Faltam materiais.'); take(c, q.m, q.need); q.ok = 1; }
     if (!q.ok) return fail('A missão ainda não terminou.');
-    const P = ofPay(c, g, q); c.gold += P.gold; o.s = (o.s | 0) + P.s; o.q = null; F('coin'); H.xp(P.xp);
+    const P = ofPay(c, g, q); c.gold += P.gold; o.s = (o.s | 0) + P.s; o.q = null; F('coin'); H.xp(P.xp); H.out.push(...questKill(c, '@of'));
     L(`<span style="color:${G.c}">${G.i} <b>${G.n}</b>: +${P.gold.toLocaleString('pt-BR')} 💰, +${P.xp.toLocaleString('pt-BR')} XP e +${P.s} selo${P.s > 1 ? 's' : ''}.</span>`);
     if (q.e) { o.st = 1; if (!O.sh) O.sh = g; F('levelUp'); T(`${G.i} Bem-vindo à ${G.n}! Rank E`); }
     else if (q.p) { o.r = Math.min(6, (o.r | 0) + 1); o.n = 0; F('levelUp'); T(`🎖️ Promovido! ${G.s}: Rank ${OF_RK[o.r]}`); H.out.push({ ofup: { g, r: o.r } }); }
@@ -4047,6 +4054,7 @@ function twClear(c, f, secs) {
   if (w[f - 1] !== '1') { r.weekly = 1; t.w = w.slice(0, f - 1) + '1' + w.slice(f); r.gold += P.gold; r.xp += P.xp;
     if (f % 5 === 0) { put({ k: 'pot', id: c.level >= 75 ? 'hp2' : 'hp', n: 5 }); put({ k: 'mat', id: 'essencia', n: 1 + Math.floor(f / 20) }); }
     if (f % 10 === 0) { put(genItem(pick(slotPool(c.cls)), Math.max(1, Math.min(twLv(f), c.level + 5)), Math.max(2, rarRoll(1.2 + f / 60)), c.cls, c.cls, 0, true)); if (f >= 30 && Math.random() < f / 120) put(rollScroll(c.cls, Math.max(50, c.level))); } }
+  out.push(...questKill(c, '@tw'));
   if (f > (t.m | 0)) { t.m = f; r.first = 1; r.gold += P.gold; r.dia = twFirst(f); if (r.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + r.dia); if (f % 25 === 0) { put(newFz(pick(FWK.filter(k => FZS[k].cl.includes(c.cls) && (f >= 75 ? FZS[k].rar === 3 : 1))))); } }
   if (f > (t.bf | 0) || (f === t.bf && secs < t.bt)) { t.bf = f; t.bt = secs; r.best = 1; }
   if (!c.gm) c.gold = Math.min(GOLD_MAX, c.gold + r.gold); if (r.xp && gainXp(c, r.xp)) { r.lvl = c.level; out.push({ lvl: c.level }); }
@@ -4068,6 +4076,83 @@ NPCS.push(
   { id: 'of_art', name: 'Mestra Dorothea, dos Artesãos', icon: '⚒️', x: 12, z: -12, col: '#a8622a', tabs: ['oficio', 'vender'], of: 'art', img: 'vc_kessa', greet: 'Reino nenhum fica de pé sem quem o construa. Traga material e disposição.', hat: '#6a3a1a' });
 for (const [i, rg, im] of [['s', 300, 'arauto_s'], ['n', -300, 'bjorn'], ['v', -600, 'arauto_v'], ['p', 1200, 'mare_pesc'], ['u', 1500, 'anselmo'], ['c', 2100, 'arauto_a']]) { const C = WORLD.CITY.find(x => x.reg === rg); if (!C) continue; const p = R.nearWalk(C.x + 5, C.z - 5, 3); NPCS.push({ id: 'of_' + i, name: 'Emissário das Guildas', icon: '🎖️', x: p.x, z: p.z, col: '#8a6a3a', tabs: ['oficio', 'vender'], img: im, greet: 'Represento as cinco guildas nesta cidade. Pegue e entregue missões aqui mesmo.', hat: '#5a4420' }); }
 Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, ofBoard, ofEntry, ofExam, ofTxt, ofPay, ofEv, ofSell, ofTag, ofMobs });
+
+/* ====================== v4.70.0 — MISSÕES NOVAS ======================
+   @evento = conta uma atividade em vez de um monstro (dwEv: @dg @wb @bau @enh @craft @pot @sock; @boss = qualquer chefe; @tw = andar da torre; @of = missão entregue às Guildas de Ofício).
+   via = entregas: falar com cada NPC da lista (ação 'qn'). História: atos VI a VIII (hs59 em diante). Ravena (lenda): caçadas de lendas. Nina (nina): cartas. */
+Object.assign(QNAME, { '@dg': 'calabouços concluídos', '@wb': 'Chefes de Mundo', '@bau': 'baús do tesouro', '@enh': 'aprimoramentos', '@craft': 'itens forjados', '@pot': 'poções usadas', '@sock': 'gemas engastadas', '@boss': 'chefes', '@tw': 'andares da torre', '@of': 'missões das guildas', '@via': 'entregas' });
+STORY_ACTS.push('Ato VI — A Maré do Vazio', 'Ato VII — O Reino dos Ossos', 'Ato VIII — O Trono do Céu');
+const LGQ = [];
+{ const G = r => r < 50 ? r * 250 : r < 75 ? r * r * 2 : r < 100 ? r * r * 15 : r * r * 25;
+  const S = [
+  [5, 'capitao', 151, '@tw', 5, 'O Peso da Ordem', 'A rachadura fechou, mas o Vazio não morreu: ele caiu em estilhaços pelo mundo. Antes de caçá-los, treine com Brutus: vença 5 andares da torre.'],
+  [5, 'vc_ashen', 154, 'vc_cav', 50, 'Vozes na Cinza', 'Os cavaleiros repetem uma palavra que eu nunca escrevi: maré. Cale 50 deles antes que alguém responda.', { pot: { hp: 15 } }],
+  [5, 'solveig', 158, 'dg_vm2', 1, 'O que Ele Engoliu', 'O Devorador comeu um dos estilhaços. Volte ao Abismo, derrote-o e me traga o que restou dentro dele.'],
+  [5, 'orion', 163, '@dg', 3, 'Livros Afogados', 'Os antigos já viram uma maré negra. O que escreveram sobre ela está perdido nos calabouços. Conclua 3 deles e traga as páginas.', { sp: 1 }],
+  [5, 'mare_chefe', 169, 'b_cara', 30, 'A Maré Escura', 'Um estilhaço caiu no mar, bem diante da vila. Desde então os caranguejos saem da água com os olhos pretos. Elimine 30.'],
+  [5, 'mare_pesc', 176, 'b_ser', 30, 'O Mar Está Fugindo', 'As serpentes sobem a costa como quem foge de algo pior. Afaste 30 e descubra de onde elas vêm.', { pot: { hp: 15 } }],
+  [5, 'mare_chefe', 182, 'dg_wboss', 1, 'O Navio que Chegou Antes', 'O estilhaço afundou ao lado de um navio velho e acordou o que dormia no casco. Derrote o Leviatã Ancestral.', E('weapon', 184, 3)],
+  [5, 'mare_pesc', 190, 'b_sac', 30, 'Rezas para o Fundo', 'As sacerdotisas rezam para o estilhaço, e ele responde. Interrompa 30 orações.'],
+  [5, 'mare_chefe', 196, 'dg_gboss', 1, 'A Rainha e o Estilhaço', 'A Rainha das Marés usa o estilhaço como coroa. Tire-o dela. Se ela vencer, não haverá mais praia.', { ...E('armor', 198, 3), sp: 2 }],
+  [6, 'um_morwen', 202, 'um_zb', 35, 'Quem Recolhe os Mortos', 'O mar devolveu os afogados, e eles não querem descansar. Elimine 35 no cais: alguém os chama do interior.'],
+  [6, 'um_coveiro', 214, 'um_cvg', 35, 'Covas Vazias', 'Contei as covas: faltam mil e doze. Todas marcham na mesma direção. Pare 35 delas e veja o brasão que carregam.', { pot: { hp: 20 } }],
+  [6, 'um_padre', 226, 'um_fant', 35, 'O Nome na Névoa', 'Os fantasmas sussurram o nome de um rei. Liberte 35 almas e eu saberei qual.'],
+  [6, 'um_estudiosa', 238, 'um_brut', 35, 'Medidas de um Buraco', 'Esta cratera tem a forma exata de um estilhaço do Vazio. Limpe 35 brutos do fosso para eu descer com os instrumentos.', { sp: 1 }],
+  [6, 'um_estudiosa', 246, 'u3_boss', 1, 'Um Coração sem Dono', 'O segundo estilhaço criou carne em volta de si. Destrua O Coração Podre e o reino vai sangrar.', E('helmet', 248, 3)],
+  [6, 'um_brasa', 254, 'um_esp', 35, 'Raízes que Obedecem', 'A floresta inteira se curva para o mausoléu. Abata 35 pantanosos espinhentos e abra a estrada do sul.'],
+  [6, 'um_ermitao', 266, 'u4_boss', 1, 'O Cavalo do Rei', 'Reis precisam de montaria. A dele espera no fundo do meu lago. Derrote o Corcel Abissal antes que o chamem.', { pot: { hp: 20 } }],
+  [6, 'um_paladino', 282, 'um_cei', 35, 'O Jardim das Foices', 'Os ceifadores guardam o portão do mausoléu. Fui eu que os treinei. Elimine 35, e não me conte os nomes.', { sp: 2 }],
+  [6, 'um_paladino', 296, 'um_b3', 1, 'O Fim do Rei Caveira', 'O terceiro estilhaço está na coroa. Derrube o Rei Caveira e solte o meu juramento.', { ...E('weapon', 299, 3), sp: 3 }],
+  [7, 'ce_cmd', 302, 'ce_lobo', 35, 'A Luz que Subiu', 'Quando a coroa quebrou, uma luz negra subiu ao céu. Os lobos dos ventos foram os primeiros a enlouquecer. Elimine 35.'],
+  [7, 'ce_teo', 316, 'ce_serp', 35, 'O Mural Quebrado', 'Este mural mostra um dragão de guarda diante de um trono vazio. Falta um pedaço. Afaste 35 serpentes para eu procurar.', { pot: { hp: 20 } }],
+  [7, 'ce_abade', 328, 'ce_guar', 35, 'Ordens de Ninguém', 'A guarda obedece a uma voz que vem do trono, mas o trono está vazio há mil anos. Detenha 35 guardas.'],
+  [7, 'ce_cmd', 344, 'c3_boss', 1, 'A Fortaleza sem Bandeira', 'A fortaleza baixou a nossa bandeira. Quem manda lá dentro não é mais dos nossos. Vença o Campeão do Céu.', E('armor', 346, 3)],
+  [7, 'ce_kael', 356, 'ce_cav', 35, 'Vigília na Tempestade', 'De onde eu vigio dá para ver o trono. Ontem ele piscou. Segure 35 cavaleiros enquanto eu mando o aviso.', { pot: { hp: 20 } }],
+  [7, 'ce_lume', 370, 'ce_col', 35, 'O que o Cristal Mostrou', 'Vi o último estilhaço: ele não caiu. Ele voltou para casa. Quebre 35 colossos e me traga o cristal mais claro.', { sp: 2 }],
+  [7, 'ce_seraph', 384, 'c5_boss', 1, 'A Sala do Trono', 'O Vazio nasceu aqui, quando o primeiro rei do céu quis viver para sempre. Limpe o palácio dele.', E('helmet', 386, 3)],
+  [7, 'ce_seraph', 394, 'ce_val', 35, 'As que Ficaram', 'Minhas irmãs juraram guardar o trono até o fim. Dê a 35 delas o fim que elas merecem.', { sp: 3 }],
+  [7, 'capitao', 399, 'ce_b3', 1, 'O Último Amanhecer', 'O Dragão Celeste carrega o último estilhaço no peito. Subimos juntos até onde minhas pernas deixam. O resto é com você, Guardião.', { ...E('weapon', 400, 3), sp: 5, dia: 300 }]];
+  S.forEach(([a, npc, rec, tg, qty, t, d, x], i) => { const q = { id: 'hs' + (59 + i), main: 1, act: a, npc, t, d, tg, qty, rec, need: rec, rw: { xp: Math.round(xpNeed(rec) * (qty === 1 ? .8 : .6)), gold: G(rec), ...(x || {}) } }; QUESTS.push(q); MAINQ.push(q); });
+  const LG = [
+  [10, '@boss', 3, 'O Primeiro Rastro', 'Toda lenda começa com um bicho grande e alguém teimoso. Derrote 3 chefes, de qualquer região.', { pot: { hp: 5 } }],
+  [20, 'golem', 3, 'Pedra que Caminha', 'Dizem que o Golem Ancião não cai duas vezes para a mesma pessoa. Prove o contrário: três vezes.', { dia: 10 }],
+  [30, 'dragao', 2, 'Hálito de Fogo', 'Meu mestre perdeu a barba para o Dragão Rubro. Vingue-a duas vezes.', { sp: 1 }],
+  [40, '@boss', 15, 'Quinze Troféus', 'Minha parede tem espaço para quinze cabeças. Chefes de qualquer região servem.', { dia: 20 }],
+  [50, '@wb', 1, 'O Dia em que o Chão Tremeu', 'Quando um Chefe de Mundo aparece, até os covardes ouvem. Ajude a derrubar 1.', { sp: 1 }],
+  [60, '@dg', 3, 'Onde Não Bate Sol', 'As melhores lendas moram embaixo da terra. Conclua 3 calabouços.', { dia: 30 }],
+  [75, 'farao', 2, 'O Rei que Não Aceita Morrer', 'O Faraó Imortal faz jus ao nome. Derrote-o 2 vezes para ele aprender.', { sp: 1 }],
+  [90, '@tw', 10, 'Degraus de Brutus', 'Caçador que não treina vira caça. Vença 10 andares da Torre de Brutus.', { dia: 40 }],
+  [100, 'dragao_gelo', 2, 'Escamas de Inverno', 'O Dragão Glacial troca de pele depois de cada derrota. Preciso de duas peles.', { sp: 2 }],
+  [125, '@wb', 5, 'Cinco Terremotos', 'Uma vez é sorte. Ajude a derrubar 5 Chefes de Mundo.', { dia: 60 }],
+  [150, '@boss', 40, 'A Parede Não Basta', 'Aluguei a casa do lado. Traga mais 40 chefes.', { sp: 2 }],
+  [180, 'b_boss1', 2, 'O Capitão de Coral', 'Um pirata que o mar não quis. Afunde o Capitão Barba-Coral 2 vezes.', { dia: 80 }],
+  [215, 'b_boss2', 2, 'O Filhote', 'Chamam o Leviatã de "jovem". Vá ver o tamanho do jovem. Duas vezes.', { sp: 2 }],
+  [250, '@dg', 15, 'Mapa das Profundezas', 'Quero um mapa de tudo o que existe embaixo de nós. Conclua 15 calabouços.', { dia: 100 }],
+  [285, 'um_b2', 2, 'Cascos sem Cavaleiro', 'O Corcel da Morte procura quem o monte. Convença-o a desistir, 2 vezes.', { sp: 3 }],
+  [340, 'ce_b1', 3, 'A Rainha Acima das Nuvens', 'A Rainha dos Grifos nunca pousou diante de um humano. Derrube-a 3 vezes.', { dia: 150 }],
+  [380, 'ce_b2', 3, 'A Última Lenda', 'Só falta o Titã da Tempestade. Vença-o 3 vezes e a próxima história que eu contar será a sua.', { dia: 300, sp: 5, wfz: 1 }]];
+  LG.forEach(([rec, tg, qty, t, d, x], i) => { const q = { id: 'lg' + (i + 1), npc: 'lenda', t, d, tg, qty, rec, need: rec, rw: { xp: Math.round(xpNeed(rec) * .5), gold: Math.round(G(rec) * 1.5), ...x } }; QUESTS.push(q); LGQ.push(q); });
+  const NI = [
+  [2, ['elda', 'lyra', 'brum'], 'Três Cartas e um Bolo', 'Torci o pé e a bolsa está cheia. Leve a receita da Vovó Elda, o mapa da Lyra e o bolo do Brum. Não coma o bolo.', { pot: { hp: 5 } }],
+  [10, ['anselmo', 'kira'], 'Velas e Corda', 'O Padre Anselmo pediu velas; a Kira, corda. Se trocar as encomendas, os dois vão reclamar.', { pot: { hp: 5 } }],
+  [16, ['torg', 'yuki'], 'Uma Carta que Cheira a Orc', 'O Chefe Torg escreveu para o Ermitão Yuki. Ninguém sabe por quê. Leve também a resposta do Yuki... já veio pronta.', { dia: 5 }],
+  [24, ['vulkan', 'orion', 'valen'], 'Correspondência de Sábios', 'Vulkan, Orion e Valen discutem por carta há dois anos. Esta é a parte em que todos têm razão.', { pot: { hp: 10 } }],
+  [50, ['khalid', 'nadir', 'neferu'], 'Selo de Solara', 'Cartas para o deserto: Khalid, Nadir e Neferu. Proteja o papel do sol.', { dia: 10 }],
+  [60, ['ibrahim', 'zafira', 'anuket', 'hamid'], 'Areia nas Botas', 'Mais quatro para Solara: Ibrahim, Zafira, Anuket e Hamid. O Hamid paga com moedas de três mil anos.', { pot: { hp: 10 } }],
+  [76, ['astrid', 'bjorn', 'skadi'], 'Tinta Congelada', 'No Reino Congelado a tinta vira pedra. Entregue rápido: Astrid, Bjorn e Skadi.', { dia: 15 }],
+  [92, ['hilda', 'ingrid', 'leif', 'solveig', 'odin'], 'O Correio do Inverno', 'Cinco cartas, cinco pontas do norte: Hilda, Ingrid, Leif, Solveig e Odin.', { sp: 1 }],
+  [102, ['vc_ignis', 'vc_pyra', 'vc_obsid', 'vc_magnus'], 'Papel à Prova de Fogo', 'Papel especial para Vulcânia: Ignis, Pyra, Obsid e Magnus. Se queimar, foi você que segurou torto.', { dia: 20 }],
+  [126, ['vc_cinder', 'vc_vulkar', 'vc_ashen', 'vc_drakon'], 'Notícias da Cinza', 'Cinder, Vulkar, Ashen e Drakon não recebem uma carta desde o último inverno. Lembre a eles que existimos.', { sp: 1 }],
+  [170, ['mare_chefe', 'mare_pesc'], 'Garrafas ao Mar', 'Iara e Joca preferem mensagens em garrafas. Não jogue: entregue.', { dia: 25 }],
+  [202, ['um_morwen', 'um_padre', 'um_coveiro'], 'Cartas para Quem Restou', 'Morwen, Osric e Aldo ficaram nas Terras Mortas quando todos partiram. As famílias deles escreveram.', { sp: 2 }],
+  [262, ['um_brasa', 'um_ermitao', 'um_estudiosa', 'um_paladino'], 'O Carteiro dos Mortos', 'Brasa, o Ermitão, Lívia e Sir Aldric. Quatro cartas que ninguém quis levar. Você é meu melhor carteiro.', { dia: 40 }],
+  [304, ['ce_cmd', 'ce_aura', 'ce_sylvan', 'ce_teo'], 'Correio Aéreo', 'Consegui um selo para as ilhas do céu! Aeris, Aura, Sylvan e Téo.', { sp: 2 }],
+  [390, ['ce_abade', 'ce_bento', 'ce_kael', 'ce_lume', 'ce_seraph'], 'A Última Bolsa', 'Celestino, Bento, Kael, Lume e Seraphiel. Depois disso não existe endereço em Valdoria que você não conheça.', { sp: 3, dia: 100 }]];
+  NI.forEach(([rec, via, t, d, x], i) => { QUESTS.push({ id: 'ni' + (i + 1), npc: 'nina', t, d, tg: '@via', via, qty: via.length, rec, need: rec, rw: { xp: Math.round(xpNeed(rec) * .25), gold: Math.round(G(rec) * .8), ...x } }); }); }
+NPCS.push(
+  { id: 'lenda', name: 'Ravena, a Caçadora de Lendas', icon: '🏆', x: -4, z: 3.5, col: '#7a2f3a', tabs: ['missoes'], img: 'lyra', greet: 'Eu conto histórias de caçadas. As melhores são as que ainda não aconteceram.', hat: '#3a1a20' },
+  { id: 'nina', name: 'Nina, a Mensageira', icon: '✉️', x: 3, z: 7.5, col: '#3a6aa8', tabs: ['missoes'], img: 'zafira', greet: 'Carta, pacote, recado, segredo: eu levo tudo. Bom... levava. Olha o meu pé!', hat: '#2a4a78' });
+Object.assign(R, { LGQ });
 Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;

@@ -11687,10 +11687,12 @@ $('win-char').addEventListener('click',e=>{
  const st=e.target.closest('[data-stat]');if(st&&S.pts>0){ACT({t:'stat',k:st.dataset.stat});return;}
  const u=e.target.closest('[data-unequip]');if(u){if(DYE){dyeTarget('eq:'+u.dataset.unequip,S.eq[u.dataset.unequip]);return;}if(!S.eq[u.dataset.unequip])return;ACT({t:'unequip',slot:u.dataset.unequip});}
 });
-function rwText(rw){return `${rw.xp} XP • ${rw.gold} 💰`+(rw.pot?' • 🧪×'+rw.pot.hp:'')+(rw.sp?' • ⭐'+rw.sp+' pt hab.':'')+(rw.eq?` • ${RAR[rw.eq.rar].n} ${SLOTS[rw.eq.slot]} Nv${rw.eq.ilvl}`:'');}
+function rwText(rw){return `${rw.xp.toLocaleString('pt-BR')} XP • ${rw.gold.toLocaleString('pt-BR')} 💰`+(rw.pot?' • 🧪×'+rw.pot.hp:'')+(rw.sp?' • ⭐'+rw.sp+' pt hab.':'')+(rw.dia?' • 💎'+rw.dia:'')+(rw.wfz?' • ⚔️ 1 fantasia de arma lendária':'')+(rw.eq?` • ${RAR[rw.eq.rar].n} ${SLOTS[rw.eq.slot]} Nv${rw.eq.ilvl}`:'');}
 const npcQuests=id=>QUESTS.filter(q=>q.npc===id&&q.main).concat(QUESTS.filter(q=>q.npc===id&&!q.main));
 function questUnlocked(q){return RULES.qOpen(S,q);}
 /* v1.86: história (missões principais 📖) */
+const qTg=(q,st)=>q.via?'entregas: '+q.via.map(i=>`<span class="${st&&st.v&&st.v[i]?'ok':''}">${st&&st.v&&st.v[i]?'✔ ':''}${npcName(i).split(',')[0]}</span>`).join(', '):QNAME[q.tg];   /* v4.70.0: missões de entrega */
+const qVia=id=>QUESTS.some(q=>q.via&&q.via.includes(id)&&S.quests[q.id]&&!S.quests[q.id].done&&!(S.quests[q.id].v||{})[id]);
 const npcName=id=>(NPCS.find(n=>n.id===id)||{}).name||'NPC';
 const regName=(x,z)=>['Vila Aurora','Oásis de Solara','Calabouço','Vila da Nevasca','Arena PK','Vulcânia','Cidade das Máquinas','Litoral da Maré','Terras Mortas','Arquipélago Celeste'][regionOf({x,z:z||0})]||'Vila Aurora';
 /** v1.91: aba do Arauto das Nações — missão "O Chamado das Nações" (Nv 50) com as duas nações lado a lado */
@@ -11839,7 +11841,7 @@ function renderQuest(){
  else if(QW.tab==='w')h+=dwHtml(1);
  else if(QW.tab==='b')h+=wbHtml();
  else{const act=QUESTS.filter(q=>S.quests[q.id]&&!S.quests[q.id].done),am=act.filter(q=>q.main),sq=act.filter(q=>!q.main);
-  const row=q=>{const st=S.quests[q.id],rd=st.n>=q.qty;return `<div class="row2"><div class="ri">${q.main?'📖':'📜'}</div><div class="rt"><b>${q.t}</b>${q.main?` <small style="display:inline;color:#ffcf6b">${RULES.STORY_ACTS[q.act]}</small>`:''}<small>${q.d}</small><div class="ing ${rd?'ok':''}">Progresso: ${st.n}/${q.qty} ${QNAME[q.tg]}${rd?' — entregue a '+npcName(q.npc):''}</div><small>🎁 ${rwText(q.rw)}</small></div></div>`;};
+  const row=q=>{const st=S.quests[q.id],rd=st.n>=q.qty;return `<div class="row2"><div class="ri">${q.main?'📖':'📜'}</div><div class="rt"><b>${q.t}</b>${q.main?` <small style="display:inline;color:#ffcf6b">${RULES.STORY_ACTS[q.act]}</small>`:''}<small>${q.d}</small><div class="ing ${rd?'ok':''}">Progresso: ${st.n}/${q.qty} ${qTg(q,st)}${rd?' — entregue a '+npcName(q.npc):''}</div><small>🎁 ${rwText(q.rw)}</small></div></div>`;};
   h+='<div class="dwh"><span>📖 História — O Prisma Partido</span></div>'+(am.length?am.map(row).join(''):`<div class="row2 dim"><div class="ri">📖</div><div class="rt">${storyHint()}</div></div>`);
   h+='<div class="dwh"><span>📜 Secundárias</span></div>'+(sq.length?sq.map(row).join(''):'<p class="muted">Nenhuma missão secundária ativa. Procure os NPCs com ❗ no mapa.</p>');
   const told=RULES.MAINQ.filter(q=>S.quests[q.id]&&S.quests[q.id].done);
@@ -11861,14 +11863,14 @@ function renderTracker(){
  act.sort((a,b)=>(b.main|0)-(a.main|0));const sh=storyHint();
  const nh=(!S.nat&&S.level>=RULES.NAT_LV)?`<div><b style="color:#ffcf6b">⚔️ O Chamado das Nações</b><br><span class="muted">Escolha sua nação com um Arauto das Nações (Aurora, Solara ou Vulcânia)</span></div>`:'';
  const rdy=act.filter(q=>S.quests[q.id].n>=q.qty).length;
- $('tracker').innerHTML=`<div class="tmh" data-tmin title="Minimizar / expandir"><span>📜 Missões${act.length?' ('+act.length+')':''}${rdy?' <b class="ok">✔'+rdy+'</b>':''}</span><b class="tmb"></b></div><div class="tmbody">`+dgTrack()+OFC.trk()+nh+(sh?`<div>${sh}</div>`:'')+(act.length?act.map(q=>{const st=S.quests[q.id];return `<div><b style="color:${q.main?'#ffcf6b':'#ffe28a'}">${q.main?'📖 ':''}${q.t}</b><br><span class="${st.n>=q.qty?'ok':'muted'}">${st.n>=q.qty?'✔ Entregar a '+((NPCS.find(n=>n.id===q.npc)||{}).name||'NPC'):st.n+'/'+q.qty+' '+QNAME[q.tg]}</span></div>`;}).join(''):'<span class="muted">Sem missões ativas</span>')+dwl+spTrack()+'</div>';
+ $('tracker').innerHTML=`<div class="tmh" data-tmin title="Minimizar / expandir"><span>📜 Missões${act.length?' ('+act.length+')':''}${rdy?' <b class="ok">✔'+rdy+'</b>':''}</span><b class="tmb"></b></div><div class="tmbody">`+dgTrack()+OFC.trk()+nh+(sh?`<div>${sh}</div>`:'')+(act.length?act.map(q=>{const st=S.quests[q.id];return `<div><b style="color:${q.main?'#ffcf6b':'#ffe28a'}">${q.main?'📖 ':''}${q.t}</b><br><span class="${st.n>=q.qty?'ok':'muted'}">${st.n>=q.qty?'✔ Entregar a '+((NPCS.find(n=>n.id===q.npc)||{}).name||'NPC'):st.n+'/'+q.qty+' '+qTg(q,st)}</span></div>`;}).join(''):'<span class="muted">Sem missões ativas</span>')+dwl+spTrack()+'</div>';
  { const qb=$('qBdg');if(qb){const n=dwReady(0)+dwReady(1);qb.textContent=n;qb.style.display=n?'block':'none';} }
 }
 
 /* =================== DIÁLOGO NPC =================== */
 let dlg=null;
 function openDialog(npc){if(npc&&npc.intexit){INT.leave();return;}if(npc&&!npc.__in&&!INT.on&&INT.kind(npc)&&INT.enter(npc))return;if(npc&&npc._chestC){const C=npc._chestC,g=C.G.Open;if(g){clearTimeout(C.tc);g.stop();g.start(false,1,g.from,g.to);C.tc=setTimeout(()=>{try{g.stop();g.start(false,-1,g.from,g.to);}catch(e){}},4500);}}if(npc&&!npc.dgexit&&!P.moving&&!P.dead&&S){const t=performance.now();P.swingAt=t;P.swKind=(npc.id==='bau'||npc.chest||/ba[uú]/i.test(npc.name||''))?'chest':'talk';P.swKA=t;}   /* v2.1.7: gesto de conversa */
-if(npc.dgexit){if(NET.room)NET.room.send('dgexit');return;}if(npc.statue){if(NET.room)NET.room.send('dgtalk',{id:npc.id});return;}if(npc.dungeon){enterDungeon(npc);return;}if(npc.portal){usePortal(npc);return;}if(npc.id==='mestre'){setWin('skill',true);return;}if(npc.id==='leilao'){openAuction();return;}OFC.post(npc);dlg={npc,tab:npc.tabs[0]};$('dialog').style.display='flex';renderDialog();if(dlg.tab==='guilda'&&NET.room)guSend({op:'info',nc:1});if(dlg.tab==='arena'&&NET.room)NET.room.send('arena',{op:'rank'});}
+if(npc.dgexit){if(NET.room)NET.room.send('dgexit');return;}if(npc.statue){if(NET.room)NET.room.send('dgtalk',{id:npc.id});return;}if(npc.dungeon){enterDungeon(npc);return;}if(npc.portal){usePortal(npc);return;}if(npc.id==='mestre'){setWin('skill',true);return;}if(npc.id==='leilao'){openAuction();return;}OFC.post(npc);if(qVia(npc.id))ACT({t:'qn',npc:npc.id});dlg={npc,tab:npc.tabs[0]};$('dialog').style.display='flex';renderDialog();if(dlg.tab==='guilda'&&NET.room)guSend({op:'info',nc:1});if(dlg.tab==='arena'&&NET.room)NET.room.send('arena',{op:'rank'});}
 
 /* =================== LEILÃO (casa de compra e venda) =================== */
 const AH={open:false,tab:'buy',list:[],page:0,pages:1,total:0,gold:0,used:0,busy:false,msg:'',ok:false,npc:null,
@@ -12329,7 +12331,7 @@ function renderDialog(){
    if(st&&st.done)return `<div class="row2 dim"><div class="ri">✅</div><div class="rt"><b>${q.t}</b><small>Concluída</small></div></div>`;
    if(!st)return `<div class="row2"><div class="ri">${q.main?'📖':'❗'}</div><div class="rt"><b>${q.t}</b> <small style="display:inline">${q.main?'<span style="color:#ffcf6b">'+RULES.STORY_ACTS[q.act]+'</span> • ':''}(Nv ${q.rec}+)</small><small>${q.d}</small><small>🎁 ${rwText(q.rw)}</small></div><div class="rb"><button data-act="qa" data-id="${q.id}">Aceitar</button></div></div>`;
    const ready=st.n>=q.qty;
-   return `<div class="row2"><div class="ri">${ready?'❓':q.main?'📖':'📜'}</div><div class="rt"><b>${q.t}</b><small>${q.d}</small><div class="ing ${ready?'ok':''}">${st.n}/${q.qty} ${QNAME[q.tg]}</div><small>🎁 ${rwText(q.rw)}</small></div><div class="rb"><button data-act="qt" data-id="${q.id}" ${ready?'':'disabled'}>Entregar</button></div></div>`;}).join('');
+   return `<div class="row2"><div class="ri">${ready?'❓':q.main?'📖':'📜'}</div><div class="rt"><b>${q.t}</b><small>${q.d}</small><div class="ing ${ready?'ok':''}">${st.n}/${q.qty} ${qTg(q,st)}</div><small>🎁 ${rwText(q.rw)}</small></div><div class="rb"><button data-act="qt" data-id="${q.id}" ${ready?'':'disabled'}>Entregar</button></div></div>`;}).join('');
   if(qDone.length){h+=`<div class="qdoneBar" data-act="qdone">✅ Missões concluídas (${qDone.length}) <span>${QDONE_OPEN?'▾ Ocultar':'▸ Mostrar'}</span></div>`;
    if(QDONE_OPEN)h+=qDone.map(q=>`<div class="row2 dim"><div class="ri">✅</div><div class="rt"><b>${q.t}</b><small>Concluída</small></div></div>`).join('');}
  }
@@ -12710,7 +12712,7 @@ document.addEventListener('keydown',e=>{if(MB.open&&e.key==='Escape'){e.stopProp
 mmC.addEventListener('click',()=>{if(NWC.on){NWC.bigMap(true);return;}if(MB.open)mbClose();else mbOpen('r');});
 mmC.title='Clique para expandir o mapa';
 function mbQuestInfo(n){
- const l=npcQuests(n.id),o=[];
+ const l=npcQuests(n.id),o=[];if(qVia(n.id))o.push('✉️ <b>Entrega</b> — fale com este NPC');
  for(const q of l){const st=S.quests[q.id];
   if(st&&st.done)continue;
   if(st)o.push(`${st.n>=q.qty?'❓':'📜'} <b>${q.t}</b> — ${st.n}/${q.qty}`+(st.n>=q.qty?' (entregar aqui)':''));
@@ -12813,6 +12815,7 @@ function updateNpcMarkers(){
   if(n.tabs.includes('nacao')&&!S.nat&&S.level>=RULES.NAT_LV)mark='❗';   // v1.91: escolha de nação disponível
   for(const q of l){if(!S.quests[q.id]&&questUnlocked(q)&&questLvOk(q)&&!mark)mark='❗';}
   for(const q of l){const st=S.quests[q.id];if(st&&!st.done&&st.n>=q.qty)mark='❓';}
+  if(!mark&&qVia(n.id))mark='✉️';
   if(n.id==='evento'&&RULES.evtOn()&&RULES.EVT.lvs.some(L=>S.level>=L&&!((S.evt&&S.evt.got)||{})[L]))mark='🎁';   // pacote de presente disponível
   n.mark=mark;}
 }

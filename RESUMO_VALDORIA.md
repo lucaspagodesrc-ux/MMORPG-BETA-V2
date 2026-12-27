@@ -858,6 +858,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.67.0** Guildas de Ofício: 5 guildas de NPC (Caçadores, Heróis, Assassinos, Exploradores, Artesãos), prova de entrada, quadro com 3 missões, ranks E→SS (10/20/35/55/80/120 + prova), pagamento em ouro/XP/selos, loja de selos, venda melhor por rank, missões em grupo, rank ao lado do nome com dica, janela na tecla O; Emissário nas outras cidades
 - **v4.68.0** Torre de Brutus (torre.ts, twFloor/twClear em rules.js): 100 andares, solo ou grupo, chefes a cada 5/10, 5 cenários, bênçãos, vidas, prêmio semanal + 1ª vez, +1% XP/ouro permanente a cada 10 andares, títulos, ranking semanal com prêmio pelo Correio
 - **v4.69.0** 4 fantasias novas ♂/♀ (viking, farao, kitsune, estelar): fz/fant4.py; FZS com nv=1 (só corpo novo ar_fz_*)
+- **v4.70.0** 59 missões novas: atos VI–VIII da história (hs59–hs85), 17 caçadas da Ravena (lenda, tg '@evento' via dwEv/questKill), 15 entregas da Nina (nina, via + ação qn). Título lg:1. rw aceita dia e wfz
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
