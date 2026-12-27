@@ -3942,7 +3942,7 @@ const OF_NEED = [10, 20, 35, 55, 80, 120], OF_DAY = 15, OF_LV = 10, OF_DN = ['F�
 const OFG = {
   cac: { n: 'Guilda dos Caçadores', s: 'Caçadores', i: '🏹', c: '#7fc85a', d: 'Mantém os monstros longe das estradas. Missões de caçada: espécies, regiões e feras-chefe.' },
   her: { n: 'Guilda dos Heróis', s: 'Heróis', i: '🛡️', c: '#ffcf4a', d: 'Para quem encara o que os outros evitam: chefes, calabouços e chefes de mundo.' },
-  ass: { n: 'Guilda dos Assassinos', s: 'Assassinos', i: '🗡️', c: '#d05a8a', d: 'Contratos com hora marcada: alvos definidos e pouco tempo. Se o prazo acabar, o contrato é perdido.' },
+  ass: { n: 'Guilda dos Assassinos', s: 'Assassinos', i: '🗡️', c: '#d05a8a', d: 'Contratos com hora marcada e, no quadro PvP, contratos contra outros jogadores: duelos e PK. Os de PvP pagam mais, contam 2 missões e não têm prazo.' },
   exp: { n: 'Guilda dos Exploradores', s: 'Exploradores', i: '🧭', c: '#5fc8e0', d: 'Mapas, entregas e tesouros: patrulhas em regiões, cartas para outras cidades e a Caça aos Baús.' },
   art: { n: 'Guilda dos Artesãos', s: 'Artesãos', i: '⚒️', c: '#e09a5a', d: 'Abastece Valdoria: entrega de materiais, forja, aprimoramentos e poções.' } };
 /* monstros comuns e chefes do mapa, por nível (montado uma vez) */
@@ -3966,12 +3966,15 @@ function ofMake(g, d, r, L, rng) {
   return q;
 }
 /** quadro da guilda: 3 missões (sempre as mesmas até entregar uma ou pedir outras) */
-function ofBoard(c, g) { const o = (c.of && c.of.g && c.of.g[g]) || {}, L = Math.max(1, c.level | 0); return [0, 1, 2].map(d => ofMake(g, d, o.r | 0, L, dwRng(ofHash(c.name + g + (o.tot | 0) + ':' + (o.rr | 0) + ':' + d)))); }
+function ofBoard(c, g) { const o = (c.of && c.of.g && c.of.g[g]) || {}, L = Math.max(1, c.level | 0); return [0, 1, 2].map(d => ofMake(g, d, o.r | 0, L, dwRng(ofHash(c.name + g + (o.tot | 0) + ':' + (o.rr | 0) + ':' + d)))).concat(g === 'ass' ? ofPvp(o.r | 0, L) : []); }
+/* v4.72.0: contratos dos Assassinos contra jogadores. duelo = vencer duelos (cada adversário conta 1 vez por contrato); pk = abater jogadores na Arena PK, na Cidade das Máquinas ou na Guerra das Nações (a mesma vítima conta até OF_VT vezes). vt = { vítima: vezes } */
+const OF_VT = { duelo: 1, pk: 3 };
+const ofPvp = (r, L) => [{ d: 1, n: 0, need: 1 + (r >> 1), k: 'duelo', pv: 1 }].concat(L >= ARENA.minLv ? [{ d: 2, n: 0, need: 3 + r * 2, k: 'pk', pv: 1 }] : []);
 const ofEntry = (c, g) => { const L = Math.max(1, c.level | 0), q = ofMake(g, 1, 0, L, dwRng(ofHash('entrada' + c.name + g))); if (g === 'exp') { q.k = 'post'; q.np = L >= 50 ? 'mercador2' : 'mercador'; q.need = 1; delete q.reg; } if (g === 'her') { q.k = 'boss'; q.need = 2; delete q.t; delete q.reg; } if (g === 'art') { q.k = 'mat'; q.m = 'ferro'; q.need = 20; } q.e = 1; return q; };
 const ofExam = (c, g) => { const o = c.of.g[g], q = ofMake(g, 2, Math.min(6, (o.r | 0) + 1), Math.max(1, c.level | 0), dwRng(ofHash('prova' + c.name + g + o.r))); q.p = 1; q.need = Math.max(1, Math.round(q.need * (q.k === 'dg' || q.k === 'wb' || q.k === 'bau' || q.k === 'post' ? 1 : 1.25))); if (q.min) q.min = Math.round(q.min * 1.1); return q; };
-const ofTxt = q => { const n = q.need, M_ = q.t && MT[q.t]; return q.k === 'mob' ? `Derrote ${n}× ${M_ ? M_.n : q.t}` + (M_ ? ` (Nv ${M_.lv[0]}${M_.lv[1] !== M_.lv[0] ? '–' + M_.lv[1] : ''})` : '') : q.k === 'reg' ? `Derrote ${n} monstros ${ofEm(REGN[q.reg])}` : q.k === 'boss' ? `Derrote ${n} chefe${n > 1 ? 's' : ''} (de região ou de calabouço)` : q.k === 'dg' ? `Conclua ${n} calabouço${n > 1 ? 's' : ''}` : q.k === 'wb' ? `Participe da derrota de ${n} Chefe${n > 1 ? 's' : ''} de Mundo` : q.k === 'bau' ? `Abra ${n} baú${n > 1 ? 's' : ''} na Caça aos Baús` : q.k === 'post' ? `Leve uma carta lacrada para ${(OF_POST.find(p => p[0] === q.np) || [])[2]}` : q.k === 'mat' ? `Entregue ${n}× ${MATS[q.m].i} ${MATS[q.m].n}` + (q.from && MT[q.from] ? ` (cai de ${MT[q.from].n})` : '') : q.k === 'pot' ? `Use ${n} poções` : q.k === 'enh' ? `Aprimore equipamentos ${n} vezes` : `Forje ${n} ite${n > 1 ? 'ns' : 'm'}`; };
+const ofTxt = q => { const n = q.need, M_ = q.t && MT[q.t]; return q.k === 'duelo' ? `Vença ${n} duelo${n > 1 ? 's contra jogadores diferentes' : ' contra outro jogador'}` : q.k === 'pk' ? `Abata ${n} jogadores na Arena PK, na Cidade das Máquinas ou na Guerra das Nações` : q.k === 'mob' ? `Derrote ${n}× ${M_ ? M_.n : q.t}` + (M_ ? ` (Nv ${M_.lv[0]}${M_.lv[1] !== M_.lv[0] ? '–' + M_.lv[1] : ''})` : '') : q.k === 'reg' ? `Derrote ${n} monstros ${ofEm(REGN[q.reg])}` : q.k === 'boss' ? `Derrote ${n} chefe${n > 1 ? 's' : ''} (de região ou de calabouço)` : q.k === 'dg' ? `Conclua ${n} calabouço${n > 1 ? 's' : ''}` : q.k === 'wb' ? `Participe da derrota de ${n} Chefe${n > 1 ? 's' : ''} de Mundo` : q.k === 'bau' ? `Abra ${n} baú${n > 1 ? 's' : ''} na Caça aos Baús` : q.k === 'post' ? `Leve uma carta lacrada para ${(OF_POST.find(p => p[0] === q.np) || [])[2]}` : q.k === 'mat' ? `Entregue ${n}× ${MATS[q.m].i} ${MATS[q.m].n}` + (q.from && MT[q.from] ? ` (cai de ${MT[q.from].n})` : '') : q.k === 'pot' ? `Use ${n} poções` : q.k === 'enh' ? `Aprimore equipamentos ${n} vezes` : `Forje ${n} ite${n > 1 ? 'ns' : 'm'}`; };
 /** pagamento: acompanha o nível, a dificuldade e o rank */
-const ofPay = (c, g, q) => { const L = Math.max(1, c.level | 0), r = ((c.of && c.of.g && c.of.g[g]) || {}).r | 0, k = q.e ? 1 : q.p ? 3 * (1 + .3 * r) : [.35, .6, 1.1][q.d] * (1 + .3 * r); return { gold: Math.round(dwGold(L) * k / 100) * 100, xp: Math.max(10, Math.round(xpNeed(L) * (q.e ? .05 : q.p ? .3 : [.04, .07, .14][q.d]))), s: q.e ? 1 : q.p ? 10 + r * 5 : [1, 2, 4][q.d] + (r >> 1), pt: q.e || q.p ? 0 : q.d === 2 ? 2 : 1 }; };
+const ofPay = (c, g, q) => { const L = Math.max(1, c.level | 0), r = ((c.of && c.of.g && c.of.g[g]) || {}).r | 0, k = q.e ? 1 : q.p ? 3 * (1 + .3 * r) : [.35, .6, 1.1][q.d] * (1 + .3 * r) * (q.pv ? 1.5 : 1); return { gold: Math.round(dwGold(L) * k / 100) * 100, xp: Math.max(10, Math.round(xpNeed(L) * (q.e ? .05 : q.p ? .3 : [.04, .07, .14][q.d]))), s: q.e ? 1 : q.p ? 10 + r * 5 : [1, 2, 4][q.d] + (r >> 1), pt: q.e || q.p ? 0 : q.d === 2 || q.pv ? 2 : 1 }; };
 const ofSell = (c, g) => { const o = c.of && c.of.g && c.of.g[g]; return o && o.st ? 1 + .025 * Math.min(6, o.r | 0) : 1; };
 /* loja de Selos: r = rank mínimo naquela guilda */
 const OF_SHOP = [
@@ -3990,6 +3993,7 @@ function ofEv(c, ev, a) {
     if (q.end && now > q.end) { o.q = null; out.push({ toast: `⌛ ${OFG[g].s}: o prazo do contrato acabou.`, log: `<span style="color:#ff9a6a">⌛ <b>${OFG[g].n}</b>: o prazo acabou e o contrato foi perdido. Pegue outro no quadro.</span>` }); continue; }
     if (ev === 'kill') { if (!(q.k === 'mob' ? a.tp === q.t : q.k === 'reg' ? regOf(a.x, a.z) === q.reg : q.k === 'boss' && a.boss)) continue; }
     else if (ev !== q.k || q.k === 'mat' || (ev === 'post' && a.np !== q.np)) continue;
+    if (q.pv) { const v = String(a.v || ''), t = q.vt = q.vt || {}; if (!v || (t[v] | 0) >= OF_VT[q.k]) { out.push({ toast: `🗡️ ${a.vn || 'Esse jogador'} já contou o máximo neste contrato.` }); continue; } t[v] = (t[v] | 0) + 1; }
     q.n = Math.min(q.need, (q.n | 0) + 1);
     if (q.n >= q.need) { q.ok = 1; delete q.end; out.push({ toast: `${OFG[g].i} ${OFG[g].s}: missão cumprida! Volte ao quadro da guilda.`, sfx: 'questDone', log: `<span style="color:${OFG[g].c}">${OFG[g].i} <b>${OFG[g].n}</b>: "${ofTxt(q)}" cumprida. Entregue ao NPC da guilda para receber.</span>` }); } }
   return out;
@@ -4009,7 +4013,7 @@ function ofAct(c, m, H) {
   if (op === 'take') { if (o.q) return fail('Você já tem uma missão desta guilda.'); let q;
     if (!o.st) q = ofEntry(c, g); else if (m.i === 'p') { if (o.r >= 6 || o.n < OF_NEED[o.r]) return fail('Ainda faltam missões para a promoção.'); q = ofExam(c, g); }
     else { if (o.dn >= OF_DAY) return fail(`Limite de ${OF_DAY} missões por dia nesta guilda. Volte amanhã (04:00).`); q = ofBoard(c, g)[m.i | 0]; }
-    if (!q) return fail(); if (q.min) q.end = now + q.min * 60000; o.q = q; F('questAccept'); T('📜 ' + ofTxt(q)); return done(); }
+    if (!q) return fail(); if (q.min) q.end = now + q.min * 60000; if (q.pv) q.vt = {}; o.q = q; F('questAccept'); T('📜 ' + ofTxt(q)); return done(); }
   if (op === 'reroll') { if (!o.st || o.q) return fail(); const cost = c.gm ? 0 : Math.round(dwGold(Math.max(1, c.level)) * .15 / 100) * 100; if (c.gold < cost) return fail('Ouro insuficiente'); c.gold -= cost; o.rr = ((o.rr | 0) + 1) % 1e6; F('coin'); return done(); }
   if (op === 'give') { const q = o.q; if (!q) return fail();
     if (q.k === 'mat') { if (have(c, q.m) < q.need) return fail('Faltam materiais.'); take(c, q.m, q.need); q.ok = 1; }
@@ -4078,7 +4082,7 @@ NPCS.push(
   { id: 'of_exp', name: 'Cartógrafa Elia, dos Exploradores', icon: '🧭', x: 6, z: -13, col: '#3a8aa0', tabs: ['oficio', 'vender'], of: 'exp', img: 'kira', greet: 'Meus mapas têm muitos espaços em branco. Ajude-me a preenchê-los.', hat: '#1f5a70' },
   { id: 'of_art', name: 'Mestra Dorothea, dos Artesãos', icon: '⚒️', x: 12, z: -12, col: '#a8622a', tabs: ['oficio', 'vender'], of: 'art', img: 'vc_kessa', greet: 'Reino nenhum fica de pé sem quem o construa. Traga material e disposição.', hat: '#6a3a1a' });
 for (const [i, rg, im] of [['s', 300, 'arauto_s'], ['n', -300, 'bjorn'], ['v', -600, 'arauto_v'], ['p', 1200, 'mare_pesc'], ['u', 1500, 'anselmo'], ['c', 2100, 'arauto_a']]) { const C = WORLD.CITY.find(x => x.reg === rg); if (!C) continue; const p = R.nearWalk(C.x + 5, C.z - 5, 3); NPCS.push({ id: 'of_' + i, name: 'Emissário das Guildas', icon: '🎖️', x: p.x, z: p.z, col: '#8a6a3a', tabs: ['oficio', 'vender'], img: im, greet: 'Represento as cinco guildas nesta cidade. Pegue e entregue missões aqui mesmo.', hat: '#5a4420' }); }
-Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, ofBoard, ofEntry, ofExam, ofTxt, ofPay, ofEv, ofSell, ofTag, ofMobs });
+Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, ofPvp, OF_VT, ofBoard, ofEntry, ofExam, ofTxt, ofPay, ofEv, ofSell, ofTag, ofMobs });
 
 /* ====================== v4.70.0 — MISSÕES NOVAS ======================
    @evento = conta uma atividade em vez de um monstro (dwEv: @dg @wb @bau @enh @craft @pot @sock; @boss = qualquer chefe; @tw = andar da torre; @of = missão entregue às Guildas de Ofício).

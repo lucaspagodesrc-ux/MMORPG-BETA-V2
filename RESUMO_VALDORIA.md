@@ -860,6 +860,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.69.0** 4 fantasias novas ♂/♀ (viking, farao, kitsune, estelar): fz/fant4.py; FZS com nv=1 (só corpo novo ar_fz_*)
 - **v4.70.0** 59 missões novas: atos VI–VIII da história (hs59–hs85), 17 caçadas da Ravena (lenda, tg '@evento' via dwEv/questKill), 15 entregas da Nina (nina, via + ação qn). Título lg:1. rw aceita dia e wfz
 - **v4.71.0** Eventos (eventos.ts; GH/IV/ANV em rules.js; EVC no cliente): Hora Dourada +50% 4x/dia, Invasão do Vazio 10:15/16:15/20:10 no portão leste (cada golpe=1), Ano Novo 28/12-06/01 (mat fogos, ação an, show à meia-noite). GM: /evento invasao|dourada|fogos
+- **v4.72.0** Guilda dos Assassinos: contratos PvP (duelo e PK) no quadro (ofPvp, q.pv, vt), pagam +50%, contam 2; eventos 'duelo'/'pk' via pvp.contrato (duelo, Arena PK, Máquinas, Guerra das Nações)
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

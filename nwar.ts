@@ -241,7 +241,7 @@ export class NWar {
     if (s.pv) { s.pv.rs = pt.rs; s.pv.zero = 0; }
     for (const b of this.bases) for (const n in b.chs) if (b.chs[n] && b.chs[n]!.sid === sid) b.chs[n] = null;
     const kp = killer && killer !== sid ? this.parts.get(killer) : null, ks = kp ? this.S(killer) : null;
-    if (kp && ks && kp.nat !== pt.nat) { kp.k++; kp.pts += NW.pts.pkill; ks.client.send("nw", { st: "kill", v: s.c.name, me: this.mine(kp) }); }
+    if (kp && ks && kp.nat !== pt.nat) { kp.k++; kp.pts += NW.pts.pkill; ks.client.send("nw", { st: "kill", v: s.c.name, me: this.mine(kp) }); this.room.pvp.contrato(ks, s, "pk"); }
     this.toParts("pkfeed", { k: ks ? `${R.NATIONS[kp!.nat].i} ${ks.c.name}` : "🛡️ Guardião", v: `${R.NATIONS[pt.nat].i} ${s.c.name}`, pts: 0, war: 1 });
     s.client.send("nw", { st: "dead", ms: NW.resp, by: ks ? ks.c.name : "um guardião", opts: this.spawns(pt.nat), me: this.mine(pt) });
   }

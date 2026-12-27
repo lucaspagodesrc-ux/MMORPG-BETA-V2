@@ -247,6 +247,11 @@ export class Pvp {
     }
   }
   surrender(s: any) { const d = this.of.get(s.client.sessionId); if (d) this.endDuel(d, s.client.sessionId, "desistiu"); }
+  /** v4.72.0: contratos da Guilda dos Assassinos (e o que mais escutar 'duelo' / 'pk') */
+  contrato(ks: any, vs: any, ev: string) {
+    if (!ks || !vs || !ks.c || !vs.c || ks === vs || (ks.acc && vs.acc && ks.acc.id === vs.acc.id && !vs.bot)) return;
+    const o = R.dwEv(ks.c, ev, { v: vs.charId, vn: vs.c.name, lvl: vs.c.level }); this.room.touch(ks); this.room.sync(ks); if (o.length) this.room.res(ks, o);
+  }
   private endDuel(d: Duel, loser: string | null, why: string) {
     if (!this.duels.delete(d.id)) return; this.of.delete(d.a); this.of.delete(d.b);
     this.room.sim.noAggro.delete(d.a); this.room.sim.noAggro.delete(d.b);
@@ -258,6 +263,7 @@ export class Pvp {
       s.client.send("duel", { st: "end", win, why, w: s.c.dl ? s.c.dl.w : 0, l: s.c.dl ? s.c.dl.l : 0 });
     }
     if (loser !== null) {
+      if (now() - d.fightAt > 8000 || why === "vida" || why === "caiu") this.contrato(this.S(loser === d.a ? d.b : d.a), this.S(loser), "duelo");
       const w = loser === d.a ? d.b : d.a, msg = `⚔️ ${this.name(w)} venceu ${this.name(loser)} em um duelo!`;
       const pw = this.P(w);
       for (const [id, o] of this.room.sess) { const q = this.P(id); if (q && pw && (id === d.a || id === d.b || (cxOf(q.x) === cxOf(pw.x) && !q.inst && Math.hypot(q.x - pw.x, q.z - pw.z) < 60))) this.sys(o, msg); }
@@ -315,7 +321,7 @@ export class Pvp {
     if (ks && ks.pv && ks.pv.mode === "war") {
       const kv = ks.pv; kv.kills++; kv.streak++;
       ks.c.pk = ks.c.pk || { k: 0, d: 0, p: 0, bs: 0 }; ks.c.pk.k++; ks.c.pk.bs = Math.max(ks.c.pk.bs, kv.streak); this.room.touch(ks);
-      ks.client.send("war", { st: "kill", v: this.name(sid), streak: kv.streak, pk: ks.c.pk });
+      ks.client.send("war", { st: "kill", v: this.name(sid), streak: kv.streak, pk: ks.c.pk }); this.contrato(ks, vs, "pk");
       if (kv.streak >= 3) for (const id of this.war) this.sys(this.S(id), `⚔️ ${NK.i} ${kn} está em sequência de ${kv.streak} abates na Cidade das Máquinas!`);
     }
     vs.client.send("war", { st: "dead", by: kn, ms: WR.resp, pk: vs.c.pk });
@@ -395,7 +401,7 @@ export class Pvp {
       if (list.length < AR.pts.same) pts = AR.pts.kill + AR.pts.streak * Math.min(kv.streak, AR.pts.cap);
       list.push(t); kv.kills++; kv.streak++; kv.pts += pts;
       ks.c.pk = ks.c.pk || { k: 0, d: 0, p: 0, bs: 0 }; ks.c.pk.k++; ks.c.pk.p += pts; ks.c.pk.bs = Math.max(ks.c.pk.bs, kv.streak); this.room.touch(ks);
-      ks.client.send("arena", { st: "kill", v: this.name(sid), pts, streak: kv.streak, pk: ks.c.pk });
+      ks.client.send("arena", { st: "kill", v: this.name(sid), pts, streak: kv.streak, pk: ks.c.pk }); this.contrato(ks, vs, "pk");
       this.week(ks, pts, 1, 0); if (kv.streak >= 3) for (const id of this.arena) this.sys(this.S(id), `🏟️ ${kn} está em sequência de ${kv.streak} abates!`);
     }
     this.week(vs, 0, 0, 1);
