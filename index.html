@@ -3002,6 +3002,50 @@ var FX3=(function(){
    else{e(x,y,z,rr(-.4,.4),rr(-.3,.4),rr(-.4,.4),rr(.25,.5),h*rr(.18,.32),.03,{t:kind==='gelo'?T.floco:T.brasa,ad:1,c0:mix(c,K.br,.4),c1:c,al:.8,fi:.02});if(Math.random()<.3)e(x,y,z,0,.2,0,rr(.35,.6),h*.5,h*.9,{t:2,ad:.4,a1:.1,c0:mul(c,.7),c1:mul(c,.35),al:.35,sp:rr(-1,1)});}}}};};
 }
 /*FIMPR3*/
+/*INIQK*/
+/* v4.76.0: FITAS (babylon.quarks 1.4.1, MIT) — soma ao FX3 o que ele não faz: rastro em fita contínua e brasas com turbulência.
+   Carrega sozinho depois de entrar no jogo; sem ele (ou no modo leve) tudo continua como antes. */
+var QK=(()=>{let st=0,Q=null,b=null,tx=null,ttx=null;const L=[],MAX=26;
+ const C4=(c,a)=>new BABYLON.Color4(c[0],c[1],c[2],a==null?1:a),iv=(a,z)=>new Q.IntervalValue(a,z),cv=a=>new Q.ConstantValue(a);
+ const pode=()=>st===2&&L.length<MAX&&!document.hidden;
+ function carrega(){if(st)return;st=1;const N=BABYLON.Node.prototype;   /* ponte: a biblioteca espera o Babylon 9; no 7.54 só falta este aviso */
+  if(!('onEffectiveEnabledStateChangedObservable' in N))Object.defineProperty(N,'onEffectiveEnabledStateChangedObservable',{configurable:true,get(){return this.onEnabledStateChangedObservable;}});
+  const s=document.createElement('script');s.src='quarks.js?v=1.4.1';s.async=true;s.onerror=()=>{st=-1;};s.onload=()=>{try{ini();}catch(e){st=-1;console.warn('quarks',e);}};document.head.appendChild(s);}
+ function ini(){Q=window.BabylonQuarks;b=new Q.BatchedRenderer('qk',scene);
+  tx=tela(64,64,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w);});
+  /* fita: miolo claro, borda macia e fiapos ao longo do comprimento */
+  ttx=tela(128,64,(c,w,h)=>{const im=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.abs(y/(h-1)*2-1),n=.78+.22*Math.sin(x*.19+Math.sin(y*.5)*2)*Math.sin(y*.9+x*.05),a=(Math.pow(1-v,1.6)*.75+Math.exp(-v*v*40)*.6)*n;im.data.set([255,255,255,Math.min(255,a*255)],(y*w+x)*4);}c.putImageData(im,0,0);});
+  let fim=0;scene.onBeforeRenderObservable.add(()=>{if(!L.length&&!fim)return;const n=performance.now(),dt=Math.min(.05,engine.getDeltaTime()/1000);
+   for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.pos&&n<q.t1){try{const p=q.pos();if(p)q.s.emitter.position.set(p.x,p.y,p.z);}catch(e){q.t1=0;}}else if(q.pos&&!q.off){q.off=1;q.s.endEmit?q.s.endEmit():q.s.stop();}
+    if(n>q.fim){L.splice(i,1);try{b.deleteSystem(q.s);q.s.dispose&&q.s.dispose();q.s.emitter.dispose&&q.s.emitter.dispose();}catch(e){}}}
+   fim=L.length;b.update(dt);});st=2;}
+ function tela(w,h,f){const t=new BABYLON.DynamicTexture('qk',{width:w,height:h},scene,true),c=t.getContext();f(c,w,h);t.hasAlpha=true;t.update(false);t.wrapU=t.wrapV=0;return t;}
+ function sis(o,vida,pos,ms){const s=new Q.ParticleSystem(Object.assign({scene,looping:false,duration:1,emissionOverTime:cv(0),texture:tx,transparent:true,worldSpace:true,blendMode:BABYLON.Constants.ALPHA_ADD,applyFog:false,applyImageProcessing:false,seed:Math.random()*1e9|0},o));s.emitter.isPickable=false;b.addSystem(s);for(const k of b.getChildMeshes?b.getChildMeshes():[]){k.isPickable=false;k.alphaIndex=8950;}
+  const n=performance.now();L.push({s,pos,t1:n+(ms||0),fim:n+(ms||0)+vida*1000+250});return s;}
+ const some=(c,a)=>new Q.ColorOverLife(new Q.Gradient([[new BABYLON.Color3(1,1,1),0],[new BABYLON.Color3(c[0],c[1],c[2]),1]],[[a==null?1:a,0],[(a==null?1:a)*.8,.5],[0,1]]));
+ const afina=()=>new Q.WidthOverLength(new Q.PiecewiseBezier([[new Q.Bezier(1,.8,.35,0),0]]));
+ const y=(x,z)=>{try{return WLD.gy(x,z)||0;}catch(e){return 0;}};
+ return{carrega,get on(){return st===2;},get n(){return L.length;},get st(){return st;},
+  /* fita presa num ponto que se move (projétil, ponta de arma, investida) */
+  fita(pos,c,w,ms,l){if(!pode())return;const p=pos();if(!p)return;const s=sis({duration:ms/1000+.1,startLife:cv(ms/1000+.05),startSpeed:cv(0),startSize:cv(w),startColor:new Q.ConstantColor(C4(c,.85)),emissionBursts:[{time:0,count:cv(1),cycle:1,interval:0,probability:1}],shape:new Q.PointEmitter(),renderMode:Q.RenderMode.Trail,texture:ttx,rendererEmitterSettings:{startLength:cv(l||16),followLocalOrigin:true},behaviors:[afina()]},.35,pos,ms);s.emitter.position.set(p.x,p.y,p.z);},
+  /* estilhaços que deixam fita e caem (explosão, trovão, fogos) */
+  estilhacos(x,h,z,n,c,v,o){if(!pode())return;o=o||{};const f=()=>{if(!pode())return;const s=sis({startLife:iv((o.l||.8)*.6,o.l||.8),startSpeed:iv(v*.45,v),startSize:iv(.14*(o.s||1),.32*(o.s||1)),startColor:new Q.ConstantColor(C4(c)),emissionBursts:[{time:0,count:cv(n),cycle:1,interval:0,probability:1}],shape:o.esfera?new Q.SphereEmitter({radius:.1}):new Q.ConeEmitter({radius:.15,angle:o.ang||1.05}),renderMode:Q.RenderMode.Trail,texture:ttx,rendererEmitterSettings:{startLength:iv(8,15),followLocalOrigin:false},behaviors:[some(c),afina(),new Q.ForceOverLife(cv(0),cv(o.g==null?-9:o.g),cv(0))]},o.l||.8);s.emitter.position.set(x,h+y(x,z),z);if(!o.esfera)s.emitter.rotation.x=-Math.PI/2;};o.d?later(o.d*1000,f):f();},
+  /* brasas levadas por um vento turbulento */
+  brasas(x,h,z,n,r,c,o){if(!pode())return;o=o||{};const f=()=>{if(!pode())return;const l=o.l||1.6,s=sis({startLife:iv(l*.5,l),startSpeed:iv(.4,o.u||2),startSize:iv(.10*(o.s||1),.26*(o.s||1)),startColor:new Q.ConstantColor(C4(c)),emissionBursts:[{time:0,count:cv(n),cycle:1,interval:0,probability:1}],shape:new Q.ConeEmitter({radius:r,angle:.35}),renderMode:Q.RenderMode.BillBoard,behaviors:[some([c[0],c[1]*.5,c[2]*.4]),new Q.TurbulenceField(new BABYLON.Vector3(1.6,1.6,1.6),2,new BABYLON.Vector3(9,3,9),new BABYLON.Vector3(.6,.6,.6),Math.random()*99|0),new Q.LimitSpeedOverLife(cv(3.2),.12)]},l);s.emitter.position.set(x,h+y(x,z),z);s.emitter.rotation.x=-Math.PI/2;};o.d?later(o.d*1000,f):f();},
+  /* fitas que sobem girando em volta de alguém (curas, bênçãos, subir de nível) */
+  espiral(o,r,h,n,c,ms){if(!pode())return;const T0=performance.now();for(let i=0;i<n;i++){const a0=i/n*6.283;this.fita(()=>{const q=o.root?o.root.position:o,k=Math.min(1,(performance.now()-T0)/ms),a=a0+k*9,R=r*(1-.35*k);return {x:q.x+Math.cos(a)*R,y:(q.y||0)+.15+h*k+y(q.x,q.z),z:q.z+Math.sin(a)*R};},c,.42,ms,20);}}
+ };})();
+
+{const F=FX3.F,K=FX3.K,q=()=>{if(!QK.on||FX3.LOWD())return 0;const f=fxLvl();return f==='m'?0:f==='r'?.5:1;},n=(v,k)=>Math.max(2,Math.round(v*k));
+ const ex=F.explosao;F.explosao=(x,y,z,r,o)=>{ex(x,y,z,r,o);const k=q(),d=(o&&o.d)||0;if(!k)return;QK.estilhacos(x,Math.max(.2,y),z,n(6+r*3,k),[1,.62,.25],3.2+r*2.1,{d,s:.8+r*.12,l:.55+r*.09});QK.brasas(x,.25,z,n(14+r*7,k),r*.45,[1,.5,.14],{d:d+.08,u:1.2+r*.9,l:1.4+r*.15});};
+ const qd=F.queda;F.queda=(x,z,c,O)=>{qd(x,z,c,O);const k=q();if(k&&(!O||(O.w||1.5)>=1.3))QK.estilhacos(x,.12,z,n(7,k),c,6.5,{d:O&&O.d,l:.5,s:.75});};
+ const co=F.coluna;F.coluna=(o,r,h,d,c,O)=>{const m=co(o,r,h,d,c,O);if(q()&&!(O&&O.dl)&&h<4)QK.espiral(o,r*1.25+.15,h*.95,2,c,Math.min(1200,d));return m;};
+ /* projéteis: fita que acompanha a cabeça do tiro */
+ const CV={fogo:[1,.5,.14],gelo:[.55,.85,1],roxo:[.7,.42,1],azul:[.45,.72,1],raio:[.45,.72,1],luz:[1,.88,.55]};
+ const vo=FX3.voo;FX3.voo=function(kind,h){const v=vo(kind,h);let u=null,t=0,on=0;return{end(){t=0;v.end();},at(p){v.at(p);u={x:p.x,y:p.y,z:p.z};t=performance.now();if(!on){on=1;if(q()){const g=()=>{if(performance.now()-t>200)throw 0;return u;};QK.fita(g,CV[kind]||CV.raio,Math.max(.3,h*.75),1500,14);}}}};};
+ const lv=levelFx;levelFx=function(l){lv(l);try{if(q()){QK.espiral(P,1.2,3,4,[1,.85,.4],1500);QK.estilhacos(P.pos.x,1,P.pos.z,14,[1,.85,.4],6,{d:.9,l:.9});}}catch(e){}};
+ const t=setInterval(()=>{if(!S||!P.root||performance.now()<9000)return;clearInterval(t);if(!FX3.LOWD())setTimeout(()=>QK.carrega(),5000);},1000);}
+/*FIMQK*/
 /*INIS23*/
 /* v4.43.0: receitas do Necromante e do Druida */
 {const {e,em,F,K,T,N,rr,mix,mul,spike,SK,at}=FX3,{pt,trilha,segue,aura,subida,vento,folhas,rachadura,runa,fumacaEsc,lamina,terra}=FX3.uso;
@@ -3650,7 +3694,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  const fzOf=(o,id)=>{const z=FZ[id];if(!z||!on)return null;const f=o.fem;return{t:f&&z.tf||z.t,h:f&&z.hf!=null?z.hf:z.h,x:f&&z.xf!=null?z.xf:z.x,cap:z.cap,capa:z.capa,asa:z.asa,hr:z.hr};};
  const ld={},TX={},MT={};let on=true;try{on=localStorage.getItem('hero')!=='0';}catch(e){}
  const base=()=>window.GLB_BASE||'modelos/';
- function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+(/^ar_(necro|fz_ninja)/.test(f)?'4491':/^ar_fz_/.test(f)?'2':/^ar_druida/.test(f)?'4631':/^ar_pierrot/.test(f)?'4630':VER),scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
+ function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+(/^ar_(necro|fz_ninja)/.test(f)?'4491':/^ar_fz_viking/.test(f)?'3':/^ar_fz_/.test(f)?'2':/^ar_druida/.test(f)?'4631':/^ar_pierrot/.test(f)?'4630':VER),scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
   if(e.st===1)cb&&cb(e);else if(e.st===-1)cb&&cb(null);else if(cb)e.cb.push(cb);return e;}
  const tex=n=>TX[n]||(TX[n]=(()=>{const t=new BABYLON.Texture(base()+'props_ar_'+n+'.webp?v='+VER,scene,false,false);t.anisotropicFilteringLevel=4;return t;})());
  /* aparência: metal e couro com brilho discreto; +N aumenta o brilho próprio, como antes */
@@ -10315,7 +10359,7 @@ window.GMREAL={on:false,_orig:null,
    const g=BABYLON.MeshBuilder.CreateGround('gmCaminho',{width:2*H,height:2*H,subdivisions:64,updatable:true,noFit:1},scene);g.position.set(c.x,0,c.z);{const q=g.getVerticesData('position');for(let i=0;i<q.length;i+=3){const h=WLD.hAt(q[i]+c.x,q[i+2]+c.z);q[i+1]=(h>0?h:0)+(h>.004?.03:.010);}g.setVerticesData('position',q,false);}g.material=mt;g.isPickable=false;g.alphaIndex=2;g.parent=WLD.root;g.freezeWorldMatrix();this._pt.push(g);}},
  /* v4.24.0: muralhas e torres com pedra (antes: cor lisa do kit) */
  _kt:0,kitTex(){if(this._kt||!WLD.KP)return;const K=WLD.KP,L=[K.wall,K.tower,K.castle].filter(Boolean);if(!L.length)return;this._kt=1;
-  const t=new BABYLON.Texture(WLD.base()+'mapa_rl_muro.webp?v=1',scene);t.anisotropicFilteringLevel=8;const m=new BABYLON.StandardMaterial('wMuro',scene);m.diffuseTexture=t;m.diffuseColor=new C3(1.05,1.02,.98);m.specularColor=new C3(.03,.03,.03);m.emissiveTexture=t;m.emissiveColor=new C3(.16,.16,.17);m.backFaceCulling=false;m.twoSidedLighting=true;this.muro=m;
+  const t=new BABYLON.Texture(WLD.base()+'mapa_rl_muro2.webp?v=1',scene);t.anisotropicFilteringLevel=8;const m=new BABYLON.StandardMaterial('wMuro',scene);m.diffuseTexture=t;if(!FX3.LOWD()){m.bumpTexture=new BABYLON.Texture(WLD.base()+'mapa_rl_muro2_n.webp?v=1',scene);m.bumpTexture.level=.8;m.invertNormalMapY=true;}   /* v4.76.0: pedra feita no Material Maker */m.diffuseColor=new C3(1.05,1.02,.98);m.specularColor=new C3(.03,.03,.03);m.emissiveTexture=t;m.emissiveColor=new C3(.16,.16,.17);m.backFaceCulling=false;m.twoSidedLighting=true;this.muro=m;
   for(const q of L){const p=q.getVerticesData('position'),n=q.getVerticesData('normal');if(!p||!n)continue;const uv=new Float32Array(p.length/3*2),s=1/7;
    for(let i=0,j=0;i<p.length;i+=3,j+=2){const ax=Math.abs(n[i]),ay=Math.abs(n[i+1]),az=Math.abs(n[i+2]);if(ay>ax&&ay>az){uv[j]=p[i]*s;uv[j+1]=p[i+2]*s;}else if(ax>az){uv[j]=p[i+2]*s;uv[j+1]=p[i+1]*s;}else{uv[j]=p[i]*s;uv[j+1]=p[i+1]*s;}}
    q.setVerticesData('uv',uv);q.material=m;}},
@@ -12926,7 +12970,7 @@ const EVC={iv:null,ivAt:0,end:null,endAt:0,hide:0,
  live:0,
  boom(x,z){if(this.live>=(QLOW()?4:9))return;this.live++;const V=(a,b,c)=>new V3(a,b,c),C=[[1,.35,.3],[1,.8,.25],[.35,.75,1],[.55,1,.45],[.85,.45,1],[1,.95,.85]][Math.random()*6|0],y=5+Math.random()*3,x1=x+Math.random()*3-1.5,z1=z+Math.random()*3-1.5,t0=performance.now();
   const em=BABYLON.MeshBuilder.CreateSphere('fwr',{diameter:.07,segments:6},scene),mt=scene.getMaterialByName('fwm')||(()=>{const q=new BABYLON.StandardMaterial('fwm',scene);q.disableLighting=true;q.emissiveColor=new C3(1,.9,.6);return q;})();em.material=mt;em.isPickable=false;em.position.set(x,1,z);
-  const ob=scene.onBeforeRenderObservable.add(()=>{const k=Math.min(1,(performance.now()-t0)/650);em.position.set(x+(x1-x)*k,1+(y-1)*(1-(1-k)*(1-k)),z+(z1-z)*k);if(k<1)return;scene.onBeforeRenderObservable.remove(ob);const p=em.position.clone();em.dispose();
+  const ob=scene.onBeforeRenderObservable.add(()=>{const k=Math.min(1,(performance.now()-t0)/650);em.position.set(x+(x1-x)*k,1+(y-1)*(1-(1-k)*(1-k)),z+(z1-z)*k);if(k<1)return;scene.onBeforeRenderObservable.remove(ob);const p=em.position.clone();em.dispose();if(QK.on)QK.estilhacos(p.x,p.y,p.z,22,C,6.5,{esfera:1,g:-3.4,l:1.35,s:.95});
    const ps=new BABYLON.ParticleSystem('fw',QLOW()?70:150,scene);ps.particleTexture=ptex();ps.emitter=p;ps.createSphereEmitter(.12,0);ps.minEmitPower=4.2;ps.maxEmitPower=5.4;ps.minLifeTime=.9;ps.maxLifeTime=1.6;ps.minSize=.2;ps.maxSize=.46;ps.gravity=V(0,-3.2,0);ps.blendMode=BABYLON.ParticleSystem.BLENDMODE_ADD;ps.addLimitVelocityGradient&&ps.addLimitVelocityGradient(0,5.4);ps.addLimitVelocityGradient&&ps.addLimitVelocityGradient(1,.9);ps.limitVelocityDamping=.12;
    ps.color1=new BABYLON.Color4(C[0],C[1],C[2],1);ps.color2=new BABYLON.Color4(Math.min(1,C[0]+.3),Math.min(1,C[1]+.3),Math.min(1,C[2]+.3),1);ps.colorDead=new BABYLON.Color4(C[0]*.4,C[1]*.2,C[2]*.3,0);ps.manualEmitCount=QLOW()?70:150;ps.updateSpeed=.016;ps.start();AUD.sfx('explosion',p);
    setTimeout(()=>{ps.dispose(false);this.live--;},2000);});},
