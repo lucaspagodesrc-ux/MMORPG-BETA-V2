@@ -882,6 +882,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.82.1** Ajuste fino do cabelo sob chapéus e coroas (gorro de Natal e franja feminina).
 - **v4.83.0** Caminho automático novo (mkNav em rules.js: jogador, bots e monstros): ~12x mais rápido em média (longos até 35x) e o clique do jogador agora contorna as casas (colcasas.js também no navegador). GitHub, medidos e NÃO adotados: navcat 0.5 (3-5x mais lento que o nosso A* novo e perde 5-10% dos caminhos), Babylon 9.40 (mesma imagem e custo, +0,5 MB; abre com ?motor=9 para testar), Colyseus 0.18 (porta pronta em /home/claude/cs18; 60 clientes: mesma CPU e tráfego; exige Node 22 e a VPS tem Node 20).
 - **v4.83.1** Desempenho: peças descartadas das Terras Mortas (1.381) e enfeites criados depois não ficam mais na conferência de todo quadro (3.060 → ~375 candidatos, não cresce ao viajar); luz de fogueira só religa quando muda; minimapa parado redesenha menos; colisão com chefes mais barata.
+- **v4.84.0** LIBERADAS para todos as 16 fantasias novas (loja de fantasias, 1 em 1 com as outras) e as 9 armas com efeito (calabouços, Loja de Selos, torre e prêmios). gm: 1 retirado do FZS em rules.js; formatos de cabeça continuam só GM.
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

@@ -2265,24 +2265,24 @@ const FZS = {
   farao:   { n: 'Faraó Dourado', i: '🐍', rar: 2, m: 'Faraó', f: 'Rainha do Nilo', nv: 1 },
   kitsune: { n: 'Espírito da Raposa', i: '🦊', rar: 3, m: 'Sacerdote de cinco caudas', f: 'Sacerdotisa de sete caudas', nv: 1 },
   estelar: { n: 'Arquimago Estelar', i: '🌌', rar: 3, m: 'Arquimago', f: 'Astróloga', nv: 1 },
-  /* v4.81.0: gm = em teste, só a conta GM vê e pega. Para liberar a todos, apague o "gm: 1" da linha */
-  cacador:    { n: 'Caçador de Dragões', i: '🐲', rar: 2, m: 'Caçador', f: 'Caçadora', nv: 1, gm: 1 },
-  inquisidor: { n: 'Inquisidor', i: '🎩', rar: 1, m: 'Inquisidor', f: 'Inquisidora', nv: 1, gm: 1 },
-  gelo:       { n: 'Realeza do Gelo', i: '❄️', rar: 3, m: 'Rei do Gelo', f: 'Rainha do Gelo', nv: 1, gm: 1 },
-  corsario:   { n: 'Capitão Corsário', i: '⚓', rar: 2, m: 'Corsário', f: 'Capitã Corsária', nv: 1, gm: 1 },
-  caido:      { n: 'Cavaleiro Caído', i: '🔥', rar: 3, m: 'Cavaleiro Caído', f: 'Cavaleira Caída', nv: 1, gm: 1 },
-  floresta:   { n: 'Guardião da Floresta', i: '🌿', rar: 2, m: 'Guardião', f: 'Guardiã', nv: 1, gm: 1 },
-  lich:       { n: 'Rei Lich', i: '💀', rar: 3, m: 'Rei Lich', f: 'Rainha Lich', nv: 1, gm: 1 },
-  cervo:      { n: 'Espírito do Cervo', i: '🦌', rar: 3, m: 'Espírito do Cervo', f: 'Espírito da Corça', nv: 1, gm: 1 },
+  /* v4.84.0: liberadas para todos. "gm: 1" numa linha = em teste, só a conta GM vê e pega */
+  cacador:    { n: 'Caçador de Dragões', i: '🐲', rar: 2, m: 'Caçador', f: 'Caçadora', nv: 1 },
+  inquisidor: { n: 'Inquisidor', i: '🎩', rar: 1, m: 'Inquisidor', f: 'Inquisidora', nv: 1 },
+  gelo:       { n: 'Realeza do Gelo', i: '❄️', rar: 3, m: 'Rei do Gelo', f: 'Rainha do Gelo', nv: 1 },
+  corsario:   { n: 'Capitão Corsário', i: '⚓', rar: 2, m: 'Corsário', f: 'Capitã Corsária', nv: 1 },
+  caido:      { n: 'Cavaleiro Caído', i: '🔥', rar: 3, m: 'Cavaleiro Caído', f: 'Cavaleira Caída', nv: 1 },
+  floresta:   { n: 'Guardião da Floresta', i: '🌿', rar: 2, m: 'Guardião', f: 'Guardiã', nv: 1 },
+  lich:       { n: 'Rei Lich', i: '💀', rar: 3, m: 'Rei Lich', f: 'Rainha Lich', nv: 1 },
+  cervo:      { n: 'Espírito do Cervo', i: '🦌', rar: 3, m: 'Espírito do Cervo', f: 'Espírito da Corça', nv: 1 },
   /* v4.82.0: fx = efeito que a fantasia solta o tempo todo (FZFX no index.html) */
-  tempestade: { n: 'Senhor da Tempestade', i: '⛈️', rar: 3, m: 'Senhor da Tempestade', f: 'Senhora da Tempestade', nv: 1, gm: 1, fx: 'raio' },
-  condutor:   { n: 'Condutor Arcano', i: '⚡', rar: 3, m: 'Condutor', f: 'Condutora', nv: 1, gm: 1, fx: 'choque' },
-  nevasca:    { n: 'Arauto da Nevasca', i: '🌨️', rar: 3, m: 'Arauto da Nevasca', f: 'Arauta da Nevasca', nv: 1, gm: 1, fx: 'gelo' },
-  cinzas:     { n: 'Andarilho das Cinzas', i: '🌫️', rar: 3, m: 'Andarilho', f: 'Andarilha', nv: 1, gm: 1, fx: 'fumaca' },
-  inferno:    { n: 'Avatar do Inferno', i: '🌋', rar: 3, m: 'Avatar do Inferno', f: 'Avatar das Chamas', nv: 1, gm: 1, fx: 'fogo' },
-  peste:      { n: 'Alquimista da Peste', i: '☣️', rar: 3, m: 'Alquimista', f: 'Alquimista da Peste', nv: 1, gm: 1, fx: 'veneno' },
-  alvorada:   { n: 'Arauto da Alvorada', i: '🌅', rar: 3, m: 'Arauto da Alvorada', f: 'Arauta da Alvorada', nv: 1, gm: 1, fx: 'luz' },
-  vazio:      { n: 'Arauto do Vazio', i: '🕳️', rar: 3, m: 'Arauto do Vazio', f: 'Arauta do Vazio', nv: 1, gm: 1, fx: 'vazio' }};
+  tempestade: { n: 'Senhor da Tempestade', i: '⛈️', rar: 3, m: 'Senhor da Tempestade', f: 'Senhora da Tempestade', nv: 1, fx: 'raio' },
+  condutor:   { n: 'Condutor Arcano', i: '⚡', rar: 3, m: 'Condutor', f: 'Condutora', nv: 1, fx: 'choque' },
+  nevasca:    { n: 'Arauto da Nevasca', i: '🌨️', rar: 3, m: 'Arauto da Nevasca', f: 'Arauta da Nevasca', nv: 1, fx: 'gelo' },
+  cinzas:     { n: 'Andarilho das Cinzas', i: '🌫️', rar: 3, m: 'Andarilho', f: 'Andarilha', nv: 1, fx: 'fumaca' },
+  inferno:    { n: 'Avatar do Inferno', i: '🌋', rar: 3, m: 'Avatar do Inferno', f: 'Avatar das Chamas', nv: 1, fx: 'fogo' },
+  peste:      { n: 'Alquimista da Peste', i: '☣️', rar: 3, m: 'Alquimista', f: 'Alquimista da Peste', nv: 1, fx: 'veneno' },
+  alvorada:   { n: 'Arauto da Alvorada', i: '🌅', rar: 3, m: 'Arauto da Alvorada', f: 'Arauta da Alvorada', nv: 1, fx: 'luz' },
+  vazio:      { n: 'Arauto do Vazio', i: '🕳️', rar: 3, m: 'Arauto do Vazio', f: 'Arauta do Vazio', nv: 1, fx: 'vazio' }};
 /* v4.83.0: caminho automático (A* na grade de 2 m) para o jogador, os bots e os monstros: fila em memória fixa, vizinhos pré-calculados e mapa de regiões ligadas
    (não procura o que não tem caminho). Mesmos caminhos de antes, ~10 a 35x mais rápido. okf(c, r) = casa andável; clear = linha reta livre. Medido contra o navcat 0.5: ~2,5 a 7x mais rápido */
 const mkNav = (okf,clear)=>{const W=WORLD,NX=W.NX,NZ=W.NZ,CS=W.CS,N=NX*NZ,L=new Uint8Array(N);for(let r=0;r<NZ;r++)for(let c=0;c<NX;c++)L[r*NX+c]=okf(c,r)?1:0;
@@ -2339,15 +2339,15 @@ Object.assign(FZS, {
   w142: { n: 'Arco do Dragão Rubro', i: '🐲', rar: 3, wv: 142, cl: ['arqueiro'] },
   w143: { n: 'Arco Asa do Sol', i: '☀️', rar: 2, wv: 143, cl: ['arqueiro'] } ,
   /* v4.82.0: armas com efeito contínuo (armas_ke.glb); gm = em teste */
-  w144: { n: 'Montante da Tempestade', i: '⛈️', rar: 3, wv: 144, cl: ['guerreiro', 'cavaleiro'], gm: 1, fx: 'raio' },
-  w145: { n: 'Lâmina das Cinzas', i: '🌫️', rar: 3, wv: 145, cl: ['guerreiro', 'cavaleiro'], gm: 1, fx: 'fumaca' },
-  w146: { n: 'Garras do Choque', i: '⚡', rar: 3, wv: 146, cl: ['assassino'], gm: 1, fx: 'choque' },
-  w147: { n: 'Arco da Nevasca', i: '🏹', rar: 3, wv: 147, cl: ['arqueiro'], gm: 1, fx: 'gelo' },
-  w148: { n: 'Cajado do Inferno', i: '🔥', rar: 3, wv: 148, cl: ['mago'], gm: 1, fx: 'fogo' },
-  w149: { n: 'Foice da Peste', i: '☣️', rar: 3, wv: 149, cl: ['necromante'], gm: 1, fx: 'veneno' },
-  w150: { n: 'Martelo da Alvorada', i: '🔨', rar: 3, wv: 150, cl: ['tanque'], gm: 1, fx: 'luz' },
-  w151: { n: 'Machado da Trovoada', i: '🪓', rar: 3, wv: 151, cl: ['druida'], gm: 1, fx: 'raio' },
-  w152: { n: 'Cetro do Vazio', i: '🕳️', rar: 3, wv: 152, cl: ['pierrot'], gm: 1, fx: 'vazio' } });
+  w144: { n: 'Montante da Tempestade', i: '⛈️', rar: 3, wv: 144, cl: ['guerreiro', 'cavaleiro'], fx: 'raio' },
+  w145: { n: 'Lâmina das Cinzas', i: '🌫️', rar: 3, wv: 145, cl: ['guerreiro', 'cavaleiro'], fx: 'fumaca' },
+  w146: { n: 'Garras do Choque', i: '⚡', rar: 3, wv: 146, cl: ['assassino'], fx: 'choque' },
+  w147: { n: 'Arco da Nevasca', i: '🏹', rar: 3, wv: 147, cl: ['arqueiro'], fx: 'gelo' },
+  w148: { n: 'Cajado do Inferno', i: '🔥', rar: 3, wv: 148, cl: ['mago'], fx: 'fogo' },
+  w149: { n: 'Foice da Peste', i: '☣️', rar: 3, wv: 149, cl: ['necromante'], fx: 'veneno' },
+  w150: { n: 'Martelo da Alvorada', i: '🔨', rar: 3, wv: 150, cl: ['tanque'], fx: 'luz' },
+  w151: { n: 'Machado da Trovoada', i: '🪓', rar: 3, wv: 151, cl: ['druida'], fx: 'raio' },
+  w152: { n: 'Cetro do Vazio', i: '🕳️', rar: 3, wv: 152, cl: ['pierrot'], fx: 'vazio' } });
 const FWK = Object.keys(FZS).filter(k => FZS[k].wv && !FZS[k].gm);
 const WVN = {'1':'Montante de placas','2':'Espada longa','3':'Montante rúnico','4':'Montante rúnico','5':'Espada curta','6':'Espada longa','7':'Espada vazada','8':'Espada vazada','9':'Adaga reta','10':'Punhal','12':'Lâmina meia-lua','13':'Arco de galho','14':'Arco de caça','15':'Arco curvo','16':'Arco curvo','17':'Cajado de orbe','18':'Cajado arcano','19':'Cajado arcano','20':'Cajado arcano','21':'Martelo de guerra','22':'Machado duplo','23':'Martelo com espigão','24':'Martelo de guerra','25':'Escudo redondo','26':'Escudo de brasão','27':'Escudo da estrela','28':'Escudo da estrela','29':'Escudo de brasão','30':'Escudo de brasão','31':'Espada longa','32':'Espada longa','33':'Espada vazada','34':'Espada vazada','35':'Montante rúnico','36':'Montante rúnico','37':'Escudo de brasão','38':'Escudo da estrela','39':'Escudo da estrela','40':'Escudo redondo','41':'Escudo redondo','42':'Escudo redondo','43':'Machado duplo','44':'Montante de placas','45':'Martelo com espigão','46':'Lâmina meia-lua','48':'Cajado de orbe','49':'Arco curvo','51':'Arco de galho','52':'Adaga reta','53':'Adaga de aço','54':'Lança','55':'Foice','56':'Machado de lenhador','57':'Flecha','59':'Espada serrilhada','60':'Espada serrilhada dourada','61':'Espada larga','62':'Espada larga dourada','63':'Adaga curva','64':'Machado de ferro','65':'Machado dourado','66':'Machado de duas lâminas','67':'Martelo duplo','68':'Martelo duplo dourado','69':'Arco de madeira escura','70':'Arco dourado','71':'Flecha de aço','72':'Flecha dourada','73':'Escudo do Leão','74':'Escudo Real Ornamentado','75':'Escudo de Cristal','76':'Escudo de aço','77':'Adaga serrilhada','78':'Adaga serrilhada larga','79':'Espada da gema azul','80':'Espada da gema rubra','81':'Lâminas da Meia-Lua','82':'Sai ornamentado','83':'Adaga fina','84':'Faca curva','88':'Escudo Celta','89':'Adaga longa','90':'Espada do Rubi','92':'Arco de Cristal de Gelo','93':'Arco Florido','94':'Montante Rúnico Sombrio','95':'Montante Sagrado','96':'Espada de Gelo Eterno','97':'Espada de Lava','98':'Espada Rúnica Larga','99':'Escudo de Espinhos','100':'Escudo de madeira','101':'Escudo do sol','102':'Adaga da noite','103':'Adaga dourada','104':'Faca de caça','105':'Machado de guerra','106':'Machado de batalha','107':'Arco sombrio','108':'Arco de ouro','109':'Arco simples','110':'Arco de freixo','111':'Claymore','112':'Adaga simples','113':'Adaga de guarda','114':'Adaga de ouro','115':'Martelo de ferro','116':'Marreta','117':'Cajado de aprendiz','118':'Cajado de gelo','119':'Cajado de madeira','120':'Espada de soldado','121':'Espada de guarda','122':'Montante de ferro','123':'Montante de ouro','124':'Lança do guardião','125':'Lança dourada','126':'Foice sombria','127':'Foice carmesim','128':'Cajado da Fênix','129':'Cajado da Lua de Prata','130':'Cajado do Dragão de Jade','131':'Cetro do Rei Caveira','132':'Foice da Colheita Sombria','133':'Martelo do Trovão','134':'Marreta do Titã de Magma','135':'Âncora do Leviatã','136':'Machado do Cervo Ancestral','137':'Machado do Coração de Âmbar','138':'Cetro do Coringa','139':'Florete do Baile de Máscaras','140':'Presas da Naja','141':'Garras de Obsidiana','142':'Arco do Dragão Rubro','143':'Arco Asa do Sol','144':'Montante da Tempestade','145':'Lâmina das Cinzas','146':'Garras do Choque','147':'Arco da Nevasca','148':'Cajado do Inferno','149':'Foice da Peste','150':'Martelo da Alvorada','151':'Machado da Trovoada','152':'Cetro do Vazio'};
 const WVP = {guerreiro:[[1,122,121,61,111],[2,31,32,59,44,55],[3,35,79,80,55,126],[4,36,62,123,127]],cavaleiro:[[5,120,54],[6,34,59,54],[7,33,80,124],[8,60,79,125]],assassino:[[9,112,53,89,83],[10,84,77,78,104],[52,102,63,113,82],[12,46,103,114]],arqueiro:[[13,109,110,69],[14,51],[15,49,107],[16,70,108]],mago:[[17,119],[18,48,117],[19,118],[20]],tanque:[[21,115,105,56],[22,64,106,67],[23,45,66,116],[24,43,65,68]]}, WVE = [[25,40,41,100],[26,42,38,76],[27,37,39,28],[29,30,101]];
