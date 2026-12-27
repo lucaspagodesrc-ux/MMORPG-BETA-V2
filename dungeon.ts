@@ -686,6 +686,7 @@ export class Dungeons {
   leave(s: any, teleport: boolean, finished = false) {
     const sid = s.client.sessionId, p = this.h.state.players.get(sid); if (!p || !p.inst) return;
     const inst = this.insts.get(p.inst); const now = Date.now();
+    if (inst && inst.def.torre) this.h.tw.guarda(s, inst, p);   // v4.85.0: a subida fica pausada para continuar depois
     if (inst) { inst.members.delete(sid); if (!inst.members.size) { inst.emptySince = now; if (inst.paused) this.resume(inst); } else this.sendState(inst); }
     if (s.c.run) {
       if (finished || !inst || inst.closed) delete s.c.run;               // concluiu e saiu pelo portal do fim

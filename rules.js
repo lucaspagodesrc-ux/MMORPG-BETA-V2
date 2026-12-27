@@ -3323,7 +3323,9 @@ function migrate(c) {
   c.kills = Math.max(0, Math.floor(c.kills) || 0);
   if (c.of) ofClean(c);
   if (c.an27) c.an27 = 1; if (c.an) c.an = typeof c.an === 'object' ? { p: Math.max(0, Math.min(99999, Math.floor(Number(c.an.p)) || 0)), g: Math.max(0, Math.min(127, Math.floor(Number(c.an.g)) || 0)) } : { p: 0, g: 0 };
-  if (c.tw) { const t = c.tw, I = (v, b) => Math.max(0, Math.min(b, Math.floor(Number(v)) || 0)); c.tw = t && typeof t === 'object' ? { m: I(t.m, TWN), wk: I(t.wk, 1e6), w: typeof t.w === 'string' ? t.w.replace(/[^01]/g, '').slice(0, TWN) : '', bf: I(t.bf, TWN), bt: I(t.bt, 9999) } : { m: 0 }; }
+  if (c.tw) { const t = c.tw, I = (v, b) => Math.max(0, Math.min(b, Math.floor(Number(v)) || 0)); c.tw = t && typeof t === 'object' ? { m: I(t.m, TWN), wk: I(t.wk, 1e6), w: typeof t.w === 'string' ? t.w.replace(/[^01]/g, '').slice(0, TWN) : '', bf: I(t.bf, TWN), bt: I(t.bt, 999999) } : { m: 0 };
+    if (t && typeof t === 'object') { if (I(t.mt, 999999)) c.tw.mt = I(t.mt, 999999); if (t.tm && typeof t.tm === 'object') { const q = {}; for (let f = 10; f <= TWN; f += 10) if (I(t.tm[f], 999999)) q[f] = I(t.tm[f], 999999); if (Object.keys(q).length) c.tw.tm = q; }
+      const v = t.sv; if (v && typeof v === 'object' && I(v.f, TWN) > 0) c.tw.sv = { f: I(v.f, TWN), from: Math.max(1, I(v.from, TWN)), base: I(v.base, 999999), tot: I(v.tot, 999999), used: I(v.used, 9999), lives: I(v.lives, 20), bl: (Array.isArray(v.bl) ? v.bl : []).filter(x => TW_BL.some(b => b.id === x)).slice(0, 20), op: v.op ? 1 : 0, mobs: Array.isArray(v.mobs) ? v.mobs.filter(x => Array.isArray(x) && MT[x[0]]).slice(0, 40).map(x => [x[0], x[1] ? 1 : 0, Math.max(.01, Math.min(1, Number(x[2]) || 1))]) : null }; } }   // v4.85.0: tempos e subida pausada
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
   { const n0 = v => Math.max(0, Math.min(99999999, Math.floor(v) || 0));
@@ -4086,10 +4088,11 @@ function ofClean(c) { const o = c.of, I = (v, a, b) => Math.max(a, Math.min(b, M
 /** texto sincronizado para os outros verem: "guilda:rank" */
 const ofTag = c => { const o = c.of, k = o && o.sh, g = k && o.g[k]; return g && g.st ? k + ':' + (g.r | 0) : ''; };
 /* ====================== TORRE DE BRUTUS (v4.68.0) ======================
-   100 andares, sozinho ou em grupo. Cada andar é uma sala: derrote tudo antes do tempo acabar. Subchefe a cada 5 andares, chefe a cada 10.
+   100 andares, sempre sozinho (v4.85.0: cada jogador tem a sua torre). Cada andar é uma sala: derrote tudo antes do tempo acabar. Subchefe a cada 5 andares, chefe a cada 10.
    Nível dos monstros = 4 × andar. Começa no andar 1 ou logo depois de um marco (10, 20...) já vencido. A cada 10 andares: descanso e uma Bênção à escolha.
    Prêmio por andar 1× por semana (reinicia segunda, 04:00) + prêmio único na primeira vez. A cada 10 andares do recorde: +1% de XP e ouro PERMANENTE.
-   c.tw = { m: recorde, wk: semana, w: andares já premiados na semana ('0'/'1' × 100), bf: melhor andar da semana, bt: segundos desse andar } */
+   c.tw = { m: recorde, wk: semana, w: andares já premiados na semana ('0'/'1' × 100), bf: melhor andar da semana, bt: tempo total até ele,
+     mt: tempo total até o recorde, tm: { 10: s, 20: s... } melhor tempo até cada marco, sv: subida pausada (ao sair, o relógio para; ao voltar, continua do mesmo ponto) } */
 const TWN = 100, TW = { lives: 3, near: 15, prize: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
 const TORRE = [['crypt', '#7aff9a'], ['lava', '#ff8a2a'], ['void', '#c070ff'], ['storm', '#c8a8ff'], ['palace', '#ffe8a8']].map(([theme, col], i) => ({ id: 'torre' + (i + 1), name: 'Torre de Brutus', icon: '🗼', theme, col, torre: 1, cx: 750 + i * 150, minLevel: 1, price: 0, time: 86400, ilvl: [1, 400],
   rooms: [{ b: [-20, 1560, 20, 1598], open: 0 }], start: { x: 750 + i * 150, z: 1568 }, pa: [0, 1562], pb: [0, 1596], objs: [], titles: {}, stages: [{ k: 'torre', text: 'Suba a torre', room: [-20, 1560, 20, 1598] }] }));
@@ -4106,20 +4109,27 @@ function twFloor(f, n) {
   return { f, L, chefe, sub, list, secs: chefe ? 240 : sub ? 180 : 120, hp: (1 + .35 * (n - 1)) * (1 + Math.max(0, f - 60) / 40), k: 1 + Math.max(0, f - 60) / 80 };
 }
 /** prêmio do andar (nível do prêmio = o da torre, no máximo o do jogador + 20) */
-const twPay = (c, f) => { const L = Math.min(twLv(f), Math.max(1, c.level | 0) + 20), b = f % 10 === 0 ? 3 : f % 5 === 0 ? 2 : 1; return { gold: Math.round(dwGold(L) * .4 * b / 100) * 100, xp: Math.max(10, Math.round(xpNeed(Math.max(1, Math.min(L, c.level | 0))) * .035 * b)) }; };
+/* v4.85.0: cada andar paga sempre mais ouro e XP que o anterior (antes o chefe pagava 3× e o andar seguinte pagava menos; acima do nível do jogador o valor parava de subir). A soma de 10 andares continua parecida; chefes seguem com itens, essências e diamantes a mais */
+const twPay = (c, f) => { const L = Math.min(twLv(f), Math.max(1, c.level | 0) + 20), k = 1.3 * (1 + f * .012); return { gold: Math.round(dwGold(L) * .4 * k / 10) * 10 + f * 10, xp: Math.max(10, Math.round(xpNeed(Math.max(1, Math.min(L, c.level | 0))) * .035 * k)) + f }; };
 const twFirst = f => (f % 10 === 0 ? Math.round(f / 2) : 0);   // diamantes na primeira vez em cada marco de 10
 function twSync(c, now) { const wk = weekKey(now || Date.now()); if (!c.tw || typeof c.tw !== 'object') c.tw = { m: 0 }; const t = c.tw; if (t.wk !== wk) { t.wk = wk; t.w = ''; t.bf = 0; t.bt = 0; } return t; }
 const twStarts = c => { const m = (c.tw && c.tw.m) | 0, o = [1]; for (let f = 11; f <= Math.min(TWN, m + 1); f += 10) o.push(f); return o; };
-/** paga o andar vencido; devolve o que foi ganho (secs = tempo do andar) */
-function twClear(c, f, secs) {
+const fmtHms = v => { v = Math.max(0, Math.round(v || 0)); const h = Math.floor(v / 3600), m = Math.floor(v / 60) % 60, z = x => String(x).padStart(2, '0'); return h ? h + ':' + z(m) + ':' + z(v % 60) : m + ':' + z(v % 60); };
+/** tempo já contado de quem começa num marco: o melhor tempo dele até ali; sem registro (recorde antigo), o limite de cada andar */
+const twBase = (c, f) => { if (f <= 1) return 0; const t = c.tw && c.tw.tm && c.tw.tm[f - 1]; if (t) return t; let a = 0; for (let i = 1; i < f; i++) a += i % 10 === 0 ? 240 : i % 5 === 0 ? 180 : 120; return a; };
+/** paga o andar vencido; devolve o que foi ganho (secs = tempo do andar, tot = tempo total desde o andar 1) */
+function twClear(c, f, secs, tot) {
+  tot = tot || secs;
   const t = twSync(c), out = [], P = twPay(c, f), r = { f, gold: 0, xp: 0, dia: 0, items: [], first: 0, weekly: 0, lvl: 0 }, w = (t.w || '').padEnd(TWN, '0');
   const put = it => { const tx = nm(it) + (it.n > 1 ? ' ×' + it.n : ''); if (addItem(c.inv, it)) r.items.push(tx); else { r.gold += 1000; } };
   if (w[f - 1] !== '1') { r.weekly = 1; t.w = w.slice(0, f - 1) + '1' + w.slice(f); r.gold += P.gold; r.xp += P.xp;
     if (f % 5 === 0) { put({ k: 'pot', id: c.level >= 75 ? 'hp2' : 'hp', n: 5 }); put({ k: 'mat', id: 'essencia', n: 1 + Math.floor(f / 20) }); }
     if (f % 10 === 0) { put(genItem(pick(slotPool(c.cls)), Math.max(1, Math.min(twLv(f), c.level + 5)), Math.max(2, rarRoll(1.2 + f / 60)), c.cls, c.cls, 0, true)); if (f >= 30 && Math.random() < f / 120) put(rollScroll(c.cls, Math.max(50, c.level))); } }
   out.push(...questKill(c, '@tw'));
+  if (f % 10 === 0) { t.tm = t.tm || {}; if (!t.tm[f] || tot < t.tm[f]) t.tm[f] = tot; }
+  if (f > (t.m | 0) || (f === t.m && (!t.mt || tot < t.mt))) { t.mt = tot; r.rec = 1; }
   if (f > (t.m | 0)) { t.m = f; r.first = 1; r.gold += P.gold; r.dia = twFirst(f); if (r.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + r.dia); if (f % 25 === 0) { put(newFz(pick(FWK.filter(k => FZS[k].cl.includes(c.cls) && (f >= 75 ? FZS[k].rar === 3 : 1))))); } }
-  if (f > (t.bf | 0) || (f === t.bf && secs < t.bt)) { t.bf = f; t.bt = secs; r.best = 1; }
+  if (f > (t.bf | 0) || (f === t.bf && tot < t.bt)) { t.bf = f; t.bt = tot; r.best = 1; }
   if (!c.gm) c.gold = Math.min(GOLD_MAX, c.gold + r.gold); if (r.xp && gainXp(c, r.xp)) { r.lvl = c.level; out.push({ lvl: c.level }); }
   chkTitles(c, out); return { r, out };
 }
@@ -4127,9 +4137,9 @@ const twBonus = c => Math.floor(((c.tw && c.tw.m) | 0) / 10) * .01;
 const TW_BL = [
   { id: 'furia', i: '🔥', n: 'Fúria', d: '+12% de dano', b: { twdmg: .12 } }, { id: 'olho', i: '🎯', n: 'Olho de Águia', d: '+8% de chance crítica', b: { twcrit: 8 } },
   { id: 'casca', i: '🛡️', n: 'Casca de Pedra', d: '−10% de dano recebido', b: { twshd: .10 } }, { id: 'vento', i: '💨', n: 'Passo do Vento', d: '+6% de esquiva', b: { twev: 6 } },
-  { id: 'vigor', i: '❤️', n: 'Vigor', d: 'Cura completa agora e +1 vida para o grupo', b: {}, heal: 1, life: 1 }, { id: 'tempo', i: '⏳', n: 'Ampulheta', d: '+20 s em cada andar', b: {}, secs: 20 }];
+  { id: 'vigor', i: '❤️', n: 'Vigor', d: 'Cura completa agora e +1 vida', b: {}, heal: 1, life: 1 }, { id: 'tempo', i: '⏳', n: 'Ampulheta', d: '+20 s em cada andar', b: {}, secs: 20 }];
 const TW_TIT = { 25: ['Aprendiz da Torre', '#9fe7b0'], 50: ['Escalador da Torre', '#7fd6ff'], 75: ['Senhor da Torre', '#c79bff'], 100: ['Lenda da Torre', '#ffb347'] };
-Object.assign(R, { TWN, TW, TORRE, dgDef, twDef, twEsc, twLv, twFloor, twPay, twFirst, twSync, twStarts, twClear, twBonus, TW_BL, TW_TIT, weekEnd });
+Object.assign(R, { TWN, TW, TORRE, twBase, fmtHms, dgDef, twDef, twEsc, twLv, twFloor, twPay, twFirst, twSync, twStarts, twClear, twBonus, TW_BL, TW_TIT, weekEnd });
 /* representantes: cada guilda tem a sede numa cidade e há um Emissário (todas as guildas) em cada uma das 8 cidades. v4.75.0: todos moram em casas (R.CASAS) */
 NPCS.push(
   { id: 'of_cac', name: 'Rastreadora Isolde, dos Caçadores', icon: '🏹', x: -12, z: -12, col: '#4a7a3a', tabs: ['oficio', 'vender'], of: 'cac', img: 'skadi', greet: 'Toda fera deixa rastro. Mostre que sabe segui-lo e terá lugar entre os Caçadores.', hat: '#2f5a2a' },
