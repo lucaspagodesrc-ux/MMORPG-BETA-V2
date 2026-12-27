@@ -3932,11 +3932,11 @@ R.CASA = {}; for (const q of R.CASAS) if (q[1]) R.CASA[q[1]] = q;
 /*FIMCASAS*/
 /* ====================== GUILDAS DE OFÍCIO (v4.67.0) ======================
    Não confundir com a guilda dos jogadores. São 5 guildas de NPC; o personagem pode entrar em várias e cada uma tem o seu rank (E → SS).
-   Entrar: cumprir a prova de entrada. Subir: OF_NEED[r] pontos de missão (fácil/média = 1, difícil = 2) + a Prova de Promoção.
+   Entrar: cumprir a prova de entrada. Subir: OF_NEED[r] pontos de missão (fácil/média = 1, difícil = 2) e o rank sobe na hora (v4.73.0: sem prova de promoção).
    Quadro: 3 missões por guilda (fácil, média, difícil) sorteadas pelo personagem + nº de missões já feitas (cliente e servidor chegam às mesmas).
    Pagamento em ouro na entrega, no NPC; também dá XP e Selos (moeda da loja da guilda). Venda no NPC da guilda: +2,5% por rank (SS = +15%).
    c.of = { g: { id: { st: 0|1, r, n, tot, s: selos, q: missão ativa, rr, d: dia, dn: entregas do dia } }, sh: id mostrado ao lado do nome ('' = nenhum) }
-   Missão q = { k, d: dificuldade, need, n, t?/reg?/m?/np?, end?, e: prova de entrada, p: prova de promoção, ok } */
+   Missão q = { k, d: dificuldade, need, n, t?/reg?/m?/np?, end?, e: prova de entrada, ok } */
 const OF_RK = ['E', 'D', 'C', 'B', 'A', 'S', 'SS'], OF_COL = ['#a8b0ba', '#8fcf7a', '#5fc8e0', '#5a94ff', '#b07aff', '#ffb03a', '#ff5a4a'];
 const OF_NEED = [10, 20, 35, 55, 80, 120], OF_DAY = 15, OF_LV = 10, OF_DN = ['Fácil', 'Média', 'Difícil'];
 const OFG = {
@@ -3971,10 +3971,12 @@ function ofBoard(c, g) { const o = (c.of && c.of.g && c.of.g[g]) || {}, L = Math
 const OF_VT = { duelo: 1, pk: 3 };
 const ofPvp = (r, L) => [{ d: 1, n: 0, need: 1 + (r >> 1), k: 'duelo', pv: 1 }].concat(L >= ARENA.minLv ? [{ d: 2, n: 0, need: 3 + r * 2, k: 'pk', pv: 1 }] : []);
 const ofEntry = (c, g) => { const L = Math.max(1, c.level | 0), q = ofMake(g, 1, 0, L, dwRng(ofHash('entrada' + c.name + g))); if (g === 'exp') { q.k = 'post'; q.np = L >= 50 ? 'mercador2' : 'mercador'; q.need = 1; delete q.reg; } if (g === 'her') { q.k = 'boss'; q.need = 2; delete q.t; delete q.reg; } if (g === 'art') { q.k = 'mat'; q.m = 'ferro'; q.need = 20; } q.e = 1; return q; };
-const ofExam = (c, g) => { const o = c.of.g[g], q = ofMake(g, 2, Math.min(6, (o.r | 0) + 1), Math.max(1, c.level | 0), dwRng(ofHash('prova' + c.name + g + o.r))); q.p = 1; q.need = Math.max(1, Math.round(q.need * (q.k === 'dg' || q.k === 'wb' || q.k === 'bau' || q.k === 'post' ? 1 : 1.25))); if (q.min) q.min = Math.round(q.min * 1.1); return q; };
+/** v4.73.0: sem prova de promoção: completou as missões, sobe na hora. O que passar da conta vale para o próximo rank, e a promoção paga um bônus (ouro e selos) */
+const ofUpPay = (c, r) => ({ gold: Math.round(dwGold(Math.max(1, c.level | 0)) * 3 * (1 + .3 * r) / 100) * 100, s: 10 + r * 5 });
+const ofUp = (c, o) => { let u = null; while (o.st && o.r < 6 && o.n >= OF_NEED[o.r]) { const b = ofUpPay(c, o.r); o.n -= OF_NEED[o.r]; o.r++; c.gold = Math.min(GOLD_MAX, c.gold + b.gold); o.s = (o.s | 0) + b.s; u = u || { gold: 0, s: 0 }; u.gold += b.gold; u.s += b.s; } return u; };
 const ofTxt = q => { const n = q.need, M_ = q.t && MT[q.t]; return q.k === 'duelo' ? `Vença ${n} duelo${n > 1 ? 's contra jogadores diferentes' : ' contra outro jogador'}` : q.k === 'pk' ? `Abata ${n} jogadores na Arena PK, na Cidade das Máquinas ou na Guerra das Nações` : q.k === 'mob' ? `Derrote ${n}× ${M_ ? M_.n : q.t}` + (M_ ? ` (Nv ${M_.lv[0]}${M_.lv[1] !== M_.lv[0] ? '–' + M_.lv[1] : ''})` : '') : q.k === 'reg' ? `Derrote ${n} monstros ${ofEm(REGN[q.reg])}` : q.k === 'boss' ? `Derrote ${n} chefe${n > 1 ? 's' : ''} (de região ou de calabouço)` : q.k === 'dg' ? `Conclua ${n} calabouço${n > 1 ? 's' : ''}` : q.k === 'wb' ? `Participe da derrota de ${n} Chefe${n > 1 ? 's' : ''} de Mundo` : q.k === 'bau' ? `Abra ${n} baú${n > 1 ? 's' : ''} na Caça aos Baús` : q.k === 'post' ? `Leve uma carta lacrada para ${(OF_POST.find(p => p[0] === q.np) || [])[2]}` : q.k === 'mat' ? `Entregue ${n}× ${MATS[q.m].i} ${MATS[q.m].n}` + (q.from && MT[q.from] ? ` (cai de ${MT[q.from].n})` : '') : q.k === 'pot' ? `Use ${n} poções` : q.k === 'enh' ? `Aprimore equipamentos ${n} vezes` : `Forje ${n} ite${n > 1 ? 'ns' : 'm'}`; };
 /** pagamento: acompanha o nível, a dificuldade e o rank */
-const ofPay = (c, g, q) => { const L = Math.max(1, c.level | 0), r = ((c.of && c.of.g && c.of.g[g]) || {}).r | 0, k = q.e ? 1 : q.p ? 3 * (1 + .3 * r) : [.35, .6, 1.1][q.d] * (1 + .3 * r) * (q.pv ? 1.5 : 1); return { gold: Math.round(dwGold(L) * k / 100) * 100, xp: Math.max(10, Math.round(xpNeed(L) * (q.e ? .05 : q.p ? .3 : [.04, .07, .14][q.d]))), s: q.e ? 1 : q.p ? 10 + r * 5 : [1, 2, 4][q.d] + (r >> 1), pt: q.e || q.p ? 0 : q.d === 2 || q.pv ? 2 : 1 }; };
+const ofPay = (c, g, q) => { const L = Math.max(1, c.level | 0), r = ((c.of && c.of.g && c.of.g[g]) || {}).r | 0, k = q.e ? 1 : [.35, .6, 1.1][q.d] * (1 + .3 * r) * (q.pv ? 1.5 : 1); return { gold: Math.round(dwGold(L) * k / 100) * 100, xp: Math.max(10, Math.round(xpNeed(L) * (q.e ? .05 : [.04, .07, .14][q.d]))), s: q.e ? 1 : [1, 2, 4][q.d] + (r >> 1), pt: q.e ? 0 : q.d === 2 || q.pv ? 2 : 1 }; };
 const ofSell = (c, g) => { const o = c.of && c.of.g && c.of.g[g]; return o && o.st ? 1 + .025 * Math.min(6, o.r | 0) : 1; };
 /* loja de Selos: r = rank mínimo naquela guilda */
 const OF_SHOP = [
@@ -4011,8 +4013,7 @@ function ofAct(c, m, H) {
   if (!o) return fail('Primeiro faça a prova de entrada.');
   if (o.d !== dk) { o.d = dk; o.dn = 0; }
   if (op === 'take') { if (o.q) return fail('Você já tem uma missão desta guilda.'); let q;
-    if (!o.st) q = ofEntry(c, g); else if (m.i === 'p') { if (o.r >= 6 || o.n < OF_NEED[o.r]) return fail('Ainda faltam missões para a promoção.'); q = ofExam(c, g); }
-    else { if (o.dn >= OF_DAY) return fail(`Limite de ${OF_DAY} missões por dia nesta guilda. Volte amanhã (04:00).`); q = ofBoard(c, g)[m.i | 0]; }
+    if (!o.st) q = ofEntry(c, g); else { if (o.dn >= OF_DAY) return fail(`Limite de ${OF_DAY} missões por dia nesta guilda. Volte amanhã (04:00).`); q = ofBoard(c, g)[m.i | 0]; }
     if (!q) return fail(); if (q.min) q.end = now + q.min * 60000; if (q.pv) q.vt = {}; o.q = q; F('questAccept'); T('📜 ' + ofTxt(q)); return done(); }
   if (op === 'reroll') { if (!o.st || o.q) return fail(); const cost = c.gm ? 0 : Math.round(dwGold(Math.max(1, c.level)) * .15 / 100) * 100; if (c.gold < cost) return fail('Ouro insuficiente'); c.gold -= cost; o.rr = ((o.rr | 0) + 1) % 1e6; F('coin'); return done(); }
   if (op === 'give') { const q = o.q; if (!q) return fail();
@@ -4021,14 +4022,14 @@ function ofAct(c, m, H) {
     const P = ofPay(c, g, q); c.gold += P.gold; o.s = (o.s | 0) + P.s; o.q = null; F('coin'); H.xp(P.xp); H.out.push(...questKill(c, '@of'));
     L(`<span style="color:${G.c}">${G.i} <b>${G.n}</b>: +${P.gold.toLocaleString('pt-BR')} 💰, +${P.xp.toLocaleString('pt-BR')} XP e +${P.s} selo${P.s > 1 ? 's' : ''}.</span>`);
     if (q.e) { o.st = 1; if (!O.sh) O.sh = g; F('levelUp'); T(`${G.i} Bem-vindo à ${G.n}! Rank E`); }
-    else if (q.p) { o.r = Math.min(6, (o.r | 0) + 1); o.n = 0; F('levelUp'); T(`🎖️ Promovido! ${G.s}: Rank ${OF_RK[o.r]}`); H.out.push({ ofup: { g, r: o.r } }); }
-    else { o.tot = (o.tot | 0) + 1; o.dn = (o.dn | 0) + 1; o.n = Math.min(o.r < 6 ? OF_NEED[o.r] : 9999, (o.n | 0) + P.pt); T(`${G.i} +${P.gold.toLocaleString('pt-BR')} 💰`); if (o.r < 6 && o.n >= OF_NEED[o.r]) T('🎖️ Prova de promoção liberada!'); }
+    else { o.tot = (o.tot | 0) + 1; o.dn = (o.dn | 0) + 1; o.n = Math.min(9999, (o.n | 0) + P.pt); T(`${G.i} +${P.gold.toLocaleString('pt-BR')} 💰`);
+      const u = ofUp(c, o); if (u) { F('levelUp'); T(`🎖️ Promovido! ${G.s}: Rank ${OF_RK[o.r]}`); L(`<span style="color:${G.c}">🎖️ Rank ${OF_RK[o.r]}! Bônus: +${u.gold.toLocaleString('pt-BR')} 💰 e +${u.s} selos.</span>`); H.out.push({ ofup: { g, r: o.r } }); } }
     return done(); }
   if (op === 'buy') { const S_ = OF_SHOP.find(x => x.id === m.id); if (!S_ || !o.st) return fail(); if (o.r < S_.r) return fail('Precisa do rank ' + OF_RK[S_.r] + ' nesta guilda.'); if (S_.lv && c.level < S_.lv) return fail('Precisa do nível ' + S_.lv + '.'); if ((o.s | 0) < S_.c) return fail('Selos insuficientes.'); const it = S_.mk(c); if (!canAdd(c.inv, it)) return fail('Mochila cheia!'); o.s -= S_.c; addItem(c.inv, it); F('coin'); T('Trocado: ' + nm(it)); return done(); }
   return fail();
 }
 /** limpa o registro salvo (nunca confia no que veio do banco) */
-function ofClean(c) { const o = c.of, I = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v)) || 0)); if (!o || typeof o !== 'object' || typeof o.g !== 'object') { delete c.of; return; } const g = {}; for (const k in OFG) { const x = o.g && o.g[k]; if (!x || typeof x !== 'object') continue; const q = x.q; g[k] = { st: x.st ? 1 : 0, r: I(x.r, 0, 6), n: I(x.n, 0, 9999), tot: I(x.tot, 0, 1e6), s: I(x.s, 0, 1e6), rr: I(x.rr, 0, 1e6), d: I(x.d, 0, 1e6), dn: I(x.dn, 0, 99), q: q && typeof q === 'object' && typeof q.k === 'string' && (q.k !== 'mob' || MT[q.t]) && (q.k !== 'mat' || MATS[q.m]) ? q : null }; } c.of = { g, sh: g[o.sh] && g[o.sh].st ? o.sh : '' }; }
+function ofClean(c) { const o = c.of, I = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v)) || 0)); if (!o || typeof o !== 'object' || typeof o.g !== 'object') { delete c.of; return; } const g = {}; for (const k in OFG) { const x = o.g && o.g[k]; if (!x || typeof x !== 'object') continue; const q = x.q; g[k] = { st: x.st ? 1 : 0, r: I(x.r, 0, 6), n: I(x.n, 0, 9999), tot: I(x.tot, 0, 1e6), s: I(x.s, 0, 1e6), rr: I(x.rr, 0, 1e6), d: I(x.d, 0, 1e6), dn: I(x.dn, 0, 99), q: q && typeof q === 'object' && typeof q.k === 'string' && (q.k !== 'mob' || MT[q.t]) && (q.k !== 'mat' || MATS[q.m]) && !q.p ? q : null }; ofUp(c, g[k]); } c.of = { g, sh: g[o.sh] && g[o.sh].st ? o.sh : '' }; }
 /** texto sincronizado para os outros verem: "guilda:rank" */
 const ofTag = c => { const o = c.of, k = o && o.sh, g = k && o.g[k]; return g && g.st ? k + ':' + (g.r | 0) : ''; };
 /* ====================== TORRE DE BRUTUS (v4.68.0) ======================
@@ -4082,7 +4083,7 @@ NPCS.push(
   { id: 'of_exp', name: 'Cartógrafa Elia, dos Exploradores', icon: '🧭', x: 6, z: -13, col: '#3a8aa0', tabs: ['oficio', 'vender'], of: 'exp', img: 'kira', greet: 'Meus mapas têm muitos espaços em branco. Ajude-me a preenchê-los.', hat: '#1f5a70' },
   { id: 'of_art', name: 'Mestra Dorothea, dos Artesãos', icon: '⚒️', x: 12, z: -12, col: '#a8622a', tabs: ['oficio', 'vender'], of: 'art', img: 'vc_kessa', greet: 'Reino nenhum fica de pé sem quem o construa. Traga material e disposição.', hat: '#6a3a1a' });
 for (const [i, rg, im] of [['s', 300, 'arauto_s'], ['n', -300, 'bjorn'], ['v', -600, 'arauto_v'], ['p', 1200, 'mare_pesc'], ['u', 1500, 'anselmo'], ['c', 2100, 'arauto_a']]) { const C = WORLD.CITY.find(x => x.reg === rg); if (!C) continue; const p = R.nearWalk(C.x + 5, C.z - 5, 3); NPCS.push({ id: 'of_' + i, name: 'Emissário das Guildas', icon: '🎖️', x: p.x, z: p.z, col: '#8a6a3a', tabs: ['oficio', 'vender'], img: im, greet: 'Represento as cinco guildas nesta cidade. Pegue e entregue missões aqui mesmo.', hat: '#5a4420' }); }
-Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, ofPvp, OF_VT, ofBoard, ofEntry, ofExam, ofTxt, ofPay, ofEv, ofSell, ofTag, ofMobs });
+Object.assign(R, { OF_RK, OF_COL, OF_NEED, OF_DAY, OF_LV, OF_DN, OFG, OF_SHOP, ofPvp, OF_VT, ofBoard, ofEntry, ofUpPay, ofTxt, ofPay, ofEv, ofSell, ofTag, ofMobs });
 
 /* ====================== v4.70.0 — MISSÕES NOVAS ======================
    @evento = conta uma atividade em vez de um monstro (dwEv: @dg @wb @bau @enh @craft @pot @sock; @boss = qualquer chefe; @tw = andar da torre; @of = missão entregue às Guildas de Ofício).
