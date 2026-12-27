@@ -853,6 +853,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.63.0** 12 cabelos novos feitos mecha por mecha (81-92, só conta GM; kit cabelo/mechas.py + empac.py, cab3_u_N.glb para os dois sexos, miniaturas lk_hair_gm.webp; ids 74-80 vagos). Druida: sem a gola de pelo e manta aberta na frente nos 8 conjuntos (fz/conj.py). Pierrot: touca recentrada na cabeça (fz/touca.py) e cabelo ajustado por dentro dela (hoodFit).
 - **v4.63.1** Colar do Druida apoiado no peito (cordao() em fz/conj.py), manta sem furos no ombro; cabelos 82, 84, 89, 90 e 92 com mechas nascendo na linha da testa e fundo recuado (LINF, testa_lado, testa_tras em cabelo/mechas.py).
 - **v4.64.0** Cabelos 81-92 (mecha por mecha) liberados para todos os jogadores; LOOK_VER 5 = mais uma edição de visual para todos.
+- **v4.65.0** Cenário novo nos 14 calabouços que faltavam (20/20): piso, parede, colunas, portões, tapetes e objetos por tema; fogo na cor de cada lugar; céu no fundo dos Celestes; espelhos com vidro dos dois lados
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
