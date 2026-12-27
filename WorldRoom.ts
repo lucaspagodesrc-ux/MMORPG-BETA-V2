@@ -10,6 +10,7 @@ import { tradeMsg, tradeLeave } from "./trade";
 import { verifyToken, loadCharacter, loadStash, saveChar, saveStash, AuthUser } from "./auth";
 import { MonsterSim, Sim, ACTIVE_R } from "./monsters";
 import { Dungeons } from "./dungeon";
+import { Torre } from "./torre";
 import { WorldBosses, wbNow } from "./worldboss";
 import { guildMsg, guildAnswer, guildJoin, guildLeave, guildChat, gpAdd, gpFromOut, guildDispose } from "./guild";
 import { Pvp } from "./pvp";
@@ -25,11 +26,11 @@ const BURST = 20;        // folga para habilidades de avanço (ex.: Investida)
 const clamp = (v: number) => Math.max(W.Z0 + 3, Math.min(W.Z1 - 3, v));
 // Dentro de uma dungeon em grade o mapa passa de z=80 (o Abismo vai até z≈210); as paredes são validadas por dg.clampMove.
 // v3.6.5: o limite de z nos calabouços vem das próprias salas (os das Terras Mortas ficam em z 720..1040 — com 660 fixo o jogador era puxado de volta)
-const DGZ1: number = Math.max(660, ...R.DUNGEONS.filter((d: any) => d.rooms).map((d: any) => Math.max(...d.rooms.map((r: any) => r.b[3]))) ) + 20;
+const DGZ1: number = Math.max(660, ...R.DUNGEONS.concat(R.TORRE).filter((d: any) => d.rooms).map((d: any) => Math.max(...d.rooms.map((r: any) => r.b[3]))) ) + 20;
 const clampZ = (v: number, inst: number) => (inst ? Math.max(-120, Math.min(DGZ1, v)) : clamp(v));   // v3.0.0: calabouços da praia ficam em z 320..630
 // O mundo tem duas regiões de 160x160: a Vila Aurora (centro x=0) e Solara (centro x=300).
 const cx = (x: number) => (x > 4500 ? 5000 : x > 2600 ? 3000 : x > 1650 ? 1800 : x > 450 ? 600 : 0);   /* v4.11.0: + Guerra das Nações (3000) */   // v3.0.0: "mesma área" = mundo (0), calabouços (600, separados pelo inst) ou Arena PK (1800)
-const DGCX: number[] = R.DUNGEONS.map((d: any) => d.cx);
+const DGCX: number[] = R.DUNGEONS.concat(R.TORRE).map((d: any) => d.cx);
 const clampX = (x: number, ref: number) => {
   if (ref > 4500) return Math.max(R.SV.x - R.SV.H, Math.min(R.SV.x + R.SV.H, x));   /* v4.21.0: Arena da Sobrevivência */
   if (ref > 2600) return Math.max(R.NW.x - R.NW.H, Math.min(R.NW.x + R.NW.H, x));   /* v4.11.0: Guerra das Nações */
@@ -68,13 +69,14 @@ type Party = { id: number; key: string; leader: string; members: string[]; off: 
 const PARTY_OFF_MS = 180_000;
 
 /** v3.7.0: buffs de grupo têm chave própria e somam com o buff da classe de mesmo efeito */
-const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown" };
+const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown", pdmg: "twdmg", pcrit: "twcrit", pev: "twev", pshd: "twshd" };   // tw* = bênçãos da Torre de Brutus
 
 export class WorldRoom extends Room<WorldState> {
   maxClients = 1500;   // v4.45.0: eram 100, contando os bots — o jogador nº 101 caía num mundo separado
   private sess = new Map<string, Sess>();
   private sim!: MonsterSim;
   private dg!: Dungeons;
+  tw!: Torre;
   private wb!: WorldBosses;
   private pvp!: Pvp;
   nw!: NWar;
@@ -427,7 +429,7 @@ export class WorldRoom extends Room<WorldState> {
     if (s.saving) return; s.saving = true; s.dirty = false; s.c.seen = Date.now();
     try {
       const p = this.state.players.get(s.client.sessionId);
-      if (p) { const h = p.x > 4500 ? ((s as any).sv?.home || TOWNS[0]) : R.arenaIn(p.x) ? (s.pv?.home || TOWNS[0]) : p; s.c.pos = { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 }; }   // na Arena PK salva o lugar de onde veio
+      if (p) { const h = (s as any).tw && p.inst ? (s as any).tw.home : p.x > 4500 ? ((s as any).sv?.home || TOWNS[0]) : R.arenaIn(p.x) ? (s.pv?.home || TOWNS[0]) : p; s.c.pos = { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 }; }   // na Arena PK salva o lugar de onde veio
       await saveChar(s.acc.id, s.c); await saveStash(s.acc.id, s.stash);
       if (s.c.level >= REF_LEVEL && !(s as any).refOk) { (s as any).refOk = true; refLevel(s.acc.id, s.c.name, s.c.level).catch((e) => console.error("ref", e)); }   // v4.2.0: prêmio de indicação
     } catch (e) { s.dirty = true; console.error("save", e); } finally { s.saving = false; }
@@ -562,7 +564,7 @@ export class WorldRoom extends Room<WorldState> {
     let k = 1 + this.partyBonus(s);
     if (o.aoe) k += 0.1;
     if (!o.basic && !o.dot && sim.inst) k += 0.2;
-    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s);   // v4.11.0: bônus da nação campeã do fim de semana • v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
+    const x = R.xpFor(T, sim.m.lvl, s.c.level) * 0.8 * frac * k * (1 + R.twBonus(s.c)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s);   // v4.11.0: bônus da nação campeã do fim de semana • v4.7.1: dificuldade do calabouço   // v1.78: XP por golpe -20% (1.0 na v1.73; agora há mais missões e monstros em Aurora)
     (s as any).xpAcc = ((s as any).xpAcc || 0) + x;
     const now = Date.now(); if (now - ((s as any).xpAt || 0) >= 700) this.flushXp(s);
   }
@@ -600,7 +602,7 @@ export class WorldRoom extends Room<WorldState> {
       if (share < 0.1 && sid !== sim.lastHitBy) return;               // quem só encostou não ganha
       const c = s.c, out: any[] = [];
       this.flushXp(s);                                               // paga o XP de golpe que ainda estava acumulado
-      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s)));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
+      const xp = Math.max(1, Math.round(R.xpFor(T, mlvl, c.level) * 0.4 * Math.min(1, 0.4 + share) * (1 + this.partyBonus(s)) * (sim.lazy ? 0.35 : 1) * (sim.inst ? R.dgDiffXp(this.dg.diffOf(sim.inst)) : 1) * this.nw.xpK(s) * (1 + R.twBonus(c))));   // 40% do XP vem do golpe final   // reforços/ondas da dungeon dão menos XP
       c.kills = (c.kills || 0) + 1;
       out.push({ log: `<span style="color:#ffd27a">${T.n} Nv ${mlvl} derrotado! +${xp} XP</span>` });
       if (R.gainXp(c, xp)) { out.push({ lvl: c.level }); const p = this.state.players.get(sid); if (p) p.level = c.level; }
@@ -609,7 +611,7 @@ export class WorldRoom extends Room<WorldState> {
       out.push(...R.dwEv(c, "kill", { x: mx, z: mz, boss: !!T.boss, lvl: mlvl, tp: sim.m.type }));   // v3.0.4: com z (mundo único)          // missões diárias/semanais
       if (!sim.lazy) gpAdd(s, T.boss ? R.GP.boss : R.GP.kill);                          // Pontos de Guilda
       this.touch(s); this.sync(s); this.res(s, out);
-      const gf = this.stats(s).gf || 0;                               // bônus de conjunto: mais ouro dos monstros
+      const gf = (this.stats(s).gf || 0) + R.twBonus(c);                               // bônus de conjunto: mais ouro dos monstros
       const fin = T.boss && sid === sim.lastHitBy && (sim as any).lhSk && c.cls === "pierrot" ? R.FINISH_LUCK : 0;   // v1.69: golpe final do Pierrot com habilidade em chefe: mais sorte no drop
       if (fin) this.res(s, [{ log: `<span style="color:#6fdc7f">🍀 Golpe final do Pierrot: +${Math.round(fin * 100)}% de sorte neste drop!</span>` }], false);
       if (!sim.lazy || Math.random() < 0.5) for (const it of R.rollLoot(T, mlvl, c.cls, R.luckOf(c, this.buff(s, "luck") + fin))) { if (it.k === "gold" && gf) it.n = Math.round(it.n * (1 + gf)); if (it.k === "eq" && sim.inst) { const dk = this.dg.diffOf(sim.inst); if (dk > 1) R.dgDiffBoost(it, dk, c.cls); } this.addDrop(s, it, mx, mz, 0); }
@@ -949,7 +951,7 @@ export class WorldRoom extends Room<WorldState> {
       dormant: (s) => this.dg.dormant(s),
       walk: (inst, x, z, mg) => this.dg.walk(inst, x, z, mg),
     });
-    this.dg = new Dungeons(this);
+    this.dg = new Dungeons(this); this.tw = new Torre(this);   // v4.68.0: Torre de Brutus
     this.wb = new WorldBosses(this);
     this.pvp = new Pvp(this);
     this.nw = new NWar(this);
@@ -968,7 +970,7 @@ export class WorldRoom extends Room<WorldState> {
         if (ch || this.sess.size) this.pushDrops();
       }
       if (now > gmAt) { gmAt = now + 1000; for (const s of this.sess.values()) if (s.c.gmu && s.c.gmu <= now) { s.c.gmu = 0; this.touch(s); this.sync(s); s.client.send("gmb", { on: 0 }); } }
-      if (now > dgAt) { dgAt = now + 1000; this.dg.tick(now); }
+      if (now > dgAt) { dgAt = now + 1000; this.dg.tick(now); this.tw.tick(now); }
       if (now > wbAt) { wbAt = now + 1000; if (this.clients.length) this.wb.tick(wbNow()); }
       if (this.sess.size) this.pvp.tick();
       if (now > nwAt) { nwAt = now + 250; this.nw.tick(); }   /* v4.11.0 */
@@ -1039,6 +1041,7 @@ export class WorldRoom extends Room<WorldState> {
     this.onMessage("dreq", (client, m) => { const s = this.S(client); if (s && m && this.okRate(s, 2)) this.pvp.request(s, m); });          // desafiar para um duelo
     this.onMessage("dans", (client, m) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.answer(s, m); });             // aceitar / recusar
     this.onMessage("dsurr", (client) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.surrender(s); });              // desistir do duelo
+    this.onMessage("tw", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 1)) this.tw.msg(s, m); });   // v4.68.0: Torre de Brutus
     this.onMessage("sv", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 0.5)) this.svMsg(s, m); });   /* v4.21.0: Arena da Sobrevivência */
     this.onMessage("nw", (client, m) => { const s = this.S(client); if (s && m && typeof m.op === "string" && this.okRate(s, 0.5)) this.nw.msg(s, m); });   /* v4.11.0: Guerra das Nações */
     this.onMessage("pdown", (client) => { const s = this.S(client); if (s && this.okRate(s, 1)) this.pvp.down(s); });                   // "minha vida acabou" (PvP)
@@ -1081,6 +1084,7 @@ export class WorldRoom extends Room<WorldState> {
       if (!s || !p || p.dead) return;
       p.dead = true; s.fkU = 0; p.mt = ""; (s as any).dbu = null; p.db = 0; (s as any).fly = false; p.fy = 0;   // v3.9.9: morto não tem debuff
       if (s.pv && s.pv.mode && this.pvp.onDied(s)) return;          // PvP: sem penalidade de morte (na Cidade das Máquinas só se um inimigo te derrubou)
+      if (p.inst && this.dg.insts.get(p.inst)?.def.torre) return;          // v4.68.0: na torre gasta uma vida do grupo, não XP
       const r = R.act(s, { t: "died" }, { now: Date.now() });
       this.touch(s); this.sync(s); this.res(s, r.out);
     });
@@ -1129,7 +1133,7 @@ export class WorldRoom extends Room<WorldState> {
       if (now - s.lastRevive < 3_000) return;
       if (s.pv && s.pv.mode === "war") { if (s.pv.rs) return; s.lastRevive = now; this.pvp.warRevive(s); return; }   // v1.91: renasce na base da nação
       s.lastRevive = now; p.dead = false;
-      if (p.inst) { const I = this.dg.insts.get(p.inst); if (I) { const st = this.dg.startOf(I.def); p.x = st.x; p.z = st.z; s.budget = BURST; s.t = now; return; } }
+      if (p.inst) { const I = this.dg.insts.get(p.inst); if (I) { const st = this.dg.startOf(I.def); p.x = st.x; p.z = st.z; s.budget = BURST; s.t = now; if (I.def.torre) this.tw.revived(s, I); return; } }
       const t = (R.regAt(p.x, p.z) === R.FLY.reg && !R.walkAt(p.x, p.z) && R.nearWalk(p.x, p.z)) || R.townFor(p.x, p.z);   // v4.8.2: caiu do Arquipélago = ilha mais perto • v4.8: cidade do próprio mapa
       p.x = t.x; p.z = t.z; s.budget = BURST; s.t = now;
     });
@@ -1175,7 +1179,7 @@ export class WorldRoom extends Room<WorldState> {
       const atEnd = !!(I && ports && I.done && Math.hypot(p.x - ports.b.x, p.z - ports.b.z) <= 14);
       if (!m?.btn && I && ports && Math.hypot(p.x - ports.a.x, p.z - ports.a.z) > 14 && !atEnd) { this.res(s, [{ toast: I.done ? "Vá até o portal de saída, no fim da dungeon." : "Vá até o portal de saída, no começo da dungeon." }], false); return; }
       this.dg.leave(s, true, atEnd); this.touch(s); this.sync(s);
-      this.res(s, [{ log: atEnd ? '<span style="color:#9fe7b0">🏆 Você concluiu a dungeon e saiu pelo portal.</span>' : '<span style="color:#9fe7b0">🚪 Você saiu da dungeon. Seu ingresso continua válido por <b>3 minutos</b> — volte pelo portal da dungeon para continuar (em grupo, enquanto alguém ainda estiver lá dentro).</span>' }]);
+      if (!(I && I.def.torre)) this.res(s, [{ log: atEnd ? '<span style="color:#9fe7b0">🏆 Você concluiu a dungeon e saiu pelo portal.</span>' : '<span style="color:#9fe7b0">🚪 Você saiu da dungeon. Seu ingresso continua válido por <b>3 minutos</b> — volte pelo portal da dungeon para continuar (em grupo, enquanto alguém ainda estiver lá dentro).</span>' }]);
       const pt = this.partyOf(s); if (pt) this.sendParty(pt);
     });
     this.onMessage("dgpause", (client, m) => {

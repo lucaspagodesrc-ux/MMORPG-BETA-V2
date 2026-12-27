@@ -902,9 +902,9 @@ const NPCS=[
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_s',name:'Sábia Nefertari dos Caminhos',icon:'🧙',x:310,z:-5,col:'#8a5aa8',tabs:['caminhos'],greet:'Os caminhos do poder se abrem para quem alcança o nível 100 e passa pela Provação.',hat:'#d4a62a',spec:true},
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_n',name:'Ancião Rurik dos Caminhos',icon:'🧙',x:-290,z:-6,col:'#5a78d0',tabs:['caminhos'],greet:'Chegar ao nível 100 é só o começo. Prove seu valor e escolha o seu caminho.',hat:'#dfeaf5',spec:true},
  // ===== Arena PK (zona separada e opcional): um Mestre em cada cidade e o Guardião dentro da arena =====
- {id:'arena_a',name:'Mestre Brutus, da Guerra das Nações',icon:'⚔️',x:10.2,z:-3,col:'#b0452a',tabs:['arena','sobrev'],greet:'A cada 4 horas as nações se enfrentam na Guerra das Nações. Quer saber como funciona? Eu explico tudo.',hat:'#6a2418',banner:'#d4552a',arena:true},
- {id:'arena_s',name:'Mestra Kalila, da Guerra das Nações',icon:'⚔️',x:311,z:1.5,col:'#c0792a',tabs:['arena','sobrev'],greet:'Guardiões, cristais e três rotas até a base inimiga. Veja como se vence a Guerra das Nações.',hat:'#7a4a14',banner:'#e08a2a',arena:true},
- {id:'arena_n',name:'Mestre Bjarn, da Guerra das Nações',icon:'⚔️',x:-289.5,z:2.5,col:'#5a78d0',tabs:['arena','sobrev'],greet:'Nevasca, Solara e Vulcânia viram campo de batalha na Guerra das Nações. Deixe eu te explicar.',hat:'#2a3e6a',banner:'#5a8ad0',arena:true},
+ {id:'arena_a',name:'Mestre Brutus, da Guerra das Nações',icon:'⚔️',x:10.2,z:-3,col:'#b0452a',tabs:['arena','sobrev','torre'],greet:'A cada 4 horas as nações se enfrentam na Guerra das Nações. Quer saber como funciona? Eu explico tudo.',hat:'#6a2418',banner:'#d4552a',arena:true},
+ {id:'arena_s',name:'Mestra Kalila, da Guerra das Nações',icon:'⚔️',x:311,z:1.5,col:'#c0792a',tabs:['arena','sobrev','torre'],greet:'Guardiões, cristais e três rotas até a base inimiga. Veja como se vence a Guerra das Nações.',hat:'#7a4a14',banner:'#e08a2a',arena:true},
+ {id:'arena_n',name:'Mestre Bjarn, da Guerra das Nações',icon:'⚔️',x:-289.5,z:2.5,col:'#5a78d0',tabs:['arena','sobrev','torre'],greet:'Nevasca, Solara e Vulcânia viram campo de batalha na Guerra das Nações. Deixe eu te explicar.',hat:'#2a3e6a',banner:'#5a8ad0',arena:true},
  {id:'arena_g',name:'Guardião da Arena',icon:'🏟️',x:1800,z:-31,col:'#a03a2a',tabs:['arena'],greet:'Quem cai precisa voltar à cidade para renascer, sem perder nada. Para sair, fale comigo (só fora de combate).',hat:'#5a1c14',banner:'#d4552a',arena:true}];
 /* v1.70 — Vulcânia: portal (perto do Ninho do Dragão), acampamento e portais dos dois calabouços */
 NPCS.push(
@@ -2694,10 +2694,11 @@ function titleList(c) {
   const out = [];
   for (const d of DUNGEONS) { const cur = (c.dgc && c.dgc[d.id]) || 0; for (const st of TSTEPS) if (d.titles && d.titles[st]) out.push({ id: d.id + ':' + st, t: d.titles[st], col: TCOL[st], dg: d.name, icon: d.icon, need: st, cur: Math.min(cur, st), have: cur >= st, desc: st === 1 ? 'Conclua ' + d.name + ' 1 vez' : 'Conclua ' + d.name + ' ' + st + ' vezes' }); }
   { const sp = specOf(c); if (sp) out.push({ id: 'sp:' + sp.id, t: sp.t, col: sp.c, dg: 'Caminho', icon: sp.i, need: 1, cur: 1, have: true, desc: 'Caminho escolhido: ' + sp.n }); }
+  for (const f of [25, 50, 75, 100]) { const m = (c.tw && c.tw.m) | 0; out.push({ id: 'tw:' + f, t: TW_TIT[f][0], col: TW_TIT[f][1], dg: 'Torre de Brutus', icon: '🗼', need: f, cur: Math.min(m, f), have: m >= f, desc: 'Vença o andar ' + f + ' da Torre de Brutus' }); }
   const b = brightProg(c); out.push({ id: 'bright', t: 'O mais brilhante', col: TCOL.bright, dg: 'Aprimoramento', icon: '✨', need: b.total, cur: b.n, have: !!c.tb, desc: 'Todas as peças equipadas em +10 (a capa não conta)' });
   return out;
 }
-const titleInfo = id => { if (id === 'bright') return { t: 'O mais brilhante', col: TCOL.bright, bright: 1 };
+const titleInfo = id => { if (/^tw:/.test(String(id))) { const q = TW_TIT[String(id).slice(3)]; return q ? { t: q[0], col: q[1] } : null; } if (id === 'bright') return { t: 'O mais brilhante', col: TCOL.bright, bright: 1 };
   if (String(id).startsWith('sp:')) { for (const k in SPECS) { const sp = SPECS[k].find(x => 'sp:' + x.id === id); if (sp) return { t: sp.t, col: sp.c }; } return null; } const [d, st] = String(id).split(':'), dg = DUNGEONS.find(x => x.id === d); return dg && dg.titles && dg.titles[st] ? { t: dg.titles[st], col: TCOL[st] || '#fff' } : null; };
 const titleHave = (c, id) => titleList(c).some(x => x.id === id && x.have);
 /** Servidor chama ao concluir uma dungeon. Devolve os títulos novos. */
@@ -3260,6 +3261,7 @@ function migrate(c) {
   c.id = c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); c.name = typeof c.name === 'string' ? c.name : CLASSES[c.cls].n;   // nome vazio = o jogador ainda vai escolher (não preencher)
   c.kills = Math.max(0, Math.floor(c.kills) || 0);
   if (c.of) ofClean(c);
+  if (c.tw) { const t = c.tw, I = (v, b) => Math.max(0, Math.min(b, Math.floor(Number(v)) || 0)); c.tw = t && typeof t === 'object' ? { m: I(t.m, TWN), wk: I(t.wk, 1e6), w: typeof t.w === 'string' ? t.w.replace(/[^01]/g, '').slice(0, TWN) : '', bf: I(t.bf, TWN), bt: I(t.bt, 9999) } : { m: 0 }; }
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
   { const n0 = v => Math.max(0, Math.min(99999999, Math.floor(v) || 0));
@@ -4010,6 +4012,48 @@ function ofAct(c, m, H) {
 function ofClean(c) { const o = c.of, I = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v)) || 0)); if (!o || typeof o !== 'object' || typeof o.g !== 'object') { delete c.of; return; } const g = {}; for (const k in OFG) { const x = o.g && o.g[k]; if (!x || typeof x !== 'object') continue; const q = x.q; g[k] = { st: x.st ? 1 : 0, r: I(x.r, 0, 6), n: I(x.n, 0, 9999), tot: I(x.tot, 0, 1e6), s: I(x.s, 0, 1e6), rr: I(x.rr, 0, 1e6), d: I(x.d, 0, 1e6), dn: I(x.dn, 0, 99), q: q && typeof q === 'object' && typeof q.k === 'string' && (q.k !== 'mob' || MT[q.t]) && (q.k !== 'mat' || MATS[q.m]) ? q : null }; } c.of = { g, sh: g[o.sh] && g[o.sh].st ? o.sh : '' }; }
 /** texto sincronizado para os outros verem: "guilda:rank" */
 const ofTag = c => { const o = c.of, k = o && o.sh, g = k && o.g[k]; return g && g.st ? k + ':' + (g.r | 0) : ''; };
+/* ====================== TORRE DE BRUTUS (v4.68.0) ======================
+   100 andares, sozinho ou em grupo. Cada andar é uma sala: derrote tudo antes do tempo acabar. Subchefe a cada 5 andares, chefe a cada 10.
+   Nível dos monstros = 4 × andar. Começa no andar 1 ou logo depois de um marco (10, 20...) já vencido. A cada 10 andares: descanso e uma Bênção à escolha.
+   Prêmio por andar 1× por semana (reinicia segunda, 04:00) + prêmio único na primeira vez. A cada 10 andares do recorde: +1% de XP e ouro PERMANENTE.
+   c.tw = { m: recorde, wk: semana, w: andares já premiados na semana ('0'/'1' × 100), bf: melhor andar da semana, bt: segundos desse andar } */
+const TWN = 100, TW = { lives: 3, near: 15, prize: [100, 60, 40, 15, 15, 15, 15, 15, 15, 15] };
+const TORRE = [['crypt', '#7aff9a'], ['lava', '#ff8a2a'], ['void', '#c070ff'], ['storm', '#c8a8ff'], ['palace', '#ffe8a8']].map(([theme, col], i) => ({ id: 'torre' + (i + 1), name: 'Torre de Brutus', icon: '🗼', theme, col, torre: 1, cx: 750 + i * 150, minLevel: 1, price: 0, time: 86400, ilvl: [1, 400],
+  rooms: [{ b: [-20, 1560, 20, 1598], open: 0 }], start: { x: 750 + i * 150, z: 1568 }, pa: [0, 1562], pb: [0, 1596], objs: [], titles: {}, stages: [{ k: 'torre', text: 'Suba a torre', room: [-20, 1560, 20, 1598] }] }));
+const dgDef = id => DUNGEONS.find(d => d.id === id) || TORRE.find(d => d.id === id);
+const twDef = f => TORRE[Math.min(4, Math.floor((f - 1) / 20))];
+const twLv = f => Math.max(3, f * 4);
+/** o que nasce no andar f para n jogadores */
+function twFloor(f, n) {
+  const M = ofMobs(), L = twLv(f), rng = dwRng(ofHash('torre' + f)), nr = (l, k) => l.slice().sort((a, b) => Math.abs(a.lv - L) - Math.abs(b.lv - L)).slice(0, k), pk = a => a.splice(Math.floor(rng() * a.length), 1)[0].t;
+  const c = nr(M.c, L < 40 ? 3 : 6), chefe = f % 10 === 0, sub = !chefe && f % 5 === 0, q = 1 + .5 * (n - 1), N = Math.round((chefe ? 4 : sub ? 6 : 9 + f * .05) * q), a = pk(c), b = pk(c), list = [[a, Math.ceil(N * .6)], [b, Math.floor(N * .4)]];
+  if (chefe || sub) list.push([pk(nr(M.b, chefe ? 1 : 3)), 1, 1]);
+  return { f, L, chefe, sub, list, secs: chefe ? 240 : sub ? 180 : 120, hp: (1 + .35 * (n - 1)) * (1 + Math.max(0, f - 60) / 40), k: 1 + Math.max(0, f - 60) / 80 };
+}
+/** prêmio do andar (nível do prêmio = o da torre, no máximo o do jogador + 20) */
+const twPay = (c, f) => { const L = Math.min(twLv(f), Math.max(1, c.level | 0) + 20), b = f % 10 === 0 ? 3 : f % 5 === 0 ? 2 : 1; return { gold: Math.round(dwGold(L) * .4 * b / 100) * 100, xp: Math.max(10, Math.round(xpNeed(Math.max(1, Math.min(L, c.level | 0))) * .035 * b)) }; };
+const twFirst = f => (f % 10 === 0 ? Math.round(f / 2) : 0);   // diamantes na primeira vez em cada marco de 10
+function twSync(c, now) { const wk = weekKey(now || Date.now()); if (!c.tw || typeof c.tw !== 'object') c.tw = { m: 0 }; const t = c.tw; if (t.wk !== wk) { t.wk = wk; t.w = ''; t.bf = 0; t.bt = 0; } return t; }
+const twStarts = c => { const m = (c.tw && c.tw.m) | 0, o = [1]; for (let f = 11; f <= Math.min(TWN, m + 1); f += 10) o.push(f); return o; };
+/** paga o andar vencido; devolve o que foi ganho (secs = tempo do andar) */
+function twClear(c, f, secs) {
+  const t = twSync(c), out = [], P = twPay(c, f), r = { f, gold: 0, xp: 0, dia: 0, items: [], first: 0, weekly: 0, lvl: 0 }, w = (t.w || '').padEnd(TWN, '0');
+  const put = it => { const tx = nm(it) + (it.n > 1 ? ' ×' + it.n : ''); if (addItem(c.inv, it)) r.items.push(tx); else { r.gold += 1000; } };
+  if (w[f - 1] !== '1') { r.weekly = 1; t.w = w.slice(0, f - 1) + '1' + w.slice(f); r.gold += P.gold; r.xp += P.xp;
+    if (f % 5 === 0) { put({ k: 'pot', id: c.level >= 75 ? 'hp2' : 'hp', n: 5 }); put({ k: 'mat', id: 'essencia', n: 1 + Math.floor(f / 20) }); }
+    if (f % 10 === 0) { put(genItem(pick(slotPool(c.cls)), Math.max(1, Math.min(twLv(f), c.level + 5)), Math.max(2, rarRoll(1.2 + f / 60)), c.cls, c.cls, 0, true)); if (f >= 30 && Math.random() < f / 120) put(rollScroll(c.cls, Math.max(50, c.level))); } }
+  if (f > (t.m | 0)) { t.m = f; r.first = 1; r.gold += P.gold; r.dia = twFirst(f); if (r.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + r.dia); if (f % 25 === 0) { put(newFz(pick(FWK.filter(k => FZS[k].cl.includes(c.cls) && (f >= 75 ? FZS[k].rar === 3 : 1))))); } }
+  if (f > (t.bf | 0) || (f === t.bf && secs < t.bt)) { t.bf = f; t.bt = secs; r.best = 1; }
+  if (!c.gm) c.gold = Math.min(GOLD_MAX, c.gold + r.gold); if (r.xp && gainXp(c, r.xp)) { r.lvl = c.level; out.push({ lvl: c.level }); }
+  chkTitles(c, out); return { r, out };
+}
+const twBonus = c => Math.floor(((c.tw && c.tw.m) | 0) / 10) * .01;
+const TW_BL = [
+  { id: 'furia', i: '🔥', n: 'Fúria', d: '+12% de dano', b: { twdmg: .12 } }, { id: 'olho', i: '🎯', n: 'Olho de Águia', d: '+8% de chance crítica', b: { twcrit: 8 } },
+  { id: 'casca', i: '🛡️', n: 'Casca de Pedra', d: '−10% de dano recebido', b: { twshd: .10 } }, { id: 'vento', i: '💨', n: 'Passo do Vento', d: '+6% de esquiva', b: { twev: 6 } },
+  { id: 'vigor', i: '❤️', n: 'Vigor', d: 'Cura completa agora e +1 vida para o grupo', b: {}, heal: 1, life: 1 }, { id: 'tempo', i: '⏳', n: 'Ampulheta', d: '+20 s em cada andar', b: {}, secs: 20 }];
+const TW_TIT = { 25: ['Aprendiz da Torre', '#9fe7b0'], 50: ['Escalador da Torre', '#7fd6ff'], 75: ['Senhor da Torre', '#c79bff'], 100: ['Lenda da Torre', '#ffb347'] };
+Object.assign(R, { TWN, TW, TORRE, dgDef, twDef, twLv, twFloor, twPay, twFirst, twSync, twStarts, twClear, twBonus, TW_BL, TW_TIT, weekEnd });
 /* representantes: um por guilda na praça da Vila Aurora e um Emissário (todas as guildas) nas outras cidades */
 NPCS.push(
   { id: 'of_cac', name: 'Rastreadora Isolde, dos Caçadores', icon: '🏹', x: -12, z: -12, col: '#4a7a3a', tabs: ['oficio', 'vender'], of: 'cac', img: 'skadi', greet: 'Toda fera deixa rastro. Mostre que sabe segui-lo e terá lugar entre os Caçadores.', hat: '#2f5a2a' },

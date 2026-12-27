@@ -67,7 +67,7 @@ export class Dungeons {
   }
 
   /** Cria um monstro durante a luta (ondas, aliados do chefe, guardas das runas…). Devolve null se faltar espaço. */
-  private spawnLazy(inst: Inst, type: string, x: number, z: number, aggro = true): Sim | null {
+  spawnLazy(inst: Inst, type: string, x: number, z: number, aggro = true): Sim | null {
     const def = inst.def;
     if (def.rooms && !R.dgWalk(def, inst.stage, x, z, 0.6)) return null;
     while (inst.slot < LAZY_MAX && inst.chests.has(inst.slot)) inst.slot++;
@@ -158,7 +158,7 @@ export class Dungeons {
   }
 
   info(inst: Inst) {
-    const def = inst.def, st = def.stages[inst.stage], ss = inst.ss || {};
+    const def = inst.def, st = def.stages[inst.stage], ss = inst.ss || {}; if (def.torre) return this.h.tw.info(inst);
     let text = "Dungeon concluída!", cur = 0, need = 0, fx: any = undefined;
     if (st) {
       text = st.text; cur = inst.cnt; need = st.need || 0;
@@ -693,7 +693,7 @@ export class Dungeons {
       else delete s.c.run.until;                                           // queda de conexão: pode voltar enquanto a dungeon existir
     }
     if (teleport) {
-      const e = this.entryOf(inst ? inst.def : R.DUNGEONS[0]);
+      const e = inst && inst.def.torre ? this.h.tw.home(s) : this.entryOf(inst ? inst.def : R.DUNGEONS[0]);
       p.inst = 0; p.x = e.x; p.z = e.z; s.budget = 40; s.t = now; s.client.send("dgleave", { reason: "", x: p.x, z: p.z });
     }
     s.dirty = true;
@@ -715,7 +715,7 @@ export class Dungeons {
 
   private eject(sid: string, msg: string, def: any) {
     const s = this.h.sess.get(sid), p = this.h.state.players.get(sid); if (!s || !p) return;
-    const e = this.entryOf(def || R.DUNGEONS[0]);
+    const e = def && def.torre ? this.h.tw.home(s) : this.entryOf(def || R.DUNGEONS[0]);
     p.inst = 0; p.dead = false; p.x = e.x; p.z = e.z; s.budget = 40; s.t = Date.now(); delete s.c.run; s.dirty = true;
     s.client.send("dgleave", { reason: msg, x: p.x, z: p.z });
   }
@@ -739,6 +739,7 @@ export class Dungeons {
     for (const inst of [...this.insts.values()]) {
       if (inst.paused && now - inst.paused > 600_000) this.resume(inst);      // pausa máxima de 10 min por vez
       if (inst.paused) continue;
+      if (inst.def.torre) continue;                                        // v4.68.0: quem cuida é torre.ts
       if (now > inst.endsAt) this.close(inst, inst.done ? `${inst.def.icon} ${inst.def.name} se fechou.` : "⏳ O tempo da dungeon acabou! Você foi levado para fora.");
       else if (!inst.members.size && inst.emptySince && now - inst.emptySince > 600_000) this.close(inst, "");
       else if (inst.members.size) { try { this.botAssist(inst, now); this.stageTick(inst, now); } catch (e) { console.error("[dungeon] etapa", inst.def.id, e); } }
