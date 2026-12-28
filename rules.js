@@ -861,7 +861,7 @@ const NPCS=[
  {id:'portal_a',name:'🌀 Portal de Solara (Nv 50+)',icon:'🌀',x:14,z:56,col:'#9b7bff',tabs:[],greet:'',portal:{name:'Oásis de Solara',lvl:50,to:{x:300,z:-7}}},
  {id:'portal_b',name:'🌀 Portal para a Vila Aurora',icon:'🌀',x:300,z:-11,col:'#ffcf6b',tabs:[],greet:'',portal:{name:'Vila Aurora',lvl:0,to:{x:14,z:52}}},
  {id:'bau2',name:'Baú do Aventureiro',icon:'📦',x:304.5,z:4,col:'#8a6a43',tabs:['bau'],greet:'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.',chest:true},
- {id:'ferreira',name:'Sahra, a Ferreira Solar',icon:'🔨',x:293,z:-2,col:'#a86a3a',tabs:['forja','aprimorar','quebrar'],greet:'Materiais do deserto forjam o melhor aço que você já viu. Também aprimoro equipamentos — mas há risco!',hat:'#6a3a1a',smith:true},
+ {id:'ferreira',name:'Sahir, o Ferreiro Solar',icon:'🔨',x:293,z:-2,col:'#a86a3a',tabs:['forja','aprimorar','quebrar'],greet:'Materiais do deserto forjam o melhor aço que você já viu. Também aprimoro equipamentos — mas há risco!',hat:'#6a3a1a',smith:true},
  {id:'mercador2',name:'Hakim, o Mercador',icon:'💰',x:307,z:-2,col:'#2f7a8a',tabs:['comprar','vender'],greet:'Poções superiores e caixas raras, direto das caravanas! Tudo mais caro, mas vale cada moeda.',hat:'#d8c9a0',shop:'solara'},
  {id:'khalid',name:'Comandante Khalid',icon:'🛡️',x:295,z:-6,col:'#a8832a',tabs:['missoes'],greet:'Solara resiste graças a heróis como você. Cumpra as missões principais do deserto.',hat:'#c9a227'},
  {id:'nadir',name:'Caçador Nadir',icon:'🦂',x:321,z:-9,col:'#8a6a3a',tabs:SHOPT,greet:'Os escorpiões ficaram enormes. Cuidado com o ferrão!',hat:'#d8c9a0',camp:true,shop:'solara'},
@@ -881,10 +881,10 @@ const NPCS=[
  {id:'bau3',name:'Baú do Aventureiro',icon:'📦',x:-295.5,z:4,col:'#8a6a43',tabs:['bau'],greet:'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.',chest:true},
  {id:'ferreiro_gelo',name:'Ragnar, o Ferreiro do Gelo',icon:'🔨',x:-307,z:-2,col:'#6a8aa8',tabs:['forja','aprimorar','quebrar'],greet:'O aço temperado na neve nunca quebra. Também aprimoro equipamentos — mas há risco!',hat:'#3a5a78',smith:true},
  {id:'mercador3',name:'Frida, a Mercadora Polar',icon:'💰',x:-293,z:-2,col:'#5a9ab8',tabs:['comprar','vender'],greet:'Poções, caixas e capas para o frio! Tudo caro, mas vale cada moeda.',hat:'#e8f2ff',shop:'gelo'},
- {id:'astrid',name:'Capitã Astrid',icon:'🛡️',x:-305,z:-6,col:'#4a78a8',tabs:['missoes'],greet:'A Vila da Nevasca resiste graças a heróis como você. Cumpra as missões principais da tundra.',hat:'#c8dcee'},
+ {id:'astrid',name:'Capitão Asgeir',icon:'🛡️',x:-305,z:-6,col:'#4a78a8',tabs:['missoes'],greet:'A Vila da Nevasca resiste graças a heróis como você. Cumpra as missões principais da tundra.',hat:'#c8dcee'},
  {id:'bjorn',name:'Caçador Bjorn',icon:'🐺',x:-288,z:-14,col:'#8a9aa8',tabs:SHOPT,greet:'Os lobos polares ficaram enormes. Não corra, eles são mais rápidos.',hat:'#e8f2ff',camp:true,shop:'gelo'},
  {id:'skadi',name:'Xamã Skadi',icon:'🪓',x:-320,z:-12,col:'#7a5a8a',tabs:SHOPT,greet:'Os bárbaros esqueceram os velhos pactos com o gelo.',hat:'#4a3a6a',camp:true,shop:'gelo'},
- {id:'hilda',name:'Coveira Hilda',icon:'⚰️',x:-322,z:14,col:'#6a7a98',tabs:SHOPT,greet:'Nem a morte descansa neste frio...',hat:'#3a4a68',camp:true,shop:'gelo'},
+ {id:'hilda',name:'Coveiro Halvar',icon:'⚰️',x:-322,z:14,col:'#6a7a98',tabs:SHOPT,greet:'Nem a morte descansa neste frio...',hat:'#3a4a68',camp:true,shop:'gelo'},
  {id:'ingrid',name:'Tecelã Ingrid',icon:'🕸️',x:-280,z:12,col:'#8ab8d0',tabs:SHOPT,greet:'Os fios de cristal valem mais que ouro, se você sobreviver para colhê-los.',hat:'#c8e8f8',camp:true,shop:'gelo'},
  {id:'leif',name:'Explorador Leif',icon:'🧭',x:-300,z:-34,col:'#a8b8c8',tabs:SHOPT,greet:'Vi pegadas do tamanho de uma carroça. Cuidado nos cumes!',hat:'#6a7a8a',camp:true,shop:'gelo'},
  {id:'solveig',name:'Vidente Solveig',icon:'🔮',x:-262,z:-34,col:'#5a8ad0',tabs:SHOPT,greet:'Os morcegos do vale me contaram seu nome antes de você chegar.',hat:'#2a4a8a',camp:true,shop:'gelo'},
@@ -895,7 +895,7 @@ const NPCS=[
  {id:'gemas_s',name:'Joalheiro Rashid',icon:'💎',x:295.5,z:4,col:'#2f8a9a',tabs:['comprar','engastar'],greet:'As gemas do deserto guardam o poder do sol. Compre pergaminhos, amplie seus engastes e encaixe as gemas aqui.',hat:'#d8c9a0',shop:'scr',gem:true},
  {id:'gemas_n',name:'Gemóloga Freya',icon:'💎',x:-304.5,z:4,col:'#5a78d0',tabs:['comprar','engastar'],greet:'Gemas forjadas no gelo eterno. Posso vender pergaminhos, ampliar engastes e encaixar gemas no seu equipamento.',hat:'#c8e8f8',shop:'scr',gem:true},
  // ===== Guildas (fundação e administração) — Caminhos de Especialização desativados por enquanto (v1.83) =====
- {id:'guilda_a',name:'Escrivã Mirela, da Guilda',icon:'🏰',x:-7,z:-6.5,col:'#9a3a3a',tabs:['guilda'],greet:'Fundar uma guilda custa 10.000.000 de ouro. Com ela vêm chat próprio, baú compartilhado e um prêmio semanal coletivo.',hat:'#6a1f1f',banner:'#c23a3a'},
+ {id:'guilda_a',name:'Escrivão Mirel, da Guilda',icon:'🏰',x:-7,z:-6.5,col:'#9a3a3a',tabs:['guilda'],greet:'Fundar uma guilda custa 10.000.000 de ouro. Com ela vêm chat próprio, baú compartilhado e um prêmio semanal coletivo.',hat:'#6a1f1f',banner:'#c23a3a'},
  {id:'guilda_s',name:'Escriba Tamin, da Guilda',icon:'🏰',x:302,z:-9,col:'#a8832a',tabs:['guilda'],greet:'Reúna seus companheiros sob uma só bandeira. Fundar uma guilda custa 10.000.000 de ouro.',hat:'#c9a227',banner:'#d4a62a'},
  {id:'guilda_n',name:'Escrivão Torvald, da Guilda',icon:'🏰',x:-298,z:-9,col:'#3a6aa0',tabs:['guilda'],greet:'No frio, só quem anda em grupo sobrevive. Fundar uma guilda custa 10.000.000 de ouro.',hat:'#c8dcee',banner:'#4a8ad0'},
  // (v1.83: Caminhos desativados por enquanto) {id:'caminhos_a',name:'Mestre Eldrin dos Caminhos',icon:'🧙',x:7.5,z:-6.5,col:'#6b46b5',tabs:['caminhos'],greet:'No nível 100 o herói enfim escolhe quem será. Mas antes é preciso provar que merece.',hat:'#4b2f85',spec:true},
@@ -1583,7 +1583,7 @@ ZONES.push(
 NPCS.push(
   { id: 'portal_um', name: '💀 Portal para as Terras Mortas (Nv 200+)', icon: '💀', x: -132, z: -262, col: '#6a8a5a', tabs: [], greet: '', portal: { name: 'Porto Cinzento', lvl: 200, to: { x: -22, z: -980 } } },
   { id: 'um_portal', name: '🌊 Portal para a Vila da Maré', icon: '🌊', x: -22, z: -983, col: '#2ab8e0', tabs: [], greet: '', portal: { name: 'Vila da Maré', lvl: 0, to: { x: -128, z: -258 } } },
-  { id: 'um_morwen', name: 'Capitã Morwen', icon: '⚓', x: -29, z: -968, col: '#4a5a6a', tabs: ['missoes'], greet: 'Você atravessou o portal? Então já está morto pela metade, como todos nós. O Porto Cinzento é o último lugar onde os vivos ainda acendem lanternas.', hat: '#2a2a30' },
+  { id: 'um_morwen', name: 'Capitão Morvan', icon: '⚓', x: -29, z: -968, col: '#4a5a6a', tabs: ['missoes'], greet: 'Você atravessou o portal? Então já está morto pela metade, como todos nós. O Porto Cinzento é o último lugar onde os vivos ainda acendem lanternas.', hat: '#2a2a30' },
   { id: 'um_padre', name: 'Padre Osric', icon: '🕯️', x: -21, z: -961, col: '#3a3a4a', tabs: ['missoes'], greet: 'Rezo pelos mortos que não descansam. Ultimamente, eles respondem.', hat: '#1a1a22' },
   { id: 'um_merc', name: 'Velha Hilde', icon: '💰', x: -14, z: -967, col: '#5a4a3a', tabs: ['comprar', 'vender'], greet: 'Poções, velas e ataduras. Os mortos não compram nada, então você é meu único cliente.', hat: '#3a2a20', shop: 'gelo' },
   { id: 'um_ferreiro', name: 'Ferreiro Cinzas', icon: '🔨', x: -12, z: -978, col: '#3a3a3a', tabs: ['forja', 'aprimorar', 'quebrar'], greet: 'O fogo daqui é frio. Mas o aço sai bom.', hat: '#1a1a1a', smith: true },
@@ -1708,7 +1708,7 @@ NPCS.push(
       T_('Acenda as 4 placas ao mesmo tempo (ficam acesas 20 s sozinho ou 10 s em grupo depois que você sai)'), T_('Sinos de Sepultura: repita o canto'), T_('Derrote o Bobo da Corte Morta'), T_('Resista à corte do Rei'), T_('Derrote o Rei Caveira Eterno')] });
   for (const k in MT) MT[k].id = k; }
 NPCS.push(
-  { id: 'um_dg', name: 'Guardiã das Tumbas', icon: '🗝️', x: -32, z: -978, col: '#4a4a5a', tabs: ['dungeon'], greet: 'Cinco portas levam para baixo destas terras. Vendo o ingresso de cada uma. O que tem lá embaixo, eu não vendo — você descobre.', hat: '#2a2a32' },
+  { id: 'um_dg', name: 'Guardião das Tumbas', icon: '🗝️', x: -32, z: -978, col: '#4a4a5a', tabs: ['dungeon'], greet: 'Cinco portas levam para baixo destas terras. Vendo o ingresso de cada uma. O que tem lá embaixo, eu não vendo — você descobre.', hat: '#2a2a32' },
   { id: 'dg_catacumbas', name: '⚰️ Catacumbas do Coveiro (Nv 200+)', icon: '⚰️', x: -256.0, z: -974.4, col: '#7aff9a', tabs: [], greet: '', dungeon: 'catacumbas' },
   { id: 'dg_cinzas', name: '🔥 Bosque das Cinzas Vivas (Nv 220+)', icon: '🔥', x: -192.0, z: -676.8, col: '#ff8a3a', tabs: [], greet: '', dungeon: 'cinzas' },
   { id: 'dg_coracao', name: '🫀 Coração Podre da Cratera (Nv 240+)', icon: '🫀', x: 0.0, z: -794.4, col: '#9aff3a', tabs: [], greet: '', dungeon: 'coracao' },
@@ -1791,7 +1791,7 @@ const CE_REG = 2100, CEP = {};   /* CEP = pontos do mapa (ilhas, ilhotas…) par
     { id: 'ce_bau', name: 'Baú do Aventureiro', icon: '📦', x: -14, z: -1148, col: '#8a6a43', tabs: ['bau'], greet: 'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.', chest: true },
     { id: 'ce_dg', name: 'Guardião das Nuvens', icon: '🗝️', x: 2, z: -1166, col: '#9fe7ff', tabs: ['dungeon'], greet: 'Cinco portas se abrem entre as nuvens. Vendo o ingresso de cada uma — o que espera do outro lado, só o vento sabe.', hat: '#e8c86a' },
     { id: 'ce_aura', name: 'Pastora Aura', icon: '🐑', x: Np('i1')[0], z: Np('i1')[1], col: '#f0f4f8', tabs: ['missoes'], greet: 'Minhas ovelhas pastam nas nuvens. Os grifos acham que elas são o almoço.', hat: '#7ae0e8' },
-    { id: 'ce_sylvan', name: 'Druida Sylvan', icon: '🌿', x: Np('i2')[0], z: Np('i2')[1], col: '#7aca8a', tabs: ['missoes'], greet: 'As raízes deste bosque não tocam o chão. Elas seguram a ilha inteira no ar.', hat: '#2a6a3a' },
+    { id: 'ce_sylvan', name: 'Druida Sylvana', icon: '🌿', x: Np('i2')[0], z: Np('i2')[1], col: '#7aca8a', tabs: ['missoes'], greet: 'As raízes deste bosque não tocam o chão. Elas seguram a ilha inteira no ar.', hat: '#2a6a3a' },
     { id: 'ce_teo', name: 'Arqueólogo Téo', icon: '📜', x: Np('i3')[0], z: Np('i3')[1], col: '#d8c8a8', tabs: ['missoes'], greet: 'Estas ruínas são mais antigas que o próprio céu. Alguém as construiu aqui em cima — e sumiu.', hat: '#8a6a3a' },
     { id: 'ce_abade', name: 'Abade Celestino', icon: '🕯️', x: Np('i5')[0], z: Np('i5')[1], col: '#f0e8d0', tabs: ['missoes'], greet: 'O mosteiro reza pelo vento há mil anos. Ultimamente o vento responde com garras.', hat: '#e8c86a' },
     { id: 'ce_bento', name: 'Moleiro Bento', icon: '🌾', x: Np('i6')[0], z: Np('i6')[1], col: '#c8a878', tabs: ['missoes'], greet: 'Os moinhos daqui giram sozinhos. O problema é o que gira junto com eles.', hat: '#6a4a2a' },
@@ -2017,7 +2017,7 @@ OG.wb_c = { sf: 'do Dragão das Nuvens', col: '#eaf6ff', col2: '#2ab8c8', el: 'i
 QNAME.wb_c = 'Dragão das Nuvens';
 if (CEP.isl && CEP.isl.i5) ZONES.push({ t: 'wb_c', x: CEP.isl.i5.x, z: CEP.isl.i5.z, r: 11, n: 1, wb: 1, sky: 1, col: '#9fe7ff', name: '☁️ Céu do Mosteiro das Nuvens' });
 /* ===== fim SISTEMAS DO CÉU ===== */
-NPCS.push({ id: 'asas', name: 'Seraphine, a Vendedora de Asas', icon: '🪽', x: 40, z: -34, col: '#9ab8ff', tabs: ['asas'], greet: 'Asas não se compram com ouro... só com ouro E lendas. Derrote todos os grandes chefes dos campos do mundo e eu vendo as minhas.', hat: '#e8f0ff' });
+NPCS.push({ id: 'asas', name: 'Serafim, o Vendedor de Asas', icon: '🪽', x: 40, z: -34, col: '#9ab8ff', tabs: ['asas'], greet: 'Asas não se compram com ouro... só com ouro E lendas. Derrote todos os grandes chefes dos campos do mundo e eu vendo as minhas.', hat: '#e8f0ff' });
 for (const n of NPCS) if (n.tabs && n.tabs.includes('engastar') && !n.tabs.includes('gemasa')) n.tabs.push('gemasa');   // v3.4: aba de gemas de asa
 /* ====================== FUNÇÕES DE REGRA ====================== */
 const MON_TOWN_R = 15;
@@ -2279,7 +2279,7 @@ const FZS = {
   condutor:   { n: 'Condutor Arcano', i: '⚡', rar: 3, m: 'Condutor', f: 'Condutora', nv: 1, fx: 'choque' },
   nevasca:    { n: 'Arauto da Nevasca', i: '🌨️', rar: 3, m: 'Arauto da Nevasca', f: 'Arauta da Nevasca', nv: 1, fx: 'gelo' },
   cinzas:     { n: 'Andarilho das Cinzas', i: '🌫️', rar: 3, m: 'Andarilho', f: 'Andarilha', nv: 1, fx: 'fumaca' },
-  inferno:    { n: 'Avatar do Inferno', i: '🌋', rar: 3, m: 'Avatar do Inferno', f: 'Avatar das Chamas', nv: 1, fx: 'fogo' },
+  inferno:    { cab: 1, n: 'Avatar do Inferno', i: '🌋', rar: 3, m: 'Avatar do Inferno', f: 'Avatar das Chamas', nv: 1, fx: 'fogo' },
   peste:      { n: 'Alquimista da Peste', i: '☣️', rar: 3, m: 'Alquimista', f: 'Alquimista da Peste', nv: 1, fx: 'veneno' },
   alvorada:   { n: 'Arauto da Alvorada', i: '🌅', rar: 3, m: 'Arauto da Alvorada', f: 'Arauta da Alvorada', nv: 1, fx: 'luz' },
   vazio:      { n: 'Arauto do Vazio', i: '🕳️', rar: 3, m: 'Arauto do Vazio', f: 'Arauta do Vazio', nv: 1, fx: 'vazio' }};
@@ -2397,7 +2397,7 @@ const PGEMS = [];
   for (const k in byK) { const b = byK[k]; const pg = { id: 'p_' + k, cat: 'p', g: b.g, b: b.id, n: 'Gema de Mascote: ' + b.o, o: b.o, k, v: Math.round(b.v / 3 * 100) / 100, u: b.u, sc: b.sc, d: b.d + ' Versão para MASCOTES: 1/3 do valor da gema normal.' };
     PGEMS.push(pg); GEMD[pg.id] = pg; MATS['g_' + pg.id] = { n: pg.n, i: '🐾', v: Math.round(GRADES[pg.g].p / 3 * .1), gem: pg.id }; } }
 /* ====================== v3.4: ASAS ======================
-   Item k:'wg' (não empilha). 1 equipada (c.wg); c.wgh = escondida (só a aparência; os bônus continuam). Compradas com OURO na Vendedora de Asas
+   Item k:'wg' (não empilha). 1 equipada (c.wg); c.wgh = escondida (só a aparência; os bônus continuam). Compradas com OURO no Vendedor de Asas
    (Aurora) depois da missão "Caçador de Lendas": derrotar todos os chefes de spot do mundo (menos os das Terras Mortas) — c.wbk.
    Engastes: começam em rar×2+3 e o Extensor de Slot leva até 10. Só aceitam GEMAS DE ASA (as de ARMA e as de ARMADURA com metade do valor; atributo repetido só uma vez).
    Valor "por nível" usa WG_IL. */
@@ -2418,7 +2418,7 @@ const wbq = () => WBQ_ || (WBQ_ = [...new Set(ZONES.filter((z) => { const T = MT
 const wgUnlocked = c => !!c.gm || wbq().every((k) => c.wbk && c.wbk[k]);
 function wgBossKill(c, type) { if (!wbq().includes(type)) return []; c.wbk = c.wbk || {}; if (c.wbk[type]) return []; c.wbk[type] = 1;
   const n = wbq().filter((k) => c.wbk[k]).length, tot = wbq().length;
-  return [{ log: `<span style="color:#b8d8ff">🪽 Caçador de Lendas: <b>${MT[type].n}</b> derrotado (${n}/${tot}).${n === tot ? ' <b>Todas as asas estão liberadas na Vendedora de Asas (Aurora)!</b>' : ''}</span>` }].concat(n === tot ? [{ toast: '🪽 Asas liberadas!' }] : []); }
+  return [{ log: `<span style="color:#b8d8ff">🪽 Caçador de Lendas: <b>${MT[type].n}</b> derrotado (${n}/${tot}).${n === tot ? ' <b>Todas as asas estão liberadas no Vendedor de Asas (Aurora)!</b>' : ''}</span>` }].concat(n === tot ? [{ toast: '🪽 Asas liberadas!' }] : []); }
 const PCF0 = () => ({ e: [1, 1, 1, 1], m: 1, s: 1, p: 1, t: 1, x: 1 });
 /** configuração da coleta: e = equipamentos por raridade (comum, incomum, raro, épico) • m = materiais • s = gemas/pergaminhos • p = poções • t = ingressos • x = mascotes */
 const cleanPcf = o => { const d = PCF0(); if (!o || typeof o !== 'object') return d; const b = v => v ? 1 : 0; return { e: [0, 1, 2, 3].map(i => b(Array.isArray(o.e) ? o.e[i] : 1)), m: b(o.m), s: b(o.s), p: b(o.p), t: b(o.t), x: b(o.x) }; };
@@ -2859,7 +2859,7 @@ function eqKey(c, it, want) {
 const tierOf = ilvl => ilvl >= 120 ? 11 : ilvl >= 90 ? 10 : ilvl >= 68 ? 9 : ilvl >= 56 ? 8 : ilvl >= 44 ? 7 : Math.min(6, Math.floor(ilvl / 4));
 const TIERC = ['#cdbb93', '#9a6536', '#8d98a8', '#4f8fd6', '#22c4a6', '#3d3aa8', '#d8342a', '#f2b632', '#ff7a1a', '#eef2f8', '#e04fb8', '#74e044'];
 const TIERC2 = ['#7d6f52', '#553314', '#4d5562', '#234a7a', '#0f6a5a', '#1a1858', '#701510', '#8a6210', '#8a3a06', '#8a94a6', '#7a1f60', '#2f7a14'];
-function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id] && !c.fzh) { o.push('fz|' + c.fzq.id); if (c.fzc) o.push('fzc|1'); }   /* v3.6.9: fantasia escondida = não aparece para ninguém */
+function apOf(c) { const o = []; for (const k in c.eq) { const it = c.eq[k]; if (it) o.push(k + '|' + (it.mo || '') + '|' + (it.plus || 0) + '|' + it.rar + '|' + (it.ilvl || 0) + (isDk(it) ? '|' + (it.dc | 0) : '')); } if (c.fzq && FZS[c.fzq.id] && !c.fzh) { o.push('fz|' + c.fzq.id); if (c.fzc) o.push('fzc|' + (FZS[c.fzq.id].cab ? c.fzc : 1)); }   /* v3.6.9: fantasia escondida = não aparece para ninguém */
   { const w = c.eq.weapon; if (w && w.mv) o.push('wv|' + w.mv); if (w && w.sv) o.push('sv|' + w.sv); if (w && fwOk(c, c.wfq, 0)) o.push('wc|' + FZS[c.wfq.id].wv); if (w && fwOk(c, c.sfq, 1)) o.push('sc|' + FZS[c.sfq.id].wv); }   /* v4.30.0 */
   if (lkOk(c.lk)) o.push('lk|' + c.lk); if (c.hh) o.push('hh|1');
   if (c.gm) o.push('gm|1');   // v4.13.0: marca de GM no visual (teste: guerreiro com a espada nas duas mãos)
@@ -3364,7 +3364,7 @@ function migrate(c) {
     c.pcf = cleanPcf(c.pcf); if (c.acf) c.acf = cleanPcf(c.acf); }
   { const q = c.mtq ? cleanItem(c.mtq) : null; c.mtq = q && q.k === 'mt' ? q : null; }
   { const q = c.wg ? cleanItem(c.wg) : null; c.wg = q && q.k === 'wg' ? q : null; c.wgh = c.wgh ? 1 : 0; const b = {}; if (c.wbk && typeof c.wbk === 'object') for (const k in c.wbk) if (MT[k] && c.wbk[k]) b[k] = 1; c.wbk = b; }   // v3.4: asa equipada, escondida e chefes da missão   // v2.2.9: montaria equipada
-  { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' && !FZS[z.id].wv ? z : null; for (const [k, h] of [['wfq', 0], ['sfq', 1]]) { const w = c[k] ? cleanItem(c[k]) : null; if (w && w.k === 'fz' && fwOk(c, w, h)) c[k] = w; else delete c[k]; } if (c.fzh) c.fzh = 1; else delete c.fzh; if (c.fzc) c.fzc = 1; else delete c.fzc; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
+  { const z = c.fzq ? cleanItem(c.fzq) : null; c.fzq = z && z.k === 'fz' && !FZS[z.id].wv ? z : null; for (const [k, h] of [['wfq', 0], ['sfq', 1]]) { const w = c[k] ? cleanItem(c[k]) : null; if (w && w.k === 'fz' && fwOk(c, w, h)) c[k] = w; else delete c[k]; } if (c.fzh) c.fzh = 1; else delete c.fzh; if (c.fzc) c.fzc = [1, 2, 3].includes(c.fzc) ? c.fzc : 1; else delete c.fzc; c.dia = Math.max(0, Math.min(DIA_MAX, Math.floor(Number(c.dia)) || 0)); }   // v1.82: fantasia equipada e diamantes
   purgeExp(c);
   return c;
 }
@@ -3651,8 +3651,8 @@ function act(sess, m, ctx) {
     it.dc = D.dye; d.n--; if (d.n <= 0) c.inv[m.i] = null; F('forge'); T('🎨 Detalhes ' + DKC[D.dye].p + ': ' + it.name);
     L(`<span style="color:${DKC[D.dye].g}">🎨 <b>${it.name}</b> agora tem os detalhes ${DKC[D.dye].p}.</span>`); return done();
   }
-  if (t === 'buywg') {                                                    // v3.4: Vendedora de Asas (ouro; GM grátis)
-    if (!npcFor('asas')) return fail('Chegue perto da Vendedora de Asas.');
+  if (t === 'buywg') {                                                    // v3.4: Vendedor de Asas (ouro; GM grátis)
+    if (!npcFor('asas')) return fail('Chegue perto do Vendedor de Asas.');
     const W = WINGS[m.id]; if (!W) return fail(); if (!wgUnlocked(c)) return fail('🪽 Complete a missão Caçador de Lendas: derrote todos os chefes de spot do mundo.');
     if ((c.wg && c.wg.id === m.id) || c.inv.some(x => x && x.k === 'wg' && x.id === m.id)) return fail('Você já tem essas asas.');
     const cost = c.gm ? 0 : W.price; if (c.gold < cost) return fail('Ouro insuficiente.');
@@ -3665,6 +3665,8 @@ function act(sess, m, ctx) {
   }
   if (t === 'wgun') { if (!c.wg) return fail(); if (!addItem(c.inv, c.wg)) return fail('Mochila cheia!'); T('🪽 Asas guardadas na mochila'); c.wg = null; return done(); }
   if (t === 'fzhide') { if (c.fzh) delete c.fzh; else c.fzh = 1; T(c.fzh ? '🎭 Fantasia escondida (continua vestida)' : '🎭 Fantasia visível de novo'); return done(); }   // v3.6.9
+  if (t === 'fzhead' && c.fzq && (FZS[c.fzq.id] || {}).cab) {   // v4.86.0: cabeça em duas partes (caveira e coroa): 0 = as duas, 1 = nenhuma, 2 = só a coroa (seu rosto e cabelo), 3 = só a caveira
+    const v = [0, 1, 2, 3].includes(m.v) ? m.v : ({ 0: 2, 2: 3, 3: 1, 1: 0 })[c.fzc | 0]; if (v) c.fzc = v; else delete c.fzc; T(['💀👑 Caveira e coroa de fogo', '🙂 Caveira e coroa escondidas', '👑 Só a coroa de fogo (com o seu rosto e cabelo)', '💀 Só a caveira'][v]); return done(); }
   if (t === 'fzhead') { if (c.fzc) delete c.fzc; else c.fzc = 1; T(c.fzc ? '🎩 Parte da cabeça da fantasia escondida (mostra o seu cabelo)' : '🎩 Parte da cabeça da fantasia visível de novo'); return done(); }   // v4.13.3
   if (t === 'wghide') { c.wgh = c.wgh ? 0 : 1; T(c.wgh ? '🪽 Asas escondidas (os bônus continuam)' : '🪽 Asas visíveis'); return done(); }
   if (t === 'buyticket') {
@@ -4213,14 +4215,14 @@ const LGQ = [];
   [24, ['vulkan', 'orion', 'valen'], 'Correspondência de Sábios', 'Vulkan, Orion e Valen discutem por carta há dois anos. Esta é a parte em que todos têm razão.', { pot: { hp: 10 } }],
   [50, ['khalid', 'nadir', 'neferu'], 'Selo de Solara', 'Cartas para o deserto: Khalid, Nadir e Neferu. Proteja o papel do sol.', { dia: 10 }],
   [60, ['ibrahim', 'zafira', 'anuket', 'hamid'], 'Areia nas Botas', 'Mais quatro para Solara: Ibrahim, Zafira, Anuket e Hamid. O Hamid paga com moedas de três mil anos.', { pot: { hp: 10 } }],
-  [76, ['astrid', 'bjorn', 'skadi'], 'Tinta Congelada', 'No Reino Congelado a tinta vira pedra. Entregue rápido: Astrid, Bjorn e Skadi.', { dia: 15 }],
-  [92, ['hilda', 'ingrid', 'leif', 'solveig', 'odin'], 'O Correio do Inverno', 'Cinco cartas, cinco pontas do norte: Hilda, Ingrid, Leif, Solveig e Odin.', { sp: 1 }],
+  [76, ['astrid', 'bjorn', 'skadi'], 'Tinta Congelada', 'No Reino Congelado a tinta vira pedra. Entregue rápido: Asgeir, Bjorn e Skadi.', { dia: 15 }],
+  [92, ['hilda', 'ingrid', 'leif', 'solveig', 'odin'], 'O Correio do Inverno', 'Cinco cartas, cinco pontas do norte: Halvar, Ingrid, Leif, Solveig e Odin.', { sp: 1 }],
   [102, ['vc_ignis', 'vc_pyra', 'vc_obsid', 'vc_magnus'], 'Papel à Prova de Fogo', 'Papel especial para Vulcânia: Ignis, Pyra, Obsid e Magnus. Se queimar, foi você que segurou torto.', { dia: 20 }],
   [126, ['vc_cinder', 'vc_vulkar', 'vc_ashen', 'vc_drakon'], 'Notícias da Cinza', 'Cinder, Vulkar, Ashen e Drakon não recebem uma carta desde o último inverno. Lembre a eles que existimos.', { sp: 1 }],
   [170, ['mare_chefe', 'mare_pesc'], 'Garrafas ao Mar', 'Iara e Joca preferem mensagens em garrafas. Não jogue: entregue.', { dia: 25 }],
-  [202, ['um_morwen', 'um_padre', 'um_coveiro'], 'Cartas para Quem Restou', 'Morwen, Osric e Aldo ficaram nas Terras Mortas quando todos partiram. As famílias deles escreveram.', { sp: 2 }],
+  [202, ['um_morwen', 'um_padre', 'um_coveiro'], 'Cartas para Quem Restou', 'Morvan, Osric e Aldo ficaram nas Terras Mortas quando todos partiram. As famílias deles escreveram.', { sp: 2 }],
   [262, ['um_brasa', 'um_ermitao', 'um_estudiosa', 'um_paladino'], 'O Carteiro dos Mortos', 'Brasa, o Ermitão, Lívia e Sir Aldric. Quatro cartas que ninguém quis levar. Você é meu melhor carteiro.', { dia: 40 }],
-  [304, ['ce_cmd', 'ce_aura', 'ce_sylvan', 'ce_teo'], 'Correio Aéreo', 'Consegui um selo para as ilhas do céu! Aeris, Aura, Sylvan e Téo.', { sp: 2 }],
+  [304, ['ce_cmd', 'ce_aura', 'ce_sylvan', 'ce_teo'], 'Correio Aéreo', 'Consegui um selo para as ilhas do céu! Aeris, Aura, Sylvana e Téo.', { sp: 2 }],
   [390, ['ce_abade', 'ce_bento', 'ce_kael', 'ce_lume', 'ce_seraph'], 'A Última Bolsa', 'Celestino, Bento, Kael, Lume e Seraphiel. Depois disso não existe endereço em Valdoria que você não conheça.', { sp: 3, dia: 100 }]];
   NI.forEach(([rec, via, t, d, x], i) => { QUESTS.push({ id: 'ni' + (i + 1), npc: 'nina', t, d, tg: '@via', via, qty: via.length, rec, need: rec, rw: { xp: Math.round(xpNeed(rec) * .25), gold: Math.round(G(rec) * .8), ...x } }); }); }
 NPCS.push(
