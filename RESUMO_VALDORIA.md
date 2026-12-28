@@ -887,6 +887,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.86.0** Avatar do Inferno: coroa flamejante flutuando (malha 'Coroa' separada + chamas FZFX) e escolha da cabeça em 4 modos (c.fzc 0 = caveira e coroa, 2 = só coroa com rosto/cabelo, 3 = só caveira, 1 = nenhuma; FZS.cab); gola do pescoço trocada por base de escamas. NPCs com nome trocado de gênero corrigidos: Serafim (asas), Sahir, Asgeir, Halvar, Mirel, Morvan, Guardião das Tumbas, Sylvana (ids iguais).
 - **v4.87.0** 15 asas novas (9 modelos: dragão, gelo, autômato, bosque, mariposa, lich, vazio, fênix, serafim; 6 só de efeito com shader: chama viva, tempestade, nevasca, aurora, escuridão, arcano), em teste só no GM (gm:1); fogo da coroa do Avatar do Inferno mais transparente; fantasias de arma à venda por 70% do preço do traje da mesma raridade (raro 805, lendário 1.050 💎)
 - **v4.87.1** asas novas no tamanho das antigas (13 das 15 reduzidas; gelo e autômato já estavam iguais); coroa do Avatar do Inferno 9 cm mais baixa
+- **v4.88.0** ANDAR: movimento das 14 montarias calculado por quadro (pata presa ao chão, joelho por cálculo, ordem de pisada própria: cavalo, lobo, leão, urso, cervo, javali, ave; passo/trote/galope, curva, gestos parado, som na hora da pisada); lobo, urso, javali, cervo e grifo com esqueleto novo (tools/montarias); logo e nome à esquerda na escolha de personagem
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
