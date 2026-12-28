@@ -893,6 +893,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.91.0** tela de escolha: disco com a montaria equipada (direita) e disco com os mascotes (esquerda), menores e atras do personagem, cada um gira sozinho; posicao calculada para nada se sobrepor (PC e celular)
 - **v4.91.1** invocados (esqueleto, zumbi, lobos) e formas do druida: cada golpe reinicia a animacao de ataque, na velocidade do ritmo real (CR.bate/CR.golpe); antes so o primeiro se mexia
 - **v4.92.0** celular: correr com o joystick ate a borda (acende dourado), andar perto do centro; toque em ponto longe vai correndo; aviso proprio na tela
+- **v4.93.0** celular: menu inteiro na tela, alvo separado da montaria, botao de voltar a cidade, mapa em tela cheia com abas Regiao/Mundo e toque com info, botoes Equipar/Usar/Separar/Derrubar na mochila, tirar habilidade da barra, textos e tutorial proprios para toque
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

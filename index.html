@@ -30,7 +30,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=353';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=354';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -140,6 +140,7 @@
   .edrow{display:flex;gap:5px;margin:3px 0 9px;flex-wrap:wrap}
   .edslot{position:relative;width:38px;height:38px;border-radius:8px;border:2px dashed #55687d;background:#121c28;display:grid;place-items:center;font-size:20px;cursor:pointer}
   .edslot.has{border-style:solid;border-color:#8fb0d0}.edslot.over{outline:2px solid #6fdc7f}
+  .edslot.picked{border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88}.esout{padding:7px 14px;border-color:#a8483a;color:#ffb3a6}body.mob .edslot{width:38px;height:38px}body.mob .edrow{gap:4px}
   .edslot .key{position:absolute;left:2px;top:0;font-size:9px;color:#9fb0c2}
   .row2.picked{outline:2px solid #6fdc7f}.row2 .ri[data-pick]{cursor:pointer}
   .sk{position:relative;width:54px;height:54px;border-radius:10px;border:2px solid #55687d;background:#17222f;display:grid;place-items:center;font-size:26px;cursor:pointer;overflow:hidden}
@@ -334,6 +335,18 @@
   #mmBig .mbf{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
   #mmBig .mbf label{font-size:11.5px;background:#16212d;border:1px solid var(--line);border-radius:12px;padding:2px 8px;cursor:pointer;user-select:none}
   #mmBig canvas{display:block;border-radius:10px;border:1px solid var(--line);max-width:94vw;max-height:78vh;cursor:crosshair}
+  #mmBig .mbt{display:flex;gap:4px;flex:none}#mmBig .mbt button{padding:4px 10px;font-size:12px;border-radius:9px;opacity:.75}#mmBig .mbt button.on{opacity:1;border-color:#ffd24a;color:#ffe28a}
+  #mmTip .mbg{display:flex;gap:6px;margin-top:7px}#mmTip .mbg button{padding:7px 12px;font-size:13px}#mmTip .mbg button:first-child{flex:1}
+  /* celular: mapa ocupa a altura toda; título, abas e filtros numa coluna à direita */
+  body:not(.mob) #mmBig .mbx{width:min-content}body:not(.mob) #mmBig #mbTitle{white-space:nowrap}
+  body.mob #mmTip{pointer-events:auto}
+  body.mob #mmBig .mbx{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto 1fr;gap:4px 8px;width:100vw;height:100vh;height:100dvh;max-width:none;border:0;border-radius:0;padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));box-sizing:border-box;overflow:hidden}
+  body.mob #mmBig canvas{grid-column:1;grid-row:1/3;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);align-self:center;justify-self:center;touch-action:manipulation}
+  body.mob #mmBig .mbh{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:5px;margin:0;font-size:13px;position:relative;padding-top:38px}
+  body.mob #mmBig #mbX{position:absolute;right:0;top:0;width:44px;height:34px;font-size:16px}
+  body.mob #mmBig .mbt{gap:5px}body.mob #mmBig .mbt button{flex:1;padding:8px 2px;font-size:11.5px}
+  body.mob #mmBig .mbf{grid-column:2;grid-row:2;flex-direction:column;flex-wrap:nowrap;margin:0;overflow-y:auto}
+  body.mob #mmBig .mbf label{padding:5px 8px;font-size:11px;flex:none}
   #mmTip{position:fixed;z-index:70;display:none;max-width:260px;background:#0b1320f2;border:1px solid #ffd24a;border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;pointer-events:none;color:#e6eef7}
   #mm{cursor:pointer}
   #dgHud{display:none;top:12px;right:172px;left:auto;transform:none;width:300px;padding:7px 12px;z-index:5;font-size:12px;text-align:center}
@@ -346,7 +359,8 @@
   #invBox button{margin-left:6px;cursor:pointer}
   #win-party{left:340px;top:230px;width:310px}
   #win-friends{left:360px;top:200px;width:320px}
-  #splitBox{position:fixed;z-index:70;display:none;padding:10px 12px;min-width:220px;font-size:13px}#splitBox input{background:#0f1822;color:#e6edf5;border:1px solid var(--line);border-radius:6px;padding:4px 6px}#splitBox button{padding:4px 10px}
+  #splitBox{position:fixed;z-index:70;display:none;padding:10px 12px;min-width:220px;font-size:13px}#splitBox input{background:#0f1822;color:#e6edf5;border:1px solid var(--line);border-radius:6px;padding:4px 6px}#splitBox button{padding:4px 10px}body.mob #splitBox button{padding:9px 14px}
+  #mItAct{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:none;gap:7px;padding:7px;background:rgba(8,12,18,.97);border:1px solid #c9a227;border-radius:12px;box-shadow:0 6px 22px #000a}#mItAct button{height:42px;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}#mItAct .dr{border-color:#a8483a;color:#ffb3a6}
   #win-fz{left:380px;top:96px;width:430px;max-height:calc(100vh - 140px);overflow:auto}
   #win-fz .dxq{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;align-items:center}#win-fz .dxq input{width:110px}#win-fz .dxbig{font-size:16px;margin:8px 0}
   #win-fz .fzrow{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:7px;margin-bottom:6px;background:#121c28}
@@ -682,9 +696,14 @@
   body.mob #tracker .dwt{display:none}
   body.mob #target{top:6px;min-width:170px;padding:5px 10px;font-size:12px}
   body.mob #buffwrap{top:70px}
-  body.mob #menu{display:none;position:fixed;top:158px;right:calc(6px + env(safe-area-inset-right,0px));bottom:auto;left:auto;flex-direction:row;flex-wrap:wrap;width:188px;gap:6px;padding:8px;background:rgba(10,14,24,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;z-index:31;pointer-events:auto}
+  body.mob #menu{display:none;position:fixed;top:158px;right:calc(6px + env(safe-area-inset-right,0px));bottom:auto;left:auto;flex-direction:row;flex-wrap:wrap;width:254px;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:flex-start;gap:6px;padding:8px;background:rgba(10,14,24,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;z-index:31;pointer-events:auto}
   body.mob.mobMenu #menu{display:flex}
-  body.mob #menu button{width:40px;height:40px;font-size:19px;border-radius:10px}
+  body.mob #menu button{width:42px;height:42px;font-size:19px;border-radius:10px;flex:none;touch-action:pan-y}
+  @media(max-height:380px){body.mob #menu{gap:4px;padding:6px;width:222px}body.mob #menu button{width:38px;height:38px;font-size:17px}}
+  body.mob #tip,body.mob #tip2{z-index:39}
+  body.mob.mobWin #mJump,body.mob.mobWin #mpMini{visibility:hidden}
+  body.mob.mobWin #tutBox{top:112px!important;left:calc(6px + env(safe-area-inset-left,0px));transform:none;width:204px}   /* janela aberta: o tutorial vai para o canto e não cobre o ✕ */
+  .mobOnly{display:none}body.mob .mobOnly{display:block}body.mob .pcOnly{display:none!important}
   body.mob #mTop{display:flex;position:fixed;top:108px;right:calc(6px + env(safe-area-inset-right,0px));gap:6px;z-index:30}
   body.mob .mBtn{width:40px;height:40px;border-radius:12px;background:rgba(14,18,30,.8);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-size:19px;position:relative;color:#fff;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.4);touch-action:manipulation}
   body.mob .mBtn.on{border-color:#ffd56a;background:rgba(60,44,10,.9)}
@@ -722,7 +741,8 @@ body.mob #skillbar .sk .rk{right:auto;left:50%;transform:translateX(-50%);bottom
   body.mob #mJump{left:-62px;top:132px;width:58px;height:58px;background:radial-gradient(circle at 40% 35%,#c8f4ff,#2a86a8);border:2px solid #e2f9ff;font-size:26px;box-shadow:0 4px 12px rgba(0,0,0,.45)}body.mob #mJump.on{background:radial-gradient(circle at 40% 35%,#fff2b8,#d89a2a);border-color:#fff2c8}
   body.mob #mSwap{left:127px;top:95px;width:30px;height:30px;background:rgba(14,18,30,.85);border:1px solid rgba(255,255,255,.28);font-size:14px}
   body.mob #mSwap b{position:absolute;bottom:-6px;font-size:8px;background:#222a3a;border-radius:6px;padding:0 3px}
-  body.mob #mTgt{left:13px;top:50px;width:40px;height:40px;background:rgba(14,18,30,.85);border:1px solid rgba(255,120,120,.6);font-size:16px;line-height:1;align-content:center}body.mob #mTgt small{display:block;font-size:8px;color:#ffb3b3;font-weight:700}
+  body.mob #mTgt{left:13px;top:2px;width:40px;height:40px;background:rgba(14,18,30,.85);border:1px solid rgba(255,120,120,.6);font-size:16px;line-height:1;align-content:center}body.mob #mTgt small{display:block;font-size:8px;color:#ffb3b3;font-weight:700}
+  @media(max-height:345px){body.mob #mTgt{left:-54px;top:84px}}   /* v4.93.0: alvo num lugar só dele (a montaria ficava em cima) */
   /* janelas: cabem na tela deitada */
   body.mob #dialog{transform:translateX(-50%)}   /* v4.67.0: a janela do NPC abria com metade fora da tela no celular */
   body.mob .win,body.mob #dialog{top:6px!important;max-height:calc(100vh - 12px);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:33}
@@ -829,7 +849,7 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
     <button id="btnAudio" title="Opções: áudio, idioma e nome">⚙️</button>
     <button id="btnMenu" title="Trocar personagem">🚪</button>
   </div>
-  <div id="win-inv" class="panel win"><h3><span>🎒 Mochila</span><span><span class="muted" id="invGold"></span> <button class="x" data-close="inv">✕</button></span></h3><div id="invTabs" class="ptabs"></div><div id="invGrid"></div><div id="invTools"><button id="btnOrg" title="Junta pilhas e ordena: equipamentos, poções e materiais">🧹 Organizar mochila</button><button id="btnBrk" title="Selecione vários equipamentos e quebre de uma vez: os materiais de criação vêm daqui">🔨 Quebrar itens</button></div><div id="invBrk" style="display:none"><div id="invBrkInfo"></div><div class="selbtns"><button data-brkact="sel">🔨 Quebrar selecionados</button><button data-brkact="common">Equip. comuns</button><button data-brkact="clear">Limpar</button><button data-brkact="off">Sair</button></div></div><div id="invSell" style="display:none"><div id="invSellInfo"></div><div class="selbtns"><button data-sellact="sel">💰 Vender selecionados</button><button data-sellact="common">Equip. comuns</button><button data-sellact="mats">Materiais</button><button data-sellact="clear">Limpar</button></div></div><p class="muted" style="margin:8px 0 0">Clique: equipar / usar • Ctrl+clique numa pilha: separar • Botão direito ou Shift+clique: derrubar no chão (some em 30 s) • Passe o mouse para ver detalhes e comparar com o equipado.</p></div>
+  <div id="win-inv" class="panel win"><h3><span>🎒 Mochila</span><span><span class="muted" id="invGold"></span> <button class="x" data-close="inv">✕</button></span></h3><div id="invTabs" class="ptabs"></div><div id="invGrid"></div><div id="invTools"><button id="btnOrg" title="Junta pilhas e ordena: equipamentos, poções e materiais">🧹 Organizar mochila</button><button id="btnBrk" title="Selecione vários equipamentos e quebre de uma vez: os materiais de criação vêm daqui">🔨 Quebrar itens</button></div><div id="invBrk" style="display:none"><div id="invBrkInfo"></div><div class="selbtns"><button data-brkact="sel">🔨 Quebrar selecionados</button><button data-brkact="common">Equip. comuns</button><button data-brkact="clear">Limpar</button><button data-brkact="off">Sair</button></div></div><div id="invSell" style="display:none"><div id="invSellInfo"></div><div class="selbtns"><button data-sellact="sel">💰 Vender selecionados</button><button data-sellact="common">Equip. comuns</button><button data-sellact="mats">Materiais</button><button data-sellact="clear">Limpar</button></div></div><p class="muted mobOnly" style="margin:8px 0 0">Toque num item: ver detalhes, comparar e escolher o que fazer • Toque de novo: equipar / usar.</p><p class="muted pcOnly" style="margin:8px 0 0">Clique: equipar / usar • Ctrl+clique numa pilha: separar • Botão direito ou Shift+clique: derrubar no chão (some em 30 s) • Passe o mouse para ver detalhes e comparar com o equipado.</p></div>
   <div id="win-insp" class="panel win"><h3><span id="inspT">👁️ Equipamento</span><button class="x" data-close="insp">✕</button></h3><div id="inspBody"></div></div>
   <div id="win-char" class="panel win"><h3><span>🧍 Personagem</span><button class="x" data-close="char">✕</button></h3><div id="charBody"></div></div>
   <div id="win-skill" class="panel win"><h3><span>📖 Habilidades</span><button class="x" data-close="skill">✕</button></h3><div id="skillBody"></div></div>
@@ -846,16 +866,28 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <div id="guInv" class="panel"><span id="guInvTxt"></span><button id="guOk">Aceitar</button><button id="guNo">Recusar</button></div>
 <div id="death"><div>💀 Você morreu</div><button id="reviveBtn">Voltar à cidade</button></div>
 <div id="help" class="panel">
-  <b style="color:#ffe28a">CONTROLES</b> <button class="x" data-close="help" style="float:right">✕</button> <button data-win="kb" style="float:right;margin-right:6px">⌨️ Configurar teclas</button><br>
+  <b style="color:#ffe28a">CONTROLES</b> <button class="x" data-close="help" style="float:right">✕</button> <button data-win="kb" class="pcOnly" style="float:right;margin-right:6px">⌨️ Configurar teclas</button><br>
+<div class="mobOnly">
+  <span class="muted">📱 Joystick</span> — perto do centro anda, até a borda corre<br>
+  <span class="muted">Toque no chão</span> — ir até lá • <span class="muted">Toque no monstro</span> — atacar • <span class="muted">Toque no NPC</span> — conversar<br>
+  <span class="muted">⚔️</span> — atacar, pegar itens do chão e falar com o NPC perto • <span class="muted">⇆ alvo</span> — trocar de alvo<br>
+  <span class="muted">⟳</span> — outras habilidades da barra (monte em ☰ → 📖)<br>
+  <span class="muted">🪽</span> — pular • dois toques e segurar, com asas = voar<br>
+  <span class="muted">🏠</span> — voltar à cidade mais próxima (3 s parado; levar dano cancela)<br>
+  <span class="muted">Minimapa</span> — abre o mapa, com as abas Região e Mundo • <span class="muted">Dois dedos</span> — zoom<br>
+  <span class="muted">☰</span> — todas as janelas, as Opções ⚙️ e a troca de personagem 🚪<br>
+  <span class="muted">🎒 Mochila</span> — toque num item para comparar com o equipado, separar a pilha ou derrubar no chão (some em 30 s)<br>
+</div><div class="pcOnly">
   <span class="muted">Clique no chão</span> — andar (segure para seguir o mouse)<br>
   <span class="muted">Clique no monstro</span> — selecionar e atacar automaticamente<br>
   <span class="muted">WASD / Setas</span> — andar direto • segure <span class="muted">Shift</span> para correr<br>
-  <span class="muted">📱 Joystick</span> — perto do centro anda, até a borda corre<br>
   <span class="muted">1 a 8</span> — habilidades da barra 1 • <span class="muted">Shift + 1 a 8</span> — barra 2 (monte suas barras em <span class="muted">K</span>) · <span class="muted">9 / 0</span> — poção de vida / mana<br>
   <span class="muted">X</span> — atacar o inimigo mais próximo (ou o que está selecionado)<br>
-  <span class="muted">Espaço</span> — pular • dois toques e segurar, com asas = voar (no celular: botão 🪽)<br>
+  <span class="muted">Espaço</span> — pular • dois toques e segurar, com asas = voar<br>
   <span class="muted">Teclas:</span> todas as teclas acima podem ser trocadas em <b>⌨️ Configurar teclas</b> (botão aqui em cima).<br>
+</div>
   <span class="muted">Céu 🪽:</span> em Porto dos Ventos — <b>Mestra Zéfira</b> (corrida aérea pelos anéis, ranking semanal) e <b>Carteira Pluma</b> (mensageiro alado, 1 vez por dia). 10 ilhotas soltas têm <b>🎁 Baús das Nuvens</b> (a cada 6 h). O <b>Dragão das Nuvens</b> é chefe de mundo: quem está no chão bate na sombra dele; quem voa leva bolas de fogo.<br>
+<div class="pcOnly">
   <span class="muted">Z</span> — trocar de alvo (próximo inimigo perto)<br>
   <span class="muted">U</span> — janela da Guilda • <span class="muted">/g texto</span> — chat da guilda<br>
   <span class="muted">E</span> — pegar item / falar com NPC próximo · <span class="muted">Clique no NPC</span> — conversar<br>
@@ -863,15 +895,16 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
   <span class="muted">B</span> — voltar à cidade mais próxima (canaliza 3 s; cancela se você andar ou levar dano)<br>
   <span class="muted">I</span> mochila · <span class="muted">C</span> personagem · <span class="muted">K</span> habilidades · <span class="muted">Q</span> missões · <span class="muted">Esc</span> fechar<br>
   <span class="muted">Mochila:</span> passe o mouse no item para <b>comparar com o equipado</b> · botão direito (ou Shift+clique) <b>derruba</b> o item no chão — ele some em 30 s.<br>
+</div>
   <span class="muted">Vender:</span> na conversa com a Mercadora, clique nos itens da mochila (ou da lista) para <b>selecionar vários</b> e venda de uma vez · <b>🧹 Organizar mochila</b> reordena tudo quando você clicar.<br>
   <span class="muted">Tanque:</span> use Gancho/Pisão/Correntes para controlar e Provocar para os monstros focarem VOCÊ.<br>
   <span class="muted">Pierrot:</span> tem SORTE (mais raros, slots e épicos já aprimorados); Clones atacam junto com você.<br>
   <span class="muted">Necromante:</span> os esqueletos e zumbis duram 20 s e têm vida própria; eles chamam a atenção dos monstros por você.<br>
   <span class="muted">Druida:</span> em lobisomem você continua lançando magias; em urso só o ataque básico funciona, muito mais forte. Os lobos só vêm fora das formas.<br>
   <span class="muted">Assassino:</span> use habilidades em sequência (brilho dourado) para fazer COMBOS.<br>
-  <span class="muted">Portais 🌀:</span> o portal depois da Ponte do Rio Cristalino leva a <b>Solara</b> (nível 50+); lá há outro portal de volta. Clique no portal ou aperte E perto dele.<br>
+  <span class="muted">Portais 🌀:</span> o portal depois da Ponte do Rio Cristalino leva a <b>Solara</b> (nível 50+); lá há outro portal de volta. <span class="pcOnly" style="display:inline">Clique no portal ou aperte E perto dele.</span><span class="mobOnly">Toque no portal para entrar.</span><br>
   <span class="muted">Baú</span> na cidade: guarda itens compartilhados entre todos os seus personagens.<br>
-  <span class="muted">Roda do mouse</span> — zoom da câmera<br>
+  <div class="pcOnly"><span class="muted">Roda do mouse</span> — zoom da câmera</div>
   <span class="muted">Duelo ⚔️:</span> clique em um jogador (fora da cidade) → <b>Desafiar para duelo</b>; ele precisa aceitar e há contagem de 5 s. <span class="muted">/duelo off</span> recusa pedidos • <span class="muted">/desistir</span> encerra o duelo.<br>
   <span class="muted">Arena PK 🏟️:</span> zona separada e opcional (fale com o <b>Mestre da Arena</b> na cidade, Nv 20+): todos contra todos, sem perder nada ao cair; ranking e prêmios semanais.<br>
   <span class="muted">Dica:</span> a cidade (círculo verde) é zona segura. Seu progresso é salvo automaticamente.
@@ -8451,7 +8484,7 @@ function chatCycle(){const opts=[...CHAT.list,...(inParty()?['#p']:[]),...(inGui
 function chatMsg(s,c){const el=$('chatLog');const d=document.createElement('div');d.style.color=c||'#cbd6e2';d.innerHTML=s;el.appendChild(d);while(el.children.length>80)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;}
 function cwToggle(w,mn){w.classList.toggle('min',mn);const b=w.querySelector('.cwh button');if(b){b.textContent=mn?'+':'–';b.title=mn?'Abrir':'Minimizar';}try{localStorage.setItem('cw_'+w.id,mn?'1':'0');}catch(e){}if(!mn){const c=w.querySelector('.cwb');if(c)c.scrollTop=c.scrollHeight;}}
 document.querySelectorAll('.cwh').forEach(h=>{const w=$(h.dataset.cw);let mn=false;try{mn=localStorage.getItem('cw_'+w.id)==='1';}catch(e){}if(mn)cwToggle(w,true);h.onclick=e=>{e.stopPropagation();cwToggle(w,!w.classList.contains('min'));};});
-function logMsg(s,c){const el=$('logBody');const d=document.createElement('div');d.style.color=c||'#cbd6e2';d.innerHTML=s;el.appendChild(d);while(el.children.length>40)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;}
+function logMsg(s,c){if(MOB&&typeof s==='string')s=s.replace('(E para pegar de volta)','(⚔️ para pegar de volta)').replace(' Enter = chat.','');const el=$('logBody');const d=document.createElement('div');d.style.color=c||'#cbd6e2';d.innerHTML=s;el.appendChild(d);while(el.children.length>40)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;}
 
 /* =================== AÇÕES: o servidor decide (online) / mesmas regras localmente (offline) =================== */
 const NPC_REACH=8;
@@ -11346,14 +11379,14 @@ function learnSkill(i){
 function renderSkills(){
  const C=CLASSES[S.cls];
  const allMax=C.skills.every((s,i)=>rk(i)>=MAXRANK),bar=S.bar||RULES.defBar();
- const barH=(base,label)=>`<div class="muted" style="font-size:11px">${label}</div><div class="edrow">${Array.from({length:8},(_,j)=>{const n=base+j,si=bar[n],s=si>=100?dzSk(si):si>=0?C.skills[si]:null;return `<div class="edslot${s?' has':''}" data-eslot="${n}"${s?` draggable="true" data-dragsk="${si}" title="${s.n} (botão direito remove)"`:''}><span class="key">${base?'⇧'+(j+1):j+1}</span>${s?(window.GMSKF?GMSKF.ico(s,si):s.i):''}</div>`;}).join('')}</div>`;
- let h=`<div class="muted" style="margin-bottom:4px">🎛️ <b>Suas barras</b>: arraste uma habilidade para um número (ou clique na habilidade e depois no número). Botão direito no número remove.</div>`+barH(0,'Barra 1 — teclas 1 a 8')+barH(8,'Barra 2 — Shift + 1 a 8')+(allMax?`<p class="ok" style="margin:0 0 6px">✔ Todas as habilidades estão no rank máximo (${MAXRANK})!</p>`:`<div class="stat"><span>Pontos de habilidade</span><b class="${RULES.canSkillUp(S)?'ok':''}">${S.sp}</b></div><p class="muted">Ganhe 1 ponto por nível e 1 a cada 100% de <b>XP técnica</b> (${(S.txp||0).toLocaleString('pt-BR')}% agora): cada golpe de habilidade em monstros ou no fantoche soma 0,06% — o ataque básico não conta. Melhorar custa 1 ponto (ranks 1–3), 2 (4–10) e 3 (11–20). Rank máximo ${MAXRANK}: os 5 primeiros ranks rendem mais (+20% de efeito, -4% de recarga, +6% de mana); depois o ganho é menor.</p>`);
+ const barH=(base,label)=>`<div class="muted" style="font-size:11px">${label}</div><div class="edrow">${Array.from({length:8},(_,j)=>{const n=base+j,si=bar[n],s=si>=100?dzSk(si):si>=0?C.skills[si]:null;return `<div class="edslot${s?' has':''}${s&&si===SELSK?' picked':''}" data-eslot="${n}"${s?` draggable="true" data-dragsk="${si}" title="${s.n}${MOB?'':' (botão direito remove)'}"`:''}><span class="key">${base?(MOB?j+9:'⇧'+(j+1)):j+1}</span>${s?(window.GMSKF?GMSKF.ico(s,si):s.i):''}</div>`;}).join('')}</div>`;
+ const nSel=SELSK>=0?bar.indexOf(SELSK):-1;let h=(nSel>=0?`<div style="margin:0 0 6px"><button data-esout="${nSel}" class="esout">✕ Tirar da barra</button> <span class="muted">ou ${MOB?'toque':'clique'} em outro número para mudar de lugar</span></div>`:MOB?'<div class="muted" style="margin-bottom:4px">🎛️ <b>Suas barras</b>: toque numa habilidade e depois no número onde ela vai ficar. Para tirar, toque nela na barra.</div>':'<div class="muted" style="margin-bottom:4px">🎛️ <b>Suas barras</b>: arraste uma habilidade para um número (ou clique na habilidade e depois no número). Botão direito no número remove.</div>')+barH(0,MOB?'Barra 1 — páginas 1 e 2 do botão ⟳':'Barra 1 — teclas 1 a 8')+barH(8,MOB?'Barra 2 — páginas 3 e 4 do botão ⟳':'Barra 2 — Shift + 1 a 8')+(allMax?`<p class="ok" style="margin:0 0 6px">✔ Todas as habilidades estão no rank máximo (${MAXRANK})!</p>`:`<div class="stat"><span>Pontos de habilidade</span><b class="${RULES.canSkillUp(S)?'ok':''}">${S.sp}</b></div><p class="muted">Ganhe 1 ponto por nível e 1 a cada 100% de <b>XP técnica</b> (${(S.txp||0).toLocaleString('pt-BR')}% agora): cada golpe de habilidade em monstros ou no fantoche soma 0,06% — o ataque básico não conta. Melhorar custa 1 ponto (ranks 1–3), 2 (4–10) e 3 (11–20). Rank máximo ${MAXRANK}: os 5 primeiros ranks rendem mais (+20% de efeito, -4% de recarga, +6% de mana); depois o ganho é menor.</p>`);
  C.skills.forEach((s,i)=>{
   const r=rk(i),locked=S.level<s.lv,cost=RULES.skCost(r),st=skStat(i);
-  const bp=bar.indexOf(i),keyTxt=bp<0?'sem atalho':(bp>=8?'Shift+'+(bp-7):'tecla '+(bp+1));
+  const bp=bar.indexOf(i),keyTxt=bp<0?'sem atalho':MOB?'página '+(Math.floor(bp/4)+1):(bp>=8?'Shift+'+(bp-7):'tecla '+(bp+1));
   h+=`<div class="row2 ${locked&&!r?'dim':''}${SELSK===i?' picked':''}"${r?` draggable="true" data-dragsk="${i}"`:''}><div class="ri"${r?` data-pick="${i}" title="Clique para escolher e depois clique em um número"`:''}>${window.GMSKF?GMSKF.ico(s,i):s.i}</div><div class="rt"><b>${s.n}</b> <small style="display:inline">• Rank ${r}/${MAXRANK}${locked?' • Nv '+s.lv:''} • ${keyTxt}</small><small>${s.d}</small>${S.cls==='druida'&&RULES.FORMA_SK.lobo[i]?`<small>🐺 ${RULES.FORMA_SK.lobo[i].t}</small>`:''}<small>Mana ${st.mp} • Recarga ${st.cd.toFixed(1)}s${st.mult?' • Dano ×'+st.mult.toFixed(1):''}${st.pct?' • Cura '+Math.round(st.pct*100)+'%':''}${st.radius?' • Área '+st.radius.toFixed(1):''}${st.hits?' • '+st.hits+' golpes':''}${st.cloneMult?' • '+st.clones+(st.clones>1?' clones':' clone')+' ('+Math.round(st.cloneMult*100)+'% do ataque básico)':''}${st.dur&&st.cloneMult?' • Dura '+st.dur+'s':''}${st.stun?' • Atordoa '+(st.stun/1000).toFixed(1)+'s':''}${st.root?' • Imobiliza '+(st.root/1000).toFixed(1)+'s':''}${st.lift?' • Levanta '+(st.lift/1000).toFixed(1)+'s':''}${st.pull?' • Puxa':''}${st.clones?' • '+st.clones+' clone(s) • '+Math.round(st.cloneMult*100)+'% do dano cada':''}${s.after?' • Combo após: '+s.after.map(j=>C.skills[j].n).join(' / '):''}${st.defMult?' • +'+Math.round(st.defMult*100)+'% DEF em dano':''}${st.buffs&&st.buffs.defdmg?' • DEF→dano '+Math.round(st.buffs.defdmg*100)+'%':''}</small></div><div class="rb">${r>=MAXRANK?'<span class="ok">Máx</span>':`<button data-act="skup" data-id="${i}" ${locked||S.sp<cost?'disabled':''}>${r?'Melhorar':'Aprender'} (${cost})</button>`}</div></div>`;
  });
- h+=`<div class="muted" style="margin:8px 0 4px">💃 <b>Danças</b>: arraste para a barra (ou clique e depois clique em um número) para dançar com uma tecla.</div><div class="edrow">${DANCAS.map((d,k)=>`<div class="edslot has${SELSK===100+k?' picked':''}" draggable="true" data-dragsk="${100+k}" data-pick="${100+k}" title="${d[2]}">${d[1]}</div>`).join('')}</div>`;
+ h+=`<div class="muted" style="margin:8px 0 4px">💃 <b>Danças</b>${MOB?': toque numa dança e depois num número da barra.':': arraste para a barra (ou clique e depois clique em um número) para dançar com uma tecla.'}</div><div class="edrow">${DANCAS.map((d,k)=>`<div class="edslot has${SELSK===100+k?' picked':''}" draggable="true" data-dragsk="${100+k}" data-pick="${100+k}" title="${d[2]}">${d[1]}</div>`).join('')}</div>`;
  if(S.gm)h+=`<div class="row2" style="border-color:#ffd54a"><div class="ri">✨</div><div class="rt"><b>Buff do GM</b> <small style="display:inline">• habilidade exclusiva de GM</small><small>Buffa jogadores por 5 min: +100 FOR/AGI/INT/VIT, +1000 vida, +1000 mana, +200 dano base e +200 defesa. Quem recebe ganha estrelas girando ao redor. Também pelo clique em um jogador no mapa.</small><small>Usar: <button data-gmk="self">Em mim</button> <button data-gmk="near">Por perto (raio 30)</button> <button data-gmk="all">Todos online</button></small></div></div>`;
  $('skillBody').innerHTML=h;
 }
@@ -11364,6 +11397,7 @@ function placeSkill(slot,si){
  const nb=(S.bar||RULES.defBar()).slice(),old=nb[slot],from=nb.indexOf(si);nb[slot]=si;if(from>=0&&from!==slot)nb[from]=old;SELSK=-1;setBar(nb);
 }
 $('skillBody').addEventListener('click',e=>{
+ const eo=e.target.closest('[data-esout]');if(eo){const nb=(S.bar||RULES.defBar()).slice();nb[+eo.dataset.esout]=-1;SELSK=-1;setBar(nb);return;}
  const gk=e.target.closest('[data-gmk]');if(gk){if(NET.room&&S&&S.gm)NET.room.send('gmbuff',{mode:gk.dataset.gmk,r:30});return;}
  const es=e.target.closest('[data-eslot]');if(es){const n=+es.dataset.eslot;if(SELSK>=0)placeSkill(n,SELSK);else{const si=(S.bar||[])[n];if(si>=0){SELSK=si;renderSkills();}}return;}
  const pk=e.target.closest('[data-pick]');if(pk){const i=+pk.dataset.pick;SELSK=SELSK===i?-1:i;renderSkills();return;}
@@ -11758,7 +11792,8 @@ const MOBUI=(()=>{
  /* 🎯 = próximo inimigo (do mais perto para o mais longe) */
  tap($('mTgt'),()=>cycleTarget());   /* v2.3.8: mesma troca de alvo da tecla Z */
  /* atalhos do topo: chat, missões, mochila e ☰ (abre o resto do menu) */
- const top=mk('div','mTop','<button class="mBtn" id="mChat" title="Chat">💬</button><button class="mBtn" data-win="quest" title="Missões">📜</button><button class="mBtn" data-win="inv" title="Mochila">🎒</button><button class="mBtn" id="mMenu" title="Menu">☰</button>');B.appendChild(top);
+ const top=mk('div','mTop','<button class="mBtn" id="mHome" title="Voltar à cidade mais próxima">🏠</button><button class="mBtn" id="mChat" title="Chat">💬</button><button class="mBtn" data-win="quest" title="Missões">📜</button><button class="mBtn" data-win="inv" title="Mochila">🎒</button><button class="mBtn" id="mMenu" title="Menu">☰</button>');B.appendChild(top);
+ $('mHome').addEventListener('click',e=>{e.stopPropagation();if(!S)return;if(P.recall)cancelRecall('Retorno cancelado.');else startRecall();});
  const menuSet=on=>{B.classList.toggle('mobMenu',on);$('mMenu').textContent=on?'✕':'☰';$('mMenu').classList.toggle('on',on);};
  $('mMenu').addEventListener('click',e=>{e.stopPropagation();menuSet(!B.classList.contains('mobMenu'));});
  $('menu').addEventListener('click',()=>setTimeout(()=>menuSet(false),0));
@@ -11781,6 +11816,7 @@ const MOBUI=(()=>{
  canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const[a,b]=[...tp.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);held=false;P.moveTo=null;}});
  canvas.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2&&pd){const[a,b]=[...tp.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(Math.abs(d-pd)>14){zoom=Math.max(4.5,Math.min(16,zoom*Math.pow(pd/d,.9)));setOrtho();zoomSave();pd=d;}}});
  const tu=e=>{tp.delete(e.pointerId);if(tp.size<2)pd=0;};canvas.addEventListener('pointerup',tu);canvas.addEventListener('pointercancel',tu);
+ setInterval(()=>{let on=false;for(const e of document.querySelectorAll('.win,#dialog,#help,#ahWin,#mailWin,#guildWin,#trWin,#stashWin'))if(e.offsetParent!==null||e.getClientRects().length){const c=getComputedStyle(e);if(c.display!=='none'&&c.visibility!=='hidden'&&e.offsetWidth>60){on=true;break;}}B.classList.toggle('mobWin',on);},250);
  /* celular em pé: aviso para girar */
  B.appendChild(mk('div','mRot','<b>📱</b><div>Gire o celular para jogar deitado</div>'));
  setInterval(()=>{B.classList.toggle('inGame',!!S&&$('select').style.display!=='grid');const q=$('qBdg'),bq=top.querySelector('[data-win="quest"]');if(q&&bq){let d=bq.querySelector('.bdg');if(q.textContent&&getComputedStyle(q).display!=='none'){if(!d){d=mk('span','','','bdg');bq.appendChild(d);}d.textContent=q.textContent;}else if(d)d.remove();}},1000);
@@ -11971,7 +12007,7 @@ function renderInv(){
  $('invGold').textContent='💰 '+(S.gm?'∞':fmt(S.gold))+'  💎 '+fmt(S.dia||0);updInvSell();updInvBrk();
 }
 $('invGrid').addEventListener('click',e=>{const s=e.target.closest('[data-inv]');if(!s)return;if((e.ctrlKey||e.metaKey)&&splitAsk(+s.dataset.inv,e))return;if(sellMode()){toggleSel(+s.dataset.inv);return;}if(brkMode()){brkToggle('i'+s.dataset.inv);return;}if(e.shiftKey){dropItem(+s.dataset.inv);return;}useItem(+s.dataset.inv);});
-$('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();const s=e.target.closest('[data-inv]');if(!s)return;if(e.ctrlKey&&splitAsk(+s.dataset.inv,e))return;dropItem(+s.dataset.inv);});   /* no Mac, Ctrl+clique vira clique direito: separa em vez de derrubar */
+$('invGrid').addEventListener('contextmenu',e=>{e.preventDefault();if(MOB)return;const s=e.target.closest('[data-inv]');if(!s)return;if(e.ctrlKey&&splitAsk(+s.dataset.inv,e))return;dropItem(+s.dataset.inv);});   /* no Mac, Ctrl+clique vira clique direito: separa em vez de derrubar */
 /* v1.81: Ctrl + clique numa pilha (materiais, poções, gemas, ingressos): escolhe quantos separar para um espaço livre */
 function splitAsk(i,e){const it=S.inv[i];if(!it||!(it.n>1)||!['mat','pot','tix'].includes(it.k))return false;
  let b=$('splitBox');if(!b){b=document.createElement('div');b.id='splitBox';b.className='panel';document.body.appendChild(b);
@@ -11980,7 +12016,7 @@ function splitAsk(i,e){const it=S.inv[i];if(!it||!(it.n>1)||!['mat','pot','tix']
    if(k==='ok'){const n=Math.floor(+inp.value);const ix=+b.dataset.i,cur=S.inv[ix];if(cur&&n>=1&&n<cur.n){if(!S.inv.includes(null)){toast('Mochila cheia: libere um espaço para separar.');}else ACT({t:'split',i:ix,n});}else toast('Escolha de 1 a '+((cur&&cur.n||2)-1)+'.');b.style.display='none';}
    else if(k==='no')b.style.display='none';else if(k==='half'){inp.value=Math.floor((+b.dataset.max+1)/2);}else if(k==='one'){inp.value=1;}});}
  b.dataset.i=i;b.dataset.max=it.n-1;b.innerHTML=`<b>✂️ Separar: ${ico(it)} ${esc(nm(it))}</b><div class="muted" style="margin:4px 0">A pilha tem <b>${it.n}</b>. Quantos separar?</div><div style="display:flex;gap:6px;align-items:center"><input type="number" min="1" max="${it.n-1}" value="1" style="width:80px"><button data-sp="one">1</button><button data-sp="half">Metade</button></div><div style="display:flex;gap:6px;margin-top:8px"><button data-sp="ok">Separar</button><button data-sp="no">Cancelar</button></div>`;
- b.style.display='block';b.style.left=Math.min(e.clientX+10,innerWidth-250)+'px';b.style.top=Math.min(e.clientY+10,innerHeight-150)+'px';const inp=b.querySelector('input');inp.focus();inp.select();return true;}
+ b.style.display='block';b.style.left=Math.min(e.clientX+10,innerWidth-250)+'px';b.style.top=Math.min(e.clientY+10,innerHeight-150)+'px';const inp=b.querySelector('input');if(MOB){const g=document.createElement('input');g.type='range';g.min=1;g.max=it.n-1;g.value=1;g.style.cssText='width:230px;display:block;margin:10px 0 2px;height:26px;padding:0';g.oninput=()=>{inp.value=g.value;};inp.oninput=()=>{g.value=inp.value;};b.addEventListener('click',()=>{g.value=inp.value;});inp.parentNode.after(g);return true;}inp.focus();inp.select();return true;}
 const DROP_LIFE=30000;   // itens largados pelo jogador somem em 30 s
 function dropItem(i){
  const it=S&&S.inv[i];if(!it||P.dead)return;
@@ -12815,30 +12851,32 @@ const TUT={i:-1,at:0,cast:0,k0:0,sk0:0,p0:null,hl:null,wl:null,sent:-1};
 const tutIn=id=>INT.on&&INT.d&&INT.d.id===id;
 const tutSai=()=>INT.on&&INT.ex?INT.ex.pos:null;
 const tutNpc=id=>{if(INT.on)return tutIn(id)?(INT.n?INT.n.pos:null):tutSai();const n=NPCS.find(q=>q.id===id);return n&&n.pos?n.pos:null;};
-const tutCasa=(id,dentro)=>tutIn(id)?dentro:INT.on?'Você está em outra casa. <b>Saia pela porta</b> (🚪 Sair) e siga a seta.':'Ele fica <b>dentro do Quartel</b>. Siga a seta até a <b>porta da casa</b> e clique nela (ou aperte <b>E</b>) para entrar.';
+const tutCasa=(id,dentro)=>tutIn(id)?dentro:INT.on?'Você está em outra casa. <b>Saia pela porta</b> (🚪 Sair) e siga a seta.':'Ele fica <b>dentro do Quartel</b>. Siga a seta até a <b>porta da casa</b> '+(MOB?'e toque nela para entrar.':'e clique nela (ou aperte <b>E</b>) para entrar.');
 const tutMon=t=>{let b=null,bd=1e9;for(const m of monsters)if(m.alive&&m.T&&m.T.id===t){const d=hyp(m.pos,P.pos);if(d<bd){bd=d;b=m;}}if(b)return b.pos;const z=ZONES.find(q=>q.t===t);return z?{x:z.x,y:0,z:z.z}:null;};
+/* botão da janela: no celular, 🎒 e 📜 ficam no topo e o resto dentro do ☰ */
+const tutBt=w=>MOB?document.querySelector('#mTop [data-win="'+w+'"]')||(document.body.classList.contains('mobMenu')?document.querySelector('#menu [data-win="'+w+'"]'):$('mMenu')):document.querySelector('#menu [data-win="'+w+'"]');
 const tutWin=w=>{const e=$('win-'+w);return !!e&&e.style.display==='block';};
 const tutSk=()=>(S.sk||[]).reduce((a,b)=>a+(b||0),0);
 const tutQ1=()=>S.quests&&S.quests.q1;
 const tutCap=()=>!!(dlg&&dlg.npc&&dlg.npc.id==='capitao');
 const TUTS=[
- {t:'Bem-vindo a Valdoria!',d:()=>'Clique no chão para andar (no celular, toque na tela). Dê uma volta pela vila.',ok:()=>TUT.p0&&hyp(P.pos,TUT.p0)>3},
+ {t:'Bem-vindo a Valdoria!',d:()=>MOB?'Use o <b>joystick</b> para andar; empurre até a borda para correr. Dê uma volta pela vila.':'Clique no chão para andar (no celular, toque na tela). Dê uma volta pela vila.',ok:()=>TUT.p0&&hyp(P.pos,TUT.p0)>3},
  {t:'Fale com o Capitão',d:()=>'O <b>Capitão Aldric</b> tem uma missão para você. '+tutCasa('capitao','Clique nele para conversar.'),w:()=>tutNpc('capitao'),ok:()=>tutCap()||!!tutQ1()},
  {t:'Aceite a missão',d:()=>tutCap()?'Clique em <b>Aceitar</b> na missão "Caça às Gosmas".':(tutIn('capitao')?'Clique de novo no <b>Capitão Aldric</b> e aceite a missão.':'Volte ao <b>Capitão Aldric</b> e aceite a missão. '+tutCasa('capitao','')),el:()=>document.querySelector('[data-act="qa"][data-id="q1"]'),w:()=>tutCap()?null:tutNpc('capitao'),ok:()=>!!tutQ1()},
  {t:'Primeiro combate',d:()=>INT.on?'Hora da ação! <b>Saia da casa</b>: clique em <b>🚪 Sair</b> ou ande até o tapete da porta.':'Siga a seta até o <b>Pântano das Gosmas</b> e clique numa gosma para atacar. Seu personagem continua atacando até ela cair.',w:()=>tutSai()||tutMon('slime'),ok:()=>(S.kills||0)>TUT.k0},
- {t:'Use uma habilidade',d:()=>'Perto de um monstro, aperte <b>1</b> no teclado (ou toque no primeiro botão da barra de habilidades, embaixo).',el:()=>document.querySelector('#skillbar [data-slot="0"]'),ok:()=>TUT.cast>TUT.at},
- {t:'Abra a mochila',d:()=>'Clique no botão <b>🎒</b> do menu (ou aperte <b>I</b>).',el:()=>document.querySelector('#menu [data-win="inv"]'),ok:()=>tutWin('inv')||!!(S.eq&&S.eq.boots)},
- {t:'Equipe um item',d:()=>tutWin('inv')?'Você ganhou <b>botas novas</b>! Clique nelas na mochila para equipar.':'Você ganhou <b>botas novas</b>! Abra a mochila (<b>🎒</b> ou <b>I</b>) e clique nelas para equipar.',
-  el:()=>{if(!tutWin('inv'))return document.querySelector('#menu [data-win="inv"]');const i=S.inv.findIndex(it=>it&&it.k==='eq'&&it.slot==='boots');if(i<0)return null;if(INVTAB!==Math.floor(i/IPG)){INVTAB=Math.floor(i/IPG);renderInv();}return document.querySelector('#invGrid [data-inv="'+i+'"]');},ok:()=>!!(S.eq&&S.eq.boots)},
- {t:'Melhore uma habilidade',d:()=>tutWin('skill')?'Clique no botão de <b>melhorar</b> de uma habilidade para usar seu ponto.':'Você tem <b>pontos de habilidade</b>! Abra <b>Habilidades</b> (📖 ou tecla <b>K</b>).',
-  el:()=>tutWin('skill')?document.querySelector('#skillBody [data-act="skup"]:not([disabled])'):document.querySelector('#menu [data-win="skill"]'),ok:()=>tutSk()>TUT.sk0||!RULES.canSkillUp(S)},
+ {t:'Use uma habilidade',d:()=>MOB?'Perto de um monstro, toque no botão de habilidade que está piscando, ao lado do ⚔️.':'Perto de um monstro, aperte <b>1</b> no teclado (ou toque no primeiro botão da barra de habilidades, embaixo).',el:()=>document.querySelector('#skillbar [data-slot="0"]'),ok:()=>TUT.cast>TUT.at},
+ {t:'Abra a mochila',d:()=>MOB?'Toque no botão <b>🎒</b>, no canto direito da tela.':'Clique no botão <b>🎒</b> do menu (ou aperte <b>I</b>).',el:()=>tutBt('inv'),ok:()=>tutWin('inv')||!!(S.eq&&S.eq.boots)},
+ {t:'Equipe um item',d:()=>MOB?(tutWin('inv')?'Você ganhou <b>botas novas</b>! Toque nelas e depois em <b>✔ Equipar</b>.':'Você ganhou <b>botas novas</b>! Abra a mochila <b>🎒</b>.'):tutWin('inv')?'Você ganhou <b>botas novas</b>! Clique nelas na mochila para equipar.':'Você ganhou <b>botas novas</b>! Abra a mochila (<b>🎒</b> ou <b>I</b>) e clique nelas para equipar.',
+  el:()=>{if(!tutWin('inv'))return tutBt('inv');if(MIT!=null)return document.querySelector('#mItAct [data-mit="use"]');const i=S.inv.findIndex(it=>it&&it.k==='eq'&&it.slot==='boots');if(i<0)return null;if(INVTAB!==Math.floor(i/IPG)){INVTAB=Math.floor(i/IPG);renderInv();}return document.querySelector('#invGrid [data-inv="'+i+'"]');},ok:()=>!!(S.eq&&S.eq.boots)},
+ {t:'Melhore uma habilidade',d:()=>tutWin('skill')?'Clique no botão de <b>melhorar</b> de uma habilidade para usar seu ponto.':MOB?'Você tem <b>pontos de habilidade</b>! Toque em <b>☰</b> e depois em <b>📖</b>.':'Você tem <b>pontos de habilidade</b>! Abra <b>Habilidades</b> (📖 ou tecla <b>K</b>).',
+  el:()=>tutWin('skill')?document.querySelector('#skillBody [data-act="skup"]:not([disabled])'):tutBt('skill'),ok:()=>tutSk()>TUT.sk0||!RULES.canSkillUp(S)},
  {t:'Complete a missão',d:()=>{const q=tutQ1();const n=q?q.n:0;return n>=6?'Missão cumprida! Volte ao <b>Capitão Aldric</b> e clique em <b>Entregar</b>. '+(tutIn('capitao')?'':tutCasa('capitao','')):INT.on?'<b>Saia da casa</b> (🚪 Sair) para caçar as gosmas.':`Elimine as gosmas do pântano (<b>${n}/6</b>) e depois volte ao Capitão Aldric.`;},
   el:()=>document.querySelector('[data-act="qt"][data-id="q1"]:not([disabled])'),w:()=>{const q=tutQ1();if(document.querySelector('[data-act="qt"][data-id="q1"]:not([disabled])'))return null;return q&&q.n>=6?tutNpc('capitao'):tutSai()||tutMon('slime');},ok:()=>!!(tutQ1()&&tutQ1().done)}];
 function tutSend(n){if(TUT.sent===n)return;TUT.sent=n;ACT({t:'tut',s:n});}
 function tutEnter(i){TUT.i=i;TUT.at=performance.now();TUT.k0=S.kills||0;TUT.sk0=tutSk();if(!TUT.p0)TUT.p0={x:P.pos.x,z:P.pos.z};
  if(i>=TUTS.length){tutEnd(true);return;}if(i===7&&tutWin('inv'))setWin('inv',false);   // a mochila aberta cobre o botão de Habilidades
  if(i>0){tutSend(i);try{AUD.sfx('questDone');}catch(e){}}}
-function tutEnd(win){if(win){tutSend(TUTS.length);logMsg('<span style="color:#ffd24a">🎓 Tutorial concluído! Agora é com você: siga as missões (📜, tecla Q) e explore Valdoria.</span>');}
+function tutEnd(win){if(win){tutSend(TUTS.length);logMsg('<span style="color:#ffd24a">🎓 Tutorial concluído! Agora é com você: siga as missões ('+(MOB?'📜':'📜, tecla Q')+') e explore Valdoria.</span>');}
  TUT.i=-2;$('tutBox').style.display='none';$('tutArrow').style.display='none';$('tutEdge').style.display='none';if(TUT.hl){TUT.hl.classList.remove('tutHL');TUT.hl=null;}if(TUT.wl){TUT.wl.remove();TUT.wl=null;}}
 function tutTick(){
  if(TUT.i===-2||!S)return;
@@ -13007,7 +13045,7 @@ function renderFz(){
  }else if(FZTAB==='montar'){
   const z=S.mtq,Z=z&&RULES.MTS[z.id];
   h+='<div class="dsec">Montaria equipada</div>';
-  h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${window.GMSKF&&GMSKF.itI(z.id)||Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>+${Math.round(RULES.mtSpd(z.id)*100)}% de velocidade • chame com o botão 🐎 (tecla V): 4 s</small></div><div class="fzp"><button data-mtun="1">Tirar</button></div></div>`
+  h+=Z?`<div class="fzrow fzon"><div class="fzi" style="border-color:${col(z)}">${window.GMSKF&&GMSKF.itI(z.id)||Z.i}</div><div class="fzt"><b style="color:${col(z)}">${Z.n}</b><small>+${Math.round(RULES.mtSpd(z.id)*100)}% de velocidade • chame com o botão 🐎${MOB?'':' (tecla V)'}: 4 s</small></div><div class="fzp"><button data-mtun="1">Tirar</button></div></div>`
    :'<div class="fzrow"><div class="fzi">➕</div><div class="muted" style="flex:1">Nenhuma — equipe uma montaria da mochila.</div></div>';
   const inv=S.inv.map((it,i)=>it&&it.k==='mt'?{it,i}:null).filter(Boolean);
   h+=`<div class="dsec">Na mochila (${inv.length})</div>`+(inv.length?inv.map(o=>{const Q=RULES.MTS[o.it.id]||{};return `<div class="fzrow"><div class="fzi" data-inv="${o.i}" style="border-color:${col(o.it)}">${window.GMSKF&&GMSKF.itI(o.it.id)||Q.i}</div><div class="fzt"><b style="color:${col(o.it)}">${Q.n}</b><small>${PRAR[Q.rar||0].n} • +${Math.round(RULES.mtSpd(o.it.id)*100)}% de velocidade</small></div><div class="fzp"><button data-mteq="${o.i}">Equipar</button></div></div>`;}).join(''):'<p class="muted">Nenhuma montaria na mochila. Compre na aba 💎 Loja.</p>');
@@ -13066,15 +13104,15 @@ mmC.addEventListener('click',e=>{if(!S||!S.gm||!NET.room||P.dead||NET.inst||NWC.
  const x=P.pos.x+(px-mmC.width/2)/mmS,z=P.pos.z-(py-mmC.width/2)/mmS;NET.room.send('gmtp',{x,z});P.pos.x=x;P.pos.z=z;P.moveTo=null;P.atkTarget=null;P.interact=null;ring(x,z,3,'#ffe28a',700);toast('✨ Teleportado (GM)');e.stopPropagation();});
 mmC.addEventListener('pointerdown',e=>e.stopPropagation());
 /* ---- MAPA EXPANDIDO (clique no minimapa): pontos de interesse com informação ao passar o mouse ---- */
-const MB={open:false,BW:720,BH:552,mode:'w',V:null,f:{q:1,d:1,m:1,s:1,g:1},pois:[],zones:[]};
+const MB={open:false,BW:MOB?Math.max(520,Math.min(1100,Math.round(560*(Math.max(innerWidth,innerHeight)-176)/Math.max(280,Math.min(innerWidth,innerHeight)-16)))):720,BH:MOB?560:552,mode:'w',V:null,f:{q:1,d:1,m:1,s:1,g:1},pois:[],zones:[]};
 function mbEnsure(){if($('mmBig'))return;const el=document.createElement('div');el.id='mmBig';
- el.innerHTML=`<div class="mbx"><div class="mbh"><b id="mbTitle">🗺️ Mapa</b><span class="muted" style="font-size:11px">Clique no mapa para marcar um destino (GM: clique = teletransporte) • passe o mouse nos pontos para ver detalhes • M = mundo • Tab = região • Esc fecha</span><button id="mbX">✕</button></div>
+ el.innerHTML=`<div class="mbx"><div class="mbh"><b id="mbTitle">🗺️ Mapa</b><span class="mbt"><button data-mbm="r">📍 Região</button><button data-mbm="w">🌍 Mundo</button></span><span class="muted mobOnly" style="font-size:11px">Toque num ponto para ver o que é e marcar o destino</span><span class="muted pcOnly" style="font-size:11px">Clique no mapa para marcar um destino (GM: clique = teletransporte) • passe o mouse nos pontos para ver detalhes • M = mundo • Tab = região • Esc fecha</span><button id="mbX">✕</button></div>
  <div class="mbf"><label><input type="checkbox" data-mf="q" checked> ❗ Missões</label><label><input type="checkbox" data-mf="d" checked> 🏰 Calabouços e portais</label><label><input type="checkbox" data-mf="m" checked> 👹 Monstros</label><label><input type="checkbox" data-mf="s" checked> 🧑 NPCs e serviços</label><label><input type="checkbox" data-mf="g" checked> 👥 Grupo</label></div>
  <canvas id="mbC" width="${MB.BW}" height="${MB.BH}"></canvas></div>`;
  document.body.appendChild(el);const tip=document.createElement('div');tip.id='mmTip';document.body.appendChild(tip);
- el.addEventListener('click',e=>{if(e.target===el||e.target.id==='mbX')mbClose();});
+ el.addEventListener('click',e=>{if(e.target===el||e.target.id==='mbX')mbClose();const m=e.target.closest('[data-mbm]');if(m){MB.mode=m.dataset.mbm;tip.style.display='none';mbDraw();}});
  el.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.mf;if(k){MB.f[k]=e.target.checked?1:0;}});
- const cv=$('mbC');cv.addEventListener('mousemove',e=>mbHover(e));cv.addEventListener('click',e=>wpFromMap(e));   /* v2.3.9: clique marca um destino */cv.addEventListener('mouseleave',()=>{tip.style.display='none';});
+ const cv=$('mbC');if(!MOB)cv.addEventListener('mousemove',e=>mbHover(e));cv.addEventListener('click',e=>MOB?mbToque(e):wpFromMap(e));tip.addEventListener('click',e=>{const b=e.target.closest('[data-mbgo]');if(!b)return;const g=MB.tq;tip.style.display='none';if(g&&b.dataset.mbgo==='1')wpFromMap(g);});   /* v2.3.9: clique marca um destino */if(!MOB)cv.addEventListener('mouseleave',()=>{tip.style.display='none';});
 }
 function mbOpen(mode){if(!S||NET.inst||P.pos.x>450)return;mbEnsure();MB.mode=mode||'w';MB.open=true;$('mmBig').style.display='flex';mbDraw();}
 function mbClose(){MB.open=false;const e=$('mmBig');if(e)e.style.display='none';const t=$('mmTip');if(t)t.style.display='none';}
@@ -13120,7 +13158,7 @@ function mbDraw(){
  if(!MB.open||!S)return;const cv=$('mbC'),c=cv.getContext('2d'),W=cv.width,H=cv.height,rc=RULES.WORLD.regAt(P.pos.x,P.pos.z),world=MB.mode!=='r';
  let V=world?(rc===2100?{x0:-320,x1:320,z0:-1650,z1:-1110}:rc===1500?{x0:-320,x1:320,z0:-1080,z1:-600}:{x0:-500,x1:440,z0:-370,z1:350}):{...regBox(rc)};
  {const w=V.x1-V.x0,h=V.z1-V.z0,ar=W/H;if(w/h<ar){const nw=h*ar,cx=(V.x0+V.x1)/2;V.x0=cx-nw/2;V.x1=cx+nw/2;}else{const nh=w/ar,cz=(V.z0+V.z1)/2;V.z0=cz-nh/2;V.z1=cz+nh/2;}}
- V.k=W/(V.x1-V.x0);MB.V=V;const k=V.k,pr=(x,z)=>[(x-V.x0)*k,(V.z1-z)*k],rg=0;
+ for(const b of document.querySelectorAll('#mmBig [data-mbm]'))b.classList.toggle('on',(b.dataset.mbm==='w')===world);V.k=W/(V.x1-V.x0);MB.V=V;const k=V.k,pr=(x,z)=>[(x-V.x0)*k,(V.z1-z)*k],rg=0;
  mapBlit(c,V.x0,V.z1,V.x1-V.x0,V.z1-V.z0,W,H);
  $('mbTitle').textContent=world?(rc===2100?'🗺️ Arquipélago Celeste':rc===1500?'🗺️ Terras Mortas':'🗺️ Mapa de Valdoria'):'🗺️ '+wildName(P.pos).replace(/ • zona PK/,'');
  const pois=[],zs=[],F=MB.f,out=(a,b,m)=>a<-m||b<-m||a>W+m||b>H+m;
@@ -13153,6 +13191,11 @@ function mbDraw(){
  {const [a,b]=pr(P.pos.x,P.pos.z);c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(a,b,6,0,6.283);c.fill();c.stroke();c.font='11px sans-serif';c.fillStyle='#000';c.fillText('★',a,b+.5);pois.push({a,b,r:11,html:`<b>📍 Você</b><br>${placeOf(P.pos)}`});}
  MB.pois=pois;MB.zones=zs;
 }
+/* v4.93.0: no celular o toque mostra o que tem no lugar e oferece marcar (antes já marcava direto) */
+function mbToque(e){MB.tq={clientX:e.clientX,clientY:e.clientY};mbHover(e);const t=$('mmTip'),vis=t.style.display==='block',V=MB.V,cv=$('mbC'),r=cv.getBoundingClientRect();let rem=false;
+ if(WP&&V&&!S.gm){const k=cv.width/r.width;rem=Math.hypot((e.clientX-r.left)*k-(WP.x-V.x0)*V.k,(e.clientY-r.top)*k-(V.z1-WP.z)*V.k)<14;}
+ t.innerHTML=(vis?t.innerHTML:'<b>Lugar livre</b>')+`<div class="mbg"><button data-mbgo="1">${S.gm?'✨ Teleportar aqui':rem?'🗑️ Tirar marcador':'📍 Marcar destino'}</button><button data-mbgo="0">✕</button></div>`;
+ t.style.display='block';const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+16))+'px';t.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY-h/2))+'px';}
 function mbHover(e){
  const cv=$('mbC'),r=cv.getBoundingClientRect(),sx=cv.width/r.width,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sx,tip=$('mmTip');let h=null,best=1e9;
  for(const p of MB.pois){const d=Math.hypot(p.a-x,p.b-y);if(d<=p.r*1.15&&d<best){best=d;h=p.html;}}
@@ -13417,7 +13460,14 @@ function cmpPanel(it){
 // tooltip
 const tip=$('tip'),tip2=$('tip2');
 let tipCtx=null;
-function tipHide(){tip.style.display='none';tip2.style.display='none';tipCtx=null;if(typeof MTAP!=='undefined')MTAP.k=null;}
+/* v4.93.0: celular — botões do item tocado na mochila (Equipar/Usar, Separar, Derrubar) */
+let MIT=null;
+function mitHide(){const b=$('mItAct');if(b)b.style.display='none';MIT=null;}
+function mitShow(i){const it=S.inv[i];if(!it||sellMode()||brkMode()||DYE){mitHide();return;}let b=$('mItAct');
+ if(!b){b=document.createElement('div');b.id='mItAct';document.body.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('[data-mit]'),i=MIT;if(!q||i==null)return;const k=q.dataset.mit;tipHide();if(!S.inv[i])return;if(k==='use')useItem(i);else if(k==='split')splitAsk(i,{clientX:innerWidth/2-130,clientY:10});else if(k==='drop')dropItem(i);});}
+ MIT=i;const us=it.k==='eq'||it.k==='fz'||it.k==='mt'||it.k==='wg'||it.k==='pet'?'✔ Equipar':it.k==='pot'||it.k==='mat'&&MATS[it.id]&&(MATS[it.id].dye!=null||MATS[it.id].nwb)?'✔ Usar':'';
+ b.innerHTML=(us?`<button data-mit="use">${us}</button>`:'')+(it.n>1&&['mat','pot','tix'].includes(it.k)?'<button data-mit="split">✂️ Separar</button>':'')+'<button data-mit="drop" class="dr">🗑️ Derrubar</button><button data-mit="x">✕</button>';b.style.display='flex';}
+function tipHide(){mitHide();tip.style.display='none';tip2.style.display='none';tipCtx=null;if(typeof MTAP!=='undefined')MTAP.k=null;}
 function tipPlace(x,y){
  const two=tip2.style.display==='block',w1=tip.offsetWidth,h1=tip.offsetHeight,w2=two?tip2.offsetWidth:0,h2=two?tip2.offsetHeight:0,g=8,W=innerWidth,H=innerHeight,need=w1+(two?w2+g:0);
  let l1,l2,t1=Math.max(8,Math.min(y+14,H-h1-8)),t2=Math.max(8,Math.min(y+14,H-h2-8));
@@ -13436,7 +13486,7 @@ function tipDraw(){
 }
 function tipRefresh(){if(tipCtx&&tip.style.display==='block'){const c=tipCtx;tipDraw();c.ep=tipEp;}}
 document.addEventListener('mousemove',e=>tipMove(e));
-function tipMove(e){
+function tipMove(e){if(MIT!=null&&e.target.closest&&e.target.closest('#mItAct'))return;
  const t=S&&e.target.closest?e.target.closest('[data-inv],[data-eq],[data-st],[data-ah],[data-mi],[data-ti],[data-gc],[data-pet],[data-wgq],[data-iq]'):null;
  if(!t){if(tipCtx)tipHide();return;}
  const it=t.dataset.iq!==undefined?(t.dataset.iq==='#wg'?INSP.d&&INSP.d.wg:INSP.d&&INSP.d.eq&&INSP.d.eq[t.dataset.iq]):t.dataset.wgq!==undefined?S.wg:t.dataset.pet!==undefined?(S.pets||[])[+t.dataset.pet]:t.dataset.gc!==undefined?(GU.g&&GU.g.chest&&GU.g.chest[+t.dataset.gc]):t.dataset.mi!==undefined?tipMail(t.dataset.mi):t.dataset.ti!==undefined?tipTrade(t.dataset.ti):t.dataset.ah!==undefined?(AH.list[+t.dataset.ah]||{}).item:t.dataset.st!==undefined?ACC.stash[+t.dataset.st]:t.dataset.inv!==undefined?S.inv[+t.dataset.inv]:S.eq[t.dataset.eq];
@@ -13457,7 +13507,7 @@ document.addEventListener('click',e=>{
  if(!it)return;   /* espaço vazio: segue normal */
  if(MTAP.k===k&&tipCtx){MTAP.k=null;tipHide();return;}   /* 2º toque: deixa a ação acontecer */
  e.preventDefault();e.stopPropagation();MTAP.k=k;
- const r=t.getBoundingClientRect();tipCtx=null;tipMove({target:t,clientX:r.right,clientY:r.top});
+ const r=t.getBoundingClientRect();tipCtx=null;tipMove({target:t,clientX:r.right,clientY:r.top});if(t.dataset.inv!==undefined&&t.closest('#invGrid'))mitShow(+t.dataset.inv);else mitHide();
 },true);
 
 /* =================== SAVE / START =================== */
@@ -13496,6 +13546,8 @@ const DICAS=['A tecla J abre a Loja de Diamantes e as fantasias.','A tecla P abr
  'Ctrl + clique num pacote da mochila divide a pilha.','O Baú do Aventureiro é dividido entre todos os seus personagens.','Monstros de calabouço podem soltar ingressos para outros calabouços.',
  'Gemas engastadas nos equipamentos (e nos mascotes) dão bônus de atributos.','A tecla K abre as habilidades; arraste-as para a barra.','A tecla H mostra a ajuda com todos os atalhos.',
  'Fantasias podem ser trocadas e vendidas no leilão por ouro.','Na Arena PK vale tudo: entre só se estiver preparado!','Em grupo, os chefes de mundo caem bem mais rápido.'];
+if(MOB){const T={J:'Em ☰ → 💎 ficam a Loja de Diamantes e as fantasias.',P:'Em ☰ → 🐾 ficam os mascotes: eles pegam o ouro do chão para você.',M:'Toque no minimapa para abrir o mapa da região e do mundo.',K:'Em ☰ → 📖 você escolhe as habilidades da barra.',H:'Em ☰ → ❔ tem a ajuda com todos os controles.'};
+ for(let i=0;i<DICAS.length;i++){const m=/^A tecla ([A-Z]) /.exec(DICAS[i]);if(m&&T[m[1]])DICAS[i]=T[m[1]];else if(/^Ctrl/.test(DICAS[i]))DICAS[i]='Empurre o joystick até a borda para correr.';}}
 const LOAD=(()=>{let tok=0;const pick=a=>a[Math.floor(Math.random()*a.length)];let nextArt=pick(TELAS);
  const got={},ask={};function pre(a){a=a||nextArt;if(ask[a])return;ask[a]=1;const i=new Image();i.decoding='async';i.onload=()=>got[a]=i;i.onerror=()=>ask[a]=0;i.src=telaUrl('carregando',a);}   /* já baixa a próxima tela de carregamento */
  function login(){const el=$('login');if(!el)return;for(const l of document.querySelectorAll('.telaLogo'))l.src=(window.GLB_BASE||'modelos/')+'props_logo.webp?v=1';const a=window.TELA0||pick(TELAS),url=telaUrl('carregando',a),im=new Image();
@@ -13538,7 +13590,7 @@ function play(c){if(!c||!c.name){alert("Escolha um nome para o personagem antes 
  $('pName').textContent=S.name.toUpperCase();$('pClass').textContent='• '+clsName(S.cls,S.fem).toUpperCase();
  updateNpcMarkers();refreshUI();save();
  logMsg('Bem-vindo, <b>'+esc(S.name)+'</b>! Fale com o <b>Capitão Aldric</b> para começar. Guarde itens no <b>Baú</b> da cidade.','#ffe28a');
- toast('Clique no chão para andar • H para ajuda');netJoin();
+ toast(MOB?'Use o joystick para andar • ☰ → ❔ para ajuda':'Clique no chão para andar • H para ajuda');netJoin();
  try{LOAD.enter(()=>{try{evtIntroShow();}catch(e){}});}catch(e){console.warn('LOAD',e);try{evtIntroShow();}catch(_){}}   /* o aviso do evento aparece depois do carregamento */
 }
 /* ---- prévia 3D da seleção: um palco longe do mundo, com o mesmo modelo/equipamento do jogo ---- */
@@ -16082,7 +16134,7 @@ CLI.necromante='💀';CLI.druida='🌿';
   h+=st('🗺️','Um mapa por vez','Você cai num destes mapas, sorteado: 🏜️ Deserto, 🌲 Floresta, ❄️ Neve, 🌋 Lava ou ⚙️ Máquinas.');
   h+=st('🧟','Hordas sem fim','Os monstros vêm de todos os lados e ficam mais fortes a cada minuto. Você só anda — os ataques saem sozinhos.');
   h+=st('⭐','Suba de nível','Pegue as esferas de XP. A cada nível escolha 1 de 3 cartas: até 8 habilidades de dano (nível 1 a 3, depois Evolução) e 6 bônus.');
-  h+=st('👑','Elites e bosses','A cada minuto vem um monstro elite e a cada 3 minutos um boss: todos deixam um item roxo. Equipe e troque em 🎒 Itens (tecla I). Você entra só com a arma e a armadura iniciais.');
+  h+=st('👑','Elites e bosses','A cada minuto vem um monstro elite e a cada 3 minutos um boss: todos deixam um item roxo. Equipe e troque em 🎒 Itens'+(MOB?'':' (tecla I)')+'. Você entra só com a arma e a armadura iniciais.');
   h+=st('🧪','Poções no chão','Poções aparecem pelo mapa e curam 30% da vida. A partida acaba quando você cai.');
   h+=st('💰','Prêmio',`A partir de ${SV.minMin} minutos: <b>1 milhão de ouro por minuto</b> que você sobreviver${SV.maxMin?` (até ${SV.maxMin} milhões)`:', sem limite de tempo'}. ⏸️ Dá para pausar (tecla P).`);
   h+=rankHtml();
