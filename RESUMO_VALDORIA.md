@@ -889,6 +889,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.87.1** asas novas no tamanho das antigas (13 das 15 reduzidas; gelo e autômato já estavam iguais); coroa do Avatar do Inferno 9 cm mais baixa
 - **v4.88.0** ANDAR: movimento das 14 montarias calculado por quadro (pata presa ao chão, joelho por cálculo, ordem de pisada própria: cavalo, lobo, leão, urso, cervo, javali, ave; passo/trote/galope, curva, gestos parado, som na hora da pisada); lobo, urso, javali, cervo e grifo com esqueleto novo (tools/montarias); logo e nome à esquerda na escolha de personagem
 - **v4.89.0** peito e pescoço fechados nas fantasias (mapa das 33, ♂/♀): base justa sem gola em tempestade, alvorada, caído, floresta, gelo e realeza; forro por baixo do casaco em 18 trajes; Noel sem anel de pelo no pescoço
+- **v4.90.0** 8 montarias com efeito (teste GM, 2000 diamantes, +60%): Pesadelo do Inferno, Lobo do Trovao, Urso Glacial, Corcel de Bobinas, Corcel das Cinzas, Javali Pestilento, Leao da Alvorada, Cervo do Vazio; combinam com as fantasias de efeito
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

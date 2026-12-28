@@ -656,7 +656,7 @@ class Bot {
     const inv = (c.inv || []).findIndex((s: any) => s && s.k === "mt" && R.MTS[s.id] && !R.MTS[s.id].off); if (inv >= 0) { this.act({ t: "mteq", i: inv }); return; }
     if (this.freeSlots() < 1) return;
     const dia = c.dia || 0, budget = this.budget - this.reserve();
-    const ids = Object.keys(R.MTS).filter((k) => !R.MTS[k].off && (R.mtPrice(k) <= dia || (R.mtPrice(k) - dia) * R.DIA_GOLD * 1.25 <= budget)).sort((a, b) => (R.MTS[b].rar - R.MTS[a].rar) || (Math.random() - 0.5));
+    const ids = Object.keys(R.MTS).filter((k) => !R.MTS[k].off && !(R.MTS[k] as any).gm && (R.mtPrice(k) <= dia || (R.mtPrice(k) - dia) * R.DIA_GOLD * 1.25 <= budget)).sort((a, b) => (R.MTS[b].rar - R.MTS[a].rar) || (Math.random() - 0.5));
     const id = ids[0]; if (!id) return; const need = Math.max(0, R.mtPrice(id) - dia), seq: any[] = [];
     this.budget -= need * R.DIA_GOLD; if (need > 0) seq.push({ t: "gold2dia", n: need }); seq.push({ t: "buymt", id });
     seq.forEach((m, k) => setTimeout(() => this.send("a", m), 600 + k * 1200));

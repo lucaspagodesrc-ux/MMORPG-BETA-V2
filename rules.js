@@ -2363,8 +2363,8 @@ function rollFw(c) { const mine = FWK.filter(k => FZS[k].cl.includes(c.cls)); re
    v2.3.0: off: 1 = fora da loja por enquanto (modelos sendo refeitos com textura); quem já tem continua com o item, mas não chama.
    Item k:'mt' (n = 1, não empilha, vinculado: não vende, não troca, não vai a leilão). Compradas com DIAMANTES na loja 💎 (GM: grátis).
    Só 1 equipada (c.mtq). Montado: +30/45/60% de velocidade (pela raridade, MT_SPD). A montaria não leva dano. */
-const MT_PRICE = [600, 1000, 1400];
-const MT_SPD = [.30, .45, .60];   // v2.3.1: +30% na comum, +15% a cada raridade
+const MT_PRICE = [600, 1000, 1400, 2000];
+const MT_SPD = [.30, .45, .60, .60];   // v2.3.1: +30% na comum, +15% a cada raridade
 const MTS = {
   cavalo:  { n: 'Cavalo de Batalha', i: '🐎', rar: 0, d: 'Cavalo de guerra com armadura. Fiel e resistente.' },
   veado:   { n: 'Cervo da Floresta Real', i: '🦌', rar: 0, d: 'Cervo de galhada imponente, enfeitado com folhas.' },
@@ -2380,7 +2380,16 @@ const MTS = {
   pegaso:  { n: 'Pégaso de Guerra', i: '🐎', rar: 2, d: 'Cavalo alado com arreio de batalha trabalhado em couro.' },
   pegelo:  { n: 'Pégaso de Gelo', i: '🐎', rar: 2, d: 'Corcel das nuvens, azul como gelo antigo.' },
   lobal:   { n: 'Lobo Alado', i: '🐺', rar: 2, d: 'Lobo dos ventos que aceitou a sela. Não aceita coleira.' },
-  leal:    { n: 'Leão das Brasas', i: '🦁', rar: 2, d: 'Leão de asas de obsidiana com fogo entre as penas.' }};
+  leal:    { n: 'Leão das Brasas', i: '🦁', rar: 2, d: 'Leão de asas de obsidiana com fogo entre as penas.' },
+  /* v4.90.0: montarias com EFEITO, par das fantasias com efeito. gm: 1 = em teste, só a conta GM vê e compra */
+  infernal:   { n: 'Pesadelo do Inferno', i: '🐎', rar: 3, gm: 1, fz: 'inferno', d: 'Cavalo de carvão rachado, com crina, cauda e cascos em chamas. Combina com o Avatar do Inferno.' },
+  trovao:     { n: 'Lobo do Trovão', i: '🐺', rar: 3, gm: 1, fz: 'tempestade', d: 'Lobo de cristais e runas acesas, com raios correndo pelo corpo. Combina com o Senhor da Tempestade.' },
+  glacial:    { n: 'Urso Glacial', i: '🐻‍❄️', rar: 3, gm: 1, fz: 'nevasca', d: 'Urso-polar coberto de cristais de gelo, sempre dentro da própria nevasca. Combina com o Arauto da Nevasca.' },
+  bobinas:    { n: 'Corcel de Bobinas', i: '🐴', rar: 3, gm: 1, fz: 'condutor', d: 'Armadura de cobre com bobinas que soltam arcos elétricos. Combina com o Condutor Arcano.' },
+  cinzento:   { n: 'Corcel das Cinzas', i: '🐴', rar: 3, gm: 1, fz: 'cinzas', d: 'Couraça queimada, brasas nas rachaduras e um rastro de fumaça. Combina com o Andarilho das Cinzas.' },
+  pestilento: { n: 'Javali Pestilento', i: '🐗', rar: 3, gm: 1, fz: 'peste', d: 'Pústulas acesas, frascos na sela e um nevoeiro tóxico em volta. Combina com o Alquimista da Peste.' },
+  solaris:    { n: 'Leão da Alvorada', i: '🦁', rar: 3, gm: 1, fz: 'alvorada', d: 'Leão alado de juba dourada, com um sol atrás da cabeça. Combina com o Arauto da Alvorada.' },
+  cosmico:    { n: 'Cervo do Vazio', i: '🦌', rar: 3, gm: 1, fz: 'vazio', d: 'Um céu de estrelas dentro do pelo e galhada de cristal. Combina com o Arauto do Vazio.' }};
 const newMt = id => ({ k: 'mt', id, n: 1 });
 const mtPrice = id => MT_PRICE[(MTS[id] || { rar: 0 }).rar];
 const mtSpd = id => MT_SPD[(MTS[id] || { rar: 0 }).rar] || .2;
@@ -3638,7 +3647,7 @@ function act(sess, m, ctx) {
     if (!c.fzq) return fail(); if (!addItem(c.inv, c.fzq)) return fail('Mochila cheia!'); T('🎭 Fantasia guardada na mochila'); c.fzq = null; return done();
   }
   if (t === 'buymt') {                                                    // v2.2.9: loja de montarias (diamantes; GM grátis)
-    const Z = MTS[m.id]; if (!Z || Z.off) return fail('Essa montaria ainda não está à venda.'); const cost = c.gm ? 0 : mtPrice(m.id);
+    const Z = MTS[m.id]; if (!Z || Z.off || Z.gm && !c.gm) return fail('Essa montaria ainda não está à venda.'); const cost = c.gm ? 0 : mtPrice(m.id);
     if ((c.mtq && c.mtq.id === m.id) || c.inv.some(x => x && x.k === 'mt' && x.id === m.id)) return fail('Você já tem essa montaria.');
     if ((c.dia || 0) < cost) return fail('💎 Diamantes insuficientes.');
     if (!addItem(c.inv, newMt(m.id))) return fail('Mochila cheia: libere um espaço para a montaria.');
