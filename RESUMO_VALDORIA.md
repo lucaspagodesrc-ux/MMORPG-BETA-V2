@@ -891,6 +891,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.89.0** peito e pescoço fechados nas fantasias (mapa das 33, ♂/♀): base justa sem gola em tempestade, alvorada, caído, floresta, gelo e realeza; forro por baixo do casaco em 18 trajes; Noel sem anel de pelo no pescoço
 - **v4.90.0** 8 montarias com efeito (teste GM, 2000 diamantes, +60%): Pesadelo do Inferno, Lobo do Trovao, Urso Glacial, Corcel de Bobinas, Corcel das Cinzas, Javali Pestilento, Leao da Alvorada, Cervo do Vazio; combinam com as fantasias de efeito
 - **v4.91.0** tela de escolha: disco com a montaria equipada (direita) e disco com os mascotes (esquerda), menores e atras do personagem, cada um gira sozinho; posicao calculada para nada se sobrepor (PC e celular)
+- **v4.91.1** invocados (esqueleto, zumbi, lobos) e formas do druida: cada golpe reinicia a animacao de ataque, na velocidade do ritmo real (CR.bate/CR.golpe); antes so o primeiro se mexia
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

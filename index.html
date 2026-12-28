@@ -4332,6 +4332,13 @@ CR.swap=function(r,n,key,tint,metaFb){if(!r||r.isDisposed())return null;
 /* toca a animação do papel (com fallback) */
 CR.play=function(C,role,loop,spd){const nm=C.D.clips[role]||C.D.clips.idle,g=C.G[nm];if(C.cur===role&&C.curG===g)return;
  if(C.curG&&C.curG!==g)C.curG.stop();C.cur=role;C.curG=g;if(g)g.start(loop,spd||1,g.from,g.to);};
+/* v4.91.1: invocados e formas (m.sg = nº do golpe): CADA golpe recomeça a animação, acelerada para caber no ritmo real dos ataques. Antes, batendo mais rápido que a animação, só o primeiro golpe se mexia */
+CR.bate=function(m,n){const t=performance.now(),g=t-(m.lungeAt||-1e9);m.sgi=g<1600?Math.max(280,Math.min(1200,(m.sgi||g)*.5+g*.5)):Math.min(m.sgi||900,900);m.lungeAt=t;m.sg=(m.sg||0)+1;m.sg2=n;};
+CR.golpe=function(C,m,now){if(!m.sg)return false;if(C.sg!==m.sg){C.sg=m.sg;
+  const L=C.gd||(C.gd=Object.fromEntries(['atk','atk2'].map(k=>{const g=C.G[C.D.clips[k]],a=g&&g.targetedAnimations[0];if(!a)return[k,0];for(const t of g.targetedAnimations)if(t.animation.enableBlending)t.animation.blendingSpeed=Math.max(.2,t.animation.blendingSpeed);return[k,(g.to-g.from)/(a.animation.framePerSecond||60)*1000];}))),iv=m.sgi||900;
+  let k=m.sg2!=null?m.sg2:m.sg%2;const q=L.atk2&&(!L.atk||k&&L.atk2/iv<2.6)?'atk2':'atk',d=L[q];if(!d)return false;
+  const sp=Math.max(1.15,Math.min(3.4,d/(iv*.94))),g=C.G[C.D.clips[q]];if(C.curG)C.curG.stop();C.cur=q;C.curG=g;g.start(false,sp,g.from,g.to);C.sgF=now+d/sp;return true;}
+ return now<(C.sgF||0)&&/^atk/.test(C.cur||'');};
 /* monstro: morrendo > atacando > andando > parado (longe/fora da tela: animação parada) */
 CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(m.lod&&m.lod.st!==0){if(C.curG){C.curG.pause();C.cur='_';}return;}
@@ -4340,15 +4347,16 @@ CR.anim=function(m,now){const C=m.root._cr;if(!C)return;
  if(m.lod&&m.lod.fail<9){m.lod.fail=9;if(m.lod.px){try{m.lod.px.dispose();}catch(_){}m.lod.px=null;}}
  if(C.el)CR.elemTick(C,m,now);
  if(C.D.proc)return CR.proc(C,m,now);   /* v4.4: modelo sem esqueleto */
+ if(m.sg&&!m.dying&&now-(m.riseAt||0)>700&&CR.golpe(C,m,now)){m.riseAt=0;return;}
  if(m.riseAt&&now-m.riseAt<2100&&!m.dying&&C.D.clips.rise)return CR.play(C,'rise',false,1.05);   /* v3.4: saindo da terra */
  if(m.dying){if(m.T.fly&&!m.T.boss&&m.pos.y>0){if(m._dy==null||m._dt!==m.deadAt){m._dt=m.deadAt;m._dy=m.pos.y;}const u=Math.min(1,(now-(m.deadAt||now))/620);m.pos.y=m._dy*(1-u*u);m.root.rotation.x=0;if(m.root._shd)m.root._shd.position.y=(-m.pos.y+.04)/Math.max(.01,m.root.scaling.y);}   /* v4.39.0: quem morre voando cai no chão (antes ficava parado no ar) */
   return CR.play(C,'die',false);}
- if(C.D.dr){const la=m.lungeAt||-1e9;if(la!==C.la&&now-la<900&&!(C.a2&&now-C.lt<1500)){C.la=la;C.lt=now;C.ln=(C.ln||0)+1;C.a2=C.D.clips.idle==='Fly'||C.ln%3===0;C.cur='_';}   /* v4.33.0: dragão — duas mordidas e um sopro (inteiro) */
+ if(C.D.dr){const la=m.sg?-1e9:m.lungeAt||-1e9;if(la!==C.la&&now-la<900&&!(C.a2&&now-C.lt<1500)){C.la=la;C.lt=now;C.ln=(C.ln||0)+1;C.a2=C.D.clips.idle==='Fly'||C.ln%3===0;C.cur='_';}   /* v4.33.0: dragão — duas mordidas e um sopro (inteiro) */
   if(C.lt&&now-C.lt<(C.a2?C.D.qd?1200:1420:840))return CR.play(C,C.a2?'atk2':'atk',false,1.2);
   if(C.D.qd){if(!C.qt||now-C.qt>200){if(C.qt){const v=Math.hypot(m.pos.x-C.qx,m.pos.z-C.qz)/(now-C.qt)*1000;C.qv=(C.qv||0)*.4+v*.6;}C.qt=now;C.qx=m.pos.x;C.qz=m.pos.z;}   /* v4.36.0: passada na velocidade real (anda devagar, corre perseguindo) */
    if(!m.moving){C.qv=0;return CR.play(C,'idle',true);}const q=C.D.qd,k=C.top.scaling.x*(m.root.scaling.x||1),v=C.qv||0,run=q[1]&&v>(C.cur==='run'?2.2:2.7)*q[0]*k,f=(run?q[1]:q[0])*k,sp=f?Math.max(.6,Math.min(run?1.6:2.6,v/f)):1;CR.play(C,run?'run':'walk',true,sp);if(C.curG)C.curG.speedRatio=sp;return;}
   return CR.play(C,m.moving?'walk':'idle',true,m.moving?C.D.wk||1:1);}
- if(now-(m.lungeAt||-1e9)<900)return CR.play(C,(m.id%2&&C.D.clips.atk2)?'atk2':'atk',false,1.2);
+ if(!m.sg&&now-(m.lungeAt||-1e9)<900)return CR.play(C,(m.id%2&&C.D.clips.atk2)?'atk2':'atk',false,1.2);
  CR.play(C,m.moving?'walk':'idle',true,m.moving&&C.n==='rat'?1.4:1);};
 /* v4.4: animação por código para criatura SEM esqueleto (modelo estático). Mexe só no nó do modelo (C.top), sempre a partir dos valores-base (sem acumular):
    parado = respira; andando = corridinha de escorpião (pulinhos curtos, balanço e leve vai-e-vem); ataque = recolhe, ferroa para a frente e volta; morte = tomba de lado. */
@@ -9581,7 +9589,7 @@ const FORMA={L:new Set(),
  corpo(o,on){const H=o.hero,g=n=>{if(n&&n.setEnabled&&n.isEnabled(false)!==on)n.setEnabled(on);};if(H){g(H.h);if(H.capa)for(const m of[H.capa.mo,H.capa.ml,H.capa.r])g(m);}else if(o.glbTop)g(o.glbTop);},
  garra(o,m){const F=o.forma;if(!F||!FX3.ok)return false;const p=o.root.position,h=Math.atan2(m.pos.x-p.x,m.pos.z-p.z);if(hyp(p,m.pos)>5.5+mReach(m)){return false;}FX3.qual(.7);const sc=F.k==='urso'?1.25:1;for(let i=-1;i<=1;i++){const l=i*.3*sc;FX3.F.corte({x:0,z:0},h,1.5*sc,[.93,.92,.88],{fix:{x:p.x+Math.sin(h)*.5+Math.cos(h)*l,y:0,z:p.z+Math.cos(h)*.5-Math.sin(h)*l},sp:2,ri:.72,d:210,dl:130+i*16,y:1.2,rol:(F.gi=!F.gi)?1.1:-1.1,op:.85});}FX3.qual(FX3.LOWD()?.55:1);try{AUD.smp2('garra',o===P?null:spat(p,26),.6,F.k==='urso'?.8:1.05,60);}catch(e){}return true;},
  tick(){const now=performance.now();for(const F of this.L){const o=F.o,r=o.root;if(!r||r.isDisposed()||now>F.ate||o.dead||(o===P?P.mnt:o._ride)||F.r.isDisposed()){this.fim(o);continue;}this.corpo(o,false);const p=r.position,d=Math.hypot(p.x-F.x,p.z-F.z);F.sp+=(((d>3?0:d)/Math.max(.008,(now-(F.t||now-16))/1000))-F.sp)*.2;F.t=now;F.x=p.x;F.z=p.z;F.m.moving=F.sp>.6;F.r.position.y=0;
-   if(o.swSkA!==F.sk){F.sk=o.swSkA;F.m.lungeAt=now;F.m.id=3;}else if(o.swingAt!==F.sw){F.sw=o.swingAt;F.m.lungeAt=now;F.m.id=(F.n=(F.n||0)+1)%2+2;}
+   if(o.swSkA!==F.sk){F.sk=o.swSkA;F.sw=o.swingAt;CR.bate(F.m,1);}else if(o.swingAt!==F.sw){F.sw=o.swingAt;CR.bate(F.m,(F.n=(F.n||0)+1)%2);}
    CR.anim(F.m,now);const C=F.r._cr;if(C&&C.cur==='walk'&&C.curG){const v=Math.max(.8,Math.min(2.3,F.sp/3.1));if(Math.abs((C.curG.speedRatio||1)-v)>.05)C.curG.speedRatio=v;}}}};
 scene.onBeforeRenderObservable.add(()=>{if(FORMA.L.size)try{FORMA.tick();}catch(e){if(!FORMA.e){FORMA.e=1;console.warn('forma',e);}}});
 function endBarb(o){o.barbUntil=0;try{o.root.scaling.setAll(1);}catch(e){}swordFire(o,false);}
@@ -10995,7 +11003,7 @@ function invTake(c){const I=INVOC[c.k],L=INVOC['_'+c.k]||(INVOC['_'+c.k]=[]);let
 /* v4.47.0: barrinha de vida do invocado (verde, amarela, vermelha), virada para a câmera */
 function invBar(c,g){if(!g.bar){const n=new BABYLON.TransformNode('invBar',scene),mk=(w,h,col,z)=>{const q=B.CreatePlane('ib',{width:w,height:h},scene),k='_b'+col;q.parent=n;q.position.z=z;q.isPickable=false;q.renderingGroupId=0;q.material=INVOC[k]||(INVOC[k]=(()=>{const t=new BABYLON.StandardMaterial('invb'+col,scene);t.disableLighting=true;t.emissiveColor=C3.FromHexString(col);t.backFaceCulling=false;t.fogEnabled=false;return t;})());return q;};n.parent=g.root;n.billboardMode=7;g.bar=n;g.bk=mk(1.06,.15,'#14110d',.01);g.fl=['#5fd06a','#e8c04a','#e0553f'].map(x=>mk(1,.09,x,0));}
  const h=(c.k==='z'?2.75:c.k==='w'?1.75:2.45)/(g.root.scaling.y||1);g.bar.position.y=h;const v=Math.max(0,Math.min(1,(c.hp==null?100:c.hp)/100)),k=v>.55?0:v>.25?1:2;g.fl.forEach((q,i)=>{const on=i===k&&v>0;if(q.isEnabled(false)!==on)q.setEnabled(on);if(on){q.scaling.x=v;q.position.x=-(1-v)/2;}});}
-function invAnim(c,now,d,dt){const g=c.rig,m=g.m;if(c.hp!=null)invBar(c,g);m.moving=(c.mvT=d>.12?now:c.mvT||0)>now-160;if(c.k!=='w'&&now-m.riseAt<900)g.root.position.y=-1.6*(1-(now-m.riseAt)/900);else g.root.position.y=0;if(g.o.swingAt!==g._sw){g._sw=g.o.swingAt;m.lungeAt=now;if(FX3.ok&&hyp(P.pos,m.pos)<26){const r=g.root,h=r.rotation.y;FX3.qual(.4);FX3.F.corte(r,h,1.2*m.bs,c.k==='z'?[.7,.8,.5]:[.9,.9,.85],{fix:{x:r.position.x,y:0,z:r.position.z},d:220,dl:160,sp:2.3,rol:(m.id%2?-.6:.6),op:.7});FX3.qual(FX3.LOWD()?.55:1);}}CR.anim(m,now);}
+function invAnim(c,now,d,dt){const g=c.rig,m=g.m;if(c.hp!=null)invBar(c,g);m.moving=(c.mvT=d>.12?now:c.mvT||0)>now-160;if(c.k!=='w'&&now-m.riseAt<900)g.root.position.y=-1.6*(1-(now-m.riseAt)/900);else g.root.position.y=0;if(g.o.swingAt!==g._sw){g._sw=g.o.swingAt;CR.bate(m);if(FX3.ok&&hyp(P.pos,m.pos)<26){const r=g.root,h=r.rotation.y;FX3.qual(.4);FX3.F.corte(r,h,1.2*m.bs,c.k==='z'?[.7,.8,.5]:[.9,.9,.85],{fix:{x:r.position.x,y:0,z:r.position.z},d:220,dl:160,sp:2.3,rol:(m.id%2?-.6:.6),op:.7});FX3.qual(FX3.LOWD()?.55:1);}}CR.anim(m,now);}
 function clTake(ow){
  const L=clPool(ow);let g=L.find(x=>!x.busy);
  if(!g){const t=performance.now();if(L.length>=5||t<(CLN.buildAt||0))return null;CLN.buildAt=t+180;g=clRigNew(ow);if(!g)return null;L.push(g);}   /* sem boneco livre: cria no máximo um a cada 0,18 s (nunca vários no mesmo quadro) */
