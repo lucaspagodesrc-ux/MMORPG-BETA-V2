@@ -30,7 +30,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=352';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=353';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -432,8 +432,9 @@
   #ahWin .lnk{background:none;border:0;color:#7fc8ff;cursor:pointer;text-decoration:underline;padding:0 2px;font-size:11px}
   #ahWin .hbox{margin:4px 0 2px;padding:6px 8px;background:#0c1520;border:1px solid #243346;border-radius:8px;font-size:11.5px}
   #ahWin .hbox svg{display:block;margin:4px 0;background:#08111a;border-radius:6px}
-  #runTip{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:12px 20px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;background:#0c1520d9;border:1px solid #c9a227;border-radius:12px;color:#f3e6c0;font-size:19px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000;box-shadow:0 6px 24px #0008;pointer-events:none;z-index:7}
-  #runTip.on{opacity:1;visibility:visible}
+  #runTip,#runTipM{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:12px 20px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;background:#0c1520d9;border:1px solid #c9a227;border-radius:12px;color:#f3e6c0;font-size:19px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000;box-shadow:0 6px 24px #0008;pointer-events:none;z-index:7}
+  #runTipM{top:19%;font-size:15px;padding:8px 14px}
+  #runTip.on,#runTipM.on{opacity:1;visibility:visible}
   #runTip kbd{font:inherit;padding:3px 12px;border-radius:7px;background:#f3e6c0;color:#1a1408;border-bottom:3px solid #a8842a;text-shadow:none}
   #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 16px;opacity:0;transition:opacity .2s;background:#101c2bdc;border:1px solid #7893ad;border-radius:9px;font-weight:700;pointer-events:none;z-index:15;white-space:nowrap}
   #death{display:none;position:absolute;inset:0;background:rgba(60,0,0,.55);z-index:12;place-items:center;flex-direction:column;gap:14px;font-size:30px;font-weight:800;align-items:center;justify-content:center}
@@ -702,6 +703,8 @@ body.mob #log .cwh{display:none}
   body.mob #mJoy{display:block;position:fixed;left:calc(20px + env(safe-area-inset-left,0px));bottom:16px;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(10,14,24,.18),rgba(10,14,24,.38));border:3px solid rgba(255,255,255,.42);z-index:30;touch-action:none}
   body.mob #mJoy i{position:absolute;width:54px;height:54px;border-radius:50%;left:37px;top:37px;background:radial-gradient(circle at 40% 35%,#fff,#c9d3e6);box-shadow:0 3px 10px rgba(0,0,0,.45);will-change:transform}
   body.mob #mJoy.on{border-color:rgba(255,213,106,.7)}
+  body.mob #mJoy.run{border-color:#ffd56a;box-shadow:0 0 16px 3px rgba(255,190,70,.6),inset 0 0 18px rgba(255,190,70,.35)}
+  body.mob #mJoy.run i{background:radial-gradient(circle at 40% 35%,#fff6d8,#f0b94a)}
   /* botões de ação (lado direito): mesma caixa para a barra de habilidades e para os botões do celular */
   body.mob #skillbar,body.mob #mAct{position:fixed;left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:10px;width:230px;height:200px;transform:none;display:block;background:none;border:0;padding:0;z-index:30;pointer-events:none}
   body.mob #mAct{z-index:29}
@@ -846,7 +849,8 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
   <b style="color:#ffe28a">CONTROLES</b> <button class="x" data-close="help" style="float:right">✕</button> <button data-win="kb" style="float:right;margin-right:6px">⌨️ Configurar teclas</button><br>
   <span class="muted">Clique no chão</span> — andar (segure para seguir o mouse)<br>
   <span class="muted">Clique no monstro</span> — selecionar e atacar automaticamente<br>
-  <span class="muted">WASD / Setas</span> — andar direto<br>
+  <span class="muted">WASD / Setas</span> — andar direto • segure <span class="muted">Shift</span> para correr<br>
+  <span class="muted">📱 Joystick</span> — perto do centro anda, até a borda corre<br>
   <span class="muted">1 a 8</span> — habilidades da barra 1 • <span class="muted">Shift + 1 a 8</span> — barra 2 (monte suas barras em <span class="muted">K</span>) · <span class="muted">9 / 0</span> — poção de vida / mana<br>
   <span class="muted">X</span> — atacar o inimigo mais próximo (ou o que está selecionado)<br>
   <span class="muted">Espaço</span> — pular • dois toques e segurar, com asas = voar (no celular: botão 🪽)<br>
@@ -976,6 +980,7 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <div id="netInfo" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:6;font-size:11px;color:#cbd6e2;background:rgba(10,15,23,.7);padding:2px 10px;border-radius:10px;pointer-events:none">🌐 conectando…</div>
 <div id="toast"></div>
 <div id="runTip"><span>Segure</span><kbd>Shift</kbd><span>para correr</span></div>
+<div id="runTipM"><span>Empurre o joystick até a borda para correr</span></div>
 <div id="tip"></div>
 <div id="tip2"></div>
 <button id="audioFab" title="Opções: áudio, idioma e nome">⚙️</button>
@@ -1684,6 +1689,11 @@ let S=null;            // dados do personagem (salvos)
 let dcache=null;
 const P={root:null,pos:new V3(0,0,5),hp:1,mp:1,dead:false,moveTo:null,atkTarget:null,interact:null,sel:null,cd:Array(16).fill(0),cdMax:Array(16).fill(1),lastSkill:-1,lastSkillAt:0,cst:0,cstAt:0,nextAtk:0,swingAt:0,potCd:0,lastCombat:0,buffs:{},moving:false,wMat:null,hand:null,rg:0};
 const monsters=[],drops=[],obstacles=[],fx=[],floaters=[],keys={};
+/* v4.92.0: correr no celular: polegar na borda do joystick = corre, perto do centro = anda; ao tocar num ponto/monstro longe vai correndo. As folgas (liga/desliga em valores diferentes) evitam ficar trocando de passo */
+function mobRun(){let d;const J=JOY,el=J.el;
+ if(J.x||J.y){d=Math.hypot(J.x,J.y);J.run=d>(J.run?.74:.88);J.tr=false;}
+ else{J.run=false;const t=P.atkTarget&&P.atkTarget.alive?P.atkTarget.pos:P.interact?P.interact.pos:P.moveTo;d=t?Math.hypot(t.x-P.pos.x,t.z-P.pos.z):0;J.tr=!!t&&d>(J.tr?1.2:6);}
+ const v=J.run&&!P.mnt&&!P.fly;if(el&&v!==J.vis){J.vis=v;el.classList.toggle('run',v);}return J.run||J.tr;}
 const JOY={on:false,x:0,y:0};   // v2.1.4: joystick do celular
 let hover=null,ACC=null,SG={v:null,at:0,inp:''};   /* v4.0.0: SG = ouro guardado no baú da conta */
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='sgIn')SG.inp=e.target.value;}); // ACC = conta: {chars:[], stash:[40]} (baú compartilhado)
@@ -8420,10 +8430,10 @@ function vortexFx(cx,cz,c){
  },done:()=>{for(const t of rs)t.dispose();for(const q of ar)q.a.dispose();}});
 }
 /* v4.80.1: aviso "Segure Shift para correr": aparece no meio da tela por 5 s depois de 30 s andando sem correr; volta a cada 30 s de caminhada.
-   Parado, correndo, montado, voando, caído ou no celular (joystick): não aparece, e some na hora se estiver aberto. Paradas curtas (até 2 s) não zeram a conta. */
+   Parado, correndo, montado, voando, caído: não aparece (no celular, v4.92.0: aviso do joystick, só para quem anda com ele), e some na hora se estiver aberto. Paradas curtas (até 2 s) não zeram a conta. */
 const RUNTIP={t:0,off:0,ate:0,on:false,ANDA:30,DURA:5000,
- show(v){if(v===this.on)return;this.on=v;const e=$('runTip');if(e)e.classList.toggle('on',v);},
- upd(now){const dt=Math.min(.25,Math.max(0,(now-(this.u||now))/1000));this.u=now;const ok=!P.dead&&!P.mnt&&!P.fly&&!P.fall&&!P.roll&&!JOY.on&&!JOY.x&&!JOY.y&&!keys.shift;
+ show(v){if(v===this.on)return;this.on=v;const e=$(MOB?'runTipM':'runTip');if(e)e.classList.toggle('on',v);},
+ upd(now){const dt=Math.min(.25,Math.max(0,(now-(this.u||now))/1000));this.u=now;const ok=!P.dead&&!P.mnt&&!P.fly&&!P.fall&&!P.roll&&(MOB?!!(JOY.x||JOY.y||this.off<2&&!P.moving)&&!JOY.run:!JOY.on&&!JOY.x&&!JOY.y)&&!keys.shift;
   if(!ok){this.t=0;this.off=0;this.show(false);return;}
   if(!P.moving){this.show(false);this.off+=dt;if(this.off>2)this.t=0;return;}
   this.off=0;if(this.on){if(now>=this.ate){this.show(false);this.t=0;}return;}
@@ -11541,7 +11551,7 @@ function updatePlayer(dt,now){
  if(now<PKS.cc.stun){P.moving=false;P.moveTo=null;return;}
  if(P.fall){const t=(now-P.fall.t0)/1000;P.pos.y=P.fall.y0-14*t*t;if(t>.95){P.fall=null;P.pos.y=0;die();}if(P.limbs&&P.limbs.glb)animEnt(P,P.pos.x,P.pos.z,now,P.swingAt,false);return;}   /* v4.8.2: caindo do céu */
  if(P.fly&&(NET.inst||P.pos.x>450||!S.wg||P.mnt))flyStop();
- const walkF=(!keys.shift&&!P.mnt&&!P.fly)?.72:1;   /* andar por padrão; correr segurando Shift */
+ const corre=MOB&&mobRun()||keys.shift,walkF=(!corre&&!P.mnt&&!P.fly)?.72:1;   /* andar por padrão; correr segurando Shift */
  P.runN=walkF===1&&!P.mnt&&!P.fly;const spd=(P.runN?6.9:6)*walkF*(SVV.on()?1:1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(SVV.on()?SVV.spd:(P.mnt?1+P.mnt.spd:1))*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;P.spdN=spd;   /* v2.2.9: montado anda mais rápido • v4.28.0: correr = 6,9 m/s (passada casa com o chão) */
  const f=camera.target.subtract(camera.position);f.y=0;f.normalize();const rt=new V3(f.z,0,-f.x);
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(JOY.x||JOY.y){ix=JOY.x;iy=JOY.y;}
@@ -11759,7 +11769,7 @@ const MOBUI=(()=>{
  /* tela cheia automática no 1º toque nos controles (Android) — some a barra do navegador */
  let fsTried=false;function fs(){if(fsTried||!document.fullscreenEnabled||document.fullscreenElement)return;fsTried=true;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
  /* joystick: o personagem anda para onde o polegar aponta (mesma lógica do WASD) */
- const J=mk('div','mJoy','<i></i>');B.appendChild(J);const K=J.firstChild;let jid=null;
+ const J=mk('div','mJoy','<i></i>');B.appendChild(J);JOY.el=J;const K=J.firstChild;let jid=null;
  const jm=e=>{const r=J.getBoundingClientRect(),R=r.width/2-12;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;}
   K.style.transform=`translate(${dx}px,${dy}px)`;if(Math.hypot(dx,dy)<R*.2){JOY.x=JOY.y=0;}else{JOY.x=dx/R;JOY.y=-dy/R;}};
  J.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fs();jid=e.pointerId;try{J.setPointerCapture(jid);}catch(_){}J.classList.add('on');JOY.on=true;jm(e);});
