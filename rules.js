@@ -2303,7 +2303,7 @@ const mkNav = (okf,clear)=>{const W=WORLD,NX=W.NX,NZ=W.NZ,CS=W.CS,N=NX*NZ,L=new 
  return{find,ni};};
 const FXN = { raio: 'solta raios', choque: 'solta choques', gelo: 'solta gelo', fumaca: 'solta fumaça', fogo: 'solta fogo', veneno: 'solta veneno', luz: 'solta luz', vazio: 'solta energia do Vazio' };
 /* v4.30.0: ARMAS — visual de cada arma pelo número da lista (1–143). it.mv = modelo da arma; it.sv = escudo do Cavaleiro. Só aparência: os atributos não mudam.
-   FANTASIAS DE ARMA: mesmas regras das fantasias (k:'fz'), com wv = nº do modelo e cl = classes. Não ficam na loja: só caem em calabouços (FW_DROP por conclusão).
+   FANTASIAS DE ARMA: mesmas regras das fantasias (k:'fz'), com wv = nº do modelo e cl = classes. À venda na loja (70% do preço do traje) e também caem em calabouços (FW_DROP por conclusão).
    Vestidas à parte (c.wfq = arma, c.sfq = escudo); a arma equipada continua valendo, muda só o visual. */
 const FW_DROP = .003;
 Object.assign(FZS, {
@@ -2388,7 +2388,7 @@ const DIA_MAX = 1e9;
 const DIA_GOLD = 1e6;   // v2.3.4: troca na Loja de Diamantes — 💰 1.000.000 = 💎 1  (💰 100 milhões = 💎 100); só de ouro para diamante
 const DIA_XMAX = 100000;   // no máximo 💎 100 mil por troca
 const newFz = id => ({ k: 'fz', id, n: 1 });
-const fzPrice = id => FZ_PRICE[(FZS[id] || { rar: 0 }).rar];
+const fzPrice = id => { const Z = FZS[id] || { rar: 0 }, p = FZ_PRICE[Z.rar]; return Z.wv ? Math.round(p * .7) : p; };   // v4.87.0: fantasia de arma = 70% da fantasia de corpo da mesma raridade
 /** drop raro de mascote: raridade sorteada 40/30/20/10 */
 function rollPet() { const W = [40, 30, 20, 10]; let r = Math.random() * 100, rar = 0; for (; rar < 3; rar++) { if (r < W[rar]) break; r -= W[rar]; } return newPet(pick(Object.keys(PETS).filter(k => PETS[k].rar === rar))); }
 /** gemas de mascote: uma por atributo (a versão mais forte entre arma/armadura), com 1/3 do valor e 1/3 do preço */
@@ -2405,7 +2405,24 @@ const WG_MAXSL = 10, WG_IL = 300;
 const WINGS = {
   a1c: { n: 'Asas do Serafim de Gelo', i: '🪽', rar: 0, price: 5e8, f: 'wg_a1c', d: 'Asas de penas brancas com pontas azuis de gelo.' },
   a1i: { n: 'Asas do Corvo Abissal', i: '🪽', rar: 1, price: 1e9, f: 'wg_a1i', d: 'Asas negras de penas longas com reflexo azul.' },
-  a1r: { n: 'Asas da Tempestade Sombria', i: '🪽', rar: 2, price: 1.5e9, f: 'wg_a1r', d: 'Asas de penas escuras e lâminas de cristal azul.' } };
+  a1r: { n: 'Asas da Tempestade Sombria', i: '🪽', rar: 2, price: 1.5e9, f: 'wg_a1r', d: 'Asas de penas escuras e lâminas de cristal azul.' },
+  /* v4.87.0: modelos novos feitos no kit asas/ (base.py + faz.py). gm: 1 = em teste, só a conta GM vê e compra. fx = efeito vivo (FZFX, receita "asa") */
+  dragao: { n: 'Asas do Dragão Rubro', i: '🪽', rar: 2, price: 2e9, f: 'wg_dragao', gm: 1, fx: 'brasa', d: 'Membrana vermelha com veias, ossos cobertos de escamas e garras.' },
+  gelo: { n: 'Asas da Geada Eterna', i: '🪽', rar: 2, price: 2e9, f: 'wg_gelo', gm: 1, fx: 'neve', d: 'Lâminas de gelo puro em leque, sempre soltando flocos.' },
+  mecanica: { n: 'Asas do Autômato', i: '🪽', rar: 2, price: 2e9, f: 'wg_mecanica', gm: 1, fx: 'vapor', d: 'Lâminas de latão e aço, engrenagens e canos que soltam vapor.' },
+  floresta: { n: 'Asas do Bosque Antigo', i: '🪽', rar: 2, price: 2e9, f: 'wg_floresta', gm: 1, fx: 'folha', d: 'Galhos vivos, folhas de outono e flores que se soltam ao vento.' },
+  mariposa: { n: 'Asas da Mariposa Lunar', i: '🪽', rar: 2, price: 2e9, f: 'wg_mariposa', gm: 1, fx: 'po', d: 'Quatro asas de mariposa gigante, com olhos pintados e pó brilhante.' },
+  lich: { n: 'Asas do Lich', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_lich', gm: 1, fx: 'alma', d: 'Ossos nus e membrana rasgada com fogo das almas.' },
+  vazio: { n: 'Asas do Vazio Estelar', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_vazio', gm: 1, fx: 'estrela', d: 'Penas negras com um céu de estrelas dentro.' },
+  fenix: { n: 'Asas da Fênix', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_fenix', gm: 1, fx: 'fogo', d: 'Penas de fogo com plumas longas; as pontas queimam de verdade.' },
+  serafim: { n: 'Asas do Serafim Dourado', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_serafim', gm: 1, fx: 'luz', d: 'Seis asas brancas de borda dourada e armação de ouro.' },
+  /* asas feitas SÓ de efeito: a malha é um leque de lâminas vazias e o shader (FZFX.asaM) desenha o fogo, o raio etc. em movimento */
+  efogo: { n: 'Asas de Chama Viva', i: '🪽', rar: 3, price: 5e9, f: 'wg_efogo', gm: 1, fx: 'efogo', d: 'Asas inteiras de fogo: cada pena é uma labareda.' },
+  eraio: { n: 'Asas da Tempestade', i: '🪽', rar: 3, price: 5e9, f: 'wg_eraio', gm: 1, fx: 'eraio', d: 'Asas de relâmpago puro, com descargas correndo de ponta a ponta.' },
+  enevasca: { n: 'Asas da Nevasca', i: '🪽', rar: 3, price: 5e9, f: 'wg_enevasca', gm: 1, fx: 'enevasca', d: 'Vento gelado em forma de asa, com neve e cristais no ar.' },
+  eluz: { n: 'Asas da Aurora Divina', i: '🪽', rar: 3, price: 5e9, f: 'wg_eluz', gm: 1, fx: 'luz', d: 'Penas de luz dourada, com um brilho que corre até as pontas.' },
+  esombra: { n: 'Asas da Escuridão', i: '🪽', rar: 3, price: 5e9, f: 'wg_esombra', gm: 1, fx: 'esombra', d: 'Fumaça negra viva, com a borda ardendo em roxo.' },
+  earcano: { n: 'Asas do Espírito Arcano', i: '🪽', rar: 3, price: 5e9, f: 'wg_earcano', gm: 1, fx: 'earcano', d: 'Quatro véus de energia azul e violeta, com veias de magia pulsando.' } };
 const newWg = id => ({ k: 'wg', id, sl: WINGS[id].rar * 2 + 3 });
 const WGEMS = [];
 // v3.9.7: além das de ARMA, as de ARMADURA também (metade do valor) — menos os atributos que já vieram das de arma (Amp., Taxa Crítica, Crít. Máxima)
@@ -3605,7 +3622,7 @@ function act(sess, m, ctx) {
     L(`<span style="color:#7fd8ff">💱 Você trocou 💰 <b>${cost.toLocaleString('pt-BR')}</b> de ouro por 💎 <b>${n}</b> diamante${n > 1 ? 's' : ''}.</span>`); return done();
   }
   if (t === 'buyfz') {                                                    // v1.82: loja de fantasias (diamantes; GM grátis)
-    const Z = FZS[m.id]; if (!Z) return fail(); if (Z.wv && !c.gm) return fail('Fantasias de arma só caem em calabouços.'); if (Z.gm && !c.gm) return fail('Essa fantasia ainda não está disponível.'); const cost = c.gm ? 0 : fzPrice(m.id);
+    const Z = FZS[m.id]; if (!Z) return fail(); if (Z.gm && !c.gm) return fail('Essa fantasia ainda não está disponível.'); const cost = c.gm ? 0 : fzPrice(m.id);
     if ((c.dia || 0) < cost) return fail('💎 Diamantes insuficientes.');
     if (!addItem(c.inv, newFz(m.id))) return fail('Mochila cheia: libere um espaço para a fantasia.');
     c.dia = (c.dia || 0) - cost; F('coin'); T('🎭 Nova fantasia: ' + Z.n);
@@ -3653,7 +3670,7 @@ function act(sess, m, ctx) {
   }
   if (t === 'buywg') {                                                    // v3.4: Vendedor de Asas (ouro; GM grátis)
     if (!npcFor('asas')) return fail('Chegue perto do Vendedor de Asas.');
-    const W = WINGS[m.id]; if (!W) return fail(); if (!wgUnlocked(c)) return fail('🪽 Complete a missão Caçador de Lendas: derrote todos os chefes de spot do mundo.');
+    const W = WINGS[m.id]; if (!W || W.gm && !c.gm) return fail(); if (!wgUnlocked(c)) return fail('🪽 Complete a missão Caçador de Lendas: derrote todos os chefes de spot do mundo.');
     if ((c.wg && c.wg.id === m.id) || c.inv.some(x => x && x.k === 'wg' && x.id === m.id)) return fail('Você já tem essas asas.');
     const cost = c.gm ? 0 : W.price; if (c.gold < cost) return fail('Ouro insuficiente.');
     if (!addItem(c.inv, newWg(m.id))) return fail('Mochila cheia: libere um espaço.'); c.gold -= cost; F('rare'); T('🪽 ' + W.n + '!');

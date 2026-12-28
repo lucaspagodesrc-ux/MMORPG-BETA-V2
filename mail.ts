@@ -112,7 +112,7 @@ export async function gmWingGift() {
     if (!acc) { await pool.query("delete from once_flags where id=$1", [key]); return; }
     const chars = (await pool.query("select name from characters where account_id=$1 order by name", [acc.id])).rows;
     for (const c of chars) {
-      const items = Object.keys(R.WINGS).map((id) => ({ item: R.newWg(id), qty: 1 }));
+      const items = Object.keys(R.WINGS).slice(0, 3).map((id) => ({ item: R.newWg(id), qty: 1 }));
       await sendMail(acc.id, { kind: "gift", title: `🪽 Asas — ${c.name}`, body: `Presente para ${c.name}: as 3 asas (comum, incomum e rara). GM não precisa da missão Caçador de Lendas. Clique nelas na mochila para equipar; esconder no botão 🪽 das opções.`, items });
     }
     console.log(`[gm] asas enviadas para ${chars.length} personagem(ns) da conta GM`);
