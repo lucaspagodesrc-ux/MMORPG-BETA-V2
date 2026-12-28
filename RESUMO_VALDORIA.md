@@ -888,6 +888,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.87.0** 15 asas novas (9 modelos: dragão, gelo, autômato, bosque, mariposa, lich, vazio, fênix, serafim; 6 só de efeito com shader: chama viva, tempestade, nevasca, aurora, escuridão, arcano), em teste só no GM (gm:1); fogo da coroa do Avatar do Inferno mais transparente; fantasias de arma à venda por 70% do preço do traje da mesma raridade (raro 805, lendário 1.050 💎)
 - **v4.87.1** asas novas no tamanho das antigas (13 das 15 reduzidas; gelo e autômato já estavam iguais); coroa do Avatar do Inferno 9 cm mais baixa
 - **v4.88.0** ANDAR: movimento das 14 montarias calculado por quadro (pata presa ao chão, joelho por cálculo, ordem de pisada própria: cavalo, lobo, leão, urso, cervo, javali, ave; passo/trote/galope, curva, gestos parado, som na hora da pisada); lobo, urso, javali, cervo e grifo com esqueleto novo (tools/montarias); logo e nome à esquerda na escolha de personagem
+- **v4.89.0** peito e pescoço fechados nas fantasias (mapa das 33, ♂/♀): base justa sem gola em tempestade, alvorada, caído, floresta, gelo e realeza; forro por baixo do casaco em 18 trajes; Noel sem anel de pelo no pescoço
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
