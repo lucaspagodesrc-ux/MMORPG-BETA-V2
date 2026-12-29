@@ -30,7 +30,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=354';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=355';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -425,6 +425,8 @@
   .gsrow{cursor:pointer}.gsrow.sel{background:#14261d;outline:1px solid #6fdc7f66}
   .gmbox{max-height:170px;overflow:auto;border:1px solid #202c3a;border-radius:8px;padding:0 4px}
   .secH{font-size:12px;font-weight:800;color:#ffe28a;margin:10px 0 2px;padding-top:6px;border-top:1px solid #2a3a4c}
+  #pvv{position:fixed;z-index:76;display:none;pointer-events:none;width:240px;padding:5px;background:rgba(8,12,18,.97);border:1px solid #c9a227;border-radius:12px;box-shadow:0 8px 28px #000b}#pvv video{display:block;width:100%;aspect-ratio:4/5;border-radius:8px;background:#0b1320;object-fit:cover}#pvv div{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:12px;color:#9fb0c8}#pvv.ok div{display:none}
+  [data-pvv]:hover{border-color:#c9a227!important}body.mob #pvv{width:min(200px,42vw)}
   #tip{position:fixed;display:none;z-index:20;pointer-events:none;background:rgba(8,12,18,.96);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;max-width:250px}
   #tip2{position:fixed;display:none;z-index:20;pointer-events:none;background:rgba(7,11,17,.97);border:1px solid #3d5a78;border-radius:8px;padding:8px 10px 9px;font-size:12px;line-height:1.4;width:376px;max-height:calc(100vh - 16px);overflow:hidden;box-shadow:0 6px 22px #000a}
   #tip2 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;letter-spacing:.6px;color:#9fd0ff;font-weight:800;margin-bottom:4px}
@@ -3986,7 +3988,7 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  const fzOf=(o,id)=>{const z=FZ[id];if(!z||!on)return null;const f=o.fem;return{t:f&&z.tf||z.t,h:f&&z.hf!=null?z.hf:z.h,x:f&&z.xf!=null?z.xf:z.x,cap:z.cap,capa:f&&z.cf!=null?z.cf:z.capa,ck:f&&z.tf?null:z.ck,roda:f&&z.rf||z.roda,asa:z.asa,hr:z.hr};};
  const ld={},TX={},MT={};let on=true;try{on=localStorage.getItem('hero')!=='0';}catch(e){}
  const base=()=>window.GLB_BASE||'modelos/';
- function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+(/^ar_(necro|fz_ninja)/.test(f)?'4491':/^ar_fz_/.test(f)?'489':/^ar_druida/.test(f)?'4631':/^ar_pierrot/.test(f)?'4630':VER),scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
+ function load(f,cb){let e=ld[f];if(!e){e=ld[f]={st:0,cb:[]};GLB.loader().then(()=>BABYLON.SceneLoader.LoadAssetContainerAsync(base(),f+'.glb?v='+(/^ar_(necro|fz_ninja)/.test(f)?'4491':/^ar_fz_/.test(f)?'489':/^ar_druida/.test(f)?'4631':/^ar_pierrot/.test(f)?'4630':f==='hero_anims'?'4940':VER),scene,null,'.glb')).then(ct=>{e.ct=ct;e.st=1;ct.animationGroups.forEach(g=>g.stop());for(const c of e.cb.splice(0))try{c(e);}catch(x){console.warn('heroi',x);}}).catch(x=>{e.st=-1;console.warn('heroi',f,x);for(const c of e.cb.splice(0))try{c(null);}catch(y){}});}
   if(e.st===1)cb&&cb(e);else if(e.st===-1)cb&&cb(null);else if(cb)e.cb.push(cb);return e;}
  const tex=n=>TX[n]||(TX[n]=(()=>{const t=new BABYLON.Texture(base()+'props_ar_'+n+'.webp?v='+VER,scene,false,false);t.anisotropicFilteringLevel=4;return t;})());
  /* aparência: metal e couro com brilho discreto; +N aumenta o brilho próprio, como antes */
@@ -4082,10 +4084,13 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
  XS.necromante=[['estoca',700],['ceu',1200],['bate',900],['canal',1100],['estoca',800],['gira',1000],['bate',1100],['ceu',1300],['gira',1500],['estoca',1200],['canal',1100],['ceu',1700]];XS.druida=[['bate',800],['gira',800],['bate',900],['estoca',900],['bate',1000],['bate',1100],['estoca',900],['ceu',1200],['ceu',1200],['canal',1100],['ceu',1600],['ceu',1800]];XB.necromante=XB.mago;BAS.necromante=BAS.mago;BAS.druida=['L_chop','H_Attack2'];
  const pose=(H,q,t0,u0)=>{H.px={n:q[0],o:q[2]||{},t0,d:q[1],u0:u0||0,k:0};fade(H,'H_Idle',110);};
  const ms=g=>(g.to-g.from)/60*1000;
+ const DZ_={dance:['D_Dance',1000],dzombie:['D_DZombie',1300],dcheer:['D_DCheer',700],dfold:['D_DFold',2500]};   /* dança: [clipe, duração de uma volta em ms] */
  function anim(o,px,pz,now,sa){const H=o.hero;if(!H)return false;if(H.h.isDisposed()){off(o);return false;}if(o.glbTop.isEnabled(false))o.glbTop.setEnabled(false);
   let dt=(now-H.t)/1000;if(dt<=0)return true;H.t=now;dt=Math.min(.1,dt);const me=o===P,cls=kl(o);
   if(H.lx!=null){const d=Math.hypot(px-H.lx,pz-H.lz),v=d>3?H.sp:d/Math.max(.004,dt);H.sp+=(Math.min(14,v)-H.sp)*Math.min(1,dt*12);}H.lx=px;H.lz=pz;const sp=H.sp,cd=cls;
   dress(H);
+  /* dançando: andar, atacar ou usar habilidade para a dança; a arma, guardada durante a dança, volta para a mão */
+  {const E=o._emo;if(E&&now-E.t>400&&(sp>=.6||(sa||0)>E.t||(me?P.lastSkillAt||0:o.swSkA||0)>E.t||(me?P.dead:o.dead)||o.fly||o.mnt||o._ride))o._emo=null;if(H.semA&&!o._emo){for(const c of H.semA)if(!c.isDisposed())c.setEnabled(true);H.semA=null;}}
   const dead=me?P.dead:o.dead;if(dead){if(H.st!=='die'){H.st='die';fade(H,'H_Death',120,{loop:false,restart:1});}mix(H,dt);return true;}if(H.st==='die'){H.st='';H.sk=null;}
   /* habilidade */
   const skA=me?(P.lastSkillAt||0):(o.swSkA||0),sk=me?P.lastSkill:o.swSk;
@@ -4100,7 +4105,8 @@ window.HERO=(()=>{const V3=BABYLON.Vector3,Q=BABYLON.Quaternion,M4=BABYLON.Matri
   if(o.fly){if(H.cur!=='H_Idle')fade(H,'H_Idle',220);mix(H,dt);return true;}
   if(o.mnt||o._ride){if(H.cur!=='L_ride')fade(H,'L_ride',160);mix(H,dt);return true;}
   /* dança e gestos */
-  const E=o._emo;if(E&&sp<.6){const n=/dan/i.test(E.k)?'L_taunt':'P_raise';if(H.cur!==n)fade(H,n,200);if(now-E.t>4200)o._emo=null;mix(H,dt);return true;}
+  const E=o._emo;if(E&&sp<.6){const dz=DZ_[E.k];if(dz&&!H.semA){H.semA=H.gc.filter(c=>/^gm(Wpn[RL]|Shield)$/.test(c.name)&&c.isEnabled(false));for(const c of H.semA)c.setEnabled(false);}const n=dz&&H.src[dz[0]]?dz[0]:/^d/.test(E.k)?'L_taunt':'P_raise',L=n!=='L_taunt'&&dz;   /* v4.94.0: cada dança tem o seu movimento de novo, em laço (com o corpo novo, todas usavam a mesma pose e ela congelava) */
+   if(H.cur!==n){const g=clip(H,n);fade(H,n,L?260:200,L?{restart:1,spd:g?ms(g)/dz[1]:1}:null);}if(now-E.t>(L?15000:4200))o._emo=null;mix(H,dt);return true;}
   /* dano recebido, parado */
   const hp=me?P.hp:o.hp;if(hp!=null){if(H.hp!=null&&hp<H.hp-.5&&sp<.6&&now-(H.hitA||0)>700){H.hitA=now;fade(H,'L_hit',70,{loop:false,restart:1});}H.hp=hp;}
   if(now-(H.hitA||-1e9)<320&&sp<.6){mix(H,dt);return true;}
@@ -13486,6 +13492,21 @@ function tipDraw(){
 }
 function tipRefresh(){if(tipCtx&&tip.style.display==='block'){const c=tipCtx;tipDraw();c.ep=tipEp;}}
 document.addEventListener('mousemove',e=>tipMove(e));
+/* v4.94.0: PRÉVIA EM VÍDEO na Loja de Diamantes (J) e na Criadora de Mascotes: passar o mouse na linha (no celular, tocar nela) mostra um vídeo curto do item.
+   Os vídeos ficam em previas/ (gravados no palco da tela de escolha) e só baixam na hora; vão inteiros para a memória porque o iPhone não toca vídeo de servidor sem "range" */
+const PVV={id:'',el:null,t:0,m:new Map(),
+ sai(){clearTimeout(this.t);this.id='';if(this.el){this.el.style.display='none';this.el.firstChild.pause();}},
+ lugar(l){const e=this.el,j=(l.closest('.win,#dialog')||l).getBoundingClientRect(),r=l.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight,W=innerWidth,H=innerHeight,x=j.right+10+w<=W-6?j.right+10:j.left-10-w>=6?j.left-10-w:r.left+W/2>W&&r.left>w?6:W-w-6;e.style.left=x+'px';e.style.top=Math.max(6,Math.min(H-h-6,r.top+r.height/2-h/2))+'px';},
+ abre(l){const id=l.dataset.pvv;if(id===this.id)return;clearTimeout(this.t);this.id=id;this.t=setTimeout(()=>{if(this.id!==id)return;if(!l.isConnected)l=document.querySelector('[data-pvv="'+id+'"]');if(!l||!l.offsetParent){this.sai();return;}
+   let e=this.el;if(!e){e=this.el=document.createElement('div');e.id='pvv';e.innerHTML='<video muted loop playsinline></video><div>Carregando…</div>';document.body.appendChild(e);}
+   const v=e.firstChild;v.muted=true;e.classList.remove('ok');v.pause();v.removeAttribute('src');v.load();e.style.display='block';this.lugar(l);
+   const toca=u=>{if(this.id!==id)return;v.src=u;v.onplaying=()=>{if(this.id===id)e.classList.add('ok');};const p=v.play();if(p)p.catch(()=>{});};
+   const u=this.m.get(id);if(u){this.m.delete(id);this.m.set(id,u);toca(u);return;}
+   fetch((window.GLB_BASE||'modelos/')+'previas/'+id+'.mp4?v=1').then(q=>{if(!q.ok)throw q.status;return q.blob();}).then(b=>{const u=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));this.m.set(id,u);if(this.m.size>20){const k=this.m.keys().next().value;URL.revokeObjectURL(this.m.get(k));this.m.delete(k);}toca(u);}).catch(()=>{if(this.id===id)this.sai();});},MOB?0:110);}};
+if(!MOB)document.addEventListener('mouseover',e=>{const l=e.target.closest&&e.target.closest('[data-pvv]');if(l)PVV.abre(l);else if(PVV.id)PVV.sai();});
+else document.addEventListener('click',e=>{const l=e.target.closest&&!e.target.closest('button')&&e.target.closest('[data-pvv]');if(l&&l.dataset.pvv!==PVV.id)PVV.abre(l);else if(PVV.id)PVV.sai();});
+document.addEventListener('scroll',()=>{if(MOB&&PVV.id)PVV.sai();},true);
+setInterval(()=>{if(!PVV.id)return;const l=document.querySelector('[data-pvv="'+PVV.id+'"]');if(!l||!l.offsetParent)PVV.sai();},300);
 function tipMove(e){if(MIT!=null&&e.target.closest&&e.target.closest('#mItAct'))return;
  const t=S&&e.target.closest?e.target.closest('[data-inv],[data-eq],[data-st],[data-ah],[data-mi],[data-ti],[data-gc],[data-pet],[data-wgq],[data-iq]'):null;
  if(!t){if(tipCtx)tipHide();return;}
