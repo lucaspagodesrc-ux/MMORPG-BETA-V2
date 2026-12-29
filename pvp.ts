@@ -153,9 +153,9 @@ export class Pvp {
     let d = r.dmg * R.pvpK(s.c.cls, s.c.level);
     d *= 1 - Math.min(0.85, room.buff(ts, "shield") + room.buff(ts, "apw_def"));
     d = R.flatRed(V, SA, d);                                                              // Redução de Danos (menos o "Ignorar" do atacante)
-    this.damage(s, ts, d, !!r.crit);
+    this.damage(s, ts, d, !!r.crit); const dd = d;
     // v1.53: a Absorção de HP/MP não funciona contra jogadores (duelo e Arena), só em monstros
-    this.cc(ts, o);
+    this.cc(ts, o); return dd;
   }
   dot(s: any, q: any, dmg: number, slow = 0) {
     const room = this.room, ts = q.pv; if (!this.foes(s).includes(q)) return;

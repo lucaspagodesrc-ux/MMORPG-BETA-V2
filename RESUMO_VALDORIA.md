@@ -897,6 +897,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.93.1** dancas de volta no corpo novo: Classica, Zumbi, Pulinhos e Pose de chefe tem movimento proprio em laco (15 s); arma guardada dancando; andar ou atacar para a danca
 - **v4.94.0** previa em video curto (previas/*.mp4, 133 clipes) ao passar o mouse (celular: tocar) na Loja de Diamantes (J) e na Criadora de Mascotes; gerador film/prev9.js
 - **v4.94.1** bigornas (imagem mercado-4) saem do meio das cidades e ficam ao lado do ferreiro: GMMUSE.BIGO/bigornas() (Aurora, Vulcania; em Kharzun, da Mestra Dorothea)
+- **v4.95.0** arvore de habilidades do nivel 100: so Mago e so GM (TV_GM em rules.js); TVT/tvWhy/tvClean/tvSk em rules.js, efeitos e formas em WorldRoom (tvHit/tvBola/tvMorte), visual e janela em ARV (index.html); c.tv + c.spec
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
