@@ -61,6 +61,14 @@ async function main() {
     if (!fs.existsSync(file)) { r.status(404).end(); return; }
     r.type(f.endsWith(".glb") ? "model/gltf-binary" : f.endsWith(".png") ? "image/png" : f.endsWith(".json") ? "application/json" : "image/webp").sendFile(file, { maxAge: "1d" });
   });
+  // v4.94.0: vídeos curtos da loja (pasta previas/)
+  app.get("/modelos/previas/:f", (q, r) => {
+    const f = String(q.params.f || "");
+    if (!/^[a-z0-9_]+\.mp4$/i.test(f)) { r.status(404).end(); return; }
+    const file = path.join(__dirname, "previas", f);
+    if (!fs.existsSync(file)) { r.status(404).end(); return; }
+    r.type("video/mp4").sendFile(file, { maxAge: "1d" });
+  });
   // v4.2.0: imagens da página inicial e da prévia do link (pasta site/)
   app.get("/site/:f", (q, r) => {
     const f = String(q.params.f || "");

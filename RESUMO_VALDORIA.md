@@ -895,6 +895,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.92.0** celular: correr com o joystick ate a borda (acende dourado), andar perto do centro; toque em ponto longe vai correndo; aviso proprio na tela
 - **v4.93.0** celular: menu inteiro na tela, alvo separado da montaria, botao de voltar a cidade, mapa em tela cheia com abas Regiao/Mundo e toque com info, botoes Equipar/Usar/Separar/Derrubar na mochila, tirar habilidade da barra, textos e tutorial proprios para toque
 - **v4.93.1** dancas de volta no corpo novo: Classica, Zumbi, Pulinhos e Pose de chefe tem movimento proprio em laco (15 s); arma guardada dancando; andar ou atacar para a danca
+- **v4.94.0** previa em video curto (previas/*.mp4, 133 clipes) ao passar o mouse (celular: tocar) na Loja de Diamantes (J) e na Criadora de Mascotes; gerador film/prev9.js
 
 
 ## 66. Arquipélago Celeste (v4.8.0)
