@@ -898,6 +898,7 @@ Para achar um trecho no `index.html`: abra no navegador do GitHub, use **Ctrl+F*
 - **v4.94.0** previa em video curto (previas/*.mp4, 133 clipes) ao passar o mouse (celular: tocar) na Loja de Diamantes (J) e na Criadora de Mascotes; gerador film/prev9.js
 - **v4.94.1** bigornas (imagem mercado-4) saem do meio das cidades e ficam ao lado do ferreiro: GMMUSE.BIGO/bigornas() (Aurora, Vulcania; em Kharzun, da Mestra Dorothea)
 - **v4.95.0** arvore de habilidades do nivel 100: so Mago e so GM (TV_GM em rules.js); TVT/tvWhy/tvClean/tvSk em rules.js, efeitos e formas em WorldRoom (tvHit/tvBola/tvMorte), visual e janela em ARV (index.html); c.tv + c.spec
+- **v4.96.0** arvore em ramos por magia (Mago GM): TK/tkNos/tkOps em rules.js, c.tk; tkExtra em WorldRoom; janela ARV.graf; criaturas CRI (fenix/dragao/aguia por shader), impacto de camera IMP, sons sfx3.mp3 (gerador /home/claude/musica/sfx3.py)
 
 
 ## 66. Arquipélago Celeste (v4.8.0)

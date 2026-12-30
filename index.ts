@@ -118,7 +118,7 @@ async function main() {
   });
 
   // v4.42.0: trilhas dos mapas (mus_*.mp3) e sons das habilidades (sfx2.mp3)
-  app.get(/^\/audio\/(mus_[a-z]+|sfx2)\.mp3$/, (q, r) => {
+  app.get(/^\/audio\/(mus_[a-z]+|sfx[23])\.mp3$/, (q, r) => {
     const file = path.join(__dirname, path.basename(q.path));
     if (!fs.existsSync(file)) { r.status(404).end(); return; }
     r.type("audio/mpeg").sendFile(file, { maxAge: "7d" });
