@@ -5212,8 +5212,23 @@ function obGrid(){const now=performance.now();if(OBG.g&&OBG.n===obstacles.length
  const G=new Map(),CS=8;for(const o of obstacles){const r=o.r+2.5,x0=Math.floor((o.x-r)/CS),x1=Math.floor((o.x+r)/CS),z0=Math.floor((o.z-r)/CS),z1=Math.floor((o.z+r)/CS);
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const k=x*65536+z;let c=G.get(k);if(!c)G.set(k,c=[]);c.push(o);}}
  OBG.g=G;OBG.n=obstacles.length;OBG.a=obstacles;OBG.t=now;return G;}
-function collide(p,rad){if(rad>2.4){for(const o of obstacles)col1(p,rad,o);return;}const c=obGrid().get(Math.floor(p.x/8)*65536+Math.floor(p.z/8));if(c)for(const o of c)col1(p,rad,o);}
-function col1(p,rad,o){const dx=p.x-o.x,dz=p.z-o.z,min=o.r+rad;if(Math.abs(dx)>min||Math.abs(dz)>min)return;const d=Math.hypot(dx,dz);if(d<min&&d>1e-4){p.x=o.x+dx/d*min;p.z=o.z+dz/d*min;}}
+/* v4.97.3: cerca dos campos de treino (em U: o lado z- fica aberto). Barra quem anda ou rola; no pulo e no voo o jogador passa por cima */
+const CERCA={L:[],
+ ar:()=>P.fly||P.jumpAt&&!P.mnt&&P.pos.y>.3&&performance.now()-P.jumpAt<600,
+ /* primeiro lado cruzado por a→b (coordenadas do mundo): [t, eixo, valor da linha] */
+ cruza(C,ax,az,bx,bz,fo){const h=C.h,e=h+(fo||.12);let b=null;const f=(p0,p1,q0,q1,v,eixo)=>{if((p0-v)*(p1-v)>=0)return;const t=(v-p0)/(p1-p0),q=q0+(q1-q0)*t;if(q>-e&&q<e&&(!b||t<b[0]))b=[t,eixo,v];};ax-=C.x;bx-=C.x;az-=C.z;bz-=C.z;f(ax,bx,az,bz,h,'x');f(ax,bx,az,bz,-h,'x');f(az,bz,ax,bx,h,'z');return b;},
+ perto(p,m){for(const C of this.L)if(Math.abs(p.x-C.x)<C.h+m&&Math.abs(p.z-C.z)<C.h+m)return C;return null;},
+ /* passo rápido não atravessa: para do lado de onde veio e desliza */
+ passo(p,x0,z0){if(this.ar())return;const C=this.perto(p,6);if(!C)return;for(let k=0;k<2;k++){const q=this.cruza(C,x0,z0,p.x,p.z);if(!q)return;const l=(q[1]==='x'?C.x:C.z)+q[2];p[q[1]]=l+((q[1]==='x'?x0:z0)<l?-.5:.5);}},
+ /* encostado: empurra para fora da faixa da cerca */
+ empurra(p,rad){if(this.ar())return;const C=this.perto(p,2);if(!C)return;const h=C.h,m=rad+.1;for(const [ax,az,bx,bz] of [[-h,-h,-h,h],[h,-h,h,h],[-h,h,h,h]]){const x=p.x-C.x,z=p.z-C.z,qx=Math.max(ax,Math.min(bx,x)),qz=Math.max(az,Math.min(bz,z)),dx=x-qx,dz=z-qz,d=Math.hypot(dx,dz);if(d<m&&d>1e-4){p.x=C.x+qx+dx/d*m;p.z=C.z+qz+dz/d*m;}}},
+ /* clique do outro lado: dá a volta pelo lado aberto (menor caminho pelos cantos) */
+ volta(t){if(this.ar()||!this.L.length||P.pos.x>450||t.x>450||NET.inst)return t;const C=this.L.find(c=>Math.hypot(P.pos.x-c.x,P.pos.z-c.z)<45&&this.cruza(c,P.pos.x,P.pos.z,t.x,t.z,.75));if(!C)return t;
+  const H=C.h+1.2,g=C.h-1.2,N=[P.pos,...[[-H,-H],[H,-H],[H,H],[-H,H],[-g,-H],[g,-H]].map(q=>({x:C.x+q[0],z:C.z+q[1]})),t],n=N.length,D=Array(n).fill(1e9),V=Array(n).fill(-1),ok=Array(n).fill(0);D[0]=0;
+  for(;;){let u=-1;for(let i=0;i<n;i++)if(!ok[i]&&D[i]<1e9&&(u<0||D[i]<D[u]))u=i;if(u<0||u===n-1)break;ok[u]=1;for(let i=1;i<n;i++)if(!ok[i]){const d=D[u]+Math.hypot(N[i].x-N[u].x,N[i].z-N[u].z);if(d<D[i]&&!this.cruza(C,N[u].x,N[u].z,N[i].x,N[i].z,.75)){D[i]=d;V[i]=u;}}}
+  if(V[n-1]<0)return t;const W=[];for(let i=n-1;i>0;i=V[i])W.unshift(N[i]);return W.length>1&&Math.hypot(W[0].x-P.pos.x,W[0].z-P.pos.z)<.5?W[1]:W[0];}};
+function collide(p,rad){if(p===P.pos&&CERCA.L.length)CERCA.empurra(p,rad);if(rad>2.4){for(const o of obstacles)col1(p,rad,o);return;}const c=obGrid().get(Math.floor(p.x/8)*65536+Math.floor(p.z/8));if(c)for(const o of c)col1(p,rad,o);}
+function col1(p,rad,o){if(o.lo&&p===P.pos&&CERCA.ar())return;const dx=p.x-o.x,dz=p.z-o.z,min=o.r+rad;if(Math.abs(dx)>min||Math.abs(dz)>min)return;const d=Math.hypot(dx,dz);if(d<min&&d>1e-4){p.x=o.x+dx/d*min;p.z=o.z+dz/d*min;}}
 const clampMap=p=>{if(p.x>4500){SVV.clamp(p);return;}if(p.x>2600){NWC.clamp(p);return;}if(p.x>1650){const dx=p.x-1800,l=Math.hypot(dx,p.z);if(l>35){p.x=1800+dx/l*35;p.z=p.z/l*35;}if(RULES.arenaWallAt(p.x,p.z,.4)){const q=RULES.arenaPush(p.x,p.z,.45);p.x=q.x;p.z=q.z;}return;}if(p.x>450){if(NET.inst&&DG.cur&&DG.cur.rooms){dgClamp(p);return;}p.x=Math.max(588,Math.min(612,p.x));p.z=Math.max(-78,Math.min(79,p.z));if(NET.inst&&p===P.pos&&P.dgMaxZ!==undefined&&p.z>P.dgMaxZ-.5)p.z=P.dgMaxZ-.5;return;}if(p===P.pos&&P.fall)return;if(p===P.pos&&P.fly){p.x=Math.max(WD.X0+1,Math.min(WD.X1-1,p.x));p.z=Math.max(WD.Z0+1,Math.min(WD.Z1-1,p.z));const f=P._fp||{x:p.x,z:p.z};
  if(!RULES.flyOk(f.x,f.z,p.x,p.z,P.flyReg)){p.x=f.x;p.z=f.z;}else{if(WD.walk(p.x,p.z)){P.flyReg=RULES.regAt(p.x,p.z);p.__wx=p.x;p.__wz=p.z;}P._fp={x:p.x,z:p.z};}return;}wClamp(p);};   /* v4.8.3: voando passa por cima de rio, lava, cerca e vazio; casas, muralhas e morros barram */   /* v3.0.0: mundo único — grade de 2 m (rios, morros, muros e objetos sólidos) */
 
@@ -7091,7 +7106,7 @@ function buildWbArena(Z){
 }
 for(const Z of ZONES)if(Z.wb&&!Z.sky)buildWbArena(Z);
 for(const Z of ZONES){if(Z.t!=='espantalho')continue;   // campo de treino: cerca de madeira (lado da cidade aberto) + chão de terra
- const h=Z.r+1.4,wm=mat('fcw'+Z.x,'#7a5a34'),post=(x,z)=>{const p=staticMesh(B.CreateCylinder('fp',{height:1.2,diameter:.22,tessellation:6},scene));p.position.set(x,.6,z);p.material=wm;obstacles.push({x,z,r:.25});};
+ const h=Z.r+1.4,wm=mat('fcw'+Z.x,'#7a5a34'),post=(x,z)=>{const p=staticMesh(B.CreateCylinder('fp',{height:1.2,diameter:.22,tessellation:6},scene));p.position.set(x,.6,z);p.material=wm;obstacles.push({x,z,r:.25,lo:1});};CERCA.L.push({x:Z.x,z:Z.z,h});
  const rail=(x1,z1,x2,z2)=>{for(const y of[.45,.9]){const d=Math.hypot(x2-x1,z2-z1),b=staticMesh(B.CreateBox('fr',{width:.1,height:.1,depth:d},scene));b.position.set((x1+x2)/2,y,(z1+z2)/2);b.rotation.y=Math.atan2(x2-x1,z2-z1);b.material=wm;}};
  const N=Math.round(2*h/2.4);
  for(let k=0;k<=N;k++){const t=-h+2*h*k/N;post(Z.x-h,Z.z+t);post(Z.x+h,Z.z+t);if(k>0){const t0=-h+2*h*(k-1)/N;rail(Z.x-h,Z.z+t0,Z.x-h,Z.z+t);rail(Z.x+h,Z.z+t0,Z.x+h,Z.z+t);}}
@@ -9604,7 +9619,7 @@ function endRoll(){if(!P.roll)return;rollVis(P,false);P.roll=null;P.moving=false
 function rollStep(dt,now){
  const R=P.roll;if(now>=R.until){endRoll();return;}
  const ax=P.pos.x+R.dx*R.spd*dt,az=P.pos.z+R.dz*R.spd*dt;
- P.pos.x=ax;P.pos.z=az;collide(P.pos,.7);clampMap(P.pos);
+ const rx_=P.pos.x,rz_=P.pos.z;P.pos.x=ax;P.pos.z=az;CERCA.passo(P.pos,rx_,rz_);collide(P.pos,.7);clampMap(P.pos);
  const cx=P.pos.x-ax,cz=P.pos.z-az,cl=Math.hypot(cx,cz);
  if(cl>1e-3){const nx=cx/cl,nz=cz/cl,dot=R.dx*nx+R.dz*nz;if(dot<0){R.dx-=2*dot*nx;R.dz-=2*dot*nz;const l=Math.hypot(R.dx,R.dz)||1;R.dx/=l;R.dz/=l;ring(P.pos.x,P.pos.z,1.6,'#fff2a8',300);burst(P.pos.x,P.pos.z,'steel');AUD.sfx('hit');}}
  P.root.rotation.y=Math.atan2(R.dx,R.dz);R.th+=9*dt;if(R.rpvOK!==1){R.rpvOK=1;}
@@ -10284,7 +10299,8 @@ tex.hasAlpha=true;tex.wrapU=tex.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
   for(const o of L.get(Math.floor(x/32)*1000+Math.floor(z/32))||[]){const dx=x-o.x,dz=z-o.z,f=(dx-dz)*.7071,l=Math.abs((dx+dz)*.7071);
    if(o.t===0){const q=o.q;if(Math.abs(x-q[10])<q[12]+(big?2.2:.8)&&Math.abs(z-q[11])<q[13]+(big?2.2:.8))return true;if(big?(f>-2&&f<17&&l<5.5):(f>-.8&&f<4&&l<2.4))return true;if(big){const ax=x-q[4],az=z-q[5],g=(ax-az)*.7071,m=Math.abs((ax+az)*.7071);if(g>0&&g<13&&m<q[6]*.42)return true;}}
    else if(o.t===1){if(big?(f>-2.5&&f<16&&l<5.5):Math.hypot(dx,dz)<3.4)return true;}
-   else{const d=Math.hypot(dx,dz);if(big||o.w?(d<o.r+4||f>0&&f<o.r+(o.w&&big?23:15)&&l<o.r+1.5):d<o.r*.95)return true;}}
+   else{const d=Math.hypot(dx,dz);if(!o.w&&Math.abs(dx)<(big?13:12)&&Math.abs(dz)<(big?13:12))return true;   /* v4.97.3: nada plantado em cima da cerca, para dar a volta nela */
+    if(big||o.w?(d<o.r+4||f>0&&f<o.r+(o.w&&big?23:15)&&l<o.r+1.5):d<o.r*.95)return true;}}
   return false;},
  /* v4.31.1: CONTORNO das casas — linha de baixo do desenho em 21 colunas (0–999 = fração da altura; -1 = sem desenho), feita por vila/contorno.py.
     Serve para a colisão (o personagem não entra mais em escada, anexo ou quina) e para a profundidade (quem está na frente da linha aparece inteiro na frente da casa). */
@@ -11607,7 +11623,7 @@ function updatePlayer(dt,now){
  P.runN=walkF===1&&!P.mnt&&!P.fly;const spd=(P.runN?6.9:6)*walkF*(SVV.on()?1:1+getBuff('haste'))*(now<PKS.cc.slow?.6:1)*(SVV.on()?SVV.spd:(P.mnt?1+P.mnt.spd:1))*(P.fly?RULES.FLY.spd:1),rooted=now<PKS.cc.root;P.spdN=spd;   /* v2.2.9: montado anda mais rápido • v4.28.0: correr = 6,9 m/s (passada casa com o chão) */
  const f=camera.target.subtract(camera.position);f.y=0;f.normalize();const rt=new V3(f.z,0,-f.x);
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(JOY.x||JOY.y){ix=JOY.x;iy=JOY.y;}
- P.moving=false;
+ P.moving=false;const x0_=P.pos.x,z0_=P.pos.z;
  if((ix||iy)&&!rooted){
   let mx=f.x*iy+rt.x*ix,mz=f.z*iy+rt.z*ix;const l=Math.hypot(mx,mz);mx/=l;mz/=l;
   P.moveTo=null;P.atkTarget=null;P.interact=null;
@@ -11628,7 +11644,7 @@ function updatePlayer(dt,now){
    if(d>lim){tgt=n.pos;stop=lim-.3;}else{P.interact=null;openDialog(n);}
   }else if(P.moveTo){tgt=P.moveTo;}
   if(tgt&&NET.inst&&DG.cur&&DG.cur.rooms){const sv=dgSteer(tgt);if(sv!==tgt){tgt=sv;stop=.3;}}
-  else if(tgt&&!P.fly){const sv=wSteer(tgt);if(sv!==tgt){tgt=sv;stop=.3;}}   /* v3.0.0: contorna rios, morros e muros (voando vai reto) */
+  else if(tgt&&!P.fly){const vc=CERCA.volta(tgt),sv=vc!==tgt&&CERCA.perto(P.pos,2.6)?vc:wSteer(vc);if(sv!==tgt){tgt=sv;stop=.3;}}   /* v3.0.0: contorna rios, morros e muros (voando vai reto) */
   if(tgt&&!rooted){
    const dx=tgt.x-P.pos.x,dz=tgt.z-P.pos.z,d=Math.hypot(dx,dz);
    if(d>stop){const st=Math.min(spd*dt,d-stop);P.pos.x+=dx/d*st;P.pos.z+=dz/d*st;P.root.rotation.y=Math.atan2(dx,dz);P.moving=true;}
@@ -11636,7 +11652,7 @@ function updatePlayer(dt,now){
   }
  }
  if(INT.on)INT.clamp(P.pos);else{if(!P.dead&&P.pos.y<.5)collideMobs(P.pos,P._lp);
- if(!P.fly){collide(P.pos,.4);try{if(GMMUSE.ok())GMMUSE.collide();}catch(e){}}clampMap(P.pos);}P._lp={x:P.pos.x,z:P.pos.z};   /* v4.17.9: voando não bate nos obstáculos baixos (cercas, postes): casas e muralhas o voo já barra pela grade */
+ if(!P.fly){CERCA.passo(P.pos,x0_,z0_);collide(P.pos,.4);try{if(GMMUSE.ok())GMMUSE.collide();}catch(e){}}clampMap(P.pos);}P._lp={x:P.pos.x,z:P.pos.z};   /* v4.17.9: voando não bate nos obstáculos baixos (cercas, postes): casas e muralhas o voo já barra pela grade */
  // animação
  const sw=(now-P.swingAt)/260;
  if(P.fly)P.pos.y=RULES.FLY.h+Math.sin(now*.003)*.15;else if(P.jumpAt&&now-P.jumpAt<600&&!P.mnt)P.pos.y=1.3*Math.sin(Math.PI*(now-P.jumpAt)/600);   /* v4.8.2: voo e pulo */
