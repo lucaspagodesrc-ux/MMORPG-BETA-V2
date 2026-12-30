@@ -3312,7 +3312,7 @@ const tkTxt = op => { const t = Object.keys(op).filter(k => op[k]).map(k => TKD[
 /** a árvore vale para este personagem? */
 const tvOn = c => !!(c && TK[c.cls] && (c.gm || (!TV_GM && c.level >= TV_LV)));
 const tkMax = cls => TK[cls].length * 4;
-const tkPts = c => c.gm ? tkMax(c.cls) : Math.max(0, Math.min(31, Math.floor(((c.level || 1) - TV_LV) / 10) + 1));
+const tkPts = c => c.gm ? tkMax(c.cls) : Math.max(0, Math.min(tkMax(c.cls), Math.floor(((c.level || 1) - TV_LV) / 5) + 1));   // v4.97.2: 1 ponto no nível 100 e mais 1 a cada 5 níveis, até completar a árvore
 const tkUsed = c => { let n = 0; if (c.tk) for (const k in c.tk) n += c.tk[k].length; return n; };
 const TKO = new Map();
 /** soma dos efeitos do caminho escolhido para a habilidade (null = nenhum) */
