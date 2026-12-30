@@ -450,7 +450,7 @@ export class WorldRoom extends Room<WorldState> {
   /* ---------- combate ---------- */
   private hit(s: Sess, sim: Sim, mult: number, o: any = {}) {
     if ((sim as any).virt) return;                                          // ponto no chão (habilidade lançada sem alvo no PvP)
-    const TV = !o.basic && !o.clone && !!(s.c.tv || s.c.tk) && R.tvOn(s.c);             // v4.95.0: árvore de habilidades
+    const TV = !o.basic && !o.clone && (!!s.c.tk && R.tvOn(s.c));             // v4.95.0: árvore de habilidades
     if ((sim as any).pv) { const d: any = this.pvp.hit(s, sim as any, TV ? mult * this.tvMult(s, sim, o) : mult, o); if (TV && d > 0) this.tvHit(s, sim, d, o); return; }      // alvo é um jogador (duelo / Arena PK)
     if (s.pv && s.pv.mode === "duel") return;                               // em duelo: monstros ficam de fora (nem batem, nem apanham)
     if (!sim.m.alive) return;
@@ -464,8 +464,8 @@ export class WorldRoom extends Room<WorldState> {
       return;
     }
     if (TV) mult *= this.tvMult(s, sim, o);
-    const buffs = { dmg: this.buff(s, "dmg") + this.buff(s, "tkd"), defdmg: this.buff(s, "defdmg"), crit: this.buff(s, "crit") + (TV ? 0.02 * R.tvR(s.c, "a_foco") + (o.cr || 0) / 100 : 0), combo: this.buff(s, "combo"), flat: this.buff(s, "flat") };
-    const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)) * (1 - 0.03 * this.tvDoses(sim)) * (Date.now() < ((sim as any).ddUntil || 0) ? 1 - ((sim as any).ddV || 0) : 1), hp: sim.m.hp, maxHp: sim.m.maxHp });
+    const buffs = { dmg: this.buff(s, "dmg") + this.buff(s, "tkd"), defdmg: this.buff(s, "defdmg"), crit: this.buff(s, "crit") + (TV ? (o.cr || 0) / 100 : 0), combo: this.buff(s, "combo"), flat: this.buff(s, "flat") };
+    const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)) * (1 - 0.02 * this.tvDoses(sim)) * (Date.now() < ((sim as any).ddUntil || 0) ? 1 - ((sim as any).ddV || 0) : 1), hp: sim.m.hp, maxHp: sim.m.maxHp });
     const hp0 = sim.m.hp; (sim as any).lastSid = sid;
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
     if ((sim.T as any).iv) { r.dmg = r.crit ? 2 : 1; if (sim.m.alive) this.ev.hit(s, Math.min(r.dmg, hp0)); }   // v4.71.0: invasão: cada golpe vale 1 (crítico 2)
@@ -474,7 +474,7 @@ export class WorldRoom extends Room<WorldState> {
     this.broadcast("dmg", o.drain ? { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid, v: Math.round(Math.min(r.dmg, hp0) * o.drain) } : { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });   // v = vida sugada (Necromante e Druida)
     this.hitXp(s, sim, Math.min(r.dmg, hp0), o);                // XP a cada golpe (não só ao matar)
     if (!o.basic && !o.clone && !sim.T.chest && !(sim.T as any).nw) this.techXp(s);   // v2.5.2: XP técnica (só golpes de habilidade; vale no fantoche)
-    if (died) { if (TV) { const b = R.tvR(s.c, "e_fogo") + (o.fx?.q || 0); if (b && !o.sem) { const t = (sim as any).tvs || this.tvSt(sim); t.q.d = Math.max(Date.now() < t.q.u ? t.q.d : 0, Math.min(r.dmg, hp0) * 0.03 * b * (R.TV_NAT[s.c.spec] === "e_fogo" ? 1.3 : 1)); t.q.u = Date.now() + 1000; } this.tvMorte(s, sim, r.dmg); }   // o golpe que mata também incendeia: Alastrar em cadeia
+    if (died) { if (TV) { const fx = o.fx; if (fx && !o.sem && (fx.q || fx.l || fx.sg)) { const t = (sim as any).tvs || this.tvSt(sim); t.q.d = Math.max(Date.now() < t.q.u ? t.q.d : 0, Math.min(r.dmg, hp0) * 0.012 * (fx.q || fx.l || fx.sg)); t.q.u = Date.now() + 1000; t.q.k = fx.q ? "q" : fx.l ? "l" : "s"; t.al = fx.al; } this.tvMorte(s, sim, r.dmg); }   // o golpe que mata também incendeia: Alastrar em cadeia
       this.onKill(sim); return; }
     if (o.stun || o.root || o.lift || o.pull) this.sim.cc(sim, o, p.x, p.z);
     if (TV) this.tvHit(s, sim, (sim.T as any).iv ? 1 : r.dmg, o);
@@ -495,37 +495,29 @@ export class WorldRoom extends Room<WorldState> {
   }
   /** bônus de dano que dependem do estado do alvo */
   private tvMult(s: Sess, sim: any, o: any): number {
-    const c = s.c, n = Date.now(), t = this.tvSt(sim); let m = 1;
+    const n = Date.now(), t = this.tvSt(sim); let m = 1;
     if (o.ex && !sim.pv && sim.m.hp < sim.m.maxHp * 0.4) m += o.ex / 100;
-    if (n < t.q.u) m += 0.04 * R.tvR(c, "p_caut");
-    if (n < t.fz || n < (sim.slowUntil || 0) || n < (sim.stunUntil || 0)) m += 0.04 * R.tvR(c, "c_frag");
-    if (n < t.fz && !o.sem && (R.tvR(c, "e_raio") || o.fx?.z)) { m *= sim.pv ? 1.3 : 2; t.fz = 0; this.tvFx(s, sim, { k: "rg" }); }      // combinação: raio em alvo congelado
+    if (n < t.fz && !o.sem && o.fx?.z) { m *= sim.pv ? 1.2 : 1.5; t.fz = 0; this.tvFx(s, sim, { k: "rg" }); }      // combinação: raio em alvo congelado
     return m;
   }
-  /** efeitos que o golpe deixa: dano = o que o golpe acabou de tirar */
+  /** efeitos que o golpe deixa (sempre os do elemento da habilidade): dano = o que o golpe acabou de tirar */
   private tvHit(s: Sess, sim: any, dano: number, o: any) {
-    if (!sim.m.alive || o.sem) return;                          // sem = golpe secundário (chão ativo, corrente…): não deixa efeitos
-    const c = s.c, now = Date.now(), t = this.tvSt(sim), fx = o.fx || {}, pv = !!sim.pv, k = pv ? 0.5 : 1, nat = (e: string) => (R.TV_NAT[c.spec] === e ? 1.3 : 1);
-    t.last = dano; let r = R.tvR(c, "e_fogo") + (fx.q || 0);
-    if (r) { const d = dano * 0.03 * r * nat("e_fogo") * k; t.q.d = now < t.q.u ? Math.max(t.q.d, d) : d; t.q.u = now + 4100; if (now - t.mq > 900) { t.mq = now; this.tvFx(s, sim, { k: "q", ms: 4000 }); } }
-    /* combinação: magia de fogo em quem tem 3+ doses de veneno → explosão tóxica */
-    if (r && o.el === "fire" && now < t.v.u && t.v.n >= 3 && now > t.xc) {
-      t.xc = now + 3000; t.v.n = 0; t.v.u = 0; const x = sim.m.x, z = sim.m.z, d = Math.max(1, Math.round(dano * 0.6 * k)); this.tvFx(s, sim, { k: "x", x, z });
+    const fx = o.fx; if (!fx || !sim.m.alive || o.sem) return;                          // sem = golpe secundário (chão ativo, corrente…): não deixa efeitos
+    const now = Date.now(), t = this.tvSt(sim), pv = !!sim.pv, k = pv ? 0.5 : 1, b = fx.q || fx.l || fx.sg || 0; t.last = dano; if (fx.al) t.al = fx.al;
+    if (b) { const d = dano * 0.012 * b * k; t.q.d = now < t.q.u ? Math.max(t.q.d, d) : d; t.q.u = now + 4100; t.q.k = fx.q ? "q" : fx.l ? "l" : "s"; if (now - t.mq > 900) { t.mq = now; this.tvFx(s, sim, { k: t.q.k, ms: 4000 }); } }
+    /* combinação entre jogadores: fogo em quem tem 3+ doses de veneno → explosão tóxica */
+    if (fx.q && now < t.v.u && t.v.n >= 3 && now > t.xc) {
+      t.xc = now + 3000; t.v.n = 0; t.v.u = 0; const x = sim.m.x, z = sim.m.z, d = Math.max(1, Math.round(dano * 0.4 * k)); this.tvFx(s, sim, { k: "x", x, z });
       this.later(120, () => { for (const q of this.tvPerto(s, x, z, 3)) this.dot(s, q, d, 0, "v"); });
     }
-    r = R.tvR(c, "e_ven");
-    if (r && now > t.xc - 2900) { const d = dano * 0.01 * r * k; t.v.d = now < t.v.u ? Math.max(t.v.d, d) : d; t.v.n = now < t.v.u ? Math.min(5, t.v.n + 1) : 1; t.v.u = now + 6100; this.tvFx(s, sim, { k: "v", n: t.v.n, ms: 6000 }); }
-    r = R.tvR(c, "e_gelo") + (fx.gl || 0);
-    if (r) {
+    if (fx.v) { const d = dano * 0.004 * fx.v * k; t.v.d = now < t.v.u ? Math.max(t.v.d, d) : d; t.v.n = now < t.v.u ? Math.min(5, t.v.n + 1) : 1; t.v.u = now + 6100; if (now - (t.mv || 0) > 400) { t.mv = now; this.tvFx(s, sim, { k: "v", n: t.v.n, ms: 6000 }); } }
+    if (fx.gl) {
       if (pv) (this.pvp as any).cc(sim.pv, { slow: 1200 }); else sim.slowUntil = Math.max(sim.slowUntil || 0, now + 2500);
-      if (now > t.cd) { t.g.n = now < t.g.u ? t.g.n + 1 : 1; t.g.u = now + 6000;
-        if (t.g.n >= 3) { const ms = Math.round((800 + 200 * r) * nat("e_gelo")); t.g.n = 0; this.tvGela(s, sim, ms); } }
+      if (now > t.cd) { t.g.n = now < t.g.u ? t.g.n + 1 : 1; t.g.u = now + 6000; if (t.g.n >= 3) { t.g.n = 0; this.tvGela(s, sim, 800 + 200 * fx.gl); } }
     }
-    r = R.tvR(c, "e_raio") + (fx.z || 0);
-    if (r && now > ((s as any).tvZ || 0)) {                                    // magia em área: o raio salta só do primeiro alvo atingido
-      (s as any).tvZ = now + 250;
-      const n = 2 + R.tvR(c, "a_cad"), L = this.tvPerto(s, sim.m.x, sim.m.z, 5, sim).slice(0, n), d = Math.max(1, Math.round(dano * 0.08 * r * nat("e_raio") * k));
-      if (L.length) { this.tvFx(s, sim, { k: "r", to: L.map((q) => (q.pv ? "p" + q.pv.client.sessionId : q.m.id)) }); L.forEach((q, j) => this.later(90 + j * 70, () => { if (!q.m.alive) return; this.dot(s, q, d, 0, "r"); if (!q.m.alive) this.tvMorte(s, q, d); })); }
+    if (fx.z && now > ((s as any).tvZ || 0)) {                                    // habilidade em área: o raio salta só do primeiro alvo atingido
+      (s as any).tvZ = now + 250; const L = this.tvPerto(s, sim.m.x, sim.m.z, 5, sim).slice(0, 2), d = Math.max(1, Math.round(dano * 0.05 * fx.z * k));
+      if (L.length) { this.tvFx(s, sim, { k: "r", to: L.map((q) => (q.pv ? "p" + q.pv.client.sessionId : q.m.id)) }); L.forEach((q, j) => this.later(90 + j * 70, () => { if (q.m.alive) { this.dot(s, q, d, 0, "r"); if (!q.m.alive) this.tvMorte(s, q, d); } })); }
     }
     if ((now < t.q.u || now < t.v.u) && !t.on) { t.on = 1; this.later(1000, () => this.tvTick(s, sim, t)); }
   }
@@ -540,69 +532,78 @@ export class WorldRoom extends Room<WorldState> {
     const K = sim.pv || sim, now = Date.now(); t.on = 0;
     if (K.tvs !== t || !sim.m.alive || !this.sess.has(s.client.sessionId)) return;
     const p = this.playerOf(s); if (!p || p.inst !== sim.inst && !sim.pv) return;
-    if (now < t.q.u) this.dot(s, sim, Math.max(1, Math.round(t.q.d)), 0, "q");
+    if (now < t.q.u) this.dot(s, sim, Math.max(1, Math.round(t.q.d)), 0, t.q.k || "q");
     if (sim.m.alive && now < t.v.u) this.dot(s, sim, Math.max(1, Math.round(t.v.d * t.v.n)), 0, "v");
     if (!sim.m.alive) { this.tvMorte(s, sim, t.last || t.q.d, t); return; }
     if (now < t.q.u - 200 || now < t.v.u - 200) { t.on = 1; this.later(1000, () => this.tvTick(s, sim, t)); }
   }
-  /** o alvo morreu com um efeito nele: Alastrar e Estilhaço */
+  /** o alvo morreu com um efeito nele: Contágio passa a queimação, o sangramento ou o veneno adiante */
   private tvMorte(s: Sess, sim: any, dano: number, t0?: any) {
-    if (sim.pv) return; const t = t0 || sim.tvs, now = Date.now(); if (!t || t.dead) return; t.dead = 1; sim.tvs = null;
-    const x = sim.m.x, z = sim.m.z, a = R.tvR(s.c, "p_alas"), e = R.tvR(s.c, "c_est");
-    if (a && now < t.q.u) {
-      const L = this.tvPerto(s, x, z, 4.5, sim).filter((q) => !q.pv).slice(0, 1 + a); if (L.length) this.tvFx(s, null, { k: "a", x, z, to: L.map((q) => q.m.id) });
-      for (const q of L) this.later(260, () => { if (!q.m.alive) return; const u = this.tvSt(q), n = Date.now(); u.q.d = n < u.q.u ? Math.max(u.q.d, t.q.d) : t.q.d; u.q.u = n + 4100; u.last = dano; this.tvFx(s, q, { k: "q", ms: 4000 }); if (!u.on) { u.on = 1; this.later(1000, () => this.tvTick(s, q, u)); } });
-    }
-    if (e && now < t.fz + 150) { const d = Math.max(1, Math.round(dano * 0.2 * e)); this.tvFx(s, null, { k: "e", x, z }); this.later(120, () => { for (const q of this.tvPerto(s, x, z, 3.5, sim)) if (!q.pv) this.dot(s, q, d, 0, "g"); }); }
+    if (sim.pv) return; const t = t0 || sim.tvs, now = Date.now(); if (!t || t.dead) return; t.dead = 1; sim.tvs = null; if (!t.al) return;
+    const x = sim.m.x, z = sim.m.z, q0 = now < t.q.u, v0 = now < t.v.u; if (!q0 && !v0) return;
+    const L = this.tvPerto(s, x, z, 4.5, sim).filter((q) => !q.pv).slice(0, 2); if (L.length) this.tvFx(s, null, { k: "a", x, z, e: q0 ? t.q.k : "v", to: L.map((q) => q.m.id) });
+    for (const q of L) this.later(260, () => { if (!q.m.alive) return; const u = this.tvSt(q), n = Date.now(); u.last = dano; u.al = t.al;
+      if (q0) { u.q.d = n < u.q.u ? Math.max(u.q.d, t.q.d) : t.q.d; u.q.u = n + 4100; u.q.k = t.q.k; this.tvFx(s, q, { k: t.q.k, ms: 4000 }); }
+      if (v0) { u.v.d = n < u.v.u ? Math.max(u.v.d, t.v.d) : t.v.d; u.v.n = Math.max(n < u.v.u ? u.v.n : 0, Math.min(3, t.v.n)); u.v.u = n + 6100; this.tvFx(s, q, { k: "v", n: u.v.n, ms: 6000 }); }
+      if (!u.on) { u.on = 1; this.later(1000, () => this.tvTick(s, q, u)); } });
   }
-  /** Bola de Fogo transformada: 3 formas e a suprema de cada Caminho */
+  /** Bola de Fogo transformada: 3 formas */
   private tvBola(s: Sess, tgt: any, mult: number, so: any, sk: any, f: string) {
-    const p = this.playerOf(s); if (!p) return; const x0 = p.x, z0 = p.z, inst = p.inst || 0, K: any = R.tkOps(s.c, 0) || {}, r = 1, tx = tgt.m.x, tz = tgt.m.z, d = Math.hypot(tx - x0, tz - z0) || 0.01, W0 = 240;
+    const p = this.playerOf(s); if (!p) return; const x0 = p.x, z0 = p.z, inst = p.inst || 0, K: any = R.tkOps(s.c, 0) || {}, tx = tgt.m.x, tz = tgt.m.z, d = Math.hypot(tx - x0, tz - z0) || 0.01, W0 = 240;
     const ok = () => { const q = this.playerOf(s); return !!q && !q.dead && (q.inst || 0) === inst; };
     const pos = () => (tgt.m.alive && !tgt.virt && Math.hypot(tgt.m.x - tx, tgt.m.z - tz) < 8 ? tgt.m : { x: tx, z: tz });
     if (f === "f_leque") {
-      const ux = (tx - x0) / d, uz = (tz - z0) / d, k = 0.55 + 0.03 * (r - 1);
+      const ux = (tx - x0) / d, uz = (tz - z0) / d, n = 3 + (K.fl || 0), k = (1.08 + 0.08 * (K.fl || 0)) / n;
       const L = this.tvPerto(s, x0, z0, sk.range + 1, tgt).filter((q) => { const a = q.m.x - x0, b = q.m.z - z0, l = Math.hypot(a, b) || 1; return (a * ux + b * uz) / l > 0.35; }).slice(0, 2 + (K.fl || 0));
       const T = [tgt]; for (let j = 0; j < 2 + (K.fl || 0); j++) T.push(L[j] || tgt);
       T.forEach((q, j) => this.later(W0 + j * 70 + Math.hypot(q.m.x - x0, q.m.z - z0) / 20 * 1000, () => ok() && this.hit(s, q, mult * k, so)));
-    } else if (f === "f_gig") this.later(W0 + d / 11 * 1000, () => { if (!ok()) return; const q = pos(); this.hitArea(s, q.x, q.z, 3 * (1 + (K.fr || 0) / 100), mult * (1 + 0.05 * (r - 1)), so); });
+    } else if (f === "f_gig") this.later(W0 + d / 11 * 1000, () => { if (!ok()) return; const q = pos(); this.hitArea(s, q.x, q.z, 3 * (1 + (K.fr || 0) / 100), mult * 0.95, so); });
     else if (f === "f_fura") {
       const ux = (tx - x0) / d, uz = (tz - z0) / d, seen = new Set<Sim>(); let L = 1; while (L < sk.range + 2.5 && this.livre(inst, x0, z0, x0 + ux * (L + 0.5), z0 + uz * (L + 0.5))) L += 0.5; L = Math.max(L, Math.min(d, sk.range + 2.5));
-      for (let q = 0; q <= L; q += 1) this.later(W0 + q / 22 * 1000, () => ok() && this.hitNear(s, x0 + ux * q, z0 + uz * q, 1, mult * (1.15 + 0.05 * (r - 1)), so, seen));
-    } else if (f === "p_sup") this.later(850, () => ok() && this.hitArea(s, tx, tz, 4, mult * 2.2, so));
-    else if (f === "c_sup") this.later(W0 + d / 16 * 1000, () => { if (!ok()) return; const q = pos(), L = this.tvPerto(s, q.x, q.z, 4); this.hitArea(s, q.x, q.z, 4, mult * 1.5, { ...so, el: "ice", slow: 3000 }); for (const m of L) if (m.m.alive) this.tvGela(s, m, 2000); });
-    else if (f === "a_sup") this.later(420, () => { if (!ok()) return; const L = this.tvPerto(s, tx, tz, 7).slice(0, 5); L.forEach((q, j) => this.later(j * 110, () => ok() && this.hit(s, q, mult * 1.4, { ...so, el: "lightning" }))); });
+      for (let q = 0; q <= L; q += 1) this.later(W0 + q / 22 * 1000, () => ok() && this.hitNear(s, x0 + ux * q, z0 + uz * q, 1, mult * (seen.size ? 0.4 : 1), so, seen));
+    }
   }
   /** v4.96.0: caminho da magia (R.TK). T0 = ms até o impacto; tudo aqui é EXTRA: o golpe normal da magia continua em cast(). */
   private tkFx(s: Sess, m: any) { const p = this.playerOf(s); if (p) this.nearSend(p, "tkf", { by: s.client.sessionId, ...m }); }
   private tkCd(s: Sess, i: number, ms: number) { s.cd[i] = Math.max(Date.now(), (s.cd[i] || 0) - ms); s.client.send("tkcd", { i, ms: Math.round(ms) }); }
-  private tkExtra(s: Sess, i: number, sk: any, K: any, mult: number, so: any, tgt: any, f: string) {
-    const p = this.playerOf(s); if (!p) return; const inst = p.inst || 0, el = sk.fx, x0 = p.x, z0 = p.z, self = sk.type === "aoeSelf", sem = { ...so, sem: 1, stun: 0, root: 0, drain: so.drain };
-    const ok = () => { const q = this.playerOf(s); return !!q && !q.dead && (q.inst || 0) === inst && !R.inTown(q.x, q.z); };
-    if (K.rz) { for (let j = 0; j < 11; j++) if (j !== i && (s.cd[j] || 0) > Date.now()) this.tkCd(s, j, K.rz * 1000); }
+  /** dano da 1ª habilidade da classe: base das explosões e auras dos buffs */
+  private tkBase(s: Sess): [number, number] { const k: any = R.skStat(s.c.cls, 0, Math.max(1, s.c.sk[0] || 1)), n = k.type === "stab3" ? 3 : 1; return [(k.mult || 1) * n, k.defMult || 0]; }
+  private tkExtra(s: Sess, i: number, sk: any, K: any, mult: number, so: any, tgt: any, f: string, ux: number, uz: number, hc: any, roda: (m: number, o: any) => void, fx: any) {
+    const p = this.playerOf(s); if (!p) return; const inst = p.inst || 0, el = R.tkFx(s.c.cls, i), x0 = p.x, z0 = p.z, ty = sk.type;
+    const sem = () => ({ ...so, sem: 1, stun: 0, root: 0, lift: 0, pull: 0 });
+    const ok = () => { const q = this.playerOf(s); return !!q && !q.dead && (q.inst || 0) === inst; };
+    if (K.rz) for (let j = 0; j < R.CLASSES[s.c.cls].skills.length; j++) if (j !== i && (s.cd[j] || 0) > Date.now()) this.tkCd(s, j, K.rz * 1000);
     if (K.fd) { this.addBuff(s, "tkd", K.fd / 100, 5); s.client.send("tkb", { k: "tkd", v: K.fd / 100, d: 5, i }); }
     if (K.sh) { this.addBuff(s, "twshd2", K.sh / 100, 4); s.client.send("tkb", { k: "twshd2", v: K.sh / 100, d: 4, i }); }
     if (K.gp) { const h = Math.round(this.stats(s).maxHp * K.gp / 100); this.partyBuff(s, { radius: 17, heal: h }, i); this.tkFx(s, { k: "gp", x: x0, z: z0 }); }
-    const B = R.skStat(s.c.cls, 0, Math.max(1, s.c.sk[0] || 1)).mult;                                    // base das explosões = Bola de Fogo
-    const boom = (pct: number, r: number, d: number) => this.later(d, () => { if (!ok()) return; const q = this.playerOf(s)!; this.tkFx(s, { k: "no", x: q.x, z: q.z, r, el }); this.hitArea(s, q.x, q.z, r, B * pct / 100, { el, stun: K.st ? K.st * 1000 : 0, sem: 1 }); });
-    if (K.no) boom(K.no, 4.2, 180); if (K.fi) boom(K.fi, 5, (sk.dur || 10) * 1000);
-    if (K.au) { const n = Math.min(60, Math.round(sk.dur || 10)); this.tkFx(s, { k: "au", ms: n * 1000, el }); for (let j = 1; j <= n; j++) this.later(j * 1000, () => { if (!ok()) return; const q = this.playerOf(s)!; this.hitArea(s, q.x, q.z, 3.5, B * K.au / 100, { el, sem: 1 }); }); }
+    if (K.no || K.au) {
+      const [bm, bd] = this.tkBase(s), a = (k: number, st = 0) => ({ el, sem: 1, stun: st, defMult: bd || undefined });
+      if (K.no) this.later(180, () => { if (!ok()) return; const q = this.playerOf(s)!, k = K.no / 100; this.tkFx(s, { k: "no", x: q.x, z: q.z, r: 4.2, el }); this.hitArea(s, q.x, q.z, 4.2, bm * k, a(k, K.st ? K.st * 1000 : 0)); });
+      if (K.au) { const n = Math.min(75, Math.round(sk.dur || 10)), k = K.au / 100, tk = ((s as any).tkAu = ((s as any).tkAu || 0) + 1); this.tkFx(s, { k: "au", ms: n * 1000, el }); for (let j = 1; j <= n; j++) this.later(j * 1000, () => { if (!ok() || (s as any).tkAu !== tk) return; const q = this.playerOf(s)!; this.hitArea(s, q.x, q.z, 3.5, bm * k, a(k)); }); }
+    }
     if (!sk.mult || !mult) return;
-    /* centro e hora do impacto */
-    const d = tgt ? Math.hypot(tgt.m.x - x0, tgt.m.z - z0) : 0, ux = d > 0.1 ? (tgt.m.x - x0) / d : 0, uz = d > 0.1 ? (tgt.m.z - z0) / d : 1;
-    const T0 = i === 0 ? (f === "f_gig" ? 240 + d / 11 * 1000 : 240 + d / 20 * 1000) : self ? 200 : sk.type === "arcRay" ? 350 : sk.type === "nuke" ? (sk.delay || 500) + ((sk.hits || 1) - 1) * (sk.gap || 300) : sk.balls ? 600 + (sk.balls - 1) * sk.gap : 650;
-    const cx0 = self ? x0 : tgt ? tgt.m.x : x0, cz0 = self ? z0 : tgt ? tgt.m.z : z0, Rr = i === 0 ? 3 * (1 + (K.fr || 0) / 100) : Math.max(2, sk.radius || 3), M = mult * (sk.type === "nuke" ? sk.hits || 1 : 1), C = { x: cx0, z: cz0 };
-    if (K.px) { const t = Math.max(0, (sk.type === "nuke" ? sk.delay || 500 : T0) - 380); this.later(t, () => { if (!ok()) return; this.tkFx(s, { k: "px", ...C, r: Rr + 2, el }); const L = this.tvPerto(s, C.x, C.z, Rr + 1 + K.px).filter((q) => !q.pv && !q.boss && !q.T.dummy && !q.T.node && !q.T.gate);
-      const st = L.map((q) => ({ x: q.m.x, z: q.m.z })); for (let n = 1; n <= 5; n++) this.later(n * 60, () => L.forEach((q, j) => { if (!q.m.alive) return; const a = j * 2.4, ex = C.x + Math.cos(a) * 0.8, ez = C.z + Math.sin(a) * 0.8, u = n / 5; if (this.livre(inst, q.m.x, q.m.z, st[j].x + (ex - st[j].x) * u, st[j].z + (ez - st[j].z) * u)) { q.m.x = st[j].x + (ex - st[j].x) * u; q.m.z = st[j].z + (ez - st[j].z) * u; } })); }); }
-    if (K.mk || K.rc) this.later(T0 + 60, () => { if (!ok()) return; const L = this.tvPerto(s, C.x, C.z, Rr); if (K.mk) { for (const q of L) q.markUntil = Date.now() + K.mk * 1000; this.tkFx(s, { k: "mk", ids: L.filter((q) => !q.pv).slice(0, 12).map((q) => q.m.id), ms: K.mk * 1000 }); } if (K.rc && L.length) this.tkCd(s, i, Math.min(5, L.length * K.rc) * 1000); });
-    if (K.eco) for (let n = 1; n <= 1 + (K.ec || 0); n++) this.later(T0 + n * 850, () => { if (!ok()) return; const e = { ...so, sem: 0 }, k = K.eco / 100;
-      if (i === 0) { if (tgt && (tgt.m.alive || f !== "f_leque")) { this.tkFx(s, { k: "bo", f, ...C, id: tgt.pv ? 0 : tgt.m.id }); this.tvBola(s, tgt, mult * k, e, sk, f); } return; }
-      const q = self ? this.playerOf(s)! : C; this.tkFx(s, { k: "ec", i, x: q.x, z: q.z, r: Rr, el }); this.later(self ? 200 : 260, () => ok() && this.hitArea(s, q.x, q.z, Rr, M * k, e)); });
-    if (K.on) this.later(T0 + 420, () => { if (!ok()) return; this.tkFx(s, { k: "on", ...C, r: Rr * 1.5, el }); this.hitArea(s, C.x, C.z, Rr * 1.5, M * K.on / 100, sem); });
-    if (K.ch) for (let n = 0; n < K.ch; n++) { const a = n * 2.399 + Math.random(), q = { x: C.x + Math.cos(a) * Rr * (0.5 + Math.random() * 0.7), z: C.z + Math.sin(a) * Rr * (0.5 + Math.random() * 0.7) }; this.later(T0 + 60 + n * 150, () => { if (!ok()) return; this.tkFx(s, { k: "ch", ...q, el }); this.later(380, () => ok() && this.hitArea(s, q.x, q.z, 2.1, M * 0.3, sem)); }); }
-    if (K.ro) this.later(T0 + 80, () => { if (!ok()) return; const L = 8, seen = new Set<Sim>(); let e = 0; while (e < L && this.livre(inst, C.x, C.z, C.x + ux * (e + 0.5), C.z + uz * (e + 0.5))) e += 0.5; if (e < 1) return; this.tkFx(s, { k: "ro", ...C, x2: C.x + ux * e, z2: C.z + uz * e }); for (let q = 0; q <= e; q += 0.8) this.later(q / 9 * 1000, () => ok() && this.hitNear(s, C.x + ux * q, C.z + uz * q, 1.7, M * K.ro / 100, sem, seen)); });
-    if (K.zo) { this.later(T0 + 100, () => ok() && this.tkFx(s, { k: "zo", ...C, r: Rr, el, ms: 4000 })); for (let n = 1; n <= 4; n++) this.later(T0 + n * 1000, () => ok() && this.hitArea(s, C.x, C.z, Rr, M * K.zo / 100, sem)); }
-    if (K.sa && tgt) this.later(T0 + 60, () => { if (!ok()) return; const L = this.tvPerto(s, C.x, C.z, 8, tgt).slice(0, K.sa); let de: any = tgt; L.forEach((q, j) => { const a = de; de = q; this.later(j * 90, () => { if (!ok()) return; this.tkFx(s, { k: "sa", el, a: a.pv ? "p" + a.pv.client.sessionId : a.m.id, b: q.pv ? "p" + q.pv.client.sessionId : q.m.id, x: a.m.x, z: a.m.z }); this.hit(s, q, M * 0.35, sem); }); }); });
+    /* centro, raio, hora do impacto e dano total do golpe, por tipo de habilidade */
+    const d = tgt ? Math.hypot(tgt.m.x - x0, tgt.m.z - z0) : 0; if (tgt && d > 0.1) { ux = (tgt.m.x - x0) / d; uz = (tgt.m.z - z0) / d; }
+    const vo = tgt ? d / 24 * 1000 : 0, H = sk.hits || 1, self = ty === "aoeSelf" || ty === "aoeMulti" || ty === "roll", dir = { stab3: 1.8, xslash: 1.8, wave: (sk.range || 8) * 0.55, shieldBeam: (sk.range || 8) * 0.4, shieldThrow: sk.range || 8, daggerFan: (sk.range || 8) * 0.8, foilThrow: (sk.range || 8) * 0.7 } as any;
+    const C = hc ? { x: hc.x, z: hc.z } : tgt ? { x: tgt.m.x, z: tgt.m.z } : { x: x0 + ux * (dir[ty] || 0), z: z0 + uz * (dir[ty] || 0) };
+    const T0 = i === 0 && f ? (f === "f_gig" ? 240 + d / 11 * 1000 : 240 + d / 20 * 1000) : ({ stab3: 480, aoeSelf: sk.delay || 200, thunder: 700, arcRay: 350, wave: sk.delay || 250, aoeMulti: 150 + (H - 1) * (sk.gap || 200), aoeTarget: sk.balls ? 600 + (sk.balls - 1) * (sk.gap || 400) : 650, dash: 150, chainPull: 720, xslash: 150, daggerFan: (sk.range || 8) / 24 * 1000, hexStar: 1450, bomb: 450 + (sk.fuse || 3) * 1000,
+      roll: 1500, shieldThrow: 300 + (sk.range || 8) / (sk.fspd || 16) * 1000, shieldBeam: 900, nuke: (sk.delay || 500) + (H - 1) * (sk.gap || 300), multi: (H - 1) * 120 + vo, foilThrow: 420 } as any)[ty] ?? Math.max(150, vo);
+    const N = ({ stab3: 3, multi: H, nuke: H, aoeMulti: H, roll: 4, shieldBeam: 6, shieldThrow: 3, daggerFan: 1.5 } as any)[ty] || 1, M = mult * N, Rr = Math.max(2.4, f === "f_gig" ? 3 * (1 + (K.fr || 0) / 100) : sk.radius || (sk.starR || 0) * 0.62 || (ty === "wave" ? 3 : 2.6));
+    const area = (x: number, z: number, r: number, k: number, e = 0) => this.hitArea(s, x, z, r, M * k, e ? so : sem());
+    const cen = () => { if (self) { const q = this.playerOf(s)!; return { x: q.x, z: q.z }; } return C; };
+    if (K.px) this.later(Math.max(0, T0 - 380), () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "px", ...c, r: Rr + 2, el }); const L = this.tvPerto(s, c.x, c.z, Rr + 1 + K.px).filter((q) => !q.pv && !q.boss && !q.T.dummy && !q.T.node && !q.T.gate);
+      const st = L.map((q) => ({ x: q.m.x, z: q.m.z })); for (let n = 1; n <= 5; n++) this.later(n * 60, () => L.forEach((q, j) => { if (!q.m.alive) return; const a = j * 2.4, u = n / 5, nx = st[j].x + (c.x + Math.cos(a) * 0.9 - st[j].x) * u, nz = st[j].z + (c.z + Math.sin(a) * 0.9 - st[j].z) * u; if (this.livre(inst, q.m.x, q.m.z, nx, nz)) { q.m.x = nx; q.m.z = nz; } })); });
+    if (K.mk || K.rc) this.later(T0 + 60, () => { if (!ok()) return; const c = cen(), L = this.tvPerto(s, c.x, c.z, Rr); if (K.mk) { for (const q of L) q.markUntil = Math.max(q.markUntil || 0, Date.now() + K.mk * 1000); this.tkFx(s, { k: "mk", ids: L.filter((q) => !q.pv).slice(0, 12).map((q) => q.m.id), ms: K.mk * 1000 }); } if (K.rc && L.length) this.tkCd(s, i, Math.min(1.5, L.length * K.rc) * 1000); });
+    if (K.eco) this.later(T0 + 700, () => { if (!ok()) return; const k = K.eco / 100, e = { ...so, sem: 1 };
+      if (f) { if (tgt) { this.tkFx(s, { k: "bo", f, ...C, id: tgt.pv ? 0 : tgt.m.id }); this.tvBola(s, tgt, mult * k, e, sk, f); } return; }
+      const q = this.playerOf(s)!; if (["stab3", "aoeSelf", "wave", "aoeMulti", "single", "multi", "aoeTarget", "nuke", "xslash", "shieldThrow", "shieldBeam"].includes(ty) && (!tgt || tgt.m.alive) && (!sk.pull)) { this.tkFx(s, { ...fx, k: "ec", i, x: q.x, z: q.z, tid: tgt && !tgt.pv ? tgt.m.id : 0, dx: ux, dz: uz }); roda(mult * k, e); return; }
+      const c = cen(); this.tkFx(s, { k: "ec", i, x: c.x, z: c.z, cx: c.x, cz: c.z, r: Rr, el, dx: ux, dz: uz }); this.later(220, () => ok() && area(c.x, c.z, Rr, k)); });
+    if (K.on) this.later(T0 + 420, () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "on", ...c, r: Rr * 1.5, el }); area(c.x, c.z, Rr * 1.5, K.on / 100); });
+    if (K.bi) this.later(T0 + 120, () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "bi", b: K.bi, ...c, el }); this.later(350, () => ok() && area(c.x, c.z, Rr + 1.5, 0.12)); });
+    if (K.ch) for (let n = 0; n < K.ch; n++) { const a = n * 2.399 + Math.random(), g = Rr * (0.4 + Math.random() * 0.6); this.later(T0 + 60 + n * 150, () => { if (!ok()) return; const c = cen(), q = { x: c.x + Math.cos(a) * g, z: c.z + Math.sin(a) * g }; this.tkFx(s, { k: "ch", ...q, el }); this.later(380, () => ok() && area(q.x, q.z, 2.1, 0.1)); }); }
+    if (K.ro) this.later(T0 + 80, () => { if (!ok()) return; const c = cen(), L = 8, seen = new Set<Sim>(); let e = 0; while (e < L && this.livre(inst, c.x, c.z, c.x + ux * (e + 0.5), c.z + uz * (e + 0.5))) e += 0.5; if (e < 1) return; this.tkFx(s, { k: "ro", ...c, x2: c.x + ux * e, z2: c.z + uz * e, el }); const k = K.ro / 100; for (let q = 0; q <= e; q += 0.8) this.later(q / 9 * 1000, () => ok() && this.hitNear(s, c.x + ux * q, c.z + uz * q, 1.7, M * k, sem(), seen)); });
+    if (K.zo) { this.later(T0 + 100, () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "zo", ...c, r: Rr, el, ms: 4000 }); for (let n = 1; n <= 4; n++) this.later(n * 1000 - 100, () => ok() && area(c.x, c.z, Rr, K.zo / 100)); }); }
+    if (K.sa) this.later(T0 + 60, () => { if (!ok()) return; const c = cen(), t0 = tgt || this.tvPerto(s, c.x, c.z, Rr)[0]; if (!t0) return; const L = this.tvPerto(s, t0.m.x, t0.m.z, 8, t0).slice(0, K.sa); let de: any = t0; L.forEach((q, j) => { const a = de; de = q; this.later(j * 90, () => { if (!ok()) return; this.tkFx(s, { k: "sa", el, a: a.pv ? "p" + a.pv.client.sessionId : a.m.id, b: q.pv ? "p" + q.pv.client.sessionId : q.m.id, x: a.m.x, z: a.m.z }); this.hit(s, q, M * 0.15, sem()); }); }); });
   }
   private hitNear(s: Sess, x: number, z: number, r: number, mult: number, o: any, seen: Set<Sim>) {
     const inst = this.playerOf(s)?.inst || 0;
@@ -837,13 +838,7 @@ export class WorldRoom extends Room<WorldState> {
       if (!tgt || !tgt.m.alive || tgt.inst !== p.inst || cx(tgt.m.x) !== cx(p.x) || Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z) > sk.range + HIT_SLACK + bodyR(tgt.bs || 1) * 1.2) return;
     }
     s.cd[i] = now + sk.cd * 1000; s.busyUntil = now + R.animMs(c.cls, i); s.skUntil = now + R.castMs(c.cls, i);
-    let mult = sk.mult, tvB = "";                                        // v4.95.0: forma da Bola de Fogo; a suprema sai a cada TV_CARGA magias
-    const TK: any = c.tk && R.tkOps(c, i);
-    if ((c.tv || c.tk) && R.tvOn(c)) {
-      const S0: any = s, su = R.tvSup(c); if (!su) S0.tvn = 0;
-      if (i === 0) { if (su && (S0.tvn || 0) >= R.TV_CARGA) { tvB = su; S0.tvn = -1; } else tvB = R.tvForma(c); }
-      if (su) { S0.tvn = Math.min(R.TV_CARGA, (S0.tvn || 0) + 1); s.client.send("tvn", { n: S0.tvn }); }
-    }
+    let mult = sk.mult; const TK: any = c.tk ? R.tkOps(c, i) : null, tvB = TK && i === 0 ? R.tvForma(c) : "";      // v4.97.0: árvore de habilidades
     if (C.combo) {
       const prevOk = s.lastSkill >= 0 && now - s.lastSkillAt < 3500;
       if (!(now - s.cstAt < 4500)) s.cst = 0;
@@ -876,14 +871,15 @@ export class WorldRoom extends Room<WorldState> {
       if (ft) { const dl = Math.hypot(ft.m.x - p.x, ft.m.z - p.z); if (dl > 0.01) { ux = (ft.m.x - p.x) / dl; uz = (ft.m.z - p.z) / dl; } }
     }
     const pq: any = tgt && (tgt as any).pv ? tgt : ft && ft.pv ? ft : star.find((q: any) => q.pv);          // alvo jogador (PvP)
-    this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tv: tvB || undefined, te: c.tv && i === 0 && R.tvOn(c) ? Object.keys(c.tv).filter((k) => k[0] === "e").join() : undefined, tn: TK && (TK.h || TK.fl) ? (TK.h || TK.fl) : undefined, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
+    this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tv: tvB || undefined, tn: TK && (TK.h || TK.fl) ? (TK.h || TK.fl) : undefined, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
     const pr = (sk as any).mel ? null : sk.proj || (C.ranged ? C.proj : null), so: any = { drain: (sk as any).drain, slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce, el: (sk as any).fx };
-    if (TK) { if (TK.cr) so.cr = TK.cr; if (TK.ex) so.ex = TK.ex; if (TK.dr) so.drain = (so.drain || 0) + TK.dr / 100; if (TK.q || TK.gl || TK.z) so.fx = { q: TK.q, gl: TK.gl, z: TK.z }; if (off || tgt || !sk.mult) this.tkExtra(s, i, sk, TK, mult, so, tgt, tvB); }
+if (TK) { if (TK.cr) so.cr = TK.cr; if (TK.ex) so.ex = TK.ex; if (TK.dr) so.drain = (so.drain || 0) + TK.dr / 100; if (TK.q || TK.l || TK.sg || TK.v || TK.gl || TK.z) so.fx = { q: TK.q, l: TK.l, sg: TK.sg, v: TK.v, gl: TK.gl, z: TK.z, al: TK.al }; }
     const flight = tgt ? Math.max(0.2, Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z)) / 24 * 1000 : 0;
+    const roda = (mult: number, so: any) => {                             // o golpe em si (o Eco da árvore roda de novo, mais fraco)
     const px = p.x, pz = p.z;
     if (tvB && tgt) this.tvBola(s, tgt, mult, so, sk, tvB); else switch (sk.type) {
       case "single": this.later((pr ? flight : 150) + (sk.pre || 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
-      case "multi": for (let h = 0; h < sk.hits; h++) this.later(h * (sk.fan ? 60 : 190) + (pr ? flight : 0), () => tgt && this.hit(s, tgt, mult, (sk as any).drain ? { drain: (sk as any).drain } : undefined)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
+      case "multi": for (let h = 0; h < sk.hits; h++) this.later(h * (sk.fan ? 60 : 190) + (pr ? flight : 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
       case "aoeSelf": this.later(sk.delay || 200, () => { const q = this.playerOf(s); this.hitArea(s, sk.delay && q ? q.x : px, sk.delay && q ? q.z : pz, sk.radius, mult, so); }); break;
       case "shieldThrow": {                 // escudo voa (perfura), gira 2s no alcance máximo (área) e volta
         const SPD = (sk as any).fspd || 16, SPIN = ((sk as any).spin || 2) * 1000, NT = Math.max(1, Math.floor(SPIN / 400)), tOut = (sk.range / SPD) * 1000, sx = p.x, sz = p.z, ex = sx + ux * sk.range, ez = sz + uz * sk.range;
@@ -1031,7 +1027,6 @@ export class WorldRoom extends Room<WorldState> {
       case "nuke": {                         // v3.7.0: área no alvo, em pulsos
         const tx = tgt!.m.x, tz = tgt!.m.z, sk0: any = sk;
         for (let h = 0; h < (sk0.hits || 1); h++) this.later((sk0.delay || 500) + h * (sk0.gap || 300), () => { const q = this.playerOf(s); if (!q || q.dead) return;
-          if (TK && TK.pe && h) { const L = this.tvPerto(s, tx, tz, 8), a = L[h % Math.max(1, L.length)]; if (a) { this.tkFx(s, { k: "pe", x: a.m.x, z: a.m.z }); this.hitArea(s, a.m.x, a.m.z, sk.radius * 0.8, mult, so); return; } }   // Raios Caçadores
           this.hitArea(s, tx, tz, sk.radius, mult, so); });
         break;
       }
@@ -1056,7 +1051,9 @@ export class WorldRoom extends Room<WorldState> {
       }
       case "dashBack": case "buff": case "transform": case "heal": for (const k in sk.buffs) this.addBuff(s, k, sk.buffs[k], sk.dur);
         if ((sk as any).ward) this.giveWard(s, (sk as any).ward, sk.dur, i); if (sk.type === "heal") this.pvp.onHealSkill(s, sk); break;
-    }
+    } };
+    roda(mult, so);
+    if (TK) this.tkExtra(s, i, sk, TK, mult, so, tgt, tvB, ux, uz, hc, roda, { i });
   }
 
   private basic(s: Sess, m: any) {

@@ -3128,153 +3128,226 @@ function spEv(c, ev, a) {
   return out;
 }
 
-/* ====================== v4.95.0: ÁRVORE DE HABILIDADES (nível 100) ======================
-   Por enquanto só o Mago e só para GM. c.tv = { nó: ranks }; o Caminho é o c.spec de sempre.
-   Camadas: ef = efeito que o golpe deixa (até 2) • cam = passivas do Caminho • sup = suprema. */
-const TV_GM = 1, TV_LV = 100, TV_SUP = 15, TV_RESET = 5e6, TV_CARGA = 5;
-const TVT = { mago: [
-  { id: 'e_fogo', c: 'ef', n: 'Queimação', i: '🔥', col: '#ff7a3a', mx: 5, d: r => `Suas magias incendeiam o alvo: ${3 * r}% do dano do golpe por segundo, durante 4s.` },
-  { id: 'e_ven', c: 'ef', n: 'Veneno', i: '☠️', col: '#7fd84a', mx: 5, d: r => `Cada golpe deixa 1 dose (até 5), por 6s. Cada dose causa ${r}% do dano do golpe por segundo e tira 3% da defesa.` },
-  { id: 'e_gelo', c: 'ef', n: 'Congelamento', i: '❄️', col: '#8fe3ff', mx: 5, d: r => `Seus golpes deixam o alvo lento. No 3º golpe em 6s ele congela por ${(0.8 + 0.2 * r).toFixed(1).replace('.', ',')}s (chefes: bem menos; descanso de 6s).` },
-  { id: 'e_raio', c: 'ef', n: 'Choque', i: '⚡', col: '#9fc4ff', mx: 5, d: r => `O golpe salta em forma de raio para mais 2 inimigos perto, com ${8 * r}% do dano (magia em área: salta do primeiro alvo).` },
-  { id: 'p_brasa', c: 'cam', sp: 'piromante', n: 'Coração em Brasa', i: '❤️‍🔥', col: '#ff6a3a', mx: 5, d: r => `+${3 * r}% de dano nas magias de fogo.` },
-  { id: 'p_caut', c: 'cam', sp: 'piromante', n: 'Cauterizar', i: '🩹', col: '#ff6a3a', mx: 5, d: r => `+${4 * r}% de dano em alvos queimando.` },
-  { id: 'p_alas', c: 'cam', sp: 'piromante', n: 'Alastrar', i: '🔥', col: '#ff6a3a', mx: 3, need: 'e_fogo', d: r => `Quem morre queimando passa o fogo para até ${r + 1} inimigos perto.` },
-  { id: 'p_sup', c: 'sup', sp: 'piromante', n: 'Meteoro Vivo', i: '☄️', col: '#ff5a2a', mx: 1, cost: 5, d: () => `A cada ${TV_CARGA} magias, a próxima Bola de Fogo vira um meteoro: 220% do dano em área de 4 m.` },
-  { id: 'c_inv', c: 'cam', sp: 'criomante', n: 'Inverno Eterno', i: '🌨️', col: '#6fd0ff', mx: 5, d: r => `+${4 * r}% de dano nas magias de gelo e +${r}% nas outras.` },
-  { id: 'c_frag', c: 'cam', sp: 'criomante', n: 'Fragilidade', i: '💠', col: '#6fd0ff', mx: 5, d: r => `+${4 * r}% de dano em alvos lentos ou congelados.` },
-  { id: 'c_est', c: 'cam', sp: 'criomante', n: 'Estilhaço', i: '🧊', col: '#6fd0ff', mx: 3, need: 'e_gelo', d: r => `Quem morre congelado explode em estilhaços: ${20 * r}% do golpe em quem estiver a 3,5 m.` },
-  { id: 'c_sup', c: 'sup', sp: 'criomante', n: 'Zero Absoluto', i: '❄️', col: '#6fd0ff', mx: 1, cost: 5, d: () => `A cada ${TV_CARGA} magias, a próxima Bola de Fogo vira uma explosão de gelo: 150% do dano em área de 4 m e congela todos por 2s.` },
-  { id: 'a_flux', c: 'cam', sp: 'arcanista', n: 'Fluxo Arcano', i: '🌀', col: '#c58bff', mx: 5, d: r => `-${2 * r}% de recarga em todas as magias.` },
-  { id: 'a_foco', c: 'cam', sp: 'arcanista', n: 'Foco Mental', i: '🎯', col: '#c58bff', mx: 5, d: r => `+${2 * r}% de chance de crítico com magias.` },
-  { id: 'a_cad', c: 'cam', sp: 'arcanista', n: 'Corrente Viva', i: '🔗', col: '#c58bff', mx: 3, need: 'e_raio', d: r => `O Choque salta para mais ${r} inimigo${r > 1 ? 's' : ''}.` },
-  { id: 'a_sup', c: 'sup', sp: 'arcanista', n: 'Tempestade Arcana', i: '🌩️', col: '#c58bff', mx: 1, cost: 5, d: () => `A cada ${TV_CARGA} magias, a próxima Bola de Fogo vira uma tempestade: raios em até 5 inimigos, 140% do dano em cada.` }] };
-/** efeito que cada Caminho deixa 30% mais forte */
-const TV_NAT = { piromante: 'e_fogo', criomante: 'e_gelo', arcanista: 'e_raio' };
-const tvNo = (cls, id) => (TVT[cls] || []).find(x => x.id === id) || null;
-/** a árvore vale para este personagem? */
-const tvOn = c => !!(c && TVT[c.cls] && (c.gm || (!TV_GM && c.level >= TV_LV)));
-const tvPts = c => c.gm ? 26 : Math.max(0, Math.min(26, Math.floor(((c.level || 1) - TV_LV) / 12) + 1));
-const tvUsed = c => { let n = 0; if (c.tv) for (const k in c.tv) { const q = tvNo(c.cls, k); if (q) n += c.tv[k] * (q.cost || 1); } return n; };
-const tvR = (c, id) => (tvOn(c) && c.tv && c.tv[id]) || 0;
-const tvForma = c => { const o = tkOps(c, 0); return o && o.fo ? ['', 'f_leque', 'f_gig', 'f_fura'][o.fo] : ''; };
-const tvSup = c => { const q = tvOn(c) && c.spec && (TVT[c.cls] || []).find(x => x.c === 'sup' && x.sp === c.spec); return q && c.tv && c.tv[q.id] ? q.id : ''; };
-/** motivo para NÃO poder pôr mais um ponto no nó ('' = pode) */
-function tvWhy(c, id) {
-  const q = tvNo(c.cls, id), t = c.tv || {}; if (!tvOn(c) || !q) return 'Indisponível.';
-  if (q.sp && q.sp !== c.spec) return 'Só para outro Caminho.';
-  if ((t[id] || 0) >= q.mx) return 'Já está no máximo.';
-  if (tvPts(c) - tvUsed(c) < (q.cost || 1)) return 'Faltam pontos.';
-  if (!t[id] && q.c === 'ef' && Object.keys(t).filter(k => k[0] === 'e').length >= 2) return 'Só dá para ter 2 efeitos. Retire um antes.';
-  if (q.need && !t[q.need]) return 'Precisa do efeito ' + tvNo(c.cls, q.need).n + '.';
-  if (q.c === 'sup' && tvUsed(c) < TV_SUP) return `Gaste ${TV_SUP} pontos na árvore antes (${tvUsed(c)}/${TV_SUP}).`;
-  return '';
-}
-/** limpa o que não vale mais (Caminho trocado, efeito retirado, pontos a mais, dados estranhos) */
-function tvClean(c) {
-  if (!c.tv || typeof c.tv !== 'object' || !TVT[c.cls]) { delete c.tv; return; }
-  for (const [k, b] of [['f_leque', 'a'], ['f_gig', 'b'], ['f_fura', 'c']]) if (c.tv[k] && !(c.tk && c.tk[0])) c.tk = { ...(c.tk || {}), 0: b };   // v4.96.0: a forma virou caminho da Bola de Fogo
-  const o = {}; for (const q of TVT[c.cls]) { const n = Math.max(0, Math.min(q.mx, Math.floor(Number(c.tv[q.id])) || 0)); if (n && !(q.sp && q.sp !== c.spec)) o[q.id] = n; }
-  let ne = 0; for (const k in o) if (k[0] === 'e' && ++ne > 2) delete o[k];
-  for (const k in o) { const q = tvNo(c.cls, k); if (q.need && !o[q.need]) delete o[k]; }
-  c.tv = o; const sup = Object.keys(o).find(k => tvNo(c.cls, k).c === 'sup'); if (sup && tvUsed(c) - 5 < TV_SUP) delete o[sup];
-  if (tvUsed(c) > 26) c.tv = {}; if (!Object.keys(c.tv).length) delete c.tv;
-}
-/* ---------- v4.96.0: CAMINHOS DE CADA MAGIA ----------
-   Cada magia tem 3 ramos (a, b, c) → cada ramo abre 2 (1, 2) → cada um abre 2 atalhos (x, y) que se juntam no poder final (f).
-   c.tk = { nº da magia: caminho }, ex.: 'a1xf'. Só UM caminho por magia; cada letra custa 1 ponto de Magia.
-   Nó: 'Nome|ícone|efeito:valor,...' (significado de cada efeito em TKD). */
-const TK = { mago: [
- [['Leque de Fogo|🎆|fo:1', 'Enxame|🐝|fl:1,d:-8', 'Tempestade de Brasas|🎇|fl:2,q:2', 'Brasas Caçadoras|🎯|cr:8', 'Fogo Vivo|🔥|sa:2,d:10'],
-  ['Bola Gigante|🌋|fo:2', 'Cratera|🕳️|fr:20', 'Coração de Vulcão|🌋|zo:20,fr:15', 'Impacto|💥|st:0.6', 'Sol em Miniatura|☀️|eco:40,d:10'],
-  ['Lança Flamejante|☄️|fo:3', 'Rastro Ardente|🔥|q:2', 'Lança Dupla|🐉|eco:50', 'Perfurar|🗡️|ex:25', 'Execução Solar|⚔️|ex:40,rc:0.5']],
- [['Onda Larga|🌊|r:20', 'Vento Cortante|🌬️|sl:1.5', 'Era do Gelo|🏔️|on:60,r:10', 'Geada Funda|❄️|gl:2', 'Prisão de Cristal|💎|st:1.5'],
-  ['Nova Dupla|💠|eco:35', 'Estilhaços|🧊|cr:10', 'Nova Tripla|✴️|ec:1,d:8', 'Ciclone|🌀|px:1', 'Olho da Nevasca|👁️|zo:25'],
-  ['Abraço Gelado|🤍|sh:12', 'Pele de Gelo|🩵|dr:3', 'Coração Congelado|💙|sh:13,dr:3', 'Fôlego Frio|💨|cd:-10', 'Inverno sem Fim|♾️|rc:0.6']],
- [['Barreira Forte|🛡️|bs:8', 'Muralha|🧱|du:2', 'Fortaleza Arcana|🏰|bs:10,du:1', 'Fonte de Mana|💧|mr:2', 'Fluxo Infinito|♾️|mr:3,rz:3'],
-  ['Escudo Ofensivo|⚔️|bd:8', 'Lâminas em Órbita|🌀|au:40', 'Órbita Cortante|💫|au:60', 'Fúria Arcana|😠|bd:7', 'Arquimago em Guerra|👑|bd:10,rz:2'],
-  ['Escudo Explosivo|💥|no:120', 'Retaliação|🔁|fi:150', 'Colapso do Escudo|🌟|fi:250', 'Repulsa|✋|st:0.8', 'Domínio|🔮|no:130,st:0.7']],
- [['Impacto Maior|☄️|r:15', 'Cratera Ardente|🕳️|zo:20', 'Mar de Lava|🌋|zo:25,r:10', 'Onda de Choque|💢|st:0.7', 'Cataclismo|💥|on:50,st:0.5'],
-  ['Chuva de Meteoros|🌠|ch:3', 'Chuva Densa|🌧️|ch:2', 'Céu em Chamas|🔥|ch:4,q:2', 'Mira das Estrelas|🎯|cr:12', 'Estrelas Cadentes|⭐|ch:3,cr:10'],
-  ['Meteoro Rolante|🪨|ro:50', 'Rolo Flamejante|🔥|q:3', 'Avalanche de Fogo|🌋|ro:50,zo:10', 'Atração|🧲|px:1', 'Esmagamento|🔨|d:25,ex:20']],
- [['Raio em Corrente|🔗|sa:3', 'Arco Longo|⚡|sa:2', 'Teia de Raios|🕸️|sa:4,z:2', 'Sobrecarga|🔋|cr:10', 'Descarga Total|💥|d:25,cr:10'],
-  ['Campo Elétrico|🔌|dt:60', 'Campo Persistente|⏳|du:2', 'Campo Eterno|♾️|dt:80,du:2', 'Estática|😵|st:0.6', 'Gaiola de Trovões|⛓️|st:1,px:1'],
-  ['Raio Sifão|🩸|dr:3', 'Roubo de Vida|❤️|dr:3', 'Vampiro Arcano|🦇|dr:5,fd:10', 'Rapidez|💨|cd:-10', 'Raio Perpétuo|🔁|rc:0.7']],
- [['Cura Plena|💚|hl:15', 'Reserva Vital|🌿|hs:60', 'Renascer|🕊️|hl:20,sh:15', 'Regeneração|⏳|du:3', 'Fonte da Vida|⛲|hs:150,du:2'],
-  ['Luz para Todos|🤝|gp:20', 'Círculo de Luz|⭕|gp:10', 'Milagre|🌟|gp:20,hl:10', 'Bênção|🙏|fd:12', 'Oração de Guerra|📯|fd:13,rz:3'],
-  ['Luz que Fere|🔆|no:150', 'Clarão|😵|st:0.8', 'Aurora Cortante|🌅|no:200,st:0.5', 'Fôlego|💨|cd:-12', 'Vida Infinita|♾️|cd:-15,rz:2']],
- [['Nevasca Longa|🌨️|zo:20', 'Frente Fria|🌬️|r:15', 'Zero Polar|🏔️|zo:25,r:10', 'Vento Uivante|🐺|sl:2', 'Olho do Furacão|🌀|px:1,zo:15'],
-  ['Granizo|🧊|ch:3', 'Granizo Pesado|🪨|d:12', 'Queda de Geleira|🏔️|on:70', 'Gelo Cortante|🔪|cr:12', 'Mil Lâminas|❄️|ch:4,cr:8'],
-  ['Prisão Gelada|⛓️|st:0.6', 'Gelo Eterno|💎|st:0.5', 'Estátuas|🗿|st:0.8,mk:5', 'Fraqueza|🎯|mk:4', 'Quebrar o Gelo|🔨|ex:40,mk:2']],
- [['Mais Fogo|🔥|h:1', 'Céu Vermelho|🌆|h:1', 'Fim dos Tempos|☠️|h:2,q:2', 'Brasas no Chão|🕳️|zo:15', 'Terra Queimada|🏜️|zo:30,r:10'],
-  ['Força do Fim|💪|d:12', 'Foco Sombrio|🎯|cr:12', 'Juízo Final|⚖️|d:20,ex:30', 'Convergência|🧲|px:1', 'Buraco de Fogo|🌀|px:1,d:25'],
-  ['Ritual Rápido|⏱️|cd:-10', 'Colheita|🌾|rc:0.6', 'Apocalipse sem Fim|♾️|rc:0.8,cd:-5', 'Sede de Cinzas|🩸|dr:2', 'Pacto de Cinzas|📜|dr:3,fd:15']],
- [['Mais Raios|⚡|h:1', 'Céu Furioso|🌩️|h:1', 'Ira dos Céus|👁️|h:2,z:2', 'Raios Caçadores|🎯|pe:1', 'Cem Olhos|👀|h:2'],
-  ['Sentença|⚖️|st:0.4', 'Marca do Réu|🎯|mk:4', 'Réu Condenado|☠️|mk:3,ex:30', 'Cela|🧲|px:1', 'Tribunal de Raios|🏛️|zo:25,st:0.4'],
-  ['Tempestade Aberta|⛈️|r:15', 'Chão Eletrificado|🔌|zo:18', 'Céu Partido|💥|on:60,r:10', 'Corrente|🔗|sa:3', 'Rede de Trovões|🕸️|sa:4']],
- [['Estrela Maior|⭐|r:12', 'Gravidade|🧲|px:1', 'Buraco Negro|⚫|px:1,st:1', 'Calor Intenso|🔥|q:3', 'Gigante Vermelha|🔴|zo:30,r:10'],
-  ['Colapso|💥|d:12', 'Núcleo Denso|🎯|cr:12', 'Anã Branca|⚪|d:25,ex:30', 'Pulsar|💓|eco:25', 'Pulsar Duplo|💞|eco:15,ec:1'],
-  ['Estrelas Gêmeas|🌟|ch:2', 'Constelação|✨|ch:2', 'Via Láctea|🌌|ch:4,z:2', 'Ciclo Estelar|⏱️|cd:-10', 'Eterno Retorno|♾️|rc:1']],
- [['Força Arcana|💪|bd:4', 'Mente Afiada|🎯|bc:5', 'Ascensão Arcana|👑|bd:6,bc:5', 'Poder Duradouro|⏳|du:15', 'Poder Constante|♾️|du:20,cd:-10'],
-  ['Corpo Arcano|❤️|hp:800', 'Vigor|💖|hp:700', 'Titã Arcano|🗿|hp:1500,bs:6', 'Nascente|💧|mr:1', 'Mar de Mana|🌊|mr:2,rz:4'],
-  ['Despertar|💥|no:150', 'Tempo Curto|⏱️|rz:5', 'Tempo Dobrado|⏳|rz:8', 'Aura Viva|🌀|au:25', 'Avatar do Raio|⚡|au:40,bc:5']]] };
+/* ====================== ÁRVORE DE HABILIDADES (v4.97.0; por enquanto só GM) ======================
+   Cada habilidade tem 3 ramos (a, b, c) → cada ramo abre 2 (1, 2) → cada um tem 2 atalhos (x, y) que se juntam no poder final (f).
+   c.tk = { nº da habilidade: caminho }, ex.: 'a1xf'. Só UM caminho por habilidade; cada letra custa 1 ponto.
+   TK[classe][i] = 'M:Raiz,Final 1,Final 2|M:...|M:...' — M = modelo do ramo (TKM: raiz | passo 1 | final 1 | passo 2 | final 2); ^n = criatura do poder final. */
+const TV_GM = 1, TV_LV = 100, TV_RESET = 5e6;
+const TKM = {
+  P: 'd:4|cr:4|d:6,ex:10|ex:8|d:5,cr:5',            // potência
+  A: 'r:8|zo:2|zo:3,r:4|st:0.3|on:15',             // área
+  E: 'eco:9|cr:4|eco:8|px:1|eco:6,d:4',           // eco
+  C: 'ch:2|ch:1|ch:2,ef:1|cr:5|ch:1,d:5',           // chuva
+  R: 'ro:12|ef:1|ro:12|px:1|d:5,ex:8',              // segue em frente
+  S: 'sa:2|sa:1|sa:2,ef:1|cr:5|d:6,cr:5',           // corrente
+  D: 'dr:1|dr:1|dr:2,fd:4|cd:-4|dr:1,rc:0.3',       // dreno
+  K: 'cd:-5|rc:0.1|rc:0.2,cd:-3|dr:1|fd:5',         // ritmo
+  M: 'mk:2|mk:1|mk:2,ex:8|st:0.3|d:7',              // marca
+  F: 'st:0.3|sl:1|st:0.4,d:4|px:1|st:0.3,d:5',      // controle
+  Z: 'zo:3|r:4|zo:3|sl:1|zo:2,px:1',                // chão ativo
+  H: 'h:1|d:3|h:1,ef:1|cr:4|d:6',                   // mais golpes
+  X: 'ef:1|d:4|ef:2|cr:4|ef:1,al:1',                // elemento
+  T: 'sh:5|dr:1|sh:6,dr:1|cd:-4|sh:4,fd:5',         // proteção depois do golpe
+  1: 'fo:1|fl:1|fl:1,ef:1|cr:5|sa:1,d:4', 2: 'fo:2|fr:12|zo:4|st:0.3|eco:12', 3: 'fo:3|ef:1|eco:10|ex:8|ex:8,rc:0.3',   // formas da Bola de Fogo
+  U: 'bd:2|bc:2|bd:2,bc:2|du:2|bd:3',               // buff de ataque
+  V: 'bs:3|bv:2|bs:4|mr:0.5|bs:2,mr:0.5',           // buff de defesa
+  N: 'no:25|st:0.4|no:25|rz:1|no:10,rz:1',          // explode ao usar
+  W: 'au:3|du:2|au:3|mr:0.5|au:2,rz:1',             // aura que fere
+  J: 'hl:4|hs:20|hl:5|du:1|hs:40',                  // cura
+  O: 'hl:4|sh:5|hl:5,sh:4|cd:-4|hl:3,cd:-4',         // cura sem cura contínua
+  G: 'gp:6|cd:-4|gp:8|fd:5|gp:4,fd:5',              // grupo
+  Q: 'ha:8|bv:3|ha:10,bv:3|cd:-5|cd:-6,fd:4',       // velocidade
+  Y: 'cm:6|cd:-4|cm:9|hc:15|cm:6,hc:15',            // invocado mais forte
+  B: 'cn:1|hc:10|cm:8|du:3|du:3,cm:5',              // mais invocados
+  I: 'de:3|dd:1|de:3,dd:1|st:0.3|mk:3' };           // maldição
+const TK = {
+  guerreiro: [
+    'P:Estocada Brutal,Golpe do Carrasco,Lâmina Certeira|E:Fôlego de Aço,Quatro Vezes Aço,Investida Contínua|X:Corte Fundo,Hemorragia,Sangue que se Espalha',
+    'A:Giro Largo,Ciclone de Aço,Vendaval|E:Giro Duplo,Redemoinho,Olho do Ciclone|X:Lâminas Serrilhadas,Tempestade de Cortes,Chuva de Sangue',
+    'P:Impacto Pesado,Aríete,Quebra-Linhas|R:Sem Freio,Atropelo,Carga Mortal|T:Avanço Protegido,Muro que Avança,Coragem',
+    'U:Voz de Guerra,Brado do Rei,Eco do Exército|V:Peito Aberto,Pele de Ferro,Espírito Inabalável|N:Grito que Fere,Onda de Fúria,Comando de Guerra',
+    'A:Fenda Maior,Chão Partido,Abalo Secundário|F:Tremor,Terra Presa,Garganta da Terra|R:Rachadura,Falha Geológica,Mordida da Terra',
+    'O:Sangue Quente,Segunda Vida,Ferida Fechada|U:Sede de Sangue,Frenesi,Vingança|G:Sangue de Irmãos,Pacto de Guerra,Juramento',
+    'U:Raiva Cega,Fúria Primordial,Raiva sem Fim|V:Couro Grosso,Imparável,Dor é Combustível|W:Calor da Fúria,Inferno Vivo,Presença Brutal',
+    'A:Tempestade Aberta,Campo de Trovão,Segundo Trovão|S:Raio que Salta,Rede de Trovões,Descarga|M:Marca do Trovão,Sentença do Céu,Ira do Trovão',
+    'R:Voo do Dragão,Dragão de Fogo^2,Garra do Dragão|X:Lâmina em Chamas,Fogo de Dragão,Incêndio|E:Duas Cabeças,Dragão Gêmeo,Rugido',
+    'H:Quarto Abalo,Fim da Terra,Golpe Final|Z:Terra Viva,Chão em Ruínas,Abismo|F:Peso do Mundo,Montanha,Esmagamento'],
+  arqueiro: [
+    'P:Tiro na Cabeça,Olho da Morte,Flecha Perfeita|S:Ricochete,Flecha Viva,Quique Fatal|E:Corda Dupla,Flecha Gêmea,Tiro Rápido',
+    'C:Mais Flechas,Dilúvio de Flechas,Nuvem Negra|A:Chuva Larga,Campo de Flechas,Segunda Salva|M:Alvo Marcado,Todos na Mira,Precisão da Chuva',
+    'Q:Pés de Vento,Vento Livre,Sempre em Fuga|N:Pólvora Extra,Grande Explosão,Recuo Tático|T:Recuo Seguro,Fuga Perfeita,Contra-ataque',
+    'U:Foco Total,Predador,Transe|Q:Reflexos,Instinto do Caçador,Respiração|N:Espírito Solto,Onda Espiritual,Chamado do Espírito',
+    'S:Vento que Salta,Flechas do Furacão,Rajada Certeira|X:Vento Cortante,Mil Cortes,Vendaval Vermelho|K:Mão Leve,Vento sem Fim,Ritmo do Vento',
+    'F:Rajada Forte,Prisão de Vento,Centro do Tufão|A:Tufão Aberto,Olho do Tufão,Rajada Dupla|X:Vento Gelado,Nevasca Repentina,Geada Viva',
+    'S:Trovão que Salta,Corrente de Trovões,Descarga Certeira|A:Trovão Largo,Chão Elétrico,Eco do Trovão|P:Carga Máxima,Flecha do Juízo,Tensão Alta',
+    'P:Ponta Negra,Flecha do Fim,Perfurar a Alma|X:Ponta Envenenada,Veneno Sombrio,Praga da Flecha|R:Sem Parar,Rasgo no Mundo,Dilacerar Tudo',
+    'H:Mais Estrelas,Céu Aberto,Estrela Maior|C:Estrelas Soltas,Céu Estrelado,Chuva de Luz|Z:Chão de Estrelas,Constelação Viva,Gravidade Celeste',
+    'R:Cauda do Cometa,Águia do Cometa^3,Impacto Estelar|E:Cometa Gêmeo,Dois Cometas,Órbita|X:Cometa Elétrico,Cauda de Raios,Rastro Vivo',
+    'G:Bênção Maior,Floresta Viva,Canto da Mata|K:Bênção Rápida,Seiva Eterna,Vigor da Mata|N:Raízes Furiosas,Mata Desperta,Ciclo Natural',
+    'U:Olhar Afiado,Visão do Falcão,Vigília|V:Voo Baixo,Penas de Aço,Céu Calmo|N:Grito do Falcão,Mergulho,Vento a Favor'],
+  mago: [
+    '1:Leque de Fogo,Tempestade de Brasas,Fogo Vivo|2:Bola Gigante,Coração de Vulcão,Sol em Miniatura|3:Lança Flamejante,Lança Dupla,Execução Solar',
+    'A:Onda Larga,Era do Gelo,Segunda Nevasca|E:Nova Dupla,Nova Tripla,Olho da Nevasca|T:Abraço Gelado,Coração Congelado,Fôlego Frio',
+    'V:Barreira Forte,Fortaleza Arcana,Fluxo Infinito|W:Lâminas em Órbita,Órbita Cortante,Giro Arcano|N:Escudo Explosivo,Colapso do Escudo,Domínio',
+    'A:Impacto Maior,Mar de Lava,Cataclismo|C:Chuva de Meteoros,Céu em Chamas,Estrelas Cadentes|R:Meteoro Rolante,Fênix do Meteoro^1,Esmagamento',
+    'S:Raio em Corrente,Teia de Raios,Descarga Total|X:Campo Elétrico,Campo Eterno,Gaiola de Trovões|D:Raio Sifão,Vampiro Arcano,Raio Perpétuo',
+    'J:Cura Plena,Renascer,Fonte da Vida|G:Luz para Todos,Milagre,Oração de Guerra|N:Luz que Fere,Aurora Cortante,Vida Infinita',
+    'Z:Nevasca Longa,Dragão do Inverno^2,Olho do Furacão|C:Granizo,Mil Lâminas,Queda de Geleira|F:Prisão Gelada,Estátuas,Quebrar o Gelo',
+    'C:Mais Fogo,Fim dos Tempos,Céu Vermelho|P:Força do Fim,Juízo Final,Foco Sombrio|K:Ritual Rápido,Apocalipse sem Fim,Pacto de Cinzas',
+    'H:Mais Raios,Ira dos Céus,Olho do Trovão|M:Sentença,Réu Condenado,Tribunal de Raios|S:Corrente,Águia da Tempestade^3,Rede de Trovões',
+    'F:Gravidade,Buraco Negro,Estrela Densa|P:Colapso,Anã Branca,Núcleo Denso|C:Estrelas Gêmeas,Via Láctea,Pulsar',
+    'U:Força Arcana,Ascensão Arcana,Poder Constante|W:Aura Viva,Avatar do Raio,Mar de Mana|N:Despertar,Tempo Dobrado,Eco do Poder'],
+  assassino: [
+    'P:Corte Letal,Garganta Aberta,Corte Perfeito|X:Lâmina Envenenada,Peçonha,Veneno que se Espalha|E:Corte Sombra,Quatro Lâminas,Sombra Fiel',
+    'P:Joelhada Cruel,Quebra-Ossos,Passo Mortal|K:Passo Leve,Sempre nas Costas,Sede de Caça|T:Passo Intocável,Pele de Sombra,Sumir e Voltar',
+    'P:Pontas Afiadas,Adaga no Coração,Mão Precisa|X:Adagas Serrilhadas,Mil Feridas,Sangria|M:Alvo Cravado,Todos Cravados,Ponto Fraco',
+    'A:Dança Aberta,Salão de Lâminas,Segundo Ato|E:Bis,Dança sem Fim,Valsa Cortante|D:Dança de Sangue,Beijo Vermelho,Ritmo Mortal',
+    'M:Marca Profunda,Contrato de Morte,Execução|K:Marca Rápida,Lista Longa,Próximo Alvo|X:Marca de Sangue,Ferida Aberta,Morte Contagiosa',
+    'U:Sombra Afiada,Mestre das Sombras,Noite Longa|V:Véu Denso,Intangível,Respirar no Escuro|Q:Pés de Gato,Vulto,Desaparecer',
+    'P:Bote,Bote Fatal,Salto Certeiro|Q:Fumaça Leve,Fantasma,Troca Rápida|N:Bomba de Fumaça,Fumaça Cortante,Cortina',
+    'A:Estrela Maior,Céu sem Lua,Estrela Dupla|P:Ponta Negra,Estrela da Morte,Sexto Corte|X:Estrela Peçonhenta,Noite Venenosa,Praga da Estrela',
+    'H:Mais Lâminas,Furacão de Aço,Olho da Lâmina|A:Tempestade Larga,Chuva Cortante,Última Rajada|D:Lâminas Sedentas,Banquete,Fome de Aço',
+    'R:Fantasma Livre,Corvo da Morte^3,Corte do Além|E:Dois Fantasmas,Legião Fantasma,Eco do Além|X:Toque Frio,Alma Podre,Assombração',
+    'I:Corrente Pesada,Elo Eterno,Presa Marcada|X:Corrente Venenosa,Ferrugem Negra,Elo Podre|K:Corrente Veloz,Sem Escapatória,Caçada',
+    'I:Maldição Funda,Ruína,Fraqueza Exposta|X:Sangue Amaldiçoado,Hemorragia Sombria,Maldição Viva|K:Sussurro Rápido,Mil Maldições,Prazer Sombrio'],
+  cavaleiro: [
+    'P:Escudo Pesado,Golpe do Juramento,Quina de Aço|F:Atordoar,Sino de Ferro,Contenção|T:Guarda Alta,Bloqueio Perfeito,Resposta',
+    'P:Investida Firme,Muralha em Marcha,Aríete Sagrado|F:Derrubar,Ninguém Passa,Cerco|R:Sem Recuar,Marcha Pesada,Linha de Frente',
+    'V:Pés no Chão,Fortaleza Viva,Vigília|W:Escudo de Espinhos,Mil Espinhos,Guarda Ardente|N:Impacto da Guarda,Onda de Escudo,Prontidão',
+    'U:Força da Muralha,Bastião Eterno,Dever|W:Bastião em Chamas,Luz que Queima,Presença Sagrada|N:Selo Sagrado,Explosão do Bastião,Ordem',
+    'A:Cratera,Terra Consagrada,Tremor Sagrado|F:Peso da Armadura,Chão que Prende,Gravidade|E:Salto Duplo,Martelada,Queda Pesada',
+    'O:Vontade Maior,Inquebrável,Fôlego Santo|G:Coragem para Todos,Irmãos de Escudo,Voto de Guerra|N:Vontade que Fere,Luz Interior,Persistência',
+    'S:Escudo que Quica,Disco Sagrado,Lançamento Certeiro|E:Escudo Gêmeo,Dois Escudos,Vaivém|X:Escudo Ardente,Sol de Aço,Chama Sagrada',
+    'P:Raio Puro,Julgamento da Luz,Feixe Concentrado|X:Luz Ardente,Fogo Sagrado,Purificação|D:Luz que Cura,Graça,Luz Constante',
+    'N:Égide Explosiva,Estilhaço Sagrado,Guarda Rápida|W:Égide Ardente,Coroa de Luz,Halo|G:Égide para Todos,Santuário,Bênção de Guerra',
+    'A:Fortaleza Maior,Chão Sagrado,Segunda Queda|C:Pedras da Fortaleza,Muralha em Ruínas,Torres|P:Peso da Fé,Leão da Fortaleza^7,Sentença',
+    'R:Onda sem Fim,Maré de Luz,Rompe-Fileiras|E:Onda Dupla,Duas Marés,Eco do Bastião|F:Onda Pesada,Todos de Joelhos,Correnteza',
+    'V:Muralha Alta,Cidadela,Reza|G:Muralha que Cura,Refúgio,Cruzada|N:Muralha Viva,Muralha Ardente,Chamado',
+    'R:Corte da Maré,Tsunami,Correnteza Mortal|X:Água Gelada,Mar Congelado,Gelo Vivo|E:Duas Ondas,Ressaca,Redemoinho'],
+  tanque: [
+    'F:Gancho Pesado,Presa Firme,Puxão Brutal|P:Gancho Afiado,Fisgada,Ponta de Aço|K:Corrente Leve,Mão Rápida,Gosto de Briga',
+    'A:Pisão Largo,Chão Rachado,Réplica|F:Tremor Forte,Ninguém de Pé,Terra Funda|E:Pisa de Novo,Marcha do Titã,Bate-Estaca',
+    'V:Casca Dura,Rei da Provocação,Risada|W:Raiva que Queima,Fogueira Viva,Afronta|N:Urro,Urro do Titã,Chamar a Briga',
+    'F:Elos Pesados,Prisão de Aço,Nó de Ferro|X:Elos Farpados,Arame Farpado,Rasgo|A:Teia de Correntes,Campo de Aço,Puxão Duplo',
+    'P:Soco de Pedra,Direto ao Céu,Queixada|A:Impulso Largo,Terra que Sobe,Segundo Impulso|T:Pose de Titã,Corpo de Rocha,Revide',
+    'V:Ferro Fundido,Muralha Eterna,Forja Interior|N:Muralha que Estoura,Aço em Pedaços,Guarda Constante|W:Muralha em Brasa,Fornalha,Aço Quente',
+    'P:Rolo Pesado,Bola de Demolição,Sem Perdão|F:Rolo Esmagador,Panqueca,Atropelar|T:Casco de Colosso,Colosso Imortal,Embalo',
+    'A:Martelo Maior,Mundo Partido,Terceira Batida|E:Bate e Volta,Quatro Marteladas,Bigorna|R:Martelo que Corre,Touro do Titã^6,Martelo do Fim',
+    'R:Avalanche Longa,Deslizamento,Soterrar|F:Avalanche Presa,Preso até o Pescoço,Arrastar|C:Elos Caindo,Chuva de Ferro,Queda Livre'],
+  pierrot: [
+    'P:Estocada Fina,Touché,Ponta Mágica|X:Florete Farpado,Nariz Vermelho,Piada Sangrenta|S:Estocada Saltitante,Pula-Pula,Truque Certeiro',
+    'P:Florete Pesado,Voo Mortal,Mira de Circo|S:Florete Quicante,Pinball,Tabela|Y:Clone Afiado,Duplo Perfeito,Ator Principal',
+    'Q:Passo Leve,Balé,Sumiu!|N:Pirueta Explosiva,Confete,Bis|T:Passo Sortudo,Reverência,Improviso',
+    'U:Trevo de Quatro Folhas,Sorte Grande,Maré de Sorte|N:Caixa Surpresa,Surpresa!,Truque Rápido|V:Pé de Coelho,Intocável,Fôlego de Artista',
+    'P:Três Atos,Ato Final,Clímax|X:Pontas Tortas,Comédia Trágica,Contagiante|K:Ritmo de Palco,Sem Intervalo,Aplausos',
+    'B:Elenco Maior,Trupe Completa,Temporada Longa|Y:Clones Ensaiados,Estrelas do Show,Dublês|N:Entrada Triunfal,Clones Explosivos,Troca de Elenco',
+    'A:Lona Maior,Picadeiro,Volta Olímpica|E:Mais uma Volta,Carrossel,Roda-Gigante|D:Palco Vermelho,Vampiro de Circo,Encore',
+    'P:Mais Pólvora,KBUM MESMO,Fogo Certeiro|C:Bombinhas,Festa Junina,Traque|X:Bomba Incendiária,Circo em Chamas,Espalha Fogo',
+    'H:Quinto Ato,O Show Não Para,Estrela do Show|A:Palco Aberto,Arena Lotada,Bis Final|R:Saída Triunfal,Máscara Final^8,Cai o Pano',
+    'H:Mais Facas,Mil Facas,Faca Dourada|C:Facas Perdidas,Faqueiro,Acertou!|M:Alvo Giratório,Bem no Meio,Roda da Morte'],
+  necromante: [
+    'P:Osso Afiado,Lança do Túmulo,Osso Certeiro|R:Lança sem Fim,Coluna de Ossos,Empalar|E:Duas Lanças,Fileira de Lanças,Ossário',
+    'B:Mais Ossos,Batalhão,Vigília dos Mortos|Y:Ossos de Guerra,Guarda Real,Ossos Duros|N:Despertar Violento,Tumba Aberta,Chamado Rápido',
+    'A:Explosão Maior,Vala Comum,Segunda Explosão|X:Sangue Podre,Carnificina,Contágio|P:Cadáver Fresco,Explosão Perfeita,Banquete Macabro',
+    'D:Sede,Vampirismo,Fome Eterna|S:Dreno em Corrente,Laço de Sangue,Sugar Todos|M:Marca do Sangue,Vítima Escolhida,Sangue Fraco',
+    'I:Fraqueza Profunda,Ruína Total,Condenado|X:Maldição Tóxica,Corpo Podre,Epidemia|K:Maldição Breve,Ladainha,Prazer Cruel',
+    'V:Ossos Grossos,Trono de Ossos,Medula|W:Costelas Vivas,Mandíbulas,Roda de Ossos|N:Ossos que Estouram,Estilhaços de Osso,Remontar',
+    'F:Prisão Funda,Sepultura,Aperto|Z:Chão de Ossos,Cemitério,Areia Movediça|A:Prisão Larga,Catacumba,Segunda Jaula',
+    'B:Mais um Zumbi,Horda,Não Descansam|Y:Zumbis Gigantes,Abominação,Carne Dura|N:Saída da Terra,Terra Podre,Fome Rápida',
+    'X:Praga Forte,Peste Negra,Pandemia|A:Nuvem Maior,Pântano,Última Onda|H:Mais Praga,Praga sem Fim,Foco da Praga',
+    'S:Almas Famintas,Enxame Vivo,Alma Guia|H:Mais Almas,Legião de Almas,Alma Antiga|D:Almas Ladras,Colheita de Almas,Coro',
+    'U:Pacto Maior,Rei dos Mortos,Pacto Longo|W:Sombras em Volta,Corte dos Mortos,Aura Negra|N:Preço do Pacto,Explosão Sombria,Barganha',
+    'H:Mais Mortos,Fim dos Vivos,General Morto|Z:Terra dos Mortos,Reino Morto,Mãos da Cova|R:Marcha dos Mortos,Senhor da Morte^4,Atropelo Morto'],
+  druida: [
+    'P:Espinho Maior,Espinho Rei,Ponta de Pedra|R:Raiz Longa,Floresta de Espinhos,Empalar|X:Espinho Farpado,Roseira Brava,Mato que Corta',
+    'U:Garras Longas,Lua Cheia,Noite de Caça|Q:Patas Velozes,Vento da Mata,Faro|W:Uivo Cortante,Fera à Solta,Instinto',
+    'U:Patas Pesadas,Urso Ancestral,Inverno Longo|V:Pelo Grosso,Montanha Viva,Hibernar|W:Rugido,Terror da Mata,Dono do Território',
+    'P:Garras Afiadas,Rasgar,Mordida Certeira|D:Gosto de Sangue,Banquete da Fera,Fome|X:Garras Sujas,Ferida Feia,Matança',
+    'A:Pancada Larga,Clareira,Segunda Pancada|F:Pata Pesada,Enterrar,Buraco|E:Duas Patas,Terremoto da Fera,Estouro',
+    'F:Vinhas Fortes,Jaula Verde,Abraço Verde|X:Vinhas Venenosas,Planta Carnívora,Hera Viva|Z:Mato Alto,Selva,Pântano Verde',
+    'R:Tornado Solto,Furacão,Olho do Tornado|E:Dois Tornados,Ventania,Tromba|A:Tornado Largo,Vento sem Fim,Vento de Volta',
+    'B:Mais um Lobo,Matilha Completa,Caçada Longa|Y:Lobos Alfa,Lobos Gigantes,Lobos Antigos|N:Uivo de Chegada,Emboscada,Matilha Pronta',
+    'U:Uivo Maior,Rei da Matilha,Uivo Longo|G:Uivo que Cura,Lua Protetora,Uivo de Guerra|N:Uivo que Fere,Onda do Uivo,Chamado da Lua',
+    'J:Toque Profundo,Árvore da Vida,Seiva|G:Chuva Mansa,Primavera,Colheita|N:Pólen Ardente,Flor Explosiva,Ciclo da Vida',
+    'H:Mais Trovões,Tempestade Eterna,Raio Verde|S:Raio que Salta,Rede da Tempestade,Raio Vivo|Z:Chuva Elétrica,Lago de Raios,Olho da Tempestade',
+    'H:Mais Fúria,Fúria sem Fim,Fúria Pura|Z:Terra Zangada,Chão que Morde,Garganta da Mata|P:Coração da Mata,Lobo Ancestral^5,Peso da Mata'] };
+const TKCR = { 1: ['ave', 'uma fênix', '🐦‍🔥'], 2: ['dragao', 'um dragão', '🐉'], 3: ['aguia', 'uma ave gigante', '🦅'], 4: ['caveira', 'o Senhor da Morte', '💀'], 5: ['lobo', 'um lobo ancestral', '🐺'], 6: ['touro', 'um touro titânico', '🐂'], 7: ['leao', 'um leão sagrado', '🦁'], 8: ['mascara', 'a Máscara Final', '🎭'] };
+/** efeito do elemento: fogo e luz queimam, gelo e água congelam, raio e arcano saltam, natureza e sombra envenenam, o resto sangra */
+const TKEL = { fire: 'q', holy: 'l', ice: 'gl', water: 'gl', lightning: 'z', arcane: 'z', nature: 'v', shadow: 'v' };
+const tkEl = fx => TKEL[fx] || 'sg';
+/** elemento da habilidade na árvore (o efeito visual de algumas não combina com o nome delas) */
+const TKFX = { guerreiro7: 'lightning', arqueiro1: 'steel', necromante9: 'shadow', arqueiro5: 'ice' };
+const tkFx = (cls, i) => TKFX[cls + i] || CLASSES[cls].skills[i].fx;
 const vg = v => String(v).replace('.', ',');
 /** o que cada efeito faz (texto da janela) */
-const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de recarga`, mp: v => `${v}% de custo de mana`, r: v => `+${v}% de área`, sl: v => `deixa lento por mais ${vg(v)}s`, st: v => `atordoa por mais ${vg(v)}s`,
-  cr: v => `+${v}% de chance de crítico`, ex: v => `+${v}% de dano em alvos com menos de 40% da vida`, du: v => `dura mais ${v}s`, dt: v => `+${v}% no dano por segundo`, h: v => `+${v} impacto${v > 1 ? 's' : ''}`,
-  q: v => `incendeia o alvo (${3 * v}% do golpe por segundo, 4s)`, gl: v => `o 3º golpe congela por ${vg((.8 + .2 * v).toFixed(1))}s`, z: v => `um raio salta para 2 inimigos perto (${8 * v}% do dano)`,
-  dr: v => `recupera ${v}% do dano em vida`, eco: v => `a magia se repete logo depois com ${v}% do dano`, ec: () => 'a repetição acontece mais uma vez', on: v => `uma segunda onda, 50% maior, com ${v}% do dano`,
-  zo: v => `deixa o chão ativo por 4s: ${v}% do dano por segundo em quem ficar`, px: () => 'puxa os inimigos para o centro antes do impacto', sa: v => `salta em corrente para mais ${v} inimigos (35% do dano)`,
-  ch: v => `+${v} impactos menores em volta (30% do dano cada)`, ro: v => `segue rolando em linha reta com ${v}% do dano`, pe: () => 'cada raio persegue um inimigo diferente', mk: v => `marca os atingidos por ${v}s (recebem 35% a mais de dano)`,
-  rc: v => `cada inimigo atingido tira ${vg(v)}s da recarga (até 5s)`, rz: v => `ao usar, tira ${v}s da recarga das outras magias`, fd: v => `+${v}% de dano por 5s depois de usar`, sh: v => `recebe ${v}% menos dano por 4s depois de usar`,
-  fo: v => ['', 'vira 3 bolas (55% do dano cada) que buscam inimigos diferentes', 'vira uma bola enorme e lenta que explode em área de 3 m', 'vira um jato em linha reta que atravessa todos (115% do dano)'][v], fl: v => `+${v} bola${v > 1 ? 's' : ''} no leque`, fr: v => `+${v}% na área da explosão`,
-  bs: v => `+${v}% de redução de dano`, bd: v => `+${v}% de dano durante o efeito`, bc: v => `+${v}% de crítico durante o efeito`, hp: v => `+${v} de vida durante o efeito`, mr: v => `recupera ${v}% da mana por segundo durante o efeito`,
-  no: v => `solta uma explosão em volta de você (${v}% da Bola de Fogo)`, fi: v => `ao terminar, explode em volta de você (${v}% da Bola de Fogo)`, au: v => `fere quem estiver perto a cada segundo (${v}% da Bola de Fogo)`,
-  hl: v => `+${v}% da vida máxima curada`, hs: v => `+${v}% na cura contínua`, gp: v => `cura o grupo por perto em ${v}% da sua vida máxima` };
-const TKC = {};   // magia já lida: { caminho: { n, i, op } }
+const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de recarga`, r: v => `+${v}% de área`, mp: v => `${v}% de custo de mana`, sl: v => `deixa lento por mais ${vg(v)}s`, st: v => `atordoa por mais ${vg(v)}s`,
+  cr: v => `+${v}% de chance de crítico`, ex: v => `+${v}% de dano em alvos com menos de 40% da vida`, du: v => `dura mais ${v}s`, h: v => `+${v} golpe${v > 1 ? 's' : ''} (dano total +${7 * v}%)`,
+  q: v => `incendeia: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, l: v => `queima com luz: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, sg: v => `faz sangrar: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, v: v => `envenena: cada dose tira ${vg(.4 * v)}% do golpe por segundo e 2% da defesa (até 5 doses, 6s)`,
+  gl: v => `deixa lento, e o 3º golpe congela por ${vg((.8 + .2 * v).toFixed(1))}s`, z: v => `um raio salta para 2 inimigos perto (${5 * v}% do dano)`, al: () => 'quem morre com o efeito passa ele para 2 inimigos perto',
+  dr: v => `recupera ${v}% do dano em vida`, eco: v => `se repete logo depois com ${v}% do dano`, on: v => `uma segunda onda, 50% maior, com ${v}% do dano`,
+  zo: v => `deixa o chão ativo por 4s: ${v}% do dano por segundo em quem ficar`, px: () => 'puxa os inimigos para o centro', sa: v => `salta em corrente para mais ${v} inimigos (15% do dano)`,
+  ch: v => `+${v} impactos menores em volta (10% do dano cada)`, ro: v => `segue em linha reta com ${v}% do dano`, mk: v => `marca os atingidos por ${v}s (recebem 35% a mais de dano)`,
+  rc: v => `cada inimigo atingido tira ${vg(v)}s da recarga (até 1,5s)`, rz: v => `ao usar, tira ${v}s da recarga das outras habilidades`, fd: v => `+${v}% de dano por 5s depois de usar`, sh: v => `recebe ${v}% menos dano por 4s depois de usar`,
+  fo: v => ['', 'vira 3 bolas (36% do dano cada) que buscam inimigos diferentes', 'vira uma bola enorme e lenta que explode em área de 3 m (95% do dano)', 'vira um jato em linha reta que atravessa todos (40% do dano depois do primeiro)'][v], fl: v => `+${v} bola${v > 1 ? 's' : ''} no leque (dano total +${8 * v}%)`, fr: v => `+${v}% na área da explosão`,
+  bs: v => `+${v}% de redução de dano`, bd: v => `+${v}% de dano durante o efeito`, bc: v => `+${v}% de crítico durante o efeito`, bv: v => `+${v}% de esquiva durante o efeito`, ha: v => `+${v}% de velocidade durante o efeito`, mr: v => `recupera ${vg(v)}% da mana por segundo durante o efeito`,
+  no: v => `explode em volta de você (${v}% da 1ª habilidade)`, au: v => `fere quem estiver perto a cada segundo (${v}% da 1ª habilidade)`, hl: v => `+${v}% da vida máxima curada`, hs: v => `+${v}% na cura contínua`, gp: v => `cura o grupo por perto em ${v}% da sua vida máxima`,
+  cm: v => `+${v}% de dano dos invocados`, cn: v => `+${v} invocado (dano total +8%)`, hc: v => `+${v}% de vida dos invocados`, de: v => `+${v}% de redução da defesa do alvo`, dd: v => `a maldição dura mais ${v}s`, bi: v => `do golpe nasce ${TKCR[v][1]}, que causa mais 12% do dano em volta` };
+/** nome e ícone dos passos do meio, pelo efeito principal */
+const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['Sem Piedade', '🗡️'], r: ['Alcance Maior', '⭕'], zo: ['Marca no Chão', '🕳️'], st: ['Impacto', '💫'], px: ['Atração', '🧲'], ch: ['Mais Impactos', '🌠'], sa: ['Mais um Salto', '🔗'], dr: ['Dreno', '🩸'], cd: ['Ritmo', '⏱️'], rc: ['Embalo', '🔁'],
+  mk: ['Marca Longa', '📍'], sl: ['Peso', '🐌'], h: ['Mais um Golpe', '⚔️'], eco: ['Eco', '📢'], ro: ['Avanço', '➡️'], on: ['Segunda Onda', '🌊'], fl: ['Mais uma Bola', '🎆'], fr: ['Explosão Maior', '💥'], sh: ['Guarda', '🛡️'], fd: ['Embalo de Guerra', '😠'], bc: ['Golpe Certo', '🎯'], bd: ['Fúria', '🔥'], bs: ['Guarda Firme', '🛡️'], bv: ['Esquiva', '💨'], du: ['Mais Tempo', '⏳'],
+  mr: ['Fôlego', '💧'], rz: ['Prontidão', '⚡'], no: ['Estouro', '💥'], au: ['Aura', '🌀'], hl: ['Cura Maior', '💚'], hs: ['Cura Constante', '🌿'], gp: ['Cura do Grupo', '🤝'], ha: ['Pés Leves', '👟'], cm: ['Invocado Forte', '💪'], cn: ['Mais um', '➕'], hc: ['Invocado Resistente', '❤️'], de: ['Fraqueza', '📉'], dd: ['Maldição Longa', '⏳'], fo: ['Forma', '🔥'], bi: ['Criatura', '🐉'], al: ['Contágio', '🦠'],
+  q: ['Brasas', '🔥'], l: ['Luz Ardente', '✨'], sg: ['Sangramento', '🩸'], v: ['Veneno', '☠️'], gl: ['Geada', '❄️'], z: ['Faísca', '⚡'] };
+const TKC = {};
 function tkNos(cls, i) {
-  const K = cls + i; if (TKC[K]) return TKC[K]; const S = TK[cls] && TK[cls][i]; if (!S) return null; const o = TKC[K] = {};
-  const le = t => { const [n, ic, e] = t.split('|'), op = {}; for (const q of e.split(',')) { const [k, v] = q.split(':'); op[k] = +v; } return { n, i: ic, op }; }, of = !['2', '5', '10'].includes(String(i));
-  S.forEach((B, b) => { const L = 'abc'[b]; o[L] = le(B[0]);
-    for (const j of [1, 2]) { o[L + j] = le(B[j * 2 - 1]); o[L + j + 'x'] = of ? { n: 'Potência', i: '⬆️', op: { d: 8 } } : { n: 'Prontidão', i: '⏱️', op: { cd: -6 } }; o[L + j + 'y'] = of ? { n: 'Prontidão', i: '⏱️', op: { cd: -6 } } : { n: 'Economia', i: '💧', op: { mp: -25 } };
-      const f = le(B[j * 2]); f.fim = 1; o[L + j + 'xf'] = o[L + j + 'yf'] = f; } });
+  const K = cls + i; if (TKC[K]) return TKC[K]; const S = TK[cls] && TK[cls][i], sk = S && CLASSES[cls].skills[i]; if (!S || !sk) return null;
+  const o = TKC[K] = {}, el = tkEl(tkFx(cls, i)), tr = ['buff', 'pbuff', 'transform', 'heal', 'clone', 'dashBack', 'foilStep', 'cloak', 'taunt'].includes(sk.type);
+  const le = t => { const op = {}; for (const q of t.split(',')) { const [k, v] = q.split(':'), kk = k === 'ef' ? el : k; op[kk] = (op[kk] || 0) + +v; } return op; }, pas = op => TKP[Object.keys(op)[0]];
+  S.split('|').forEach((B, b) => { const L = 'abc'[b], M = TKM[B[0]].split('|').map(le), N = B.slice(2).split(','); o[L] = { n: N[0], i: pas(M[0])[1], op: M[0] };
+    [1, 2].forEach(j => { const a = M[j * 2 - 1], f = { ...M[j * 2] }, [nf, cr] = N[j].split('^'); if (cr) f.bi = +cr; o[L + j] = { n: pas(a)[0], i: pas(a)[1], op: a };
+      o[L + j + 'x'] = tr ? { n: 'Prontidão', i: '⏱️', op: { cd: -3 } } : { n: 'Potência', i: '⬆️', op: { d: 3 } }; o[L + j + 'y'] = tr ? { n: 'Economia', i: '💧', op: { mp: -20 } } : { n: 'Prontidão', i: '⏱️', op: { cd: -3 } };
+      const ki = Object.keys(f)[0], q = { n: nf, i: cr ? TKCR[cr][2] : TKP[ki][1], op: f, fim: 1 }; o[L + j + 'xf'] = o[L + j + 'yf'] = q; }); });
   return o;
 }
-const tkTxt = op => { const t = Object.keys(op).filter(k => op[k]).map(k => TKD[k](op[k])).join('; '); return t[0].toUpperCase() + t.slice(1) + '.'; };
-const tkPts = c => c.gm ? 44 : Math.max(0, Math.min(31, Math.floor(((c.level || 1) - TV_LV) / 10) + 1));
+const tkTxt = op => { const t = Object.keys(op).filter(k => op[k]).map(k => TKD[k](op[k])).join('; '); return t ? t[0].toUpperCase() + t.slice(1) + '.' : ''; };
+/** a árvore vale para este personagem? */
+const tvOn = c => !!(c && TK[c.cls] && (c.gm || (!TV_GM && c.level >= TV_LV)));
+const tkMax = cls => TK[cls].length * 4;
+const tkPts = c => c.gm ? tkMax(c.cls) : Math.max(0, Math.min(31, Math.floor(((c.level || 1) - TV_LV) / 10) + 1));
 const tkUsed = c => { let n = 0; if (c.tk) for (const k in c.tk) n += c.tk[k].length; return n; };
 const TKO = new Map();
-/** soma dos efeitos do caminho escolhido para a magia (null = nenhum) */
+/** soma dos efeitos do caminho escolhido para a habilidade (null = nenhum) */
 function tkOps(c, i) {
   const p = tvOn(c) && c.tk && c.tk[i]; if (!p) return null; const K = c.cls + i + p; if (TKO.has(K)) return TKO.get(K);
   const N = tkNos(c.cls, i), o = {}; if (!N) return null; for (let k = 1; k <= p.length; k++) { const q = N[p.slice(0, k)]; if (!q) return null; for (const e in q.op) o[e] = Math.round(((o[e] || 0) + q.op[e]) * 100) / 100; }
   TKO.set(K, o); return o;
 }
-/** motivo para não poder escolher o caminho p na magia i ('' = pode) */
+/** forma da Bola de Fogo ('' = normal) */
+const tvForma = c => { const o = c.cls === 'mago' && tkOps(c, 0); return o && o.fo ? ['', 'f_leque', 'f_gig', 'f_fura'][o.fo] : ''; };
+/** motivo para não poder escolher o caminho p na habilidade i ('' = pode) */
 function tkWhy(c, i, p) {
   const N = tvOn(c) && tkNos(c.cls, i); if (!N || !Object.prototype.hasOwnProperty.call(N, p)) return 'Indisponível.';
-  if (!(c.sk && c.sk[i] > 0) && !c.gm) return 'Aprenda a magia primeiro.';
-  const f = tkPts(c) - tkUsed(c) + ((c.tk && c.tk[i]) || '').length; return f < p.length ? `Faltam ${p.length - f} ponto${p.length - f > 1 ? 's' : ''} de Magia.` : '';
+  if (!(c.sk && c.sk[i] > 0) && !c.gm) return 'Aprenda a habilidade primeiro.';
+  const f = tkPts(c) - tkUsed(c) + ((c.tk && c.tk[i]) || '').length; return f < p.length ? `Faltam ${p.length - f} ponto${p.length - f > 1 ? 's' : ''}.` : '';
 }
 function tkClean(c) {
-  if (!c.tk || typeof c.tk !== 'object' || !TK[c.cls]) { delete c.tk; return; }
+  delete c.tv; if (!c.tk || typeof c.tk !== 'object' || !TK[c.cls]) { delete c.tk; return; }   // v4.97.0: o "Caminho" geral (c.tv) deixou de existir
   const o = {}; for (let i = 0; i < TK[c.cls].length; i++) { const p = c.tk[i], N = tkNos(c.cls, i); if (typeof p === 'string' && Object.prototype.hasOwnProperty.call(N, p)) o[i] = p; }
-  c.tk = o; if (tkUsed(c) > Math.max(44, tkPts(c))) c.tk = {}; if (!Object.keys(c.tk).length) delete c.tk;
+  c.tk = o; if (tkUsed(c) > (c.gm ? tkMax(c.cls) : tkPts(c))) c.tk = {}; if (!Object.keys(c.tk).length) delete c.tk;
 }
-/** a magia com a árvore aplicada (passivas do Caminho + caminho da magia): cliente e servidor usam a mesma conta */
+/** a habilidade com o caminho escolhido aplicado: cliente e servidor usam a mesma conta */
 function tvSk(c, i, sk) {
-  if (!sk || !tvOn(c) || !(c.tv || c.tk)) return sk; let m = 1, cd = 1;
-  if (sk.fx === 'fire') m += .03 * tvR(c, 'p_brasa');
-  m += (sk.fx === 'ice' ? .04 : .01) * tvR(c, 'c_inv'); cd -= .02 * tvR(c, 'a_flux');
-  const o = tkOps(c, i), q = { ...sk }; if (o) {
-    if (o.d) m += o.d / 100; if (o.cd) cd += o.cd / 100; if (o.mp) q.mp = Math.round(q.mp * (1 + o.mp / 100)); if (o.r && q.radius) q.radius *= 1 + o.r / 100;
-    if (o.sl) q.slow = (q.slow || 0) + o.sl * 1000; if (o.st) q.stun = (q.stun || 0) + o.st * 1000;
-    if (o.h) { if (q.balls) { q.mult *= (q.balls + o.h) / q.balls; q.balls += o.h; } else if (q.hits) q.hits += o.h; }
-    if (o.dt) q.dot = Math.round(q.dot * (1 + o.dt / 100)); if (o.du) { if (q.dotDur) q.dotDur += o.du; else if (q.hotDur) q.hotDur += o.du; else if (q.dur) q.dur += o.du; }
-    if (o.hl) q.pct += o.hl / 100; if (o.hs) q.hot = Math.round(q.hot * (1 + o.hs / 100));
-    if (o.bs || o.bd || o.bc || o.hp) { const b = q.buffs = { ...q.buffs }, P = b.pdmg != null; if (o.bs) b[P ? 'pshd' : 'shield'] = (b[P ? 'pshd' : 'shield'] || 0) + o.bs / 100; if (o.bd) b[P ? 'pdmg' : 'dmg'] = (b[P ? 'pdmg' : 'dmg'] || 0) + o.bd / 100; if (o.bc) b.pcrit = (b.pcrit || 0) + o.bc / 100; if (o.hp) b.hpf = (b.hpf || 0) + o.hp; }
-  }
-  if (q.mult) q.mult *= m; q.cd *= Math.max(.5, cd); return q;
+  const o = sk && tkOps(c, i); if (!o) return sk; const q = { ...sk }, k = 1 + (o.d || 0) / 100;
+  if (o.d) { if (q.mult) q.mult *= k; if (q.jmult) q.jmult *= k; }
+  if (o.cd) q.cd *= 1 + o.cd / 100; if (o.mp) q.mp = Math.round(q.mp * (1 + o.mp / 100)); if (o.r) { if (q.radius) q.radius *= 1 + o.r / 100; if (q.starR) q.starR *= 1 + o.r / 100; if (q.type === 'wave') q.w = (q.w || 2.4) * (1 + o.r / 50); }
+  if (o.sl) q.slow = (q.slow || 0) + o.sl * 1000; if (o.st) q.stun = (q.stun || 0) + o.st * 1000;
+  if (o.h && q.hits) { const n = q.hits, m = (n / (n + o.h)) * (1 + .07 * o.h); q.hits += o.h; q.mult *= m; }
+  if (o.du) { if (q.hotDur) q.hotDur += o.du; else if (q.dur) q.dur += o.du; } if (o.hl) q.pct += o.hl / 100; if (o.hs && q.hot) q.hot = Math.round(q.hot * (1 + o.hs / 100));
+  if (o.cm) q.cloneMult *= 1 + o.cm / 100; if (o.cn && q.clones) { q.cloneMult *= q.clones / (q.clones + o.cn) * 1.08; q.clones += o.cn; } if (o.hc && q.shp) q.shp *= 1 + o.hc / 100;
+  if (o.de) q.ddown = (q.ddown || 0) + o.de / 100; if (o.de && !q.ddur) q.ddur = 5; if (o.dd) q.ddur = (q.ddur || 5) + o.dd;
+  if (o.bs || o.bd || o.bc || o.bv || o.ha) { const b = q.buffs = { ...q.buffs }, so = (a, z, v) => { const kk = b[a] != null ? a : z; b[kk] = (b[kk] || 0) + v; };
+    if (o.bd) { const kk = b.pdmg != null ? 'pdmg' : b.dmg != null ? 'dmg' : 'tkd'; b[kk] = (1 + (b[kk] || 0)) * (1 + o.bd / 100) - 1; }
+    if (o.bs) so(b.pshd != null ? 'pshd' : 'shield', 'twshd2', o.bs / 100); if (o.bc) so('crit', 'pcrit', o.bc / 100); if (o.bv) so('evade', 'pev', o.bv / 100); if (o.ha) so('haste', 'haste', o.ha / 100); }
+  return q;
 }
 
 /* ====================== GUILDAS ======================
@@ -3503,7 +3576,7 @@ function migrate(c) {
       const v = t.sv; if (v && typeof v === 'object' && I(v.f, TWN) > 0) c.tw.sv = { f: I(v.f, TWN), from: Math.max(1, I(v.from, TWN)), base: I(v.base, 999999), tot: I(v.tot, 999999), used: I(v.used, 9999), lives: I(v.lives, 20), bl: (Array.isArray(v.bl) ? v.bl : []).filter(x => TW_BL.some(b => b.id === x)).slice(0, 20), op: v.op ? 1 : 0, mobs: Array.isArray(v.mobs) ? v.mobs.filter(x => Array.isArray(x) && MT[x[0]]).slice(0, 40).map(x => [x[0], x[1] ? 1 : 0, Math.max(.01, Math.min(1, Number(x[2]) || 1))]) : null }; } }   // v4.85.0: tempos e subida pausada
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
-  if (c.tv) tvClean(c); if (c.tk) tkClean(c);   // v4.95.0
+  if (c.tv || c.tk) tkClean(c);   // v4.97.0
   { const n0 = v => Math.max(0, Math.min(99999999, Math.floor(v) || 0));
     if (c.dl && typeof c.dl === 'object') c.dl = { w: n0(c.dl.w), l: n0(c.dl.l) }; else delete c.dl;                                          // duelos: vitórias e derrotas
     if (c.pk && typeof c.pk === 'object') c.pk = { k: n0(c.pk.k), d: n0(c.pk.d), p: n0(c.pk.p), bs: n0(c.pk.bs) }; else delete c.pk; }        // Arena PK: abates, mortes, pontos e maior sequência
@@ -3948,28 +4021,11 @@ function act(sess, m, ctx) {
   }
   if (t === 'tk_set' || t === 'tk_reset') {   // v4.96.0: caminho de uma magia (p = '' retira)
     if (!tvOn(c)) return fail('A árvore de habilidades ainda não está disponível.');
-    if (t === 'tk_reset') { if (!c.tk) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; } delete c.tk; T('🌳 Caminhos das magias refeitos: os pontos voltaram.'); return done(); }
+    if (t === 'tk_reset') { if (!c.tk) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; } delete c.tk; T('🌳 Caminhos das habilidades refeitos: os pontos voltaram.'); return done(); }
     const i = m.i, p = String(m.p || '').slice(0, 4), was = (c.tk && c.tk[i]) || ''; if (!intIn(i, 0, (TK[c.cls] || []).length)) return fail();
-    if (!c.gm && was && !p.startsWith(was)) return fail('Para trocar de caminho, refaça os caminhos das magias.');
+    if (!c.gm && was && !p.startsWith(was)) return fail('Para trocar de caminho, refaça a árvore.');
     if (!p) { if (!was) return fail(); c.tk = { ...c.tk }; delete c.tk[i]; if (!Object.keys(c.tk).length) delete c.tk; return done(); }
     const w = tkWhy(c, i, p); if (w) return fail(w); c.tk = { ...(c.tk || {}), [i]: p }; F(p.length > 3 ? 'levelUp' : 'upOk'); return done();
-  }
-  if (t === 'tv_path' || t === 'tv_add' || t === 'tv_sub' || t === 'tv_reset') {   // v4.95.0: árvore de habilidades
-    if (!tvOn(c)) return fail('A árvore de habilidades ainda não está disponível.');
-    if (t === 'tv_path') {
-      const sp = (SPECS[c.cls] || []).find(x => x.id === m.id); if (!sp || c.spec === sp.id) return fail();
-      if (!c.gm && c.spec) return fail('Você já trilha um Caminho. Use a Reconsagração para trocar.');
-      if (c.title && /^sp:/.test(c.title)) c.title = '';
-      c.spec = sp.id; if (c.tv) tvClean(c); F('levelUp'); T(sp.i + ' Caminho: ' + sp.n); return done();
-    }
-    if (t === 'tv_reset') {
-      if (!c.tv) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; }
-      delete c.tv; T('🌳 Árvore refeita: todos os pontos voltaram.'); return done();
-    }
-    const id = String(m.id || ''), q = tvNo(c.cls, id); if (!q) return fail();
-    if (t === 'tv_add') { const w = tvWhy(c, id); if (w) return fail(w); c.tv = { ...(c.tv || {}), [id]: ((c.tv || {})[id] || 0) + 1 }; F('upOk'); return done(); }
-    if (!c.gm) return fail('Use Refazer a árvore.');
-    if (!c.tv || !c.tv[id]) return fail(); c.tv = { ...c.tv, [id]: c.tv[id] - 1 }; tvClean(c); return done();
   }
   if (t === 'sp_start' || t === 'sp_pick' || t === 'sp_reset') {            // Mestre dos Caminhos (nível 100)
     if (!npcFor('caminhos')) return fail('Chegue perto do Mestre dos Caminhos.');
@@ -4463,7 +4519,7 @@ function anAct(c, m, H) {
   return fail(); }
 { const n = NPCS.find(n => n.id === 'evento'); n.tabs.push('anovo'); }
 Object.assign(R, { GH, ghEnd, ghOn, ghK, ghNext, IV, ivNext, ivPay, ivAtk, evClock, ANV, anOn, AN_M, anTxt });
-Object.assign(R, { TVT, TV_LV, TV_SUP, TV_RESET, TV_CARGA, TV_NAT, tvNo, tvOn, tvPts, tvUsed, tvR, tvForma, tvSup, tvWhy, tvClean, tvSk, TK, tkNos, tkTxt, tkPts, tkUsed, tkOps, tkWhy, tkClean });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { TK, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, tkPts, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FXN, mkNav, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).
