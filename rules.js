@@ -2418,15 +2418,15 @@ Object.assign(FZS, {
   w99: { n: 'Escudo de Espinhos', i: '🛡️', rar: 3, wv: 99, cl: ['cavaleiro'], sh: 1 },
   /* v4.66.0: modelos próprios (armas_kg.glb) para todas as classes */
   /* v5.1.0: visual novo de cada classe (em teste, só GM) */
-  warlord: { n: 'Senhor da Guerra', i: '⚔️', rar: 3, m: 'Guerreiro: placas vermelhas, pele de fera e duas espadas nas costas', f: 'Guerreira: placas vermelhas, pele de fera e duas espadas nas costas', gm: 1 },
-  leao: { n: 'Leão da Aurora', i: '🦁', rar: 3, m: 'Cavaleiro: placas brancas, leões de ouro nos ombros', f: 'Cavaleira: placas brancas, leões de ouro nos ombros', gm: 1 },
-  colosso: { n: 'Colosso Rúnico', i: '🗿', rar: 3, m: 'Tanque: armadura de rocha com runas acesas', f: 'Tanque: armadura de rocha com runas acesas', gm: 1 },
-  gaviao: { n: 'Olho de Gavião', i: '🪶', rar: 3, m: 'Arqueiro: couro, manto de penas e coroa de folhas', f: 'Arqueira: couro, manto de penas e coroa de folhas', gm: 1 },
-  eclipse: { n: 'Lua Negra', i: '🌒', rar: 3, m: 'Assassino: azul-noite com lua crescente de prata', f: 'Assassina: azul-noite com lua crescente de prata', gm: 1 },
-  arquimago: { n: 'Arquimago das Runas', i: '🔮', rar: 3, m: 'Mago: manto rúnico, cristais e aro dourado nas costas', f: 'Maga: manto rúnico, cristais e aro dourado nas costas', gm: 1 },
-  arlequim: { n: 'Arlequim Real', i: '🃏', rar: 3, m: 'Pierrot: losangos vermelhos e chapéu de guizos', f: 'Pierrot: losangos vermelhos e chapéu de guizos', gm: 1 },
-  ossario: { n: 'Senhor do Ossário', i: '💀', rar: 3, m: 'Necromante: costelas de osso, caveiras e coroa de ossos', f: 'Necromante: costelas de osso, caveiras e coroa de ossos', gm: 1 },
-  ancestral: { n: 'Guardião Ancestral', i: '🦌', rar: 3, m: 'Druida: casca de árvore, folhas e galhada', f: 'Druida: casca de árvore, folhas e galhada', gm: 1 },
+  warlord: { n: 'Senhor da Guerra', i: '⚔️', rar: 3, m: 'Guerreiro: placas vermelhas, pele de fera e duas espadas nas costas', f: 'Guerreira: placas vermelhas, pele de fera e duas espadas nas costas' },
+  leao: { n: 'Leão da Aurora', i: '🦁', rar: 3, m: 'Cavaleiro: placas brancas, leões de ouro nos ombros', f: 'Cavaleira: placas brancas, leões de ouro nos ombros' },
+  colosso: { n: 'Colosso Rúnico', i: '🗿', rar: 3, m: 'Tanque: armadura de rocha com runas acesas', f: 'Tanque: armadura de rocha com runas acesas' },
+  gaviao: { n: 'Olho de Gavião', i: '🪶', rar: 3, m: 'Arqueiro: couro, manto de penas e coroa de folhas', f: 'Arqueira: couro, manto de penas e coroa de folhas' },
+  eclipse: { n: 'Lua Negra', i: '🌒', rar: 3, m: 'Assassino: azul-noite com lua crescente de prata', f: 'Assassina: azul-noite com lua crescente de prata' },
+  arquimago: { n: 'Arquimago das Runas', i: '🔮', rar: 3, m: 'Mago: manto rúnico, cristais e aro dourado nas costas', f: 'Maga: manto rúnico, cristais e aro dourado nas costas' },
+  arlequim: { n: 'Arlequim Real', i: '🃏', rar: 3, m: 'Pierrot: losangos vermelhos e chapéu de guizos', f: 'Pierrot: losangos vermelhos e chapéu de guizos' },
+  ossario: { n: 'Senhor do Ossário', i: '💀', rar: 3, m: 'Necromante: costelas de osso, caveiras e coroa de ossos', f: 'Necromante: costelas de osso, caveiras e coroa de ossos' },
+  ancestral: { n: 'Guardião Ancestral', i: '🦌', rar: 3, m: 'Druida: casca de árvore, folhas e galhada', f: 'Druida: casca de árvore, folhas e galhada' },
   w128: { n: 'Cajado da Fênix', i: '🪄', rar: 3, wv: 128, cl: ['mago'] },
   w129: { n: 'Cajado da Lua de Prata', i: '🌙', rar: 2, wv: 129, cl: ['mago'] },
   w130: { n: 'Cajado do Dragão de Jade', i: '🐉', rar: 3, wv: 130, cl: ['mago'] },
@@ -2488,14 +2488,14 @@ const MTS = {
   lobal:   { n: 'Lobo Alado', i: '🐺', rar: 2, d: 'Lobo dos ventos que aceitou a sela. Não aceita coleira.' },
   leal:    { n: 'Leão das Brasas', i: '🦁', rar: 2, d: 'Leão de asas de obsidiana com fogo entre as penas.' },
   /* v4.90.0: montarias com EFEITO, par das fantasias com efeito. gm: 1 = em teste, só a conta GM vê e compra */
-  infernal:   { n: 'Pesadelo do Inferno', i: '🐎', rar: 3, gm: 1, fz: 'inferno', d: 'Cavalo de carvão rachado, com crina, cauda e cascos em chamas. Combina com o Avatar do Inferno.' },
-  trovao:     { n: 'Lobo do Trovão', i: '🐺', rar: 3, gm: 1, fz: 'tempestade', d: 'Lobo de cristais e runas acesas, com raios correndo pelo corpo. Combina com o Senhor da Tempestade.' },
-  glacial:    { n: 'Urso Glacial', i: '🐻‍❄️', rar: 3, gm: 1, fz: 'nevasca', d: 'Urso-polar coberto de cristais de gelo, sempre dentro da própria nevasca. Combina com o Arauto da Nevasca.' },
-  bobinas:    { n: 'Corcel de Bobinas', i: '🐴', rar: 3, gm: 1, fz: 'condutor', d: 'Armadura de cobre com bobinas que soltam arcos elétricos. Combina com o Condutor Arcano.' },
-  cinzento:   { n: 'Corcel das Cinzas', i: '🐴', rar: 3, gm: 1, fz: 'cinzas', d: 'Couraça queimada, brasas nas rachaduras e um rastro de fumaça. Combina com o Andarilho das Cinzas.' },
-  pestilento: { n: 'Javali Pestilento', i: '🐗', rar: 3, gm: 1, fz: 'peste', d: 'Pústulas acesas, frascos na sela e um nevoeiro tóxico em volta. Combina com o Alquimista da Peste.' },
-  solaris:    { n: 'Leão da Alvorada', i: '🦁', rar: 3, gm: 1, fz: 'alvorada', d: 'Leão alado de juba dourada, com um sol atrás da cabeça. Combina com o Arauto da Alvorada.' },
-  cosmico:    { n: 'Cervo do Vazio', i: '🦌', rar: 3, gm: 1, fz: 'vazio', d: 'Um céu de estrelas dentro do pelo e galhada de cristal. Combina com o Arauto do Vazio.' }};
+  infernal:   { n: 'Pesadelo do Inferno', i: '🐎', rar: 3, fz: 'inferno', d: 'Cavalo de carvão rachado, com crina, cauda e cascos em chamas. Combina com o Avatar do Inferno.' },
+  trovao:     { n: 'Lobo do Trovão', i: '🐺', rar: 3, fz: 'tempestade', d: 'Lobo de cristais e runas acesas, com raios correndo pelo corpo. Combina com o Senhor da Tempestade.' },
+  glacial:    { n: 'Urso Glacial', i: '🐻‍❄️', rar: 3, fz: 'nevasca', d: 'Urso-polar coberto de cristais de gelo, sempre dentro da própria nevasca. Combina com o Arauto da Nevasca.' },
+  bobinas:    { n: 'Corcel de Bobinas', i: '🐴', rar: 3, fz: 'condutor', d: 'Armadura de cobre com bobinas que soltam arcos elétricos. Combina com o Condutor Arcano.' },
+  cinzento:   { n: 'Corcel das Cinzas', i: '🐴', rar: 3, fz: 'cinzas', d: 'Couraça queimada, brasas nas rachaduras e um rastro de fumaça. Combina com o Andarilho das Cinzas.' },
+  pestilento: { n: 'Javali Pestilento', i: '🐗', rar: 3, fz: 'peste', d: 'Pústulas acesas, frascos na sela e um nevoeiro tóxico em volta. Combina com o Alquimista da Peste.' },
+  solaris:    { n: 'Leão da Alvorada', i: '🦁', rar: 3, fz: 'alvorada', d: 'Leão alado de juba dourada, com um sol atrás da cabeça. Combina com o Arauto da Alvorada.' },
+  cosmico:    { n: 'Cervo do Vazio', i: '🦌', rar: 3, fz: 'vazio', d: 'Um céu de estrelas dentro do pelo e galhada de cristal. Combina com o Arauto do Vazio.' }};
 const newMt = id => ({ k: 'mt', id, n: 1 });
 const mtPrice = id => MT_PRICE[(MTS[id] || { rar: 0 }).rar];
 const mtSpd = id => MT_SPD[(MTS[id] || { rar: 0 }).rar] || .2;
@@ -2522,22 +2522,22 @@ const WINGS = {
   a1i: { n: 'Asas do Corvo Abissal', i: '🪽', rar: 1, price: 1e9, f: 'wg_a1i', d: 'Asas negras de penas longas com reflexo azul.' },
   a1r: { n: 'Asas da Tempestade Sombria', i: '🪽', rar: 2, price: 1.5e9, f: 'wg_a1r', d: 'Asas de penas escuras e lâminas de cristal azul.' },
   /* v4.87.0: modelos novos feitos no kit asas/ (base.py + faz.py). gm: 1 = em teste, só a conta GM vê e compra. fx = efeito vivo (FZFX, receita "asa") */
-  dragao: { n: 'Asas do Dragão Rubro', i: '🪽', rar: 2, price: 2e9, f: 'wg_dragao', gm: 1, fx: 'brasa', d: 'Membrana vermelha com veias, ossos cobertos de escamas e garras.' },
-  gelo: { n: 'Asas da Geada Eterna', i: '🪽', rar: 2, price: 2e9, f: 'wg_gelo', gm: 1, fx: 'neve', d: 'Lâminas de gelo puro em leque, sempre soltando flocos.' },
-  mecanica: { n: 'Asas do Autômato', i: '🪽', rar: 2, price: 2e9, f: 'wg_mecanica', gm: 1, fx: 'vapor', d: 'Lâminas de latão e aço, engrenagens e canos que soltam vapor.' },
-  floresta: { n: 'Asas do Bosque Antigo', i: '🪽', rar: 2, price: 2e9, f: 'wg_floresta', gm: 1, fx: 'folha', d: 'Galhos vivos, folhas de outono e flores que se soltam ao vento.' },
-  mariposa: { n: 'Asas da Mariposa Lunar', i: '🪽', rar: 2, price: 2e9, f: 'wg_mariposa', gm: 1, fx: 'po', d: 'Quatro asas de mariposa gigante, com olhos pintados e pó brilhante.' },
-  lich: { n: 'Asas do Lich', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_lich', gm: 1, fx: 'alma', d: 'Ossos nus e membrana rasgada com fogo das almas.' },
-  vazio: { n: 'Asas do Vazio Estelar', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_vazio', gm: 1, fx: 'estrela', d: 'Penas negras com um céu de estrelas dentro.' },
-  fenix: { n: 'Asas da Fênix', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_fenix', gm: 1, fx: 'fogo', d: 'Penas de fogo com plumas longas; as pontas queimam de verdade.' },
-  serafim: { n: 'Asas do Serafim Dourado', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_serafim', gm: 1, fx: 'luz', d: 'Seis asas brancas de borda dourada e armação de ouro.' },
+  dragao: { n: 'Asas do Dragão Rubro', i: '🪽', rar: 2, price: 2e9, f: 'wg_dragao', fx: 'brasa', d: 'Membrana vermelha com veias, ossos cobertos de escamas e garras.' },
+  gelo: { n: 'Asas da Geada Eterna', i: '🪽', rar: 2, price: 2e9, f: 'wg_gelo', fx: 'neve', d: 'Lâminas de gelo puro em leque, sempre soltando flocos.' },
+  mecanica: { n: 'Asas do Autômato', i: '🪽', rar: 2, price: 2e9, f: 'wg_mecanica', fx: 'vapor', d: 'Lâminas de latão e aço, engrenagens e canos que soltam vapor.' },
+  floresta: { n: 'Asas do Bosque Antigo', i: '🪽', rar: 2, price: 2e9, f: 'wg_floresta', fx: 'folha', d: 'Galhos vivos, folhas de outono e flores que se soltam ao vento.' },
+  mariposa: { n: 'Asas da Mariposa Lunar', i: '🪽', rar: 2, price: 2e9, f: 'wg_mariposa', fx: 'po', d: 'Quatro asas de mariposa gigante, com olhos pintados e pó brilhante.' },
+  lich: { n: 'Asas do Lich', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_lich', fx: 'alma', d: 'Ossos nus e membrana rasgada com fogo das almas.' },
+  vazio: { n: 'Asas do Vazio Estelar', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_vazio', fx: 'estrela', d: 'Penas negras com um céu de estrelas dentro.' },
+  fenix: { n: 'Asas da Fênix', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_fenix', fx: 'fogo', d: 'Penas de fogo com plumas longas; as pontas queimam de verdade.' },
+  serafim: { n: 'Asas do Serafim Dourado', i: '🪽', rar: 3, price: 3.5e9, f: 'wg_serafim', fx: 'luz', d: 'Seis asas brancas de borda dourada e armação de ouro.' },
   /* asas feitas SÓ de efeito: a malha é um leque de lâminas vazias e o shader (FZFX.asaM) desenha o fogo, o raio etc. em movimento */
-  efogo: { n: 'Asas de Chama Viva', i: '🪽', rar: 3, price: 5e9, f: 'wg_efogo', gm: 1, fx: 'efogo', d: 'Asas inteiras de fogo: cada pena é uma labareda.' },
-  eraio: { n: 'Asas da Tempestade', i: '🪽', rar: 3, price: 5e9, f: 'wg_eraio', gm: 1, fx: 'eraio', d: 'Asas de relâmpago puro, com descargas correndo de ponta a ponta.' },
-  enevasca: { n: 'Asas da Nevasca', i: '🪽', rar: 3, price: 5e9, f: 'wg_enevasca', gm: 1, fx: 'enevasca', d: 'Vento gelado em forma de asa, com neve e cristais no ar.' },
-  eluz: { n: 'Asas da Aurora Divina', i: '🪽', rar: 3, price: 5e9, f: 'wg_eluz', gm: 1, fx: 'luz', d: 'Penas de luz dourada, com um brilho que corre até as pontas.' },
-  esombra: { n: 'Asas da Escuridão', i: '🪽', rar: 3, price: 5e9, f: 'wg_esombra', gm: 1, fx: 'esombra', d: 'Fumaça negra viva, com a borda ardendo em roxo.' },
-  earcano: { n: 'Asas do Espírito Arcano', i: '🪽', rar: 3, price: 5e9, f: 'wg_earcano', gm: 1, fx: 'earcano', d: 'Quatro véus de energia azul e violeta, com veias de magia pulsando.' } };
+  efogo: { n: 'Asas de Chama Viva', i: '🪽', rar: 3, price: 5e9, f: 'wg_efogo', fx: 'efogo', d: 'Asas inteiras de fogo: cada pena é uma labareda.' },
+  eraio: { n: 'Asas da Tempestade', i: '🪽', rar: 3, price: 5e9, f: 'wg_eraio', fx: 'eraio', d: 'Asas de relâmpago puro, com descargas correndo de ponta a ponta.' },
+  enevasca: { n: 'Asas da Nevasca', i: '🪽', rar: 3, price: 5e9, f: 'wg_enevasca', fx: 'enevasca', d: 'Vento gelado em forma de asa, com neve e cristais no ar.' },
+  eluz: { n: 'Asas da Aurora Divina', i: '🪽', rar: 3, price: 5e9, f: 'wg_eluz', fx: 'luz', d: 'Penas de luz dourada, com um brilho que corre até as pontas.' },
+  esombra: { n: 'Asas da Escuridão', i: '🪽', rar: 3, price: 5e9, f: 'wg_esombra', fx: 'esombra', d: 'Fumaça negra viva, com a borda ardendo em roxo.' },
+  earcano: { n: 'Asas do Espírito Arcano', i: '🪽', rar: 3, price: 5e9, f: 'wg_earcano', fx: 'earcano', d: 'Quatro véus de energia azul e violeta, com veias de magia pulsando.' } };
 const newWg = id => ({ k: 'wg', id, sl: WINGS[id].rar * 2 + 3 });
 const WGEMS = [];
 // v3.9.7: além das de ARMA, as de ARMADURA também (metade do valor) — menos os atributos que já vieram das de arma (Amp., Taxa Crítica, Crít. Máxima)
@@ -3239,11 +3239,11 @@ function spEv(c, ev, a) {
   return out;
 }
 
-/* ====================== ÁRVORE DE HABILIDADES (v4.97.0; por enquanto só GM) ======================
+/* ====================== ÁRVORE DE HABILIDADES (v4.97.0; liberada para todos na v5.5.0, nível 100+) ======================
    Cada habilidade tem 3 ramos (a, b, c) → cada ramo abre 2 (1, 2) → cada um tem 2 atalhos (x, y) que se juntam no poder final (f).
    c.tk = { nº da habilidade: caminho }, ex.: 'a1xf'. Só UM caminho por habilidade; cada letra custa 1 ponto.
    TK[classe][i] = 'M:Raiz,Final 1,Final 2|M:...|M:...' — M = modelo do ramo (TKM: raiz | passo 1 | final 1 | passo 2 | final 2); ^n = criatura do poder final. */
-const TV_GM = 1, TV_LV = 100, TV_RESET = 5e6;   // a árvore abre no nível 100 (decisão do dono, 31/12)
+const TV_GM = 0, TV_LV = 100, TV_RESET = 5e6;   // a árvore abre no nível 100 (decisão do dono, 31/12)
 /* v4.98.0: cada modelo tem VARIAÇÕES; a 1ª vez que a classe usa a letra pega a 1ª, a 2ª vez pega a 2ª… assim os ramos não se repetem na mesma classe */
 const TKM = {
   P: ['d:4|cr:4|d:6,ex:10|pv:8|cg:24', 'cg:18|ds:3|ds:5,d:4|cf:6|cf:10,pr:6', 'pv:12|ad:4|ad:6,d:4|lg:6|d:5,so:10', 'lg:6|af:6|af:9,d:4|ex:8|ex:12,km:2', 'ds:4|so:6|so:9,pr:6|cr:5|cr:6,cg:12'],        // potência

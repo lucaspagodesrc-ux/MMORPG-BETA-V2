@@ -30,7 +30,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=355';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=356';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -12506,8 +12506,8 @@ const BSV={i:0,f:new Map(),
   if(!f){const e=(DG.cur.stages||[])[dgSt()];if(e&&e.k==='boss'&&e.t!==k)return;if(d>20&&q>=1||d>40||P.dead)return;this.f.set(k,q>.5?1:3);this.toca(k,q>.5?1:2);for(const n of[2,3])try{fetch((location.protocol.indexOf('http')===0?'audio/':'')+'voz/b/'+k+'_'+n+'.mp3?v=1').catch(()=>{});}catch(e){}return;}
   if(!(f&2)&&q<=.5&&!AUD.vozId()){this.f.set(k,f|2);if(d<45)this.toca(k,2);}},
  sai(){if(/^b\//.test(AUD.vozId()||''))AUD.vozStop();}};
-/* v5.3.0: vozes dos NPCs — por enquanto só na conta GM (troque VZGM para 0 para liberar). Toca sozinha na 1ª conversa da sessão; 🔊 na janela ouve de novo */
-const VZN={VZGM:1,ids:new Set('ferreiro mercador capitao mestre leilao evento mascotes elda lyra brum anselmo kira torg yuki vulkan orion gemas_a guilda_a arena_a valen arauto_a asas of_cac of_a lenda nina ferreira mercador2 khalid nadir neferu zafira ibrahim anuket guarda_cripta hamid gemas_s guilda_s arena_s arauto_s of_s guarda_gelo ferreiro_gelo mercador3 astrid bjorn skadi hilda ingrid leif solveig odin gemas_n guilda_n arena_n of_her of_n arena_g guarda_lava ferreiro_lava mercador4 gemas_v vc_ignis vc_pyra vc_obsid vc_magnus vc_cinder vc_vulkar vc_ashen vc_drakon vc_kessa arauto_v of_ass of_v mc_pot1 mc_pot2 of_art of_m mare_chefe mare_pesc mare_merc mare_ferr guarda_mare of_exp of_p um_morwen um_padre um_merc um_ferreiro um_coveiro um_brasa um_ermitao um_estudiosa um_paladino um_dg of_u ce_cmd ce_merc ce_ferreiro ce_dg ce_aura ce_sylvan ce_teo ce_abade ce_bento ce_kael ce_lume ce_seraph ce_corrida ce_carteiro of_c'.split(' ')),ja:new Set(),t:0,
+/* v5.3.0: vozes dos NPCs — liberadas para todos na v5.5.0 (VZGM: 1 = só GM). Toca sozinha na 1ª conversa da sessão; 🔊 na janela ouve de novo */
+const VZN={VZGM:0,ids:new Set('ferreiro mercador capitao mestre leilao evento mascotes elda lyra brum anselmo kira torg yuki vulkan orion gemas_a guilda_a arena_a valen arauto_a asas of_cac of_a lenda nina ferreira mercador2 khalid nadir neferu zafira ibrahim anuket guarda_cripta hamid gemas_s guilda_s arena_s arauto_s of_s guarda_gelo ferreiro_gelo mercador3 astrid bjorn skadi hilda ingrid leif solveig odin gemas_n guilda_n arena_n of_her of_n arena_g guarda_lava ferreiro_lava mercador4 gemas_v vc_ignis vc_pyra vc_obsid vc_magnus vc_cinder vc_vulkar vc_ashen vc_drakon vc_kessa arauto_v of_ass of_v mc_pot1 mc_pot2 of_art of_m mare_chefe mare_pesc mare_merc mare_ferr guarda_mare of_exp of_p um_morwen um_padre um_merc um_ferreiro um_coveiro um_brasa um_ermitao um_estudiosa um_paladino um_dg of_u ce_cmd ce_merc ce_ferreiro ce_dg ce_aura ce_sylvan ce_teo ce_abade ce_bento ce_kael ce_lume ce_seraph ce_corrida ce_carteiro of_c'.split(' ')),ja:new Set(),t:0,
  tem(n){return !!n&&this.ids.has(n.id)&&!!S&&(!this.VZGM||!!S.gm)&&I18N.lang==='pt';},
  bt(){const b=document.querySelector('#dialog [data-act="voz"]');if(b&&dlg)b.textContent=AUD.vozId()===dlg.npc.id?'⏹':'🔊';},
  aberto(){return !!dlg||AH.open||$('win-skill').style.display==='block';},
