@@ -2905,8 +2905,8 @@ const luckOf = (c, boost) => c.cls === 'pierrot' ? Math.round(stats(c).luck * (1
 const FINISH_LUCK = .5;
 /** Há alguma habilidade que o jogador pode melhorar agora? (usado para mostrar o aviso de pontos) */
 /** v3.3.1: pontos que ainda faltam para deixar TODAS as habilidades da classe no máximo (descontando os pontos guardados). <= 0: a XP técnica não serve mais */
-const skNeed = c => { const L = (CLASSES[c.cls] || { skills: [] }).skills; let n = 0; for (let i = 0; i < L.length; i++) for (let r = (c.sk && c.sk[i]) || 0; r < MAXRANK; r++) n += skCost(r); return n + (TK[c.cls] ? tkMax(c.cls) - tkUsed(c) : 0) - (c.sp || 0); };   // v5.6.0: conta também os passos da árvore (até o poder final de todas)
-const canSkillUp = c => CLASSES[c.cls].skills.some((s, i) => c.level >= s.lv && (c.sk[i] || 0) < MAXRANK && c.sp >= skCost(c.sk[i] || 0)) || (!c.gm && tvOn(c) && c.sp > 0 && TK[c.cls].some((_, i) => { const n = ((c.tk && c.tk[i]) || '').length; return n < 4 && (c.sk[i] || 0) >= TKR[n]; }));
+const skNeed = c => { const L = (CLASSES[c.cls] || { skills: [] }).skills; let n = 0; for (let i = 0; i < L.length; i++) for (let r = (c.sk && c.sk[i]) || 0; r < MAXRANK; r++) n += skCost(r); return n + (TK[c.cls] ? (tkMax(c.cls) - tkUsed(c)) * TKPC : 0) - (c.sp || 0); };   // v5.6.0: conta também os passos da árvore (até o poder final de todas)
+const canSkillUp = c => CLASSES[c.cls].skills.some((s, i) => c.level >= s.lv && (c.sk[i] || 0) < MAXRANK && c.sp >= skCost(c.sk[i] || 0)) || (!c.gm && tvOn(c) && c.sp >= TKPC && TK[c.cls].some((_, i) => { const n = ((c.tk && c.tk[i]) || '').length; return n < 4 && (c.sk[i] || 0) >= TKR[n]; }));
 
 /** Valores de uma habilidade conforme o rank. */
 const ph = (k, a, b) => a * Math.min(k, 4) + b * Math.max(0, k - 4);        // ranks 1–5 rendem mais; do 6 ao 20 o ganho é menor
@@ -3577,9 +3577,8 @@ const tkTxt = op => { const t = Object.keys(op).filter(k => op[k]).map(k => TKD[
 /** a árvore vale para este personagem? */
 const tvOn = c => !!(c && TK[c.cls] && (c.gm || (!TV_GM && c.level >= TV_LV)));
 const tkMax = cls => TK[cls].length * 4;
-/* v5.6.0: a árvore gasta PONTOS DE HABILIDADE (c.sp: XP técnica, níveis e missões), 1 por passo, e cada passo pede um rank da própria habilidade */
-const TKR = [5, 10, 15, 20];
-const tkPts = c => c.gm ? tkMax(c.cls) : tkUsed(c) + (c.sp | 0);
+/* v5.6.0: a árvore gasta PONTOS DE HABILIDADE (c.sp: XP técnica, níveis e missões), TKPC por passo, e cada passo pede um rank da própria habilidade */
+const TKR = [5, 10, 15, 20], TKPC = 5;
 const tkUsed = c => { let n = 0; if (c.tk) for (const k in c.tk) n += c.tk[k].length; return n; };
 const TKO = new Map();
 /** soma dos efeitos do caminho escolhido para a habilidade (null = nenhum) */
@@ -3633,13 +3632,13 @@ function tkWhy(c, i, p) {
   if (!(c.sk && c.sk[i] > 0) && !c.gm) return 'Aprenda a habilidade primeiro.';
   const was = (c.tk && c.tk[i]) || '', rk = c.gm ? MAXRANK : c.sk[i]; if (!c.gm && was && !p.startsWith(was)) return 'Para trocar de ramo, use Refazer todos.';
   if (rk < TKR[p.length - 1]) return `Precisa da habilidade no rank ${TKR[p.length - 1]} (está no ${rk}).`;
-  const f = tkPts(c) - tkUsed(c) + was.length; return f < p.length ? `Faltam ${p.length - f} ponto${p.length - f > 1 ? 's' : ''} de habilidade.` : '';
+  const f = c.gm ? 0 : (p.length - was.length) * TKPC - (c.sp | 0); return f > 0 ? `Falta${f > 1 ? 'm' : ''} ${f} ponto${f > 1 ? 's' : ''} de habilidade.` : '';
 }
 function tkClean(c) {
   delete c.tv; if (!c.tk || typeof c.tk !== 'object' || !TK[c.cls]) { delete c.tk; return; }   // v4.97.0: o "Caminho" geral (c.tv) deixou de existir
   const o = {}; for (let i = 0; i < TK[c.cls].length; i++) { const p = c.tk[i], N = tkNos(c.cls, i); if (typeof p === 'string' && Object.prototype.hasOwnProperty.call(N, p)) o[i] = p; }
   if (!c.gm) for (const i in o) {   // v5.6.0: corta o que passa do rank; quem montou antes (pontos por nível) paga com os pontos guardados
-    let p = o[i]; while (p && ((c.sk && c.sk[i]) || 0) < TKR[p.length - 1]) p = p.slice(0, -1); if (c.tks) c.sp = (c.sp || 0) + o[i].length - p.length; else { p = p.slice(0, Math.max(0, c.sp | 0)); c.sp = (c.sp || 0) - p.length; }
+    let p = o[i]; while (p && ((c.sk && c.sk[i]) || 0) < TKR[p.length - 1]) p = p.slice(0, -1); if (c.tks === 2) c.sp = (c.sp || 0) + (o[i].length - p.length) * TKPC; else { if (c.tks) c.sp = (c.sp || 0) + o[i].length; p = p.slice(0, Math.max(0, Math.floor((c.sp | 0) / TKPC))); c.sp = (c.sp || 0) - p.length * TKPC; }
     if (p) o[i] = p; else delete o[i]; }
   c.tk = o; if (!Object.keys(c.tk).length) delete c.tk;
 }
@@ -3887,7 +3886,7 @@ function migrate(c) {
       const v = t.sv; if (v && typeof v === 'object' && I(v.f, TWN) > 0) c.tw.sv = { f: I(v.f, TWN), from: Math.max(1, I(v.from, TWN)), base: I(v.base, 999999), tot: I(v.tot, 999999), used: I(v.used, 9999), lives: I(v.lives, 20), bl: (Array.isArray(v.bl) ? v.bl : []).filter(x => TW_BL.some(b => b.id === x)).slice(0, 20), op: v.op ? 1 : 0, mobs: Array.isArray(v.mobs) ? v.mobs.filter(x => Array.isArray(x) && MT[x[0]]).slice(0, 40).map(x => [x[0], x[1] ? 1 : 0, Math.max(.01, Math.min(1, Number(x[2]) || 1))]) : null }; } }   // v4.85.0: tempos e subida pausada
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
-  if (c.tv || c.tk) tkClean(c); c.tks = 1;   // v4.97.0; tks = árvore já paga com pontos de habilidade (v5.6.0)
+  if (c.tv || c.tk) tkClean(c); c.tks = 2;   // v4.97.0; tks: 1 = passos pagos a 1 ponto (v5.6.0), 2 = a TKPC pontos (v5.6.1)
   { const n0 = v => Math.max(0, Math.min(99999999, Math.floor(v) || 0));
     if (c.dl && typeof c.dl === 'object') c.dl = { w: n0(c.dl.w), l: n0(c.dl.l) }; else delete c.dl;                                          // duelos: vitórias e derrotas
     if (c.pk && typeof c.pk === 'object') c.pk = { k: n0(c.pk.k), d: n0(c.pk.d), p: n0(c.pk.p), bs: n0(c.pk.bs) }; else delete c.pk; }        // Arena PK: abates, mortes, pontos e maior sequência
@@ -3904,7 +3903,7 @@ function migrate(c) {
     c.alloc = { str: 0, agi: 0, int: 0, vit: 0 }; c.pts = PTS_PER_LEVEL * (c.level - 1);
     c.xp = Math.max(0, Math.min(Math.floor(c.xp) || 0, xpNeed(c.level) - 1));
     c.gold = Math.max(0, Math.min(Math.floor(c.gold) || 0, GOLD_MAX));
-    c.sk = c.sk.map(r => Math.max(0, Math.min(MAXRANK, Math.floor(r) || 0))); c.sp = Math.max(0, Math.min(c.level + 70, Math.floor(c.sp) || 0));
+    c.sk = c.sk.map(r => Math.max(0, Math.min(MAXRANK, Math.floor(r) || 0))); c.sp = Math.max(0, Math.min(c.level + 270, Math.floor(c.sp) || 0));
     for (const k of Object.keys(c.eq || {})) { c.eq[k] = cleanItem(c.eq[k]); if (c.eq[k] && (!validKey(k) || c.eq[k].slot !== keyBase(k))) c.eq[k] = null; }
     c.inv = c.inv.map(cleanItem);
     for (const id in c.quests) if (!QUESTS.some(q => q.id === id)) delete c.quests[id];
@@ -4343,11 +4342,11 @@ function act(sess, m, ctx) {
   }
   if (t === 'tk_set' || t === 'tk_reset') {   // v4.96.0: caminho de uma magia (p = '' retira)
     if (!tvOn(c)) return fail('A árvore de habilidades ainda não está disponível.');
-    if (t === 'tk_reset') { if (!c.tk) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; c.sp = (c.sp || 0) + tkUsed(c); } delete c.tk; T('🌳 Caminhos das habilidades refeitos: os pontos voltaram.'); return done(); }
+    if (t === 'tk_reset') { if (!c.tk) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; c.sp = (c.sp || 0) + tkUsed(c) * TKPC; } delete c.tk; T('🌳 Caminhos das habilidades refeitos: os pontos voltaram.'); return done(); }
     const i = m.i, p = String(m.p || '').slice(0, 4), was = (c.tk && c.tk[i]) || ''; if (!intIn(i, 0, (TK[c.cls] || []).length)) return fail();
     if (!c.gm && was && (!p.startsWith(was) || p === was)) return fail('Para trocar de caminho, refaça a árvore.');
     if (!p) { if (!was) return fail(); c.tk = { ...c.tk }; delete c.tk[i]; if (!Object.keys(c.tk).length) delete c.tk; return done(); }
-    const w = tkWhy(c, i, p); if (w) return fail(w); if (!c.gm) c.sp -= p.length - was.length; c.tk = { ...(c.tk || {}), [i]: p }; F(p.length > 3 ? 'levelUp' : 'upOk'); return done();
+    const w = tkWhy(c, i, p); if (w) return fail(w); if (!c.gm) c.sp -= (p.length - was.length) * TKPC; c.tk = { ...(c.tk || {}), [i]: p }; F(p.length > 3 ? 'levelUp' : 'upOk'); return done();
   }
   if (t === 'sp_start' || t === 'sp_pick' || t === 'sp_reset') {            // Mestre dos Caminhos (nível 100)
     if (!npcFor('caminhos')) return fail('Chegue perto do Mestre dos Caminhos.');
@@ -4844,7 +4843,7 @@ function anAct(c, m, H) {
   return fail(); }
 { const n = NPCS.find(n => n.id === 'evento'); n.tabs.push('anovo'); }
 Object.assign(R, { GH, ghEnd, ghOn, ghK, ghNext, IV, ivNext, ivPay, ivAtk, evClock, ANV, anOn, AN_M, anTxt });
-Object.assign(R, { TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, tkPts, TKR, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, TKR, TKPC, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FXN, mkNav, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).
