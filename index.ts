@@ -69,6 +69,12 @@ async function main() {
     if (!fs.existsSync(file)) { r.status(404).end(); return; }
     r.type("video/mp4").sendFile(file, { maxAge: "1d" });
   });
+  // v5.8.0: vídeos da página inicial (pasta site/v)
+  app.get("/site/v/:f", (q, r) => {
+    const f = String(q.params.f || ""); if (!/^[a-z0-9_-]+\.(mp4|webp)$/i.test(f)) { r.status(404).end(); return; }
+    const file = path.join(__dirname, "site", "v", f); if (!fs.existsSync(file)) { r.status(404).end(); return; }
+    r.type(f.endsWith(".mp4") ? "video/mp4" : "image/webp").sendFile(file, { maxAge: "7d" });
+  });
   // v4.2.0: imagens da página inicial e da prévia do link (pasta site/)
   app.get("/site/:f", (q, r) => {
     const f = String(q.params.f || "");

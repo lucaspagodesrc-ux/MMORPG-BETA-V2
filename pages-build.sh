@@ -9,6 +9,7 @@ BV="${CF_PAGES_COMMIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || date +%s)
 # v4.2.0: endereço público do site para a prévia do link (WhatsApp/Discord/Facebook pedem endereço completo). Defina SITE_URL no Cloudflare (ex.: https://valdoria.pages.dev).
 SITE="${SITE_URL:-${CF_PAGES_URL:-}}"; SITE="${SITE%/}"; sed -i "s#__SITE__#$SITE#g" dist/index.html
 mkdir -p dist/site; for f in site/*.webp site/*.jpg site/*.png; do [ -f "$f" ] && cp "$f" dist/site/; done   # v4.2.0: imagens da página inicial e da prévia do link
+mkdir -p dist/site/v; for f in site/v/*; do [ -f "$f" ] && cp "$f" dist/site/v/; done   # v5.8.0: vídeos da página inicial
 printf 'User-agent: *\nAllow: /\n' > dist/robots.txt   # v3.0.5: versão dos arquivos do mundo = commit (o cache do navegador não mistura versões)
 cp colyseus-browser.js dist/colyseus-client/colyseus.js
 for f in *.glb; do [ -f "$f" ] && cp "$f" dist/modelos/; done
