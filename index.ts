@@ -123,6 +123,12 @@ async function main() {
     if (!fs.existsSync(file)) { r.status(404).end(); return; }
     r.type("audio/mpeg").sendFile(file, { maxAge: "7d" });
   });
+  // v5.3.0: vozes dos NPCs
+  app.get(/^\/audio\/voz\/[a-z0-9_]+\.mp3$/, (q, r) => {
+    const file = path.join(__dirname, "voz", path.basename(q.path));
+    if (!fs.existsSync(file)) { r.status(404).end(); return; }
+    r.type("audio/mpeg").sendFile(file, { maxAge: "7d" });
+  });
   // v4.15.0: efeitos sonoros gravados também no servidor próprio (antes só o site do Cloudflare tinha /audio/sfx.mp3)
   app.get("/audio/sfx.mp3", (_q, r) => {
     const file = path.join(__dirname, "sfx.mp3");

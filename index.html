@@ -1108,9 +1108,15 @@ function init(){
 }
 addEventListener('pointerdown',()=>{setTimeout(init,0);},{once:true,capture:true});   /* v4.59.1: o som é preparado no 1º clique (tela de entrada), não no meio da 1ª luta */
 function applyVols(){
- if(M.el)M.el.volume=sq(cfg.mv);
- if(ctx){const t=ctx.currentTime;bus.gain.setTargetAtTime(cfg.sm?0:sq(cfg.sv)*.9,t,.03);mbus.gain.setTargetAtTime(cfg.mm?0:sq(cfg.mv)*.5,t,.03);}
+ if(M.el)M.el.volume=sq(cfg.mv)*VZK;
+ if(ctx){const t=ctx.currentTime;bus.gain.setTargetAtTime(cfg.sm?0:sq(cfg.sv)*.9,t,.03);mbus.gain.setTargetAtTime(cfg.mm?0:sq(cfg.mv)*.5*VZK,t,VZK<1?.12:.3);}
 }
+/* v5.3.0: voz dos NPCs (audio/voz/<id>.mp3): baixa só na hora, segue o volume de efeitos; a música abaixa enquanto fala */
+let VZK=1,VZ_=null;
+function vozStop(){const v=VZ_;if(!v)return;VZ_=null;if(v.s){try{const t=ctx.currentTime;v.g.gain.setTargetAtTime(0,t,.05);v.s.stop(t+.25);}catch(e){}}VZK=1;applyVols();if(v.cb)v.cb();}
+function voz(id,cb){vozStop();if(!init()||cfg.sm)return false;const v=VZ_={id,cb,s:null,g:null};
+ fetch((location.protocol.indexOf('http')===0?'audio/':'')+'voz/'+id+'.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,no)=>{const p=ctx.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no);})).then(b=>{
+  if(VZ_!==v)return;const s=v.s=ctx.createBufferSource(),g=v.g=ctx.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(bus);s.onended=()=>{if(VZ_===v)vozStop();};VZK=.3;applyVols();s.start();}).catch(()=>{if(VZ_===v)vozStop();});return true;}
 
 /* ---------- primitivas de síntese ---------- */
 const shapers={};
@@ -1559,7 +1565,7 @@ function skip(dir){init();if(cfg.mm){cfg.mm=false;applyVols();saveCfg();}
  if((M.cur||WANT)==='tema'){cfg.auto=true;cfg.trk=null;go(WANT);}else{cfg.auto=false;cfg.trk='tema';go('tema');}fire();}
 function setAuto(b){cfg.auto=!!b;saveCfg();if(cfg.auto&&!cfg.mm)go(WANT);fire();}
 function scene(id){if(WANT===id)return;WANT=id;if(cfg.auto!==false&&!cfg.mm&&ctx)go(id);}
-return {cfg,ensure,tv,tvLoad:smp3Load,sfx,skill,basic,hit,mon,step,amb,smp:play2,smp2,setMusicVol,setSfxVol,toggleMusic,toggleSfx,skip,setAuto,scene,tracks:TRK,track:()=>TRK[TRKI(M.cur||WANT)],playing:()=>!cfg.mm&&!!(G||(FA.a&&!FA.a.paused)||(M.el&&!M.el.paused)),
+return {cfg,ensure,voz,vozStop,vozId:()=>VZ_&&VZ_.id,tv,tvLoad:smp3Load,sfx,skill,basic,hit,mon,step,amb,smp:play2,smp2,setMusicVol,setSfxVol,toggleMusic,toggleSfx,skip,setAuto,scene,tracks:TRK,track:()=>TRK[TRKI(M.cur||WANT)],playing:()=>!cfg.mm&&!!(G||(FA.a&&!FA.a.paused)||(M.el&&!M.el.paused)),
  onChange:f=>listeners.push(f),status:()=>M.mode,
  _t:{setup,SFX,SKILLS,MON,TRIM,play,M,genBar,TRK,get ctx(){return ctx;},get gen(){return !!G;},get G(){return G;}}};
 })();
@@ -1741,7 +1747,7 @@ const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máqu
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
 const SLOT_ICON={shield:'🛡️',weapon:'⚔️',helmet:'🪖',armor:'🥋',boots:'👢',ring:'💍',ring2:'💍',bracelet:'📿',bracelet2:'📿',earring:'🧿',earring2:'🧿',cape:'🧥'};
 const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Evasão',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
-const TABN={caminho:'🧭 Caminho',anovo:'🎆 Ano Novo',torre:'🗼 Torre',oficio:'🎖️ Missões da Guilda',sobrev:'🏹 Sobrevivência',tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'⚔️ Guerra das Nações',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações',corrida:'🏁 Corrida',ibau:'🎁 Baú',carta:'📨 Cartas'};
+const TABN={dungeon:'🎟️ Ingressos',caminho:'🧭 Caminho',anovo:'🎆 Ano Novo',torre:'🗼 Torre',oficio:'🎖️ Missões da Guilda',sobrev:'🏹 Sobrevivência',tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'⚔️ Guerra das Nações',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações',corrida:'🏁 Corrida',ibau:'🎁 Baú',carta:'📨 Cartas'};
 /* =================== ESTADO =================== */
 let S=null;            // dados do personagem (salvos)
 let dcache=null;
@@ -5810,7 +5816,7 @@ var INT={on:false,bit:0x20000000,SPR:{},K:{forja:['🔨','Ferraria'],loja:['💰
  leave(keep){if(!this.on)return;this.on=false;const f=this.fade();f.style.opacity=1;document.body.classList.remove('intr');for(const l of this.lb||[])hideEl(l);this.ui(0);camera.layerMask=0x0FFFFFFF;zoom=this.bk.z;setOrtho();scene.clearColor=this.bk.cc;P.interact=null;P.moveTo=null;try{closeDialog();}catch(e){}
   if(!keep){P.pos.set(this.d.x+.8,0,this.d.z-.8);P.root.rotation.y=2.36;camera.target.copyFromFloats(P.pos.x,.6,P.pos.z);}const R=this.R;this.R=null;try{R.dispose(false,false);}catch(e){}setTimeout(()=>{f.style.opacity=0;},120);},
  fade(){if(this.fd)return this.fd;const d=this.fd=document.createElement('div');d.style.cssText='position:absolute;inset:0;background:#050403;opacity:0;pointer-events:none;transition:opacity .16s;z-index:2';const c=document.getElementById('renderCanvas');c.parentNode.insertBefore(d,c.nextSibling);return d;},
- ui(v){let b=this.bt;if(!b){b=this.bt=document.createElement('button');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));z-index:40;padding:8px 16px;border-radius:9px;background:rgba(34,26,18,.92);color:#ffe2a8;border:1px solid #a8803c;font-size:14px;cursor:pointer;display:none';b.onclick=()=>this.leave();document.body.appendChild(b);const s=document.createElement('style');s.textContent='body.intr .lbl:not(.intk):not(.plate){visibility:hidden}';document.head.appendChild(s);}
+ ui(v){let b=this.bt;if(!b){b=this.bt=document.createElement('button');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));z-index:7;padding:8px 16px;border-radius:9px;background:rgba(34,26,18,.92);color:#ffe2a8;border:1px solid #a8803c;font-size:14px;cursor:pointer;display:none';b.onclick=()=>this.leave();document.body.appendChild(b);const s=document.createElement('style');s.textContent='body.intr .lbl:not(.intk):not(.plate){visibility:hidden}';document.head.appendChild(s);}
   if(v){const d=this.d;b.textContent='🚪 Sair · '+(d.of?'Sede da Guilda':d.img?((d.tabs||[]).includes('oficio')?'Casa do Emissário':'Casa'):this.K[this.k][1]);}b.style.display=v?'':'none';for(const l of this.lb||[])l.classList.add('intk');},
  /* só o personagem (corpo, armas, capa, efeitos dele) aparece na sala */
  tag(){const B_=this.bit;for(const m of P.root.getChildMeshes(false))m.layerMask|=B_;const H=P.hero;if(H){for(const m of (H.h?H.h.getChildMeshes(false):[]))m.layerMask|=B_;if(H.capa)for(const k of['mo','ml','r'])if(H.capa[k])H.capa[k].layerMask|=B_;}},
@@ -12488,8 +12494,16 @@ function renderTracker(){
 
 /* =================== DIÁLOGO NPC =================== */
 let dlg=null;
+/* v5.3.0: vozes dos NPCs — por enquanto só na conta GM (troque VZGM para 0 para liberar). Toca sozinha na 1ª conversa da sessão; 🔊 na janela ouve de novo */
+const VZN={VZGM:1,ids:new Set('ferreiro mercador capitao mestre leilao evento mascotes elda lyra brum anselmo kira torg yuki vulkan orion gemas_a guilda_a arena_a valen arauto_a asas of_cac of_a lenda nina ferreira mercador2 khalid nadir neferu zafira ibrahim anuket guarda_cripta hamid gemas_s guilda_s arena_s arauto_s of_s guarda_gelo ferreiro_gelo mercador3 astrid bjorn skadi hilda ingrid leif solveig odin gemas_n guilda_n arena_n of_her of_n arena_g guarda_lava ferreiro_lava mercador4 gemas_v vc_ignis vc_pyra vc_obsid vc_magnus vc_cinder vc_vulkar vc_ashen vc_drakon vc_kessa arauto_v of_ass of_v mc_pot1 mc_pot2 of_art of_m mare_chefe mare_pesc mare_merc mare_ferr guarda_mare of_exp of_p um_morwen um_padre um_merc um_ferreiro um_coveiro um_brasa um_ermitao um_estudiosa um_paladino um_dg of_u ce_cmd ce_merc ce_ferreiro ce_dg ce_aura ce_sylvan ce_teo ce_abade ce_bento ce_kael ce_lume ce_seraph ce_corrida ce_carteiro of_c'.split(' ')),ja:new Set(),t:0,
+ tem(n){return !!n&&this.ids.has(n.id)&&!!S&&(!this.VZGM||!!S.gm)&&I18N.lang==='pt';},
+ bt(){const b=document.querySelector('#dialog [data-act="voz"]');if(b&&dlg)b.textContent=AUD.vozId()===dlg.npc.id?'⏹':'🔊';},
+ aberto(){return !!dlg||AH.open||$('win-skill').style.display==='block';},
+ fala(n){if(!AUD.voz(n.id,()=>this.bt()))return;this.ja.add(n.id);clearInterval(this.t);this.t=setInterval(()=>{if(!AUD.vozId())clearInterval(this.t);else if(!this.aberto()){clearInterval(this.t);AUD.vozStop();}},200);},
+ abre(n){if(AUD.vozId()&&AUD.vozId()!==n.id)AUD.vozStop();if(this.tem(n)&&!this.ja.has(n.id))this.fala(n);},
+ troca(n){if(AUD.vozId()===n.id)AUD.vozStop();else{if(AUD.cfg.sm)toast('🔇 Os efeitos sonoros estão no mudo.');this.fala(n);}this.bt();}};
 function openDialog(npc){if(npc&&npc.intexit){INT.leave();return;}if(npc&&!npc.__in&&!INT.on&&INT.kind(npc)&&INT.enter(npc))return;if(npc&&npc._chestC){const C=npc._chestC,g=C.G.Open;if(g){clearTimeout(C.tc);g.stop();g.start(false,1,g.from,g.to);C.tc=setTimeout(()=>{try{g.stop();g.start(false,-1,g.from,g.to);}catch(e){}},4500);}}if(npc&&!npc.dgexit&&!P.moving&&!P.dead&&S){const t=performance.now();P.swingAt=t;P.swKind=(npc.id==='bau'||npc.chest||/ba[uú]/i.test(npc.name||''))?'chest':'talk';P.swKA=t;}   /* v2.1.7: gesto de conversa */
-if(npc.dgexit){if(NET.room)NET.room.send('dgexit');return;}if(npc.statue){if(NET.room)NET.room.send('dgtalk',{id:npc.id});return;}if(npc.dungeon){enterDungeon(npc);return;}if(npc.portal){usePortal(npc);return;}if(npc.id==='mestre'){setWin('skill',true);return;}if(npc.id==='leilao'){openAuction();return;}OFC.post(npc);if(qVia(npc.id))ACT({t:'qn',npc:npc.id});dlg={npc,tab:npc.tabs[0]};$('dialog').style.display='flex';renderDialog();if(dlg.tab==='guilda'&&NET.room)guSend({op:'info',nc:1});if(dlg.tab==='arena'&&NET.room)NET.room.send('arena',{op:'rank'});}
+if(npc.dgexit){if(NET.room)NET.room.send('dgexit');return;}if(npc.statue){if(NET.room)NET.room.send('dgtalk',{id:npc.id});return;}if(npc.dungeon){enterDungeon(npc);return;}if(npc.portal){usePortal(npc);return;}VZN.abre(npc);if(npc.id==='mestre'){setWin('skill',true);return;}if(npc.id==='leilao'){openAuction();return;}OFC.post(npc);if(qVia(npc.id))ACT({t:'qn',npc:npc.id});dlg={npc,tab:npc.tabs[0]};$('dialog').style.display='flex';renderDialog();if(dlg.tab==='guilda'&&NET.room)guSend({op:'info',nc:1});if(dlg.tab==='arena'&&NET.room)NET.room.send('arena',{op:'rank'});}
 
 /* =================== LEILÃO (casa de compra e venda) =================== */
 const AH={open:false,tab:'buy',list:[],page:0,pages:1,total:0,gold:0,used:0,busy:false,msg:'',ok:false,npc:null,
@@ -12840,7 +12854,7 @@ var QDONE_OPEN=(()=>{try{return localStorage.getItem('qdoneOpen')==='1';}catch(e
 function renderDialog(){
  if(!dlg)return;const n=dlg.npc;
  if(dlg.tab==='guilda'&&document.activeElement&&/^gd/.test(document.activeElement.id||''))return;   // digitando o nome da guilda: não recria os campos
- let h=`<div class="dh"><b>${n.icon} ${n.name}</b><span class="muted">💰 ${S.gm?'∞':fmt(S.gold)}</span><button data-act="close">✕</button></div><div class="greet">${n.greet}${S.ms&&S.ms.to===n.id?'<div style="margin-top:6px"><button data-act="msd" class="dlvBtn">📨 Entregar carta</button></div>':''}</div><div class="tabs">`+n.tabs.filter(t=>t!=='caminho'||RULES.tvOn(S)).map(t=>`<button class="tab ${t===dlg.tab?'on':''}" data-act="tab" data-id="${t}">${TABN[t]}</button>`).join('')+'</div><div class="dbody">';
+ let h=`<div class="dh"><b>${n.icon} ${n.name}</b><span class="muted">💰 ${S.gm?'∞':fmt(S.gold)}</span>${VZN.tem(n)?`<button data-act="voz" title="Ouvir a voz">${AUD.vozId()===n.id?'⏹':'🔊'}</button>`:''}<button data-act="close">✕</button></div><div class="greet">${n.greet}${S.ms&&S.ms.to===n.id?'<div style="margin-top:6px"><button data-act="msd" class="dlvBtn">📨 Entregar carta</button></div>':''}</div><div class="tabs">`+n.tabs.filter(t=>t!=='caminho'||RULES.tvOn(S)).map(t=>`<button class="tab ${t===dlg.tab?'on':''}" data-act="tab" data-id="${t}">${TABN[t]}</button>`).join('')+'</div><div class="dbody">';
  if(dlg.tab==='forja'){
   h+=RECIPES.filter(r=>(!r.cls||r.cls===RULES.wcOf(S.cls))&&(r.at||'ferreiro')===n.id).map(r=>{const okM=Object.keys(r.ing).every(k=>have(k)>=r.ing[k]),okG=S.gold>=r.gold;
    const ing=Object.keys(r.ing).map(k=>`<span class="${have(k)>=r.ing[k]?'ok':'no'}">${MATS[k].i} ${MATS[k].n} ${have(k)}/${r.ing[k]}</span>`).join(' · ');
@@ -12968,7 +12982,7 @@ function renderDialog(){
 $('dialog').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled||!S)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='qdone'){QDONE_OPEN=!QDONE_OPEN;try{localStorage.setItem('qdoneOpen',QDONE_OPEN?'1':'0');}catch(e){}renderDialog();return;}
- if(a==='close')return closeDialog();
+ if(a==='close')return closeDialog();if(a==='voz'){if(dlg)VZN.troca(dlg.npc);return;}
  if(a==='tab'){dlg.tab=id;if(id==='vender'||id==='quebrar')setWin('inv',true);BRK.clear();return renderDialog();}
  const npc=dlg.npc.id;
  if(a==='dep'){ACT({t:'dep',npc,i:+id});return;}
