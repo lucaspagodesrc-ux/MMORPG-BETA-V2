@@ -30,7 +30,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=357';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=358';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -909,7 +909,7 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 </div>
   <span class="muted">Vender:</span> na conversa com a Mercadora, clique nos itens da mochila (ou da lista) para <b>selecionar vários</b> e venda de uma vez · <b>🧹 Organizar mochila</b> reordena tudo quando você clicar.<br>
   <span class="muted">Tanque:</span> use Gancho/Pisão/Correntes para controlar e Provocar para os monstros focarem VOCÊ.<br>
-  <span class="muted">Pierrot:</span> tem SORTE (mais raros, slots e épicos já aprimorados); Clones atacam junto com você.<br>
+  <span class="muted">Pierrot:</span> tem SORTE (mais raros, engastes e épicos já aprimorados); Clones atacam junto com você.<br>
   <span class="muted">Necromante:</span> os esqueletos e zumbis duram 20 s e têm vida própria; eles chamam a atenção dos monstros por você.<br>
   <span class="muted">Druida:</span> em lobisomem você continua lançando magias; em urso só o ataque básico funciona, muito mais forte. Os lobos só vêm fora das formas.<br>
   <span class="muted">Assassino:</span> use habilidades em sequência (brilho dourado) para fazer COMBOS.<br>
@@ -924,7 +924,7 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <h2>Conheça Valdoria</h2>
 <p class="gint">Um <b>MMORPG grátis</b> que roda direto no navegador, no computador ou no celular — sem baixar nada. Escolha sua classe, explore oito regiões, enfrente calabouços cheios de enigmas, entre numa guilda e lute pela sua nação na guerra.</p>
 <div class="gtabs" role="tablist">
-<button data-gt="classes" class="on">⚔️ Classes</button><button data-gt="dg">🏰 Calabouços</button><button data-gt="war">⚙️ Guerra</button><button data-gt="guild">🛡️ Guildas</button><button data-gt="mt">🐎 Montarias</button><button data-gt="pet">🐾 Mascotes</button><button data-gt="scr">📜 Pergaminhos</button><button data-gt="gem">💎 Vendedora de gemas</button><button data-gt="ext">🔧 Extensor de slot</button><button data-gt="drop">🎁 Drop de itens</button><button data-gt="map">🗺️ Mapas</button>
+<button data-gt="classes" class="on">⚔️ Classes</button><button data-gt="dg">🏰 Calabouços</button><button data-gt="war">⚙️ Guerra</button><button data-gt="guild">🛡️ Guildas</button><button data-gt="mt">🐎 Montarias</button><button data-gt="pet">🐾 Mascotes</button><button data-gt="scr">💎 Gemas</button><button data-gt="gem">💎 Vendedora de gemas</button><button data-gt="ext">🔧 Cinzel de Engaste</button><button data-gt="drop">🎁 Drop de itens</button><button data-gt="map">🗺️ Mapas</button>
 </div>
 
 <div class="gp on" data-gp="classes"><div><h3>Oito classes</h3>
@@ -972,33 +972,33 @@ body.skf:not(.mob) #skillbar .sk{border-color:transparent!important;background-c
 <div class="gp" data-gp="pet"><div><h3>Mascotes</h3>
 <p><b>Slime, Mini Golem, Coruja Sábia, Fantasminha, Dragãozinho e Fênix Solar</b> — até <b>dois</b> seguem você pelo mundo.</p>
 <ul><li>Eles <b>recolhem o drop</b> do chão por você — e você escolhe o que pegam (raridade, materiais, gemas, poções…).</li>
-<li>Mascotes têm <b>engastes</b> para gemas próprias (até 10 com extensores) que somam aos seus atributos.</li>
+<li>Mascotes têm <b>engastes</b> para gemas próprias (até 10 com Cinzéis de Engaste) que somam aos seus atributos.</li>
 <li>Adote com a Lina, em Aurora.</li></ul></div>
 <div class="gim"><img src="site/mascotes.webp?v=2" loading="lazy" alt="Os seis mascotes de Valdoria"></div></div>
 
-<div class="gp" data-gp="scr"><div><h3>Pergaminhos de opção</h3>
-<p>Os pergaminhos (gemas) dão <b>bônus fixos</b> ao equipamento quando engastados:</p>
-<ul><li><b>De ARMA</b>: Ataque, Ataque Mágico, Técnica de Amplificação, Taxa Crítica, Dano Crítico, Acerto, Perfuração…</li>
-<li><b>De ARMADURA e acessórios</b>: Vida, Mana, Defesa, Evasão, Absorção de HP, Resistências…</li>
-<li>Vários <b>graus</b>: quanto maior o grau, maior o bônus. Também existem pergaminhos para <b>asas</b> e <b>mascotes</b>.</li>
+<div class="gp" data-gp="scr"><div><h3>Gemas</h3>
+<p>As gemas dão <b>bônus fixos</b> ao equipamento quando engastadas:</p>
+<ul><li><b>De ARMA</b>: Ataque, Ataque Mágico, Potência, Chance de Crítico, Impacto Crítico, Mira, Quebra de Armadura…</li>
+<li><b>De ARMADURA e acessórios</b>: Vida, Mana, Defesa, Esquiva, Roubo de Vida, Guardas…</li>
+<li>Vários <b>graus</b>: quanto maior o grau, maior o bônus. Também existem gemas para <b>asas</b> e <b>mascotes</b>.</li>
 <li>Itens podem cair com <b>atributos pré-rolados</b>; com algum no valor máximo, viram <b>🌟 Item Perfeito</b>.</li></ul></div>
-<div class="gim"><img src="site/pergaminhos.webp" loading="lazy" alt="Item com pergaminhos engastados e atributos"></div></div>
+<div class="gim"><img src="site/pergaminhos.webp?v=2" loading="lazy" alt="Item com gemas engastadas e atributos"></div></div>
 
 <div class="gp" data-gp="gem"><div><h3>Vendedora de gemas</h3>
-<p>A <b>Lapidária Gemma</b> (e o Joalheiro Rashid) vendem os pergaminhos de opção e fazem o <b>engaste</b>:</p>
-<ul><li>Aba <b>Comprar</b>: pergaminhos de arma, de armadura, de asa e o Extensor de Slot.</li>
-<li>Aba <b>Engastar</b>: escolha o item, o engaste e o pergaminho. Trocar um pergaminho destrói o antigo.</li>
+<p>A <b>Lapidária Gemma</b> (e o Joalheiro Rashid) vendem as gemas e fazem o <b>engaste</b>:</p>
+<ul><li>Aba <b>Comprar</b>: gemas de arma, de armadura, de asa e o Cinzel de Engaste.</li>
+<li>Aba <b>Engastar</b>: escolha o item, o engaste e a gema. Trocar uma gema destrói a antiga.</li>
 <li>Há uma em cada cidade.</li></ul></div>
-<div class="gim"><img src="site/gemas.webp" loading="lazy" alt="Loja da Lapidária com pergaminhos de opção"></div></div>
+<div class="gim"><img src="site/gemas.webp?v=2" loading="lazy" alt="Loja da Lapidária com as gemas"></div></div>
 
-<div class="gp" data-gp="ext"><div><h3>Extensor de slot</h3>
-<ul><li>Cada <b>Extensor de Slot</b> abre <b>mais um engaste</b> num item.</li>
+<div class="gp" data-gp="ext"><div><h3>Cinzel de Engaste</h3>
+<ul><li>Cada <b>Cinzel de Engaste</b> abre <b>mais um engaste</b> num item.</li>
 <li>Equipamentos chegam a <b>3 engastes</b>; mascotes, a <b>10</b>.</li>
-<li>Mais engastes = mais pergaminhos = personagem mais forte. Vendido pela Vendedora de gemas.</li></ul></div>
-<div class="gim"><img src="site/extensor.webp" loading="lazy" alt="Tela de engaste mostrando os slots do item"></div></div>
+<li>Mais engastes = mais gemas = personagem mais forte. Vendido pela Vendedora de gemas.</li></ul></div>
+<div class="gim"><img src="site/extensor.webp?v=2" loading="lazy" alt="Tela de engaste mostrando os engastes do item"></div></div>
 
 <div class="gp" data-gp="drop"><div><h3>Drop de itens</h3>
-<ul><li>Monstros derrubam <b>ouro, equipamentos, materiais, poções e pergaminhos</b>. Chefes de mapa e de mundo derrubam os melhores itens.</li>
+<ul><li>Monstros derrubam <b>ouro, equipamentos, materiais, poções e gemas</b>. Chefes de mapa e de mundo derrubam os melhores itens.</li>
 <li>Raridades: <b style="color:#c9d1d9">Comum</b>, <b style="color:#5fd068">Incomum</b>, <b style="color:#4aa3ff">Raro</b> e <b style="color:#c77dff">Épico</b> — mais os conjuntos <b>Astral</b> e <b>Sombrio</b>, com bônus por peças.</li>
 <li>Itens raros e épicos podem trazer <b>atributos pré-rolados</b>; com um no máximo, é <b>🌟 Item Perfeito</b>.</li>
 <li>Venda no <b>Leilão</b>, troque com amigos ou guarde no <b>Baú do Aventureiro</b> — que também guarda ouro para todos os seus personagens.</li></ul></div>
@@ -1746,7 +1746,7 @@ const _RULES0=0;   // regras e dados compartilhados com o servidor (rules.js)
 const NATS=RULES.NATIONS,WARD=RULES.WAR;   // v1.91: nações e Cidade das Máquinas
 const {RAR,SLOTS,STN,WN,AN,HN,BN,RN,SHN,XN,SUF,MATS,POTS,MAXRANK,CLASSES,MT,ZONES,OG,DUNGEONS,QUESTS,QNAME,RECIPES,NPCS,SHOPS,xpNeed,upRate,upCost,sellPrice,nm}=RULES;
 const SLOT_ICON={shield:'🛡️',weapon:'⚔️',helmet:'🪖',armor:'🥋',boots:'👢',ring:'💍',ring2:'💍',bracelet:'📿',bracelet2:'📿',earring:'🧿',earring2:'🧿',cape:'🧥'};
-const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Evasão',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
+const BUFFN={dmg:'⚔️ Dano',crit:'🎯 Crítico',shield:'🛡️ Escudo',haste:'💨 Rapidez',defdmg:'🛡️→⚔️ Bastião',evade:'🌑 Esquiva',combo:'🔥 Combo',luck:'🍀 Sorte',clone:'👥 Clones',aspd:'🐾 Vel. de ataque',flat:'🔥 Dano base'};
 const TABN={dungeon:'🎟️ Ingressos',caminho:'🧭 Caminho',anovo:'🎆 Ano Novo',torre:'🗼 Torre',oficio:'🎖️ Missões da Guilda',sobrev:'🏹 Sobrevivência',tintas:'🎨 Tintas',asas:'🪽 Asas',gemasa:'🪽 Gemas de Asa',forja:'🔨 Forjar',aprimorar:'⬆️ Aprimorar',quebrar:'⚒️ Quebrar',comprar:'🛒 Comprar',vender:'💰 Vender',missoes:'📜 Missões',bau:'📦 Baú',engastar:'💎 Engastar',guilda:'🏰 Guilda',caminhos:'🌟 Caminhos',arena:'⚔️ Guerra das Nações',evento:'🎁 Presentes',mascotes:'🐾 Mascotes',nacao:'⚔️ Nações',corrida:'🏁 Corrida',ibau:'🎁 Baú',carta:'📨 Cartas'};
 /* =================== ESTADO =================== */
 let S=null;            // dados do personagem (salvos)
@@ -1863,14 +1863,14 @@ const introSeen=(k,set)=>{const d=new Date().toDateString();try{if(set){localSto
 function evtIntroShow(){
  if(!RULES.evtOn()||introSeen('evt')){try{huntIntroShow();}catch(e){}return;}if($('evtIntro'))return;   /* v4.15.13: o aviso completo aparece 1 vez por dia (antes a cada entrada) */
  const lv=RULES.EVT.lvs.map(L=>`<span class="evtchip">Nv ${L}</span>`).join('');
- const sch=RULES.schoolOf(S.cls)==='M'?'Amp. Mágica':'Amp. de Ataque';
+ const sch=RULES.schoolOf(S.cls)==='M'?'Potência Arcana':'Potência Física';
  const el=document.createElement('div');el.id='evtIntro';
  el.innerHTML=`<div class="evtbox"><div class="evthead"><div class="evtsnow">❄ ✦ ❄ ✦ ❄</div><h2>🎄 EVENTO DE BOAS-VINDAS, INAUGURAÇÃO E NATAL 🎁</h2><div class="evtsub">Presentes para quem sobe de nível! Até <b>${evtEndTxt()}</b> (horário de Brasília) — <b>${evtLeft()}</b></div></div>
  <div class="evtbody" id="evtBody">
  <div class="evtsec"><h3>📍 ONDE PEGAR OS PRESENTES</h3><p>Fale com <b>🎁 Noel, Guardião dos Presentes</b>, na <b>praça da Vila Aurora</b> (a cidade inicial), na casa dele, ao lado da praça (o nome fica em cima da porta). Ele aparece como um ponto amarelo no minimapa e ganha o símbolo 🎁 sobre a cabeça quando você tem pacote para pegar.</p></div>
  <div class="evtsec"><h3>🎁 COMO FUNCIONA</h3><p>A cada <b>10 níveis</b> que você alcançar, libera-se um <b>Pacote de Presente</b>. Cada pacote só pode ser coletado <b>uma vez por personagem</b>:</p><div class="evtchips">${lv}</div><p class="evtsm">Alcançou o nível 10? Pegue o 1º pacote. Nível 20? O 2º. E assim por diante, até o pacote do nível 100. Se subir vários níveis de uma vez, pode pegar todos os pacotes liberados.</p></div>
  <div class="evtsec"><h3>⚔️ O QUE TEM EM CADA PACOTE</h3><p>O <b>conjunto completo +8</b> do nível do pacote, da sua classe e de raridade épica ★, com atributos: <b>arma, armadura, elmo, botas, 2 anéis, 2 braceletes e 2 brincos</b> (Cavaleiro Pesado também recebe o escudo). Libere <b>10 espaços</b> na mochila antes de pegar (11 para o Cavaleiro).</p>
- <p>Todos vêm com <b>2 engastes já com gemas</b>:</p><ul><li>⚔️ <b>Arma e anéis:</b> 2× gema de <b>Dano Crítico</b></li><li>📿 <b>Braceletes:</b> 2× gema de <b>Aumento do Limite de Absorção de HP</b></li><li>🧿 <b>Brincos:</b> 2× gema de <b>Aumento de Absorção de HP (%)</b></li><li>🛡️ <b>Armadura, elmo, botas (e escudo):</b> 2× gema de <b>Técnica de ${sch} 8%</b> (a da sua classe)</li></ul></div>
+ <p>Todos vêm com <b>2 engastes já com gemas</b>:</p><ul><li>⚔️ <b>Arma e anéis:</b> 2× gema de <b>Impacto Crítico</b></li><li>📿 <b>Braceletes:</b> 2× gema de <b>Vida por Golpe</b></li><li>🧿 <b>Brincos:</b> 2× gema de <b>Sede de Vida (%)</b></li><li>🛡️ <b>Armadura, elmo, botas (e escudo):</b> 2× gema de <b>Técnica de ${sch} 8%</b> (a da sua classe)</li></ul></div>
  <div class="evtsec evtwarn"><h3>⚠️ REGRAS DOS ITENS DO EVENTO</h3><ul><li>São <b>vinculados</b> ao personagem que coletou.</li><li><b>Não podem</b> ser quebrados, derrubados no chão, guardados no baú (nem da guilda), leiloados ou negociados.</li><li><b>Vencem</b> em <b>${evtEndTxt()}</b>: depois disso desaparecem da mochila e do equipamento. Passe o mouse sobre o item para ver o vencimento e os atributos.</li><li>Para tirar um deles da mochila, é possível <b>vendê-lo</b> a um comerciante, mas o valor é <b>0</b>.</li></ul></div>
  <div class="evtsec"><p style="text-align:center;font-size:15px">Aproveite, suba de nível e boas festas! 🎅</p></div></div>
  <div class="evtfoot"><div id="evtHint">⬇ Role até o final para liberar o botão</div><button id="evtOk" disabled>✔ Entendido</button></div></div>`;
@@ -1946,7 +1946,7 @@ function tipOf(it,who){
   return h+`<span class="muted">Venda: ${fmt(sellPrice(it))} 💰</span>`;}
  if(it.k==='mat'&&MATS[it.id].gem){const g=GEMD[MATS[it.id].gem],gr=GRADES[g.g],sch=RULES.schoolOf(S.cls),bad=((g.k==='ampE'||g.k==='atkE')&&sch==='M')||((g.k==='ampM'||g.k==='atkM')&&sch==='E');
   const cap=RULES.GCAP[g.k]?`Limite total de todas as gemas: ${RULES.GCAP[g.k]}${g.u==='%/s'?'%/s':'%'}`:RULES.GCAPL[g.k]?`Limite total: ${RULES.GCAPL[g.k]} × seu nível`:'';
-  return `<div style="display:flex;gap:8px;align-items:center"><span class="sock lg" style="--sc:${gr.c}">${gemSvg(MATS[it.id].gem)}</span><div><b style="color:${gr.c}">${g.n}</b><br><span class="muted">Pergaminho de opção • ${g.cat==='w'?'ARMA / ANÉIS':'ARMADURA / ACESSÓRIOS (exceto anéis)'}</span></div></div><span style="color:${gr.c}">Grau: ${gr.n} (${gr.en})</span><br><b>${g.o}: ${g.sc?`+${g.v} × nível do item (ex.: +${RULES.gemVal(g,S.level)} em item nível ${S.level})`:`+${g.v}${g.u||''}`}</b><br><span class="muted">${g.d}</span><br>${cap?`<span class="muted">${cap}</span><br>`:''}${bad?'<span class="no">⚠ Não funciona para a sua classe</span><br>':''}<span class="muted">Use: fale com um Gemólogo → aba Engastar.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰 (o leilão paga mais)</span>`;}
+  return `<div style="display:flex;gap:8px;align-items:center"><span class="sock lg" style="--sc:${gr.c}">${gemSvg(MATS[it.id].gem)}</span><div><b style="color:${gr.c}">${g.n}</b><br><span class="muted">Gema • ${g.cat==='w'?'ARMA / ANÉIS':'ARMADURA / ACESSÓRIOS (exceto anéis)'}</span></div></div><span style="color:${gr.c}">Grau: ${gr.n} (${gr.en})</span><br><b>${g.o}: ${g.sc?`+${g.v} × nível do item (ex.: +${RULES.gemVal(g,S.level)} em item nível ${S.level})`:`+${g.v}${g.u||''}`}</b><br><span class="muted">${g.d}</span><br>${cap?`<span class="muted">${cap}</span><br>`:''}${bad?'<span class="no">⚠ Não funciona para a sua classe</span><br>':''}<span class="muted">Use: fale com um Gemólogo → aba Engastar.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰 (o leilão paga mais)</span>`;}
  if(it.k==='mat'&&MATS[it.id].ext)return `<b style="color:#c9a8ff">${nm(it)}</b><br>Cria +1 engaste ◇ em um equipamento (máx. ${RULES.MAX_SLOTS}).<br><span class="muted">Use: Gemólogo → aba Engastar.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰</span>`;
  if(it.k==='mat'&&MATS[it.id].dye!=null){const D=RULES.DKC[MATS[it.id].dye];return `<b style="color:${D.g}">🎨 ${nm(it)}</b><br>Pinta os detalhes de um item do <b>conjunto Sombrio</b> de ${D.n.toLowerCase()}.<br><span class="muted">Clique na tinta e depois no item (mochila ou equipado). Gasta 1.<br>Venda ao NPC: ${fmt(MATS[it.id].v)} 💰</span>`;}   /* v3.5 */
  if(it.k==='mat')return `<b>${nm(it)}</b><br><span class="muted">Material de criação • ${fmt(MATS[it.id].v)} 💰</span>`;
@@ -11830,7 +11830,7 @@ function updateDrops(dt,now){for(const d of drops.slice()){const lk=!!(d.lockUnt
 function regen(dt,now){
  P.rg+=dt;if(P.rg<1)return;P.rg-=1;if(P.dead)return;
  const d=D(),town=inTown(P.pos),out=now-P.lastCombat>5000;
- if(d.rhp&&P.hp<d.maxHp)P.hp=Math.min(d.maxHp,P.hp+d.maxHp*d.rhp);      // gema de Regeneração de HP: funciona em combate
+ if(d.rhp&&P.hp<d.maxHp)P.hp=Math.min(d.maxHp,P.hp+d.maxHp*d.rhp);      // gema de Recuperação de Vida: funciona em combate
  if(P.hp<d.maxHp&&(out||town))P.hp=Math.min(d.maxHp,P.hp+d.maxHp*(town?.05:.012));
  if(P.mp<d.maxMp)P.mp=Math.min(d.maxMp,P.mp+1.5+d.maxMp*(town?.05:.015));
 }
@@ -12250,8 +12250,8 @@ function inspShow(m){if(!m)return;const T=$('inspT'),B=$('inspBody');
   const it=eq[s];return `<div class="eqs"><div class="slot" data-iq="${s}"${it?` style="border-color:${col(it)}"`:''}>${it?ico(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''):`<span style="opacity:.3">${SLOT_ICON[s]}</span>`}</div><small>${SLOTS[RULES.keyBase(s)]}${s.endsWith('2')?' 2':''}</small></div>`;}).join('')+'</div>';
  const R1=(n,v)=>`<div class="stat"><span>${n}</span><b>${v}</b></div>`,pc=x=>(+x||0).toFixed(1),E=BC(m.cls)==='mago'||m.cls==='pierrot';
  h+=R1(`${C.i} ${C.n}`,'Nível '+m.level)+(m.gt?R1('🏰 Guilda',esc(m.gt)):'');
- if(d.dmg!=null){h+='<div class="dsec" style="margin:8px 0 2px">⚔ Atributos</div>'+R1(E?'Ataque Mágico':'Ataque',Math.round(d.dmg))+R1('Taxa Crítica',pc(Math.min(d.crit,d.critCap||52))+'%')+R1('Dano Crítico','+'+pc(((d.critMul||1)-1)*100)+'%')+R1('Perfuração',pc((d.pen||0)*100)+'%')+R1('Acerto',pc(d.acc)+'%')+R1('Dano Adicional','+'+Math.round(d.add||0))+
-  R1('HP',Math.round(d.maxHp))+R1('MP',Math.round(d.maxMp))+R1('Defesa',Math.round(d.def))+R1('Evasão',pc(d.dodge)+'%')+R1('Taxa de Defesa',pc((d.drate||0)*100)+'%')+R1('Redução de Danos',Math.round(d.rdmg||0))+R1('Vel. de ataque','×'+(+d.atkSpd||1).toFixed(2));}
+ if(d.dmg!=null){h+='<div class="dsec" style="margin:8px 0 2px">⚔ Atributos</div>'+R1(E?'Ataque Mágico':'Ataque',Math.round(d.dmg))+R1('Chance de Crítico',pc(Math.min(d.crit,d.critCap||52))+'%')+R1('Impacto Crítico','+'+pc(((d.critMul||1)-1)*100)+'%')+R1('Quebra de Armadura',pc((d.pen||0)*100)+'%')+R1('Mira',pc(d.acc)+'%')+R1('Dano Bônus','+'+Math.round(d.add||0))+
+  R1('Vida',Math.round(d.maxHp))+R1('Mana',Math.round(d.maxMp))+R1('Defesa',Math.round(d.def))+R1('Esquiva',pc(d.dodge)+'%')+R1('Chance de Bloqueio',pc((d.drate||0)*100)+'%')+R1('Amortecimento',Math.round(d.rdmg||0))+R1('Vel. de ataque','×'+(+d.atkSpd||1).toFixed(2));}
  h+='<div class="muted" style="font-size:11px;margin-top:8px">Passe o mouse (ou toque) nos itens para ver os detalhes.</div>';
  B.innerHTML=h;setWin('insp',true);}
 function renderChar(){
@@ -12270,39 +12270,39 @@ function renderChar(){
   const atkV=Math.round((d.dmg+bF)*(1+bD/100)+bDD),atkB=(bD||bF||bDD)?BT('+'+(bD?pc(bD)+'%':'')+(bD&&bF?' ':'')+(bF?'+'+Math.round(bF):'')+(bDD?(bD||bF?' ':'')+'+'+Math.round(bDD)+' Bastião':'')):'';
   o.push(R1('Ataque',E==='E'?atkV+atkB:'—','','Dano base das classes físicas (já com buffs ativos)',E==='E'));
   o.push(R1('Ataque Mágico',E==='M'?atkV+atkB:'—','','Dano base das classes mágicas (já com buffs ativos)',E==='M'));
-  /* v2.3.7: a Técnica de Amp. agora soma Ataque (cada 8 = +100), já incluído no Ataque acima */
-  o.push(R1('Amp. Espada',E==='E'?pc(d.ampPts||0)+` <span style="color:#6fdc7f;font-size:11px">(+${Math.round(d.ampAtk||0)} ataque)</span>`:'—','','Cada 8 de Técnica de Amp. = +100 de Ataque (já somado no Ataque)',E==='E'&&d.ampPts>0));
-  o.push(R1('Amp. Mágica',E==='M'?pc(d.ampPts||0)+` <span style="color:#6fdc7f;font-size:11px">(+${Math.round(d.ampAtk||0)} ataque mágico)</span>`:'—','','Cada 8 de Técnica de Amp. = +100 de Ataque Mágico (já somado no Ataque Mágico)',E==='M'&&d.ampPts>0));
-  o.push(R1('Taxa Crítica',pc(Math.min(d.crit+bC,cap))+'%'+(bC?BT('+'+pc(bC)+'%'):''),'','Chance de acerto crítico por golpe (já com buffs). Bruta: '+pc(d.crit+bC)+'% • limite: '+cap.toFixed(0)+'%'));
-  o.push(R1('Dano Crítico','+'+pc((d.critMul-1)*100),'%','Quanto o dano a mais aumenta quando o golpe é crítico (×'+d.critMul.toFixed(2)+')'));
-  o.push(R1('Taxa Crítica Máxima',cap.toFixed(0),'%','Limite da Taxa Crítica: 52% de base, sobe com o atributo Taxa Crítica Máxima (até 95%)'));
-  o.push(R1('Perfuração',pc(d.pen*100),'%','Ignora essa parte da defesa do alvo',d.pen>0));
-  o.push(R1('Acerto',pc(d.acc),'%','Reduz a Evasão do adversário (PvP)',d.acc>0));
-  o.push(R1('Dano Adicional','+'+Math.round(d.add),'','Dano fixo somado a cada golpe, depois da defesa',d.add>0));
+  /* v2.3.7: a Potência agora soma Ataque (cada 8 = +100), já incluído no Ataque acima */
+  o.push(R1('Potência Física',E==='E'?pc(d.ampPts||0)+` <span style="color:#6fdc7f;font-size:11px">(+${Math.round(d.ampAtk||0)} ataque)</span>`:'—','','Cada 8 de Potência = +100 de Ataque (já somado no Ataque)',E==='E'&&d.ampPts>0));
+  o.push(R1('Potência Arcana',E==='M'?pc(d.ampPts||0)+` <span style="color:#6fdc7f;font-size:11px">(+${Math.round(d.ampAtk||0)} ataque mágico)</span>`:'—','','Cada 8 de Potência = +100 de Ataque Mágico (já somado no Ataque Mágico)',E==='M'&&d.ampPts>0));
+  o.push(R1('Chance de Crítico',pc(Math.min(d.crit+bC,cap))+'%'+(bC?BT('+'+pc(bC)+'%'):''),'','Chance de acerto crítico por golpe (já com buffs). Bruta: '+pc(d.crit+bC)+'% • limite: '+cap.toFixed(0)+'%'));
+  o.push(R1('Impacto Crítico','+'+pc((d.critMul-1)*100),'%','Quanto o dano a mais aumenta quando o golpe é crítico (×'+d.critMul.toFixed(2)+')'));
+  o.push(R1('Limite de Crítico',cap.toFixed(0),'%','Limite da Chance de Crítico: 52% de base, sobe com o atributo Limite de Crítico (até 95%)'));
+  o.push(R1('Quebra de Armadura',pc(d.pen*100),'%','Ignora essa parte da defesa do alvo',d.pen>0));
+  o.push(R1('Mira',pc(d.acc),'%','Reduz a Esquiva do adversário (PvP)',d.acc>0));
+  o.push(R1('Dano Bônus','+'+Math.round(d.add),'','Dano fixo somado a cada golpe, depois da defesa',d.add>0));
   df.push(R1('HP',d.maxHp));df.push(R1('MP',d.maxMp));df.push(R1('Defesa',Math.round(d.def*(1-bDL))+(bDL?` <span style="color:#ff9a7a;font-size:11px">(-${Math.round(bDL*100)}% buff)</span>`:''),'','Defesa (já com buffs: o Bastião troca defesa por ataque)'));
   df.push(R1('Dano Recebido',bSh?'-'+pc(bSh*100)+'%'+BT('-'+pc(bSh*100)+'%'):'—','','Redução de todo dano recebido vinda de buffs (Postura Defensiva, Muralha Sagrada, Provocar…), limite 85%',bSh>0));
   if(wd)df.push(R1('Escudo da Égide',Math.round(wd),'','Dano que a Égide do Guardião ainda absorve antes da vida'));
-  df.push(R1('Evasão',pc(d.dodge+bE)+'%'+(bE?BT('+'+pc(bE)+'%'):''),'','Chance de esquivar do ataque (já com buffs)'));
-  df.push(R1('Taxa de Defesa',pc(d.drate*100),'%','Chance de bloquear o ataque por completo',d.drate>0));
-  df.push(R1('Redução de Danos',Math.round(d.rdmg),'','Valor fixo tirado de cada golpe recebido (mín. 1)',d.rdmg>0));
-  df.push(R1('Resist. à Taxa Crítica',pc(d.rcrit),'%','Reduz a chance de críticos do adversário (PvP)',d.rcrit>0));
-  df.push(R1('Resist. ao Dano Crítico',pc(d.rcdmg),'%','Reduz o dano extra dos críticos recebidos (PvP)',d.rcdmg>0));
-  df.push(R1('Resist. à Técnica Amp.',pc(d.ramp),'%','Corta essa % do Ataque que o adversário ganhou com a Técnica de Amp. (PvP)',d.ramp>0));
-  df.push(R1('Absorção de HP',pc(d.lhp*100-d.lhpUp),'%','Recupera vida igual a essa parte do dano causado',d.lhp*100-d.lhpUp>0));
-  df.push(R1('Absorção de MP',pc(d.lmp*100-d.lmpUp),'%','Recupera mana igual a essa parte do dano causado',d.lmp*100-d.lmpUp>0));
+  df.push(R1('Esquiva',pc(d.dodge+bE)+'%'+(bE?BT('+'+pc(bE)+'%'):''),'','Chance de esquivar do ataque (já com buffs)'));
+  df.push(R1('Chance de Bloqueio',pc(d.drate*100),'%','Chance de bloquear o ataque por completo',d.drate>0));
+  df.push(R1('Amortecimento',Math.round(d.rdmg),'','Valor fixo tirado de cada golpe recebido (mín. 1)',d.rdmg>0));
+  df.push(R1('Guarda de Crítico',pc(d.rcrit),'%','Reduz a chance de críticos do adversário (PvP)',d.rcrit>0));
+  df.push(R1('Guarda de Impacto',pc(d.rcdmg),'%','Reduz o dano extra dos críticos recebidos (PvP)',d.rcdmg>0));
+  df.push(R1('Guarda de Potência',pc(d.ramp),'%','Corta essa % do Ataque que o adversário ganhou com a Potência (PvP)',d.ramp>0));
+  df.push(R1('Roubo de Vida',pc(d.lhp*100-d.lhpUp),'%','Recupera vida igual a essa parte do dano causado',d.lhp*100-d.lhpUp>0));
+  df.push(R1('Roubo de Mana',pc(d.lmp*100-d.lmpUp),'%','Recupera mana igual a essa parte do dano causado',d.lmp*100-d.lmpUp>0));
   const lim=(raw,on)=>raw>0&&!on?raw+' (inativo)':raw;
-  sp.push(R1('Aumento de Absorção de HP',pc(d.lhpUp),'%','Soma à Absorção de HP. Com 2% ou mais, o Limite de Absorção de HP funciona',d.lhpUp>0));
-  sp.push(R1('Aumento de Absorção de MP',pc(d.lmpUp),'%','Soma à Absorção de MP. Com 2% ou mais, o Limite de Absorção de MP funciona',d.lmpUp>0));
-  sp.push(R1('Aumento do Limite de Abs. de HP',lim(d.lhpLimRaw,d.lhpUp>=2),'','HP recuperado por golpe, por monstro atingido. Exige 2% de Aumento de Absorção de HP',d.lhpLim>0));
-  sp.push(R1('Aumento do Limite de Abs. de MP',lim(d.lmpLimRaw,d.lmpUp>=2),'','MP recuperado por golpe, por monstro atingido. Exige 2% de Aumento de Absorção de MP',d.lmpLim>0));
-  sp.push(R1('Ignorar Perfuração',pc(d.ignPen),'%','Reduz a Perfuração do adversário contra você (PvP)',d.ignPen>0));
-  sp.push(R1('Ignorar Resist. à Taxa Crítica',pc(d.ignRcrit),'%','Diminui a Resistência à Taxa Crítica do adversário (PvP)',d.ignRcrit>0));
-  sp.push(R1('Ignorar Resist. ao Dano Crítico',pc(d.ignRcdmg),'%','Diminui a Resistência ao Dano Crítico do adversário (PvP)',d.ignRcdmg>0));
-  sp.push(R1('Ignorar Redução de Danos',Math.round(d.ignRdmg),'','Diminui a Redução de Danos do adversário (PvP)',d.ignRdmg>0));
-  sp.push(R1('Ignorar Acerto',pc(d.ignAcc),'%','Reduz o Acerto do adversário contra você (PvP)',d.ignAcc>0));
-  sp.push(R1('Ignorar Bloqueio',pc(d.ignBlock),'%','Diminui a Taxa de Defesa do adversário (PvP)',d.ignBlock>0));
+  sp.push(R1('Sede de Vida',pc(d.lhpUp),'%','Soma ao Roubo de Vida. Com 2% ou mais, a Vida por Golpe funciona',d.lhpUp>0));
+  sp.push(R1('Sede de Mana',pc(d.lmpUp),'%','Soma ao Roubo de Mana. Com 2% ou mais, a Mana por Golpe funciona',d.lmpUp>0));
+  sp.push(R1('Vida por Golpe',lim(d.lhpLimRaw,d.lhpUp>=2),'','HP recuperado por golpe, por monstro atingido. Exige 2% de Sede de Vida',d.lhpLim>0));
+  sp.push(R1('Mana por Golpe',lim(d.lmpLimRaw,d.lmpUp>=2),'','MP recuperado por golpe, por monstro atingido. Exige 2% de Sede de Mana',d.lmpLim>0));
+  sp.push(R1('Anular Quebra de Armadura',pc(d.ignPen),'%','Reduz a Quebra de Armadura do adversário contra você (PvP)',d.ignPen>0));
+  sp.push(R1('Anular Guarda de Crítico',pc(d.ignRcrit),'%','Diminui a Guarda de Crítico do adversário (PvP)',d.ignRcrit>0));
+  sp.push(R1('Anular Guarda de Impacto',pc(d.ignRcdmg),'%','Diminui a Guarda de Impacto do adversário (PvP)',d.ignRcdmg>0));
+  sp.push(R1('Anular Amortecimento',Math.round(d.ignRdmg),'','Diminui o Amortecimento do adversário (PvP)',d.ignRdmg>0));
+  sp.push(R1('Anular Mira',pc(d.ignAcc),'%','Reduz a Mira do adversário contra você (PvP)',d.ignAcc>0));
+  sp.push(R1('Anular Bloqueio',pc(d.ignBlock),'%','Diminui a Chance de Bloqueio do adversário (PvP)',d.ignBlock>0));
   if(d.luck>0||bL)ex.push(R1('🍀 Sorte (drops)',d.luck.toFixed(1)+(bL?BT('+'+Math.round(bL*100)+'%'):'')));ex.push(R1('Vel. de ataque','×'+(d.atkSpd*(1+bA)).toFixed(2)+(bA?BT('+'+Math.round(bA*100)+'%'):'')));
-  if(d.rhp)ex.push(R1('Regeneração de HP',(d.rhp*100).toFixed(2),'%/s'));if(d.gf)ex.push(R1('Ouro obtido','+'+(d.gf*100).toFixed(0),'%'));
+  if(d.rhp)ex.push(R1('Recuperação de Vida',(d.rhp*100).toFixed(2),'%/s'));if(d.gf)ex.push(R1('Ouro obtido','+'+(d.gf*100).toFixed(0),'%'));
   const H=t=>`<div class="dsec" style="margin:8px 0 2px">${t}</div>`;
   h+=H('⚔ Atributos ofensivos')+o.join('')+H('🛡 Atributos defensivos')+df.join('')+H('✨ Atributos especiais')+sp.join('')+H('📊 Outros')+ex.join('');
   const sb=RULES.setBonus(S).act;if(sb.length)h+='<div class="dsec" style="margin:6px 0 2px">⛓ Conjuntos de equipamento</div>'+sb.map(x=>{const si=RULES.setInfo(x.key,x.n);return `<div class="stat" title="${si.tiers.map(t=>(t.on?'✔ ':'· ')+'('+t.n+') '+t.txt).join('&#10;')}"><span style="color:${si.col}">${si.name}</span><b>${x.n} peças${x.on.length?' • '+x.on.join('/')+' ativo':''}</b></div>`;}).join('');}
@@ -12352,8 +12352,8 @@ const questLvOk=q=>!q.need||S.level>=q.need;   // v1.73: missões com nível mí
 /* ---- missões: Principais • Diárias • Semanais (• Chefes de Mundo) ---- */
 const QW={tab:'main',last:0};
 const fmtTm=sec=>{const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return d>0?`${d}d ${h}h`:h>0?`${h}h ${m}min`:`${Math.max(1,m)} min`;};
-const DCHD=['Poções ×5','+ Minério de ferro e Essência','+ Equipamento • 10% de pergaminho de opção (Nv 50+)'];
-const WCHD=['Poções ×10','+ Minérios, Essência e Equipamento • 30% de pergaminho (Nv 50+)','+ Equipamento Raro/Épico e pergaminho de opção GARANTIDO (Nv 50+)'];
+const DCHD=['Poções ×5','+ Minério de ferro e Essência','+ Equipamento • 10% de gema (Nv 50+)'];
+const WCHD=['Poções ×10','+ Minérios, Essência e Equipamento • 30% de gema (Nv 50+)','+ Equipamento Raro/Épico e gema GARANTIDA (Nv 50+)'];
 const dwFresh=()=>!!(S&&S.dq&&S.wq&&S.dq.k===RULES.dayKey(Date.now())&&S.wq.k===RULES.weekKey(Date.now()));
 function dwEnsure(){if(S&&!dwFresh()&&Date.now()-QW.last>4000){QW.last=Date.now();ACT({t:'dwsync'});}}
 function dwReady(w){const box=w?S&&S.wq:S&&S.dq;if(!box)return 0;let n=box.q.filter(q=>q.done&&!q.got).length;const CH=w?RULES.WCH:RULES.DCH,pr=w?box.pts:box.q.filter(q=>q.done).length;CH.forEach((c,i)=>{if(!box.ch[i]&&pr>=c.need)n++;});return n;}
@@ -12457,7 +12457,7 @@ function wbHtml(){
  h+=RULES.WBOSS.map(d=>{
   const w=WB.live[d.id],on=w&&w.live,nx=RULES.wbNext(d,now),k0=Math.floor((now-3*3600e3)/86400e3),k1=Math.floor((nx-3*3600e3)/86400e3),t=new Date(nx-3*3600e3),hm=String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0');
   return `<div class="dwq${on?' rdy':''}"><div class="ri">☠️</div><div class="rt"><b>${d.name}</b><small>Nv ${d.lv} • 📍 ${d.place}</small><small>🕒 ${d.times.join(' • ')}</small><small>${on?'🔥 <b style="color:#ff9a3a">EM LUTA</b> — '+w.np+' herói'+(w.np===1?'':'s')+' • termina em '+mmss((w.endsAt-now)/1000):'⏳ Próximo: '+(k1===k0?'hoje':'amanhã')+' às <b>'+hm+'</b> (em '+fmtTm((nx-now)/1000)+')'}</small></div></div>`;}).join('');
- h+='<div class="dwc"><b>Como funciona</b><small class="muted" style="display:block;line-height:1.55;margin-top:3px">• Uns 10 minutos antes aparece um aviso, e um feixe de luz marca a arena no mapa.<br>• Todos lutam juntos: a vida do chefe cresce com o poder de quem entra.<br>• Cuidado com os círculos coloridos no chão: saia antes que explodam!<br>• Prêmios pelo <b>Correio</b>, de acordo com o ranking de dano: ouro, poções, materiais, equipamento e pergaminhos (os 3 primeiros ganham mais).<br>• Pequena chance de uma <b style="color:#ffcf4a">✦ Relíquia</b>: item Épico com <b>2 engastes ◇◇</b> e atributos muito altos.<br>• Conta para a missão diária/semanal <b>Herói do Mundo</b>.</small></div>';
+ h+='<div class="dwc"><b>Como funciona</b><small class="muted" style="display:block;line-height:1.55;margin-top:3px">• Uns 10 minutos antes aparece um aviso, e um feixe de luz marca a arena no mapa.<br>• Todos lutam juntos: a vida do chefe cresce com o poder de quem entra.<br>• Cuidado com os círculos coloridos no chão: saia antes que explodam!<br>• Prêmios pelo <b>Correio</b>, de acordo com o ranking de dano: ouro, poções, materiais, equipamento e gemas (os 3 primeiros ganham mais).<br>• Pequena chance de uma <b style="color:#ffcf4a">✦ Relíquia</b>: item Épico com <b>2 engastes ◇◇</b> e atributos muito altos.<br>• Conta para a missão diária/semanal <b>Herói do Mundo</b>.</small></div>';
  return h;
 }
 function renderQuest(){
@@ -12574,7 +12574,7 @@ function ahRender(onlyList){
    const AT=[['','Qualquer'],['str','Força'],['agi','Agilidade'],['int','Inteligência'],['vit','Vitalidade'],['atk','Ataque'],['def','Defesa'],['hp','Vida']];
    body=`<div class="fil" id="ahFil">
     <label>Nome<input data-f="q" value="${esc(f.q)}" placeholder="Buscar pelo nome" maxlength="40"></label>
-    <label>Tipo<select data-f="cat">${ahOpt([['','Tudo'],['eq','Equipamento'],['gem','Pergaminhos / Gemas'],['mat','Materiais'],['pot','Poções'],['tix','Ingressos de calabouço'],['fz','Fantasias']],f.cat)}</select></label>
+    <label>Tipo<select data-f="cat">${ahOpt([['','Tudo'],['eq','Equipamento'],['gem','Gemas'],['mat','Materiais'],['pot','Poções'],['tix','Ingressos de calabouço'],['fz','Fantasias']],f.cat)}</select></label>
     <label>Categoria<select data-f="slot">${ahOpt(SL,f.slot)}</select></label>
     <label>Classe<select data-f="cls">${ahOpt(CL,f.cls)}</select></label>
     <label>Raridade<select data-f="rar">${ahOpt(RR,f.rar)}</select></label>
@@ -12897,7 +12897,7 @@ function renderDialog(){
     const g=o.scr?GEMD[o.scr]:null,gc=g?GRADES[g.g].c:'',sc=RULES.schoolOf(S.cls),bad=g&&(((g.k==='ampE'||g.k==='atkE')&&sc==='M')||((g.k==='ampM'||g.k==='atkM')&&sc==='E'));
     return sec+`<div class="row2"><div class="ri"${g?` style="border-color:${gc}"`:''}>${g?gemSvg(o.scr):o.i}</div><div class="rt"><b${g?` style="color:${gc}"`:''}>${o.n}</b><small>${o.d}</small>${bad?'<small class="no">⚠ Não funciona para a sua classe</small>':''}</div><div class="rb"><div class="${S.gm||S.gold>=c?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(c)}</div><button data-act="buy" data-id="${o.id}" ${S.gm||S.gold>=c?'':'disabled'}>Comprar</button></div></div>`;}).join('');}
  }else if(dlg.tab==='gemasa'){   /* v3.4: gemas de asa (metade do valor das gemas de arma) */
-   h+='<p class="muted">Gemas que só entram nas <b>ASAS</b> (até 10 engastes com o Extensor de Slot). Mesmas opções das gemas de ARMA e de ARMADURA (sem repetir atributo), com <b>metade do valor</b>. Engaste na aba 💎 Engastar.</p>';
+   h+='<p class="muted">Gemas que só entram nas <b>ASAS</b> (até 10 engastes com o Cinzel de Engaste). Mesmos atributos das gemas de ARMA e de ARMADURA (sem repetir atributo), com <b>metade do valor</b>. Engaste na aba 💎 Engastar.</p>';
    {let last='';h+=(SHOPS[n.shop||'aurora']||[]).filter(o=>o.wg).map(o=>{const c=o.c(S);let sec='';if(o.sec&&o.sec!==last){last=o.sec;sec=`<div class="secH">${o.sec}</div>`;}const g=GEMD[o.scr],gc=GRADES[g.g].c;
     return sec+`<div class="row2"><div class="ri" style="border-color:${gc}">${gemSvg(o.scr)}</div><div class="rt"><b style="color:${gc}">${o.n}</b><small>${o.d}</small></div><div class="rb"><div class="${S.gm||S.gold>=c?'ok':'no'}">${S.gm?'🆓 grátis (GM)':'💰 '+fmt(c)}</div><button data-act="buy" data-id="${o.id}" ${S.gm||S.gold>=c?'':'disabled'}>Comprar</button></div></div>`;}).join('');}
  }else if(dlg.tab==='tintas'){   /* v3.5: Tintas do conjunto Sombrio */
@@ -12917,21 +12917,21 @@ function renderDialog(){
    S.inv.forEach((it,i)=>{if(it&&it.k==='pet')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});
    if(S.wg)list.push({ref:'wg:0',it:S.wg,tip:'',eq:true});S.inv.forEach((it,i)=>{if(it&&it.k==='wg')list.push({ref:'inv:'+i,it,tip:`data-inv="${i}"`});});   /* v3.4: asas */
    const cur=list.find(o=>o.ref===dlg.gsel)||null,exts=have('g_ext');
-   h+='<p class="muted">① equipamento • ② engaste ◇ • ③ gema. Gemas de <b>ARMA</b> entram em armas e anéis; as de <b>ARMADURA</b> entram em armadura, elmo, botas, escudo, braceletes e brincos. A mesma opção pode ser engastada em vários engastes do item (até 3). Trocar uma gema destrói a antiga.</p>';
+   h+='<p class="muted">① equipamento • ② engaste ◇ • ③ gema. Gemas de <b>ARMA</b> entram em armas e anéis; as de <b>ARMADURA</b> entram em armadura, elmo, botas, escudo, braceletes e brincos. O mesmo atributo pode ser engastado em vários engastes do item (até 3). Trocar uma gema destrói a antiga.</p>';
    h+=`<div class="dsec">① Equipamento (${list.length})</div><div class="gmbox">`+(list.length?list.map(o=>{const it=o.it;return `<div class="row2 gsrow${o.ref===dlg.gsel?' sel':''}" data-act="gsel" data-id="${o.ref}"><div class="ri" ${o.tip} style="border-color:${col(it)}">${ico(it)}</div><div class="rt"><b style="color:${col(it)}">${esc(it.k==='pet'?'🐾 '+nm(it):it.k==='wg'?'🪽 '+nm(it):it.name)}${it.plus?' +'+it.plus:''}${o.eq?' <small style="display:inline">(equipado)</small>':''}</b><small>${it.sl?socksH(it):'sem engastes'}</small></div></div>`;}).join(''):'<p class="muted">Você não tem equipamentos.</p>')+'</div>';
    if(cur){const it=cur.it,isWg=it.k==='wg',isPet=it.k==='pet',MXS=isWg?RULES.WG_MAXSL:isPet?RULES.PET_MAXSL:RULES.MAX_SLOTS,IL=isWg?RULES.WG_IL:isPet?RULES.PET_IL:it.ilvl,n3=it.sl||0,gi=Math.min(dlg.gsi||0,Math.max(0,n3-1));dlg.gsi=gi;
     h+=`<div class="dsec">② Engastes de <b style="color:${col(it)}">${esc(isPet||isWg?nm(it):it.name)}</b> (${n3}/${MXS})</div>`;
     if(isWg)h+='<p class="muted">Asas só aceitam <b>Gemas de Asa</b> (aba 🪽 Gemas de Asa) — no máximo <b>2 do mesmo atributo</b> por asa.</p>';
     if(isPet)h+='<p class="muted">Mascotes só aceitam <b>Gemas de Mascote</b> (aba Comprar) — no máximo <b>2 do mesmo atributo</b> por mascote.</p>';
-    if(S.gm&&n3&&(it.gm||[]).some(Boolean))h+=`<div class="row2"><div class="ri" style="border-color:#7fe0ff">🧲</div><div class="rt"><b>Retirar gemas (GM)</b><small>Devolve o pergaminho para a mochila. Só para contas GM.</small></div><div class="rb"><button data-act="gunone" ${(it.gm||[])[gi]?'':'disabled'}>Retirar do engaste ${gi+1}</button><button data-act="gunall">Retirar todas</button></div></div>`;
+    if(S.gm&&n3&&(it.gm||[]).some(Boolean))h+=`<div class="row2"><div class="ri" style="border-color:#7fe0ff">🧲</div><div class="rt"><b>Retirar gemas (GM)</b><small>Devolve a gema para a mochila. Só para contas GM.</small></div><div class="rb"><button data-act="gunone" ${(it.gm||[])[gi]?'':'disabled'}>Retirar do engaste ${gi+1}</button><button data-act="gunall">Retirar todas</button></div></div>`;
     if(n3)h+='<div class="gslots">'+Array.from({length:n3},(_,i)=>{const g=it.gm&&it.gm[i]?GEMD[it.gm[i]]:null;return `<div class="gs">${sockH(it,i,{lg:1,act:'gslot',on:i===gi})}<span>${g?`<b style="color:${GRADES[g.g].c}">${g.o}</b><br>${RULES.gemTxt(g,IL)}`:'vazio'}</span></div>`;}).join('')+'</div>';
-    else h+='<p class="muted">Este item não tem engastes. Use um Extensor de Slot para criar o primeiro.</p>';
-    h+=`<div class="row2"><div class="ri" style="border-color:#c9a8ff">🔳</div><div class="rt"><b>Extensor de Slot</b><small>Cria +1 engaste neste item (máx. ${MXS}). Você tem: <b>${exts}</b> • preço ${fmt(RULES.EXT_PRICE)} 💰 (aba Comprar)</small></div><div class="rb"><button data-act="gext" ${exts>0&&n3<MXS?'':'disabled'}>Usar extensor</button></div></div>`;
+    else h+='<p class="muted">Este item não tem engastes. Use um Cinzel de Engaste para criar o primeiro.</p>';
+    h+=`<div class="row2"><div class="ri" style="border-color:#c9a8ff">🔳</div><div class="rt"><b>Cinzel de Engaste</b><small>Cria +1 engaste neste item (máx. ${MXS}). Você tem: <b>${exts}</b> • preço ${fmt(RULES.EXT_PRICE)} 💰 (aba Comprar)</small></div><div class="rb"><button data-act="gext" ${exts>0&&n3<MXS?'':'disabled'}>Usar cinzel</button></div></div>`;
     const cat=isWg?'x':isPet?'p':RULES.gemCat(it),gm=it.gm||[],gems=[];S.inv.forEach((m,i)=>{const g=gemOfMat(m);if(g)gems.push({m,i,g});});
     const okg=gems.filter(o=>o.g.cat===cat),sc=RULES.schoolOf(S.cls);
     h+=`<div class="dsec">③ Gemas na mochila${n3?' → engaste '+(gi+1):''}</div>`;
     h+=okg.length?okg.map(o=>{const g=o.g,gr=GRADES[g.g],same=gm[gi]===g.id,occ=!!gm[gi],asked=dlg.rep===o.i,bad=((g.k==='ampE'||g.k==='atkE')&&sc==='M')||((g.k==='ampM'||g.k==='atkM')&&sc==='E');
-     return `<div class="row2"><div class="ri" data-inv="${o.i}" style="border-color:${gr.c}">${gemSvg(g.id)}</div><div class="rt"><b style="color:${gr.c}">${g.n} <small style="display:inline">×${o.m.n}</small></b><small>${g.o} <b>${RULES.gemTxt(g,IL)}</b> neste item • ${gr.n}</small>${bad?'<small class="no">⚠ não funciona para a sua classe</small>':''}${same?'<small class="muted">já está neste engaste</small>':''}${occ&&!same?'<small class="no">⚠ a gema atual deste engaste será perdida</small>':''}</div><div class="rb"><button data-act="gins" data-id="${o.i}" ${n3&&!same?'':'disabled'}${asked?' style="background:#5a1a1a;border-color:#ff6b6b;color:#ffb0b0"':''}>${asked?'Confirmar troca':occ?'Substituir':'Engastar'}</button></div></div>`;}).join(''):'<p class="muted">Você não tem pergaminhos compatíveis com este equipamento. Compre na aba Comprar.</p>';
+     return `<div class="row2"><div class="ri" data-inv="${o.i}" style="border-color:${gr.c}">${gemSvg(g.id)}</div><div class="rt"><b style="color:${gr.c}">${g.n} <small style="display:inline">×${o.m.n}</small></b><small>${g.o} <b>${RULES.gemTxt(g,IL)}</b> neste item • ${gr.n}</small>${bad?'<small class="no">⚠ não funciona para a sua classe</small>':''}${same?'<small class="muted">já está neste engaste</small>':''}${occ&&!same?'<small class="no">⚠ a gema atual deste engaste será perdida</small>':''}</div><div class="rb"><button data-act="gins" data-id="${o.i}" ${n3&&!same?'':'disabled'}${asked?' style="background:#5a1a1a;border-color:#ff6b6b;color:#ffb0b0"':''}>${asked?'Confirmar troca':occ?'Substituir':'Engastar'}</button></div></div>`;}).join(''):'<p class="muted">Você não tem gemas compatíveis com este equipamento. Compre na aba Comprar.</p>';
     const oth=gems.length-okg.length;if(oth>0)h+=`<p class="muted">+ ${oth} gema(s) de outro tipo na mochila (não servem neste item).</p>`;
    }else h+='<p class="muted">Escolha um equipamento acima.</p>';
  }else if(dlg.tab==='bau'){
@@ -13631,9 +13631,9 @@ function hoverTick(){
 function statsWith(slot,it){const old=S.eq[slot],c=dcache;S.eq[slot]=it;dcache=null;const d={...D()};S.eq[slot]=old;dcache=c;return d;}
 /* ---------- janela de comparação: painel ao lado da dica, com veredito e só as diferenças ---------- */
 const CMPR=[ // [rótulo, chave em D(), casas decimais, unidade, escala]  (linhas só com [título] abrem uma seção)
- ['⚔ ATAQUE'],['Dano base','dmg',0],['Crítico','crit',1,'%'],['Dano crítico','critMul',2,'×'],['Vel. de ataque','atkSpd',2,'×'],['Ataque da Amp.','ampAtk',0],['Perfuração','pen',1,'%',100],['Acerto','acc',1,'%'],['Dano adicional','add',0],['Teto de crítico','critCap',0,'%'],['Ign. Resist. Taxa Crít.','ignRcrit',1,'%'],['Ign. Resist. Dano Crít.','ignRcdmg',1,'%'],['Ign. Redução de Danos','ignRdmg',0],['Ign. Bloqueio','ignBlock',1,'%'],
- ['🛡 DEFESA'],['Defesa','def',0],['Vida máx.','maxHp',0],['Mana máx.','maxMp',0],['Esquiva','dodge',1,'%'],['Taxa de Defesa','drate',1,'%',100],['Redução de Danos','rdmg',0],['Resist. Taxa Crítica','rcrit',1,'%'],['Resist. Dano Crítico','rcdmg',1,'%'],['Resist. Técnica Amp.','ramp',1,'%'],['Ign. Perfuração','ignPen',1,'%'],['Ign. Acerto','ignAcc',1,'%'],
- ['✨ UTILIDADE'],['Absorção de HP','lhp',1,'%',100],['Absorção de MP','lmp',1,'%',100],['Limite Absorção HP','lhpLim',0],['Limite Absorção MP','lmpLim',0],['Regen. de HP','rhp',2,'%/s',100],['Sorte','luck',1],['Ouro obtido','gf',1,'%',100],
+ ['⚔ ATAQUE'],['Dano base','dmg',0],['Crítico','crit',1,'%'],['Impacto Crítico','critMul',2,'×'],['Vel. de ataque','atkSpd',2,'×'],['Ataque da Potência','ampAtk',0],['Quebra de Armadura','pen',1,'%',100],['Mira','acc',1,'%'],['Dano Bônus','add',0],['Teto de crítico','critCap',0,'%'],['Anular Guarda de Crítico','ignRcrit',1,'%'],['Anular Guarda de Impacto','ignRcdmg',1,'%'],['Anular Amortecimento','ignRdmg',0],['Anular Bloqueio','ignBlock',1,'%'],
+ ['🛡 DEFESA'],['Defesa','def',0],['Vida máx.','maxHp',0],['Mana máx.','maxMp',0],['Esquiva','dodge',1,'%'],['Chance de Bloqueio','drate',1,'%',100],['Amortecimento','rdmg',0],['Guarda de Crítico','rcrit',1,'%'],['Guarda de Impacto','rcdmg',1,'%'],['Guarda de Potência','ramp',1,'%'],['Anular Quebra de Armadura','ignPen',1,'%'],['Anular Mira','ignAcc',1,'%'],
+ ['✨ UTILIDADE'],['Roubo de Vida','lhp',1,'%',100],['Roubo de Mana','lmp',1,'%',100],['Vida por Golpe','lhpLim',0],['Mana por Golpe','lmpLim',0],['Recuperação de Vida','rhp',2,'%/s',100],['Sorte','luck',1],['Ouro obtido','gf',1,'%',100],
  ['📊 ATRIBUTOS'],['Força','str',0],['Agilidade','agi',0],['Inteligência','int',0],['Vitalidade','vit',0]];
 const nf=(v,dg)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:dg,maximumFractionDigits:dg});
 const cmpFmt=(v,dg,u)=>(u==='×'?'×':'')+nf(v,dg)+(u&&u!=='×'?u:'');
@@ -16217,7 +16217,7 @@ var SVV=(function(){
  /* ---------- bônus passivos (6 vagas, nível 1–3) ---------- */
  const PS={
   p1:{n:'Golpe Crítico',i:'🎯',v:[.08,.16,.25],f:v=>`+${v*100|0}% chance de crítico`},
-  p2:{n:'Dano Crítico',i:'💥',v:[.25,.5,.8],f:v=>`+${v*100|0}% dano crítico`},
+  p2:{n:'Impacto Crítico',i:'💥',v:[.25,.5,.8],f:v=>`+${v*100|0}% impacto crítico`},
   p3:{n:'Velocidade de Ataque',i:'⚡',v:[.1,.2,.3],f:v=>`−${v*100|0}% tempo entre ataques`},
   p4:{n:'Força',i:'💪',v:[.12,.25,.4],f:v=>`+${v*100|0}% dano`},
   p5:{n:'Vida Máxima',i:'❤️',v:[.15,.3,.5],f:v=>`+${v*100|0}% vida`},

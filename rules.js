@@ -141,7 +141,7 @@ const CLASSES={
    {n:'Golpe Ascendente',i:'⏫',lv:12,cd:15,mp:28,type:'aoeSelf',mult:.8,radius:4.5,lift:1600,delay:600,anim:'sumo',color:'#ffd27a',d:'Bate mãos e pés no chão como um lutador de sumô e lança os inimigos para o alto, atordoados. Alvos com esquiva alta podem escapar.'},
    {n:'Muralha de Ferro',i:'🧱',lv:15,cd:180,cdMin:180,cdAlly:360,mp:30,type:'buff',ally:1,buffs:{shield:.5,evade:.1},evMin:.1,evMax:.3,fixBuff:1,dur:20,fixDur:1,color:'#7fa6d9',d:'Buff de 20s: -50% de dano recebido e +10% de esquiva (até +30% no nível máximo). Recarga 180s. Também pode ser lançada em outro jogador (clique no personagem dele), com recarga de 360s.'},
    {n:'Sentença do Colosso',i:'🗿',lv:25,cd:40,mp:55,type:'roll',mult:.6,radius:2.4,range:10,dur:4,fixDur:1,stun:500,color:'#fff2a8',d:'Rola pelo mapa por 4s batendo nos monstros. Ao bater em parede, pedra ou árvore, ricocheteia e muda de sentido.'}]}, pierrot:{n:'Pierrot',i:'🤡',wi:'🤺',main:'agi',base:{str:3,agi:12,int:4,vit:4},range:2.6,ranged:false,
-  d:'Palhaço acrobata: frágil, mas com CRÍTICO alto e muita SORTE (mais raros, slots e épicos +0~+4). Florete, estocadas e CLONES. Golpe final de habilidade em chefe ou baú: +50% de sorte no drop.',
+  d:'Palhaço acrobata: frágil, mas com CRÍTICO alto e muita SORTE (mais raros, engastes e épicos +0~+4). Florete, estocadas e CLONES. Golpe final de habilidade em chefe ou baú: +50% de sorte no drop.',
   skills:[
    /* v1.69 — Pierrot refeito: recargas fixas (cdMin = cd), clones que atacam sozinhos, Grand Finale removido (7 habilidades) */
    {n:'Estocada',i:'🤺',lv:1,cd:4,cdMin:4,mp:6,type:'single',mult:2.1,range:3.4,color:'#ff6b9a',echo:1,d:'Estocada veloz de florete. Os clones ativos repetem a estocada.'},
@@ -158,7 +158,7 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
  mago:['fire','ice','arcane','fire','lightning','nature','ice','fire'],assassino:['shadow','shadow','steel','wind','blood','shadow','lightning','shadow'],
  cavaleiro:['steel','earth','holy','holy','earth','nature','holy','holy'],tanque:['steel','earth','fire','steel','earth','steel','shadow','earth'],
  pierrot:['circus','wind','circus','nature','circus','arcane','wind','fire']};
-/* v3.7.0: +2 habilidades de dano por classe (no estilo das últimas do Cabal), buffs de grupo (Cavaleiro, Arqueiro, Mago) e debuffs do Assassino.
+/* v3.7.0: +2 habilidades de dano por classe (golpes finais), buffs de grupo (Cavaleiro, Arqueiro, Mago) e debuffs do Assassino.
    Tipos novos: wave (corte/onda em linha à frente), nuke (área no alvo, em pulsos), pbuff (buff/cura em você e no grupo por perto), debuff (no alvo: prende, tira mana, tira defesa).
    Buffs de grupo usam chaves próprias (pdmg, pcrit, pev, pshd, hpf) para SOMAR com os buffs da classe em vez de substituir. */
 {
@@ -170,7 +170,7 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
       {n:'Chuva Celestial',i:'🌠',lv:30,cd:24,mp:55,type:'nuke',mult:2.2,hits:5,gap:220,delay:500,radius:5,range:12,color:'#bfe3ff',d:'Atira para o céu e faz cair 5 rajadas de flechas de luz na área do alvo.'},
       {n:'Disparo do Cometa',i:'💫',lv:35,cd:30,mp:70,type:'wave',mult:9,range:16,w:2.2,delay:350,anim:'charge',color:'#9fd8ff',d:'Carrega o arco e solta uma flecha-cometa que atravessa tudo em linha reta por 16 m.'},
       {n:'Bênção da Natureza',i:'🌿',lv:18,cd:30,cdMin:30,mp:40,type:'pbuff',heal:1000,radius:20,color:'#6fdc7f',d:'Recupera 1000 de vida em você e nos membros do grupo por perto (até 20 m).'},
-      {n:'Olho do Falcão',i:'🦅',lv:22,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pev:.2,pcrit:.05,pdmg:.2},fixBuff:1,dur:20,fixDur:1,radius:20,color:'#ffd27a',d:'Por 20s, em você e no grupo por perto: +20% de evasão, +5% de taxa crítica e +20% de ataque (mágico ou de espada, conforme a classe de quem recebe).'}],
+      {n:'Olho do Falcão',i:'🦅',lv:22,cd:60,cdMin:60,mp:50,type:'pbuff',buffs:{pev:.2,pcrit:.05,pdmg:.2},fixBuff:1,dur:20,fixDur:1,radius:20,color:'#ffd27a',d:'Por 20s, em você e no grupo por perto: +20% de esquiva, +5% de chance de crítico e +20% de ataque (mágico ou de espada, conforme a classe de quem recebe).'}],
     mago: [
       {n:'Julgamento Trovejante',i:'🔱',lv:30,cd:26,mp:70,type:'nuke',mult:2.6,hits:4,gap:300,delay:450,radius:5,range:12,stun:600,fixStun:1,color:'#bfe3ff',d:'Um círculo arcano se abre sobre o alvo e 4 raios caem em sequência: dano em área e atordoamento curto.'},
       {n:'Supernova',i:'🌟',lv:35,cd:45,mp:120,type:'nuke',mult:10,hits:1,delay:1200,radius:7,range:12,slow:3000,color:'#ff7a3d',d:'Concentra uma estrela no alvo que explode depois de 1,2s em área enorme, deixando os sobreviventes lentos.'},
@@ -970,10 +970,10 @@ const NPCS=[
  {id:'solveig',name:'Vidente Solveig',icon:'🔮',x:-262,z:-34,col:'#5a8ad0',tabs:SHOPT,greet:'Os morcegos do vale me contaram seu nome antes de você chegar.',hat:'#2a4a8a',camp:true,shop:'gelo'},
  {id:'odin',name:'Sábio Odin',icon:'📖',x:-300,z:44,col:'#9a8ab8',tabs:SHOPT,greet:'O trono de gelo e o pico do dragão guardam o destino deste mundo.',hat:'#4a3a78',camp:true,shop:'gelo'},
  {id:'hamid',name:'Arqueólogo Hamid',icon:'🔭',x:300,z:44,col:'#8a6a4a',tabs:SHOPT,greet:'A grande pirâmide esconde o maior tesouro do mundo... e o maior perigo.',hat:'#a8833a',camp:true,shop:'solara'},
- // ===== Gemólogos: vendem pergaminhos de opção + extensor de slot e engastam as gemas nos equipamentos =====
- {id:'gemas_a',name:'Lapidária Gemma',icon:'💎',x:-9.4,z:1.6,col:'#7a4fb0',tabs:['comprar','engastar'],greet:'Pergaminhos de opção, extensores de slot e engaste de gemas! Cada gema dá um bônus fixo ao seu equipamento.',hat:'#4b2f85',shop:'scr',gem:true},
- {id:'gemas_s',name:'Joalheiro Rashid',icon:'💎',x:295.5,z:4,col:'#2f8a9a',tabs:['comprar','engastar'],greet:'As gemas do deserto guardam o poder do sol. Compre pergaminhos, amplie seus engastes e encaixe as gemas aqui.',hat:'#d8c9a0',shop:'scr',gem:true},
- {id:'gemas_n',name:'Gemóloga Freya',icon:'💎',x:-304.5,z:4,col:'#5a78d0',tabs:['comprar','engastar'],greet:'Gemas forjadas no gelo eterno. Posso vender pergaminhos, ampliar engastes e encaixar gemas no seu equipamento.',hat:'#c8e8f8',shop:'scr',gem:true},
+ // ===== Gemólogos: vendem gemas + cinzel de engaste e engastam as gemas nos equipamentos =====
+ {id:'gemas_a',name:'Lapidária Gemma',icon:'💎',x:-9.4,z:1.6,col:'#7a4fb0',tabs:['comprar','engastar'],greet:'Gemas de poder, cinzéis de engaste e lapidação na hora! Cada gema dá um bônus fixo ao seu equipamento.',hat:'#4b2f85',shop:'scr',gem:true},
+ {id:'gemas_s',name:'Joalheiro Rashid',icon:'💎',x:295.5,z:4,col:'#2f8a9a',tabs:['comprar','engastar'],greet:'As gemas do deserto guardam o poder do sol. Compre gemas, abra novos engastes e encaixe tudo aqui.',hat:'#d8c9a0',shop:'scr',gem:true},
+ {id:'gemas_n',name:'Gemóloga Freya',icon:'💎',x:-304.5,z:4,col:'#5a78d0',tabs:['comprar','engastar'],greet:'Gemas forjadas no gelo eterno. Posso vender gemas, abrir engastes e encaixá-las no seu equipamento.',hat:'#c8e8f8',shop:'scr',gem:true},
  // ===== Guildas (fundação e administração) — Caminhos de Especialização desativados por enquanto (v1.83) =====
  {id:'guilda_a',name:'Escrivão Mirel, da Guilda',icon:'🏰',x:-7,z:-6.5,col:'#9a3a3a',tabs:['guilda'],greet:'Fundar uma guilda custa 10.000.000 de ouro. Com ela vêm chat próprio, baú compartilhado e um prêmio semanal coletivo.',hat:'#6a1f1f',banner:'#c23a3a'},
  {id:'guilda_s',name:'Escriba Tamin, da Guilda',icon:'🏰',x:302,z:-9,col:'#a8832a',tabs:['guilda'],greet:'Reúna seus companheiros sob uma só bandeira. Fundar uma guilda custa 10.000.000 de ouro.',hat:'#c9a227',banner:'#d4a62a'},
@@ -996,7 +996,7 @@ NPCS.push(
  {id:'bau4',name:'Baú do Aventureiro',icon:'📦',x:-594.5,z:5,col:'#8a6a43',tabs:['bau'],greet:'O mesmo baú das outras cidades: seus itens guardados aqui são compartilhados com todos os seus personagens.',chest:true},
  {id:'ferreiro_lava',name:'Brakk, o Ferreiro da Lava',icon:'🔨',x:-608,z:-3,col:'#8a3a1a',tabs:['forja','aprimorar','quebrar','caminho'],greet:'Aqui a forja nunca apaga. Aprimoro equipamentos — e você também pode quebrar itens direto pela mochila.',hat:'#3a1a10',smith:true},
  {id:'mercador4',name:'Ember, a Mercadora das Cinzas',icon:'💰',x:-592,z:-3,col:'#c05a2a',tabs:['comprar','vender'],greet:'Poções superiores e capas! No calor de Vulcânia, ninguém luta sem elas.',hat:'#ffd0a0',shop:'gelo'},
- {id:'gemas_v',name:'Lapidário Rubro',icon:'💎',x:-605.5,z:5,col:'#d03a2a',tabs:['comprar','engastar'],greet:'Gemas nascidas do magma. Vendo pergaminhos, amplio engastes e encaixo gemas no seu equipamento.',hat:'#5a1010',shop:'scr',gem:true},
+ {id:'gemas_v',name:'Lapidário Rubro',icon:'💎',x:-605.5,z:5,col:'#d03a2a',tabs:['comprar','engastar'],greet:'Gemas nascidas do magma. Vendo gemas, abro engastes e encaixo tudo no seu equipamento.',hat:'#5a1010',shop:'scr',gem:true},
  {id:'vc_ignis',name:'Comandante Ignis',icon:'🛡️',x:-606,z:-8,col:'#a8452a',tabs:['missoes'],greet:'O Forte de Vulcânia é a última linha antes do fogo. Cumpra as missões principais e mostre do que é feito.',hat:'#5a2418'},
  {id:'vc_pyra',name:'Caçadora Pyra',icon:'🦎',x:-584,z:-14,col:'#c06a3a',tabs:SHOPT,greet:'Serpente boa é serpente fria. Cuidado: elas cospem magma.',hat:'#7a3a1a',camp:true,shop:'gelo'},
  {id:'vc_obsid',name:'Mineiro Obsid',icon:'⛏️',x:-620,z:-13,col:'#5a4a5a',tabs:SHOPT,greet:'A obsidiana daqui corta até aço. Pena que os escorpiões pensam o mesmo.',hat:'#2a1a22',camp:true,shop:'gelo'},
@@ -2260,70 +2260,70 @@ const dkFix = it => { if (!it || it.k !== 'eq') return it; if (it.ast && !(it.mo
 /** nome Sombrio da peça (troca o nome-base Astral, mantém origem e ★) */
 const dkName = it => { const b = (it.slot === 'weapon' ? SXN.weapon[it.cls] : SXN[it.slot]), a = (it.slot === 'weapon' ? AXN.weapon[it.cls] : AXN[it.slot]);
   return b && a && typeof it.name === 'string' ? it.name.replace(a, b) : it.name; };
-/* ====================== GEMAS / PERGAMINHOS DE OPÇÃO (engastes ◇) ======================
-   Cada pergaminho é uma gema que ocupa UM engaste (◇) de um equipamento e dá um bônus fixo (como as "opções" do Cabal).
-   Categoria: 'w' = só em ARMAS • 'a' = armaduras, elmo, botas, escudo e acessórios. O grau define o preço do pergaminho.
+/* ====================== GEMAS (engastes ◇) ======================
+   Cada gema ocupa UM engaste (◇) de um equipamento e dá um bônus fixo.
+   Categoria: 'w' = só em ARMAS • 'a' = armaduras, elmo, botas, escudo e acessórios. O grau define o preço da gema.
    Regras: a mesma opção pode repetir em vários engastes do item; engaste ocupado pode ser trocado (a gema antiga é destruída); capas não têm engastes. */
 const GRADES = [
-  { id: 'low',  n: 'Baixo',     en: 'Low',     p: 2e6,  c: '#8fd07a' },
-  { id: 'med',  n: 'Médio',     en: 'Medium',  p: 5e6,  c: '#5fb4ff' },
-  { id: 'high', n: 'Alto',      en: 'High',    p: 1e7,  c: '#c58bff' },
-  { id: 'hst',  n: 'Altíssimo', en: 'Highest', p: 2e7,  c: '#ffb347' },
-  { id: 'ext',  n: 'Extremo',   en: 'Extreme', p: 4e7,  c: '#ff5a5a' }];
+  { id: 'low',  n: 'Bruta',     en: 'Rough',     p: 2e6,  c: '#8fd07a' },
+  { id: 'med',  n: 'Polida',    en: 'Polished',  p: 5e6,  c: '#5fb4ff' },
+  { id: 'high', n: 'Facetada',  en: 'Faceted',    p: 1e7,  c: '#c58bff' },
+  { id: 'hst',  n: 'Radiante',  en: 'Radiant', p: 2e7,  c: '#ffb347' },
+  { id: 'ext',  n: 'Suprema',   en: 'Supreme', p: 4e7,  c: '#ff5a5a' }];
 const EXT_PRICE = 6e7, MAX_SLOTS = 3;
 /** v = valor por gema • u = unidade • sc:1 = o valor é multiplicado pelo nível (ilvl) do equipamento • k = atributo afetado */
 const GEMS = [
   // ---------- ARMA ----------
-  { id: 'w_ampe', cat: 'w', g: 4, n: 'Gema da Lâmina Eterna',      o: 'Técnica de Amp. Espada',          k: 'ampE', v: 8,   u: '%',  d: 'Cada 8 de Técnica de Amp. soma +100 de Ataque (vale nas habilidades e no ataque básico). Classes físicas: Guerreiro, Cavaleiro Pesado, Tanque, Assassino e Arqueiro.' },
-  { id: 'w_ampm', cat: 'w', g: 4, n: 'Gema do Arcano Eterno',      o: 'Técnica de Amp. Mágica',          k: 'ampM', v: 8,   u: '%',  d: 'Cada 8 de Técnica de Amp. soma +100 de Ataque Mágico (vale nas habilidades e no ataque básico). Classes mágicas: Mago e Pierrot.' },
-  { id: 'w_crit', cat: 'w', g: 4, n: 'Gema do Olho de Águia',      o: 'Taxa Crítica',                    k: 'crit', v: 4,   u: '%',  d: 'Aumenta a chance de acerto crítico.' },
-  { id: 'w_cdmg', cat: 'w', g: 3, n: 'Gema da Fúria Rubra',        o: 'Dano Crítico',                    k: 'cdmg', v: 15,  u: '%',  d: 'Aumenta o dano dos acertos críticos.' },
+  { id: 'w_ampe', cat: 'w', g: 4, n: 'Gema da Lâmina Eterna',      o: 'Potência Física',          k: 'ampE', v: 8,   u: '%',  d: 'Cada 8 de Potência soma +100 de Ataque (vale nas habilidades e no ataque básico). Classes físicas: Guerreiro, Cavaleiro Pesado, Tanque, Assassino e Arqueiro.' },
+  { id: 'w_ampm', cat: 'w', g: 4, n: 'Gema do Arcano Eterno',      o: 'Potência Arcana',          k: 'ampM', v: 8,   u: '%',  d: 'Cada 8 de Potência soma +100 de Ataque Mágico (vale nas habilidades e no ataque básico). Classes mágicas: Mago e Pierrot.' },
+  { id: 'w_crit', cat: 'w', g: 4, n: 'Gema do Olho de Águia',      o: 'Chance de Crítico',                    k: 'crit', v: 4,   u: '%',  d: 'Aumenta a chance de acerto crítico.' },
+  { id: 'w_cdmg', cat: 'w', g: 3, n: 'Gema da Fúria Rubra',        o: 'Impacto Crítico',                    k: 'cdmg', v: 15,  u: '%',  d: 'Aumenta o dano dos acertos críticos.' },
   { id: 'w_atk',  cat: 'w', g: 1, n: 'Gema da Presa Afiada',       o: 'Ataque',                          k: 'atkE', v: .38, sc: 1,  d: 'Soma ataque ao seu dano base (classes físicas: Guerreiro, Cavaleiro Pesado, Tanque, Assassino e Arqueiro). Cresce com o nível do equipamento.' },
   { id: 'w_matk', cat: 'w', g: 1, n: 'Gema da Chama Mística',      o: 'Ataque Mágico',                   k: 'atkM', v: .38, sc: 1,  d: 'Soma ataque mágico ao seu dano base (classes mágicas: Mago e Pierrot). Cresce com o nível do equipamento.' },
-  { id: 'w_acc',  cat: 'w', g: 2, n: 'Gema da Pontaria Certeira',  o: 'Perfuração',                    k: 'pen',  v: 5,   u: '%',  d: 'Seus golpes ignoram parte da defesa do alvo (reduzida pelo "Ignorar Perfuração" do adversário).' },
-  { id: 'w_add',  cat: 'w', g: 2, n: 'Gema do Golpe Sombrio',      o: 'Dano Adicional',                  k: 'add',  v: .17, sc: 1,  d: 'Soma dano fixo a CADA golpe, depois da defesa do alvo. Cresce com o nível do equipamento.' },
-  { id: 'w_cmax', cat: 'w', g: 3, n: 'Gema do Limite Supremo',     o: 'Aumento de Taxa Crítica Máxima',  k: 'cmax', v: 4,   u: '%',  d: 'Aumenta o limite máximo da chance de crítico (normalmente 52%, no máximo 95%).' },
+  { id: 'w_acc',  cat: 'w', g: 2, n: 'Gema da Pontaria Certeira',  o: 'Quebra de Armadura',                    k: 'pen',  v: 5,   u: '%',  d: 'Seus golpes ignoram parte da defesa do alvo (reduzida pelo "Anular Quebra de Armadura" do adversário).' },
+  { id: 'w_add',  cat: 'w', g: 2, n: 'Gema do Golpe Sombrio',      o: 'Dano Bônus',                  k: 'add',  v: .17, sc: 1,  d: 'Soma dano fixo a CADA golpe, depois da defesa do alvo. Cresce com o nível do equipamento.' },
+  { id: 'w_cmax', cat: 'w', g: 3, n: 'Gema do Limite Supremo',     o: 'Limite de Crítico',  k: 'cmax', v: 4,   u: '%',  d: 'Aumenta o limite máximo da chance de crítico (normalmente 52%, no máximo 95%).' },
   // ---------- ARMADURA (armadura, elmo, botas, escudo, anéis, braceletes e brincos) ----------
-  { id: 'a_ampe', cat: 'a', g: 4, n: 'Gema do Guardião Eterno',    o: 'Técnica de Amp. Espada',          k: 'ampE', v: 8,   u: '%',  d: 'Cada 8 de Técnica de Amp. soma +100 de Ataque (vale nas habilidades e no ataque básico). Classes físicas: Guerreiro, Cavaleiro Pesado, Tanque, Assassino e Arqueiro.' },
-  { id: 'a_ampm', cat: 'a', g: 4, n: 'Gema do Sábio Eterno',       o: 'Técnica de Amp. Mágica',          k: 'ampM', v: 8,   u: '%',  d: 'Cada 8 de Técnica de Amp. soma +100 de Ataque Mágico (vale nas habilidades e no ataque básico). Classes mágicas: Mago e Pierrot.' },
-  { id: 'a_cmax', cat: 'a', g: 3, n: 'Gema do Horizonte Infinito', o: 'Taxa Crítica Máxima',             k: 'cmax', v: 2,   u: '%',  d: 'Aumenta o limite máximo da chance de crítico (normalmente 52%, no máximo 95%).' },
-  { id: 'a_crit', cat: 'a', g: 4, n: 'Gema da Visão Aguçada',      o: 'Taxa Crítica',                    k: 'crit', v: 2,   u: '%',  d: 'Aumenta a chance de acerto crítico.' },
-  { id: 'a_hp',   cat: 'a', g: 0, n: 'Gema da Vida Plena',         o: 'HP',                              k: 'hp',   v: 2,   sc: 1,  d: 'Aumenta a vida máxima. Cresce com o nível do equipamento.' },
-  { id: 'a_mp',   cat: 'a', g: 0, n: 'Gema da Mente Clara',        o: 'MP',                              k: 'mp',   v: 1.5, sc: 1,  d: 'Aumenta a mana máxima. Cresce com o nível do equipamento.' },
+  { id: 'a_ampe', cat: 'a', g: 4, n: 'Gema do Guardião Eterno',    o: 'Potência Física',          k: 'ampE', v: 8,   u: '%',  d: 'Cada 8 de Potência soma +100 de Ataque (vale nas habilidades e no ataque básico). Classes físicas: Guerreiro, Cavaleiro Pesado, Tanque, Assassino e Arqueiro.' },
+  { id: 'a_ampm', cat: 'a', g: 4, n: 'Gema do Sábio Eterno',       o: 'Potência Arcana',          k: 'ampM', v: 8,   u: '%',  d: 'Cada 8 de Potência soma +100 de Ataque Mágico (vale nas habilidades e no ataque básico). Classes mágicas: Mago e Pierrot.' },
+  { id: 'a_cmax', cat: 'a', g: 3, n: 'Gema do Horizonte Infinito', o: 'Limite de Crítico',             k: 'cmax', v: 2,   u: '%',  d: 'Aumenta o limite máximo da chance de crítico (normalmente 52%, no máximo 95%).' },
+  { id: 'a_crit', cat: 'a', g: 4, n: 'Gema da Visão Aguçada',      o: 'Chance de Crítico',                    k: 'crit', v: 2,   u: '%',  d: 'Aumenta a chance de acerto crítico.' },
+  { id: 'a_hp',   cat: 'a', g: 0, n: 'Gema da Vida Plena',         o: 'Vida',                              k: 'hp',   v: 2,   sc: 1,  d: 'Aumenta a vida máxima. Cresce com o nível do equipamento.' },
+  { id: 'a_mp',   cat: 'a', g: 0, n: 'Gema da Mente Clara',        o: 'Mana',                              k: 'mp',   v: 1.5, sc: 1,  d: 'Aumenta a mana máxima. Cresce com o nível do equipamento.' },
   { id: 'a_def',  cat: 'a', g: 1, n: 'Gema da Muralha',            o: 'Defesa',                          k: 'def',  v: .5,  sc: 1,  d: 'Aumenta a defesa. Cresce com o nível do equipamento.' },
-  { id: 'a_drate',cat: 'a', g: 2, n: 'Gema do Baluarte',           o: 'Taxa de Defesa',                  k: 'drate',v: 1.5, u: '%',  d: 'Chance de bloquear por completo um ataque (reduzida pelo "Ignorar Bloqueio" do adversário).' },
-  { id: 'a_eva',  cat: 'a', g: 2, n: 'Gema do Vento Ligeiro',      o: 'Evasão',                          k: 'eva',  v: .8,  u: '%',  d: 'Aumenta a chance de esquivar de ataques (reduzida pelo Acerto do adversário).' },
-  { id: 'a_lhp',  cat: 'a', g: 2, n: 'Gema Sanguínea',             o: 'Absorção de HP',                  k: 'lhp',  v: .5,  u: '%',  d: 'Você recupera vida igual a uma parte do dano que causa a cada golpe.' },
-  { id: 'a_lmp',  cat: 'a', g: 1, n: 'Gema Lunar',                 o: 'Absorção de MP',                  k: 'lmp',  v: .3,  u: '%',  d: 'Você recupera mana igual a uma parte do dano que causa.' },
-  { id: 'a_rhp',  cat: 'a', g: 1, n: 'Gema da Seiva Viva',         o: 'Regeneração de HP',               k: 'rhp',  v: .15, u: '%/s', d: 'Recupera vida a cada segundo, inclusive em combate.' },
+  { id: 'a_drate',cat: 'a', g: 2, n: 'Gema do Baluarte',           o: 'Chance de Bloqueio',                  k: 'drate',v: 1.5, u: '%',  d: 'Chance de bloquear por completo um ataque (reduzida pelo "Anular Bloqueio" do adversário).' },
+  { id: 'a_eva',  cat: 'a', g: 2, n: 'Gema do Vento Ligeiro',      o: 'Esquiva',                          k: 'eva',  v: .8,  u: '%',  d: 'Aumenta a chance de esquivar de ataques (reduzida pela Mira do adversário).' },
+  { id: 'a_lhp',  cat: 'a', g: 2, n: 'Gema Sanguínea',             o: 'Roubo de Vida',                  k: 'lhp',  v: .5,  u: '%',  d: 'Você recupera vida igual a uma parte do dano que causa a cada golpe.' },
+  { id: 'a_lmp',  cat: 'a', g: 1, n: 'Gema Lunar',                 o: 'Roubo de Mana',                  k: 'lmp',  v: .3,  u: '%',  d: 'Você recupera mana igual a uma parte do dano que causa.' },
+  { id: 'a_rhp',  cat: 'a', g: 1, n: 'Gema da Seiva Viva',         o: 'Recuperação de Vida',               k: 'rhp',  v: .15, u: '%/s', d: 'Recupera vida a cada segundo, inclusive em combate.' },
   // ---------- NOVOS: ARMA ----------
-  { id: 'w_hit',   cat: 'w', g: 2, n: 'Gema da Mira Perfeita',          o: 'Acerto',                                  k: 'acc',      v: 2,   u: '%', d: 'Reduz a Evasão do adversário em PvP (cada 1% de Acerto tira 1% da Evasão dele).' },
-  { id: 'w_ircr',  cat: 'w', g: 3, n: 'Gema do Caçador Implacável',     o: 'Ignorar Resistência à Taxa Crítica',      k: 'ignRcrit', v: 2,   u: '%', d: 'Diminui a Resistência à Taxa Crítica do adversário (PvP).' },
-  { id: 'w_ircd',  cat: 'w', g: 3, n: 'Gema do Golpe Devastador',       o: 'Ignorar Resistência ao Dano Crítico',     k: 'ignRcdmg', v: 3,   u: '%', d: 'Diminui a Resistência ao Dano Crítico do adversário (PvP).' },
-  { id: 'w_irdm',  cat: 'w', g: 2, n: 'Gema do Rompe-Escudo',           o: 'Ignorar Redução de Danos',                k: 'ignRdmg',  v: .25, sc: 1, d: 'Diminui a Redução de Danos do adversário (PvP). Cresce com o nível do equipamento.' },
-  { id: 'w_irbl',  cat: 'w', g: 2, n: 'Gema do Quebra-Guarda',          o: 'Ignorar Bloqueio',                        k: 'ignBlock', v: 2,   u: '%', d: 'Diminui a Taxa de Defesa (bloqueio) do adversário (PvP).' },
+  { id: 'w_hit',   cat: 'w', g: 2, n: 'Gema da Mira Perfeita',          o: 'Mira',                                  k: 'acc',      v: 2,   u: '%', d: 'Reduz a Esquiva do adversário em PvP (cada 1% de Mira tira 1% da Esquiva dele).' },
+  { id: 'w_ircr',  cat: 'w', g: 3, n: 'Gema do Caçador Implacável',     o: 'Anular Guarda de Crítico',      k: 'ignRcrit', v: 2,   u: '%', d: 'Diminui a Guarda de Crítico do adversário (PvP).' },
+  { id: 'w_ircd',  cat: 'w', g: 3, n: 'Gema do Golpe Devastador',       o: 'Anular Guarda de Impacto',     k: 'ignRcdmg', v: 3,   u: '%', d: 'Diminui a Guarda de Impacto do adversário (PvP).' },
+  { id: 'w_irdm',  cat: 'w', g: 2, n: 'Gema do Rompe-Escudo',           o: 'Anular Amortecimento',                k: 'ignRdmg',  v: .25, sc: 1, d: 'Diminui o Amortecimento do adversário (PvP). Cresce com o nível do equipamento.' },
+  { id: 'w_irbl',  cat: 'w', g: 2, n: 'Gema do Quebra-Guarda',          o: 'Anular Bloqueio',                        k: 'ignBlock', v: 2,   u: '%', d: 'Diminui a Chance de Bloqueio do adversário (PvP).' },
   // ---------- NOVOS: ARMADURA ----------
-  { id: 'a_irpe',  cat: 'a', g: 3, n: 'Gema da Pele de Pedra',          o: 'Ignorar Perfuração',                      k: 'ignPen',   v: 2,   u: '%', d: 'Reduz a Perfuração do adversário contra você (PvP).' },
-  { id: 'a_irac',  cat: 'a', g: 2, n: 'Gema do Olhar Turvo',            o: 'Ignorar Acerto',                          k: 'ignAcc',   v: 2,   u: '%', d: 'Reduz o Acerto do adversário contra você (PvP).' },
-  { id: 'a_rdmg',  cat: 'a', g: 1, n: 'Gema da Pele Grossa',            o: 'Redução de Danos',                        k: 'rdmg',     v: .25, sc: 1, d: 'Diminui uma quantidade fixa do dano de cada golpe recebido (mínimo 1). Cresce com o nível do equipamento.' },
-  { id: 'a_rcrt',  cat: 'a', g: 3, n: 'Gema do Escudo Firme',           o: 'Resistência à Taxa Crítica',              k: 'rcrit',    v: 1.5, u: '%', d: 'Reduz a chance de o adversário acertar críticos em você (PvP).' },
-  { id: 'a_rcdm',  cat: 'a', g: 3, n: 'Gema da Couraça Rubra',          o: 'Resistência ao Dano Crítico',             k: 'rcdmg',    v: 3,   u: '%', d: 'Reduz o dano extra dos críticos que você recebe (PvP).' },
-  { id: 'a_ramp',  cat: 'a', g: 3, n: 'Gema do Véu Arcano',             o: 'Resistência à Técnica Amp.',              k: 'ramp',     v: 3,   u: '%', d: 'Reduz a Técnica de Amp. das habilidades do adversário contra você (PvP).' },
-  { id: 'a_lhpu',  cat: 'a', g: 3, n: 'Gema da Sede Rubra',             o: 'Aumento de Absorção de HP',               k: 'lhpUp',    v: 1,   u: '%', d: 'Soma % à Absorção de HP. Com pelo menos 2% aqui, o Limite de Absorção de HP passa a funcionar.' },
-  { id: 'a_lmpu',  cat: 'a', g: 2, n: 'Gema da Sede Azul',              o: 'Aumento de Absorção de MP',               k: 'lmpUp',    v: .5,  u: '%', d: 'Soma % à Absorção de MP. Com pelo menos 2% aqui, o Limite de Absorção de MP passa a funcionar.' },
-  { id: 'a_lhpl',  cat: 'a', g: 2, n: 'Gema do Cálice Vital',           o: 'Aumento do Limite de Absorção de HP',     k: 'lhpLim',   v: .2,  sc: 1, d: 'A cada golpe, recupera esse tanto de HP por monstro atingido. Só funciona com pelo menos 2% de Aumento de Absorção de HP.' },
-  { id: 'a_lmpl',  cat: 'a', g: 1, n: 'Gema do Cálice Arcano',          o: 'Aumento do Limite de Absorção de MP',     k: 'lmpLim',   v: .15, sc: 1, d: 'A cada golpe, recupera esse tanto de MP por monstro atingido. Só funciona com pelo menos 2% de Aumento de Absorção de MP.' }];
-/** v3.8.6: sem teto para a soma dos atributos (gemas, atributos do item, mascote e asas) — antes Amp. parava em 200, Taxa Crítica em 40 etc.
- *  Ficam só as travas de combate: Taxa Crítica no máximo 95% (CRIT_CAP + Taxa Crítica Máxima), Taxa de Defesa (bloqueio) 50% e Resist. ao Dano Crítico 90%. */
+  { id: 'a_irpe',  cat: 'a', g: 3, n: 'Gema da Pele de Pedra',          o: 'Anular Quebra de Armadura',                      k: 'ignPen',   v: 2,   u: '%', d: 'Reduz a Quebra de Armadura do adversário contra você (PvP).' },
+  { id: 'a_irac',  cat: 'a', g: 2, n: 'Gema do Olhar Turvo',            o: 'Anular Mira',                          k: 'ignAcc',   v: 2,   u: '%', d: 'Reduz a Mira do adversário contra você (PvP).' },
+  { id: 'a_rdmg',  cat: 'a', g: 1, n: 'Gema da Pele Grossa',            o: 'Amortecimento',                        k: 'rdmg',     v: .25, sc: 1, d: 'Diminui uma quantidade fixa do dano de cada golpe recebido (mínimo 1). Cresce com o nível do equipamento.' },
+  { id: 'a_rcrt',  cat: 'a', g: 3, n: 'Gema do Escudo Firme',           o: 'Guarda de Crítico',              k: 'rcrit',    v: 1.5, u: '%', d: 'Reduz a chance de o adversário acertar críticos em você (PvP).' },
+  { id: 'a_rcdm',  cat: 'a', g: 3, n: 'Gema da Couraça Rubra',          o: 'Guarda de Impacto',             k: 'rcdmg',    v: 3,   u: '%', d: 'Reduz o dano extra dos críticos que você recebe (PvP).' },
+  { id: 'a_ramp',  cat: 'a', g: 3, n: 'Gema do Véu Arcano',             o: 'Guarda de Potência',              k: 'ramp',     v: 3,   u: '%', d: 'Reduz a Potência das habilidades do adversário contra você (PvP).' },
+  { id: 'a_lhpu',  cat: 'a', g: 3, n: 'Gema da Sede Rubra',             o: 'Sede de Vida',               k: 'lhpUp',    v: 1,   u: '%', d: 'Soma % ao Roubo de Vida. Com pelo menos 2% aqui, a Vida por Golpe passa a funcionar.' },
+  { id: 'a_lmpu',  cat: 'a', g: 2, n: 'Gema da Sede Azul',              o: 'Sede de Mana',               k: 'lmpUp',    v: .5,  u: '%', d: 'Soma % ao Roubo de Mana. Com pelo menos 2% aqui, a Mana por Golpe passa a funcionar.' },
+  { id: 'a_lhpl',  cat: 'a', g: 2, n: 'Gema do Cálice Vital',           o: 'Vida por Golpe',     k: 'lhpLim',   v: .2,  sc: 1, d: 'A cada golpe, recupera esse tanto de HP por monstro atingido. Só funciona com pelo menos 2% de Sede de Vida.' },
+  { id: 'a_lmpl',  cat: 'a', g: 1, n: 'Gema do Cálice Arcano',          o: 'Mana por Golpe',     k: 'lmpLim',   v: .15, sc: 1, d: 'A cada golpe, recupera esse tanto de MP por monstro atingido. Só funciona com pelo menos 2% de Sede de Mana.' }];
+/** v3.8.6: sem teto para a soma dos atributos (gemas, atributos do item, mascote e asas) — antes Amp. parava em 200, Chance de Crítico em 40 etc.
+ *  Ficam só as travas de combate: Chance de Crítico no máximo 95% (CRIT_CAP + Limite de Crítico), Chance de Bloqueio 50% e Guarda de Impacto 90%. */
 const GCAP = {}, GCAPL = {};
-const CRIT_CAP = 52;   // taxa crítica máxima base (%) — sobe com "Taxa Crítica Máxima", no máximo 95%
+const CRIT_CAP = 52;   // chance de crítico máxima base (%) — sobe com "Limite de Crítico", no máximo 95%
 const GEMD = {};
-for (const g of GEMS) { GEMD[g.id] = g; MATS['g_' + g.id] = { n: g.n, i: '📜', v: Math.round(GRADES[g.g].p * .1), gem: g.id }; }
+for (const g of GEMS) { GEMD[g.id] = g; MATS['g_' + g.id] = { n: g.n, i: '💎', v: Math.round(GRADES[g.g].p * .1), gem: g.id }; }
 MATS.pcaminho = { n: 'Pedra do Caminho', i: '🧭', v: 1e5 };   // v5.2.0
-MATS.g_ext = { n: 'Extensor de Slot', i: '🔳', v: Math.round(EXT_PRICE * .1), ext: 1 };
+MATS.g_ext = { n: 'Cinzel de Engaste', i: '🔳', v: Math.round(EXT_PRICE * .1), ext: 1 };
 /* ====================== MASCOTES (v1.80) ======================
    Item k:'pet' (não empilha). Até 2 equipados por personagem (c.pets). Cada mascote tem engastes (◇) próprios: começa com
-   rar+2 e o Extensor de Slot aumenta até 10. Só aceitam GEMAS DE MASCOTE (mesmos atributos das gemas normais, com 1/3 do valor),
+   rar+2 e o Cinzel de Engaste aumenta até 10. Só aceitam GEMAS DE MASCOTE (mesmos atributos das gemas normais, com 1/3 do valor),
    no máximo 2 gemas do mesmo atributo por mascote. Valor das gemas "por nível" usa PET_IL. Os mascotes pegam ouro do chão sozinhos
    e, conforme a configuração (c.pcf), itens por raridade. */
 const PET_IL = 100, PET_MAXSL = 10, PET_EQ = 2, PET_DROP = .0001, PET_DROP_LV = 100;
@@ -2514,7 +2514,7 @@ const PGEMS = [];
 /* ====================== v3.4: ASAS ======================
    Item k:'wg' (não empilha). 1 equipada (c.wg); c.wgh = escondida (só a aparência; os bônus continuam). Compradas com OURO no Vendedor de Asas
    (Aurora) depois da missão "Caçador de Lendas": derrotar todos os chefes de spot do mundo (menos os das Terras Mortas) — c.wbk.
-   Engastes: começam em rar×2+3 e o Extensor de Slot leva até 10. Só aceitam GEMAS DE ASA (as de ARMA e as de ARMADURA com metade do valor; atributo repetido só uma vez).
+   Engastes: começam em rar×2+3 e o Cinzel de Engaste leva até 10. Só aceitam GEMAS DE ASA (as de ARMA e as de ARMADURA com metade do valor; atributo repetido só uma vez).
    Valor "por nível" usa WG_IL. */
 const WG_MAXSL = 10, WG_IL = 300;
 const WINGS = {
@@ -2540,7 +2540,7 @@ const WINGS = {
   earcano: { n: 'Asas do Espírito Arcano', i: '🪽', rar: 3, price: 5e9, f: 'wg_earcano', fx: 'earcano', d: 'Quatro véus de energia azul e violeta, com veias de magia pulsando.' } };
 const newWg = id => ({ k: 'wg', id, sl: WINGS[id].rar * 2 + 3 });
 const WGEMS = [];
-// v3.9.7: além das de ARMA, as de ARMADURA também (metade do valor) — menos os atributos que já vieram das de arma (Amp., Taxa Crítica, Crít. Máxima)
+// v3.9.7: além das de ARMA, as de ARMADURA também (metade do valor) — menos os atributos que já vieram das de arma (Amp., Chance de Crítico, Crít. Máxima)
 const _wgK = new Set(GEMS.filter((g) => g.cat === 'w').map((g) => g.k));
 for (const b of GEMS.filter((g) => g.cat === 'w' || (g.cat === 'a' && !_wgK.has(g.k)))) { const wg = { id: 'x_' + b.id.slice(2), cat: 'x', g: b.g, b: b.id, n: 'Gema de Asa: ' + b.o, o: b.o, k: b.k, v: Math.round(b.v / 2 * 1000) / 1000, u: b.u, sc: b.sc, d: b.d + ' Versão para ASAS: metade do valor da gema de ' + (b.cat === 'w' ? 'arma' : 'armadura') + '.' };
   WGEMS.push(wg); GEMD[wg.id] = wg; MATS['g_' + wg.id] = { n: wg.n, i: '🪽', v: Math.round(GRADES[wg.g].p / 2 * .1), gem: wg.id }; }
@@ -2552,7 +2552,7 @@ function wgBossKill(c, type) { if (!wbq().includes(type)) return []; c.wbk = c.w
   const n = wbq().filter((k) => c.wbk[k]).length, tot = wbq().length;
   return [{ log: `<span style="color:#b8d8ff">🪽 Caçador de Lendas: <b>${MT[type].n}</b> derrotado (${n}/${tot}).${n === tot ? ' <b>Todas as asas estão liberadas no Vendedor de Asas (Aurora)!</b>' : ''}</span>` }].concat(n === tot ? [{ toast: '🪽 Asas liberadas!' }] : []); }
 const PCF0 = () => ({ e: [1, 1, 1, 1], m: 1, s: 1, p: 1, t: 1, x: 1 });
-/** configuração da coleta: e = equipamentos por raridade (comum, incomum, raro, épico) • m = materiais • s = gemas/pergaminhos • p = poções • t = ingressos • x = mascotes */
+/** configuração da coleta: e = equipamentos por raridade (comum, incomum, raro, épico) • m = materiais • s = gemas • p = poções • t = ingressos • x = mascotes */
 const cleanPcf = o => { const d = PCF0(); if (!o || typeof o !== 'object') return d; const b = v => v ? 1 : 0; return { e: [0, 1, 2, 3].map(i => b(Array.isArray(o.e) ? o.e[i] : 1)), m: b(o.m), s: b(o.s), p: b(o.p), t: b(o.t), x: b(o.x) }; };
 /** o mascote deve pegar este item? (ouro: sempre) */
 const petWants = (cf, it) => { if (!it) return false; if (it.k === 'gold') return true; cf = cf || PCF0();
@@ -2563,7 +2563,7 @@ const gemTxt = (g, ilvl) => '+' + gemVal(g, ilvl).toLocaleString('pt-BR') + (g.u
 const gemCat = it => it && (it.slot === 'weapon' || it.slot === 'ring') ? 'w' : 'a';   // anéis contam como ARMA para as gemas
 /* ---------- v1.93: ATRIBUTOS ASTRAIS (fora do engaste) ----------
    it.ax = [[idDaGema, valor], ...] (até 3, opções diferentes). São as mesmas opções das gemas de engaste da categoria da peça,
-   com valor de 1 "degrau" até o valor CHEIO de uma gema (ex.: Dano Crítico 1% a 15%). Valores altos são bem mais raros
+   com valor de 1 "degrau" até o valor CHEIO de uma gema (ex.: Impacto Crítico 1% a 15%). Valores altos são bem mais raros
    (peso cai exponencialmente) e deixam a peça mais rara (Incomum → Raro → ★ Épico). Gemas "× nível" guardam a fração e crescem com o nível do item. */
 /* v3.7.2: atributos que já vêm no item vão de 1 até o valor da gema (antes podiam começar em 1/10 do valor, abaixo de 1).
    Gema com valor menor que 1 continua como era (1/10 do valor até o valor). */
@@ -2588,7 +2588,7 @@ function rollAstralAttr(slot, cls, minRar) {
   const rar = score >= 2.2 ? 3 : score >= 1.4 ? 2 : score >= .7 ? 1 : 0;
   return { list, rar };
 }
-/** o melhor possível: 3 atributos no valor cheio (Amp. da escola + Taxa Crítica + Dano Crítico na arma/anel; Amp. + Taxa Crítica + Taxa Crítica Máxima nas demais) */
+/** o melhor possível: 3 atributos no valor cheio (Amp. da escola + Chance de Crítico + Impacto Crítico na arma/anel; Amp. + Chance de Crítico + Limite de Crítico nas demais) */
 function astralBestAttr(slot, cls) {
   const cat = gemCat({ slot }), m = schoolOf(cls) === 'M';
   const ids = cat === 'w' ? [m ? 'w_ampm' : 'w_ampe', 'w_crit', 'w_cdmg'] : [m ? 'a_ampm' : 'a_ampe', 'a_crit', 'a_cmax'];
@@ -2626,14 +2626,14 @@ function axList(it) {
 const schoolOf = cls => (bcOf(cls) === 'mago' || cls === 'pierrot') ? 'M' : 'E';
 /** ATRIBUTOS DE ITEM (fora do engaste): só vêm em drops de CHEFE. it.xa = { cdmg | ampE | ampM | cmax : valor }.
  *  p = chance (por equipamento de chefe) • v = valores possíveis (sorteados com peso 50/35/15) */
-const AMP_ATK = 100;   // v2.3.7: Ataque ganho a cada 8 de Técnica de Amp.
-const XA = { cdmg: { p: .10, v: [8, 10, 16], n: 'Dano Crítico' }, amp: { p: .05, v: [4, 6, 8], n: 'Técnica de Amp.' }, cmax: { p: .05, v: [1, 2, 3], n: 'Taxa Crítica Máxima' } };
+const AMP_ATK = 100;   // v2.3.7: Ataque ganho a cada 8 de Potência
+const XA = { cdmg: { p: .10, v: [8, 10, 16], n: 'Impacto Crítico' }, amp: { p: .05, v: [4, 6, 8], n: 'Potência' }, cmax: { p: .05, v: [1, 2, 3], n: 'Limite de Crítico' } };
 const XA_W = [.5, .85, 1];
 const xaOk = (k, v) => (k === 'cdmg' && XA.cdmg.v.includes(v)) || ((k === 'ampE' || k === 'ampM') && XA.amp.v.includes(v)) || (k === 'cmax' && XA.cmax.v.includes(v));
-/** v1.71: Dano Crítico e Técnica de Amp. dos itens de chefe valem 30% do número sorteado (o forte agora são as gemas). Taxa Crítica Máxima não muda. */
+/** v1.71: Impacto Crítico e Potência dos itens de chefe valem 30% do número sorteado (o forte agora são as gemas). Limite de Crítico não muda. */
 const XA_K = { cdmg: .3, ampE: .3, ampM: .3, cmax: 1 };
 const xaEff = (k, v) => Math.round(v * (XA_K[k] || 1) * 10) / 10;
-const xaName = k => k === 'cdmg' ? 'Dano Crítico' : k === 'cmax' ? 'Taxa Crítica Máxima' : k === 'ampM' ? 'Técnica de Amp. Mágica' : 'Técnica de Amp. Espada';
+const xaName = k => k === 'cdmg' ? 'Impacto Crítico' : k === 'cmax' ? 'Limite de Crítico' : k === 'ampM' ? 'Potência Arcana' : 'Potência Física';
 /** Rola os atributos de item de um equipamento dropado por chefe (cada um é sorteado separadamente). */
 function rollBossAttr(it, cls) {
   if (!it || it.k !== 'eq' || it.slot === 'cape') return it;
@@ -2679,10 +2679,10 @@ const SETB = {
   shadow:    [{ n: 2, b: { crit: 3 } },            { n: 4, b: { cdmg: 15, eva: 2 } },      { n: 6, b: { dmgP: 6, pen: 5 } }],
   astral:    [{ n: 2, b: { dmgP: 4, hpP: 4 } },    { n: 4, b: { defP: 6, crit: 4, cdmg: 12, pen: 4 } }, { n: 6, b: { ampX: 8, dmgP: 4, lhp: 1, eva: 2 } }]};   // v1.92: o conjunto mais forte
 /** rótulo e unidade de cada bônus de conjunto */
-const BLAB = { dmgP: ['Dano', '%'], hpP: ['Vida máxima', '%'], mpP: ['Mana máxima', '%'], defP: ['Defesa', '%'], aspd: ['Velocidade de ataque', '%'], gf: ['Ouro obtido', '%'], crit: ['Taxa Crítica', '%'], cdmg: ['Dano Crítico', '%'], ampX: ['Técnica de Amp. (8 = +100 de Ataque)', ''], pen: ['Perfuração', '%'], eva: ['Evasão', '%'], drate: ['Taxa de Defesa', '%'], rhp: ['Regeneração de HP', '%/s'], lhp: ['Absorção de HP', '%'], lmp: ['Absorção de MP', '%'] };
+const BLAB = { dmgP: ['Dano', '%'], hpP: ['Vida máxima', '%'], mpP: ['Mana máxima', '%'], defP: ['Defesa', '%'], aspd: ['Velocidade de ataque', '%'], gf: ['Ouro obtido', '%'], crit: ['Chance de Crítico', '%'], cdmg: ['Impacto Crítico', '%'], ampX: ['Potência (8 = +100 de Ataque)', ''], pen: ['Quebra de Armadura', '%'], eva: ['Esquiva', '%'], drate: ['Chance de Bloqueio', '%'], rhp: ['Recuperação de Vida', '%/s'], lhp: ['Roubo de Vida', '%'], lmp: ['Roubo de Mana', '%'] };
 /** quanto o conjunto vale: origens de monstros mais fortes dão bônus maiores (0,5× a 1,6×) */
 const setTf = key => { if (key === 'astral') return 1.8; const m = MT[key]; const L = m && m.lv ? m.lv[0] : 30; return Math.max(.5, Math.min(1.6, .5 + L / 90)); };
-/** v1.71: bônus de conjunto de Taxa Crítica, Dano Crítico e Amp. de habilidades valem só 30% (o forte agora são as gemas) */
+/** v1.71: bônus de conjunto de Chance de Crítico, Impacto Crítico e Amp. de habilidades valem só 30% (o forte agora são as gemas) */
 const SET_SOFT = { crit: .3, cdmg: .3, ampX: .3 };
 const setVal = (v, tf, k) => Math.round(v * tf * (SET_SOFT[k] || 1) * 10) / 10;
 function setCounts(c) { const n = {}; for (const k in c.eq) { const it = c.eq[k]; if (it && it.mo && OGK[it.mo]) n[OGK[it.mo]] = (n[OGK[it.mo]] || 0) + 1; } return n; }
@@ -2736,7 +2736,7 @@ const SHOPS = {
     { id: 'boxf', i: '👑', n: 'Caixa Faraônica', d: 'Equipamento de nível 60+ com chance muito alta de raro e épico.', c: () => 45000, box: 1, mk: c => genItem(pick(slotPool(c.cls)), Math.max(60, c.level + 4) + ri(0, 4), rarRoll(4), undefined, c.cls, 0, true) }],
 };
 
-/** Loja dos gemólogos: pergaminhos de opção (por categoria e grau) + extensor de slot. `sec` agrupa na tela. */
+/** Loja dos gemólogos: pergaminhos de opção (por categoria e grau) + cinzel de engaste. `sec` agrupa na tela. */
 /* v3.7.1: forja do Ferreiro Âncora (Praia, Nv 170–198) e do Ferreiro Cinzas (Terras Mortas, Nv 200–300) — antes abriam vazias.
    Materiais novos caem dos monstros dessas regiões. E lojas próprias para Vulcânia, Praia e Terras Mortas (antes usavam a loja de Nevasca, com capas Nv 90). */
 {
@@ -2798,11 +2798,11 @@ const SHOPS = {
   for (const n of NPCS) if (n.tabs && n.tabs.includes('comprar') && (n.shop || 'aurora') === 'gelo') { const rg = WORLD.regAt(n.x, n.z); if (rg === -600) n.shop = 'lava'; else if (rg === 1200) n.shop = 'mare'; else if (rg === 1500) n.shop = 'um'; else if (rg === 2100) n.shop = 'ce'; }
 }
 SHOPS.scr = [
-  ...[['w', 'Pergaminhos de ARMA'], ['a', 'Pergaminhos de ARMADURA / ACESSÓRIOS']].flatMap(([cat, title]) =>
-    GRADES.flatMap((gr, gi) => GEMS.filter(g => g.cat === cat && g.g === gi).map(g => ({ id: 'g_' + g.id, i: '📜', n: g.n, sec: title + ' — ' + gr.n + ' (' + gr.en + ')', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + g.v + ' × nível do item' : '+' + g.v + (g.u || '')), c: () => gr.p, mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))),
-  { id: 'g_ext', i: '🔳', n: 'Extensor de Slot', sec: 'Extensor de Slot', d: 'Cria +1 engaste ◇ em um equipamento (até ' + MAX_SLOTS + ' engastes) ou em um mascote (até ' + PET_MAXSL + '). Use na aba Engastar.', c: () => EXT_PRICE, mk: () => ({ k: 'mat', id: 'g_ext', n: 1 }) },
-  ...GRADES.flatMap((gr, gi) => WGEMS.filter(g => g.g === gi).map(g => ({ id: 'g_' + g.id, i: '🪽', n: g.n, sec: '🪽 Gemas de ASA — ' + gr.n + ' (' + gr.en + ')', scr: g.id, wg: 1, d: g.o + ' ' + (g.sc ? '+' + gemVal(g, WG_IL) + ' (asa)' : '+' + g.v + (g.u || '')) + ' • ' + g.d, c: () => Math.round(GRADES[g.g].p / 2), mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) }))),
-  ...GRADES.flatMap((gr, gi) => PGEMS.filter(g => g.g === gi).map(g => ({ id: 'g_' + g.id, i: '🐾', n: g.n, sec: '🐾 Gemas de MASCOTE — ' + gr.n + ' (' + gr.en + ')', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + gemVal(g, PET_IL) + ' (mascote)' : '+' + g.v + (g.u || '')) + ' • máx. 2 iguais por mascote', c: () => Math.round(gr.p / 3), mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))];
+  ...[['w', 'Gemas de ARMA'], ['a', 'Gemas de ARMADURA / ACESSÓRIOS']].flatMap(([cat, title]) =>
+    GRADES.flatMap((gr, gi) => GEMS.filter(g => g.cat === cat && g.g === gi).map(g => ({ id: 'g_' + g.id, i: '💎', n: g.n, sec: title + ' — ' + gr.n + 's', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + g.v + ' × nível do item' : '+' + g.v + (g.u || '')), c: () => gr.p, mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))),
+  { id: 'g_ext', i: '🔳', n: 'Cinzel de Engaste', sec: 'Cinzel de Engaste', d: 'Cria +1 engaste ◇ em um equipamento (até ' + MAX_SLOTS + ' engastes) ou em um mascote (até ' + PET_MAXSL + '). Use na aba Engastar.', c: () => EXT_PRICE, mk: () => ({ k: 'mat', id: 'g_ext', n: 1 }) },
+  ...GRADES.flatMap((gr, gi) => WGEMS.filter(g => g.g === gi).map(g => ({ id: 'g_' + g.id, i: '🪽', n: g.n, sec: '🪽 Gemas de ASA — ' + gr.n + 's', scr: g.id, wg: 1, d: g.o + ' ' + (g.sc ? '+' + gemVal(g, WG_IL) + ' (asa)' : '+' + g.v + (g.u || '')) + ' • ' + g.d, c: () => Math.round(GRADES[g.g].p / 2), mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) }))),
+  ...GRADES.flatMap((gr, gi) => PGEMS.filter(g => g.g === gi).map(g => ({ id: 'g_' + g.id, i: '🐾', n: g.n, sec: '🐾 Gemas de MASCOTE — ' + gr.n + 's', scr: g.id, d: g.o + ' ' + (g.sc ? '+' + gemVal(g, PET_IL) + ' (mascote)' : '+' + g.v + (g.u || '')) + ' • máx. 2 iguais por mascote', c: () => Math.round(gr.p / 3), mk: () => ({ k: 'mat', id: 'g_' + g.id, n: 1 }) })))];
 
 SHOPS.mc = [
   { id: 'mhp', i: '🧪', n: 'Poção de Vida', d: 'Recupera 40% da vida', c: () => 40, mk: () => ({ k: 'pot', id: 'hp', n: 1 }) },
@@ -2845,13 +2845,13 @@ function stats(c) {
   // gemas engastadas + bônus de conjunto (peças com a mesma origem)
   const sch = schoolOf(c.cls), G = gemTotals(c), SB = setBonus(c).tot, sb = k => SB[k] || 0;
   atk += sch === 'M' ? G.atkM : G.atkE; def += G.def; hp += G.hp;
-  // v2.3.7: Técnica de Amp. vira ATAQUE — cada 8 de Amp. (gemas, itens de chefe e conjuntos) = +100 de Ataque (Espada ou Mágico); vale em tudo, inclusive no ataque básico
+  // v2.3.7: Potência vira ATAQUE — cada 8 de Potência (gemas, itens de chefe e conjuntos) = +100 de Ataque (Espada ou Mágico); vale em tudo, inclusive no ataque básico
   const ampPts = (sch === 'M' ? G.ampM : G.ampE) + sb('ampX'), ampAtk = ampPts * AMP_ATK / 8; atk += ampAtk;
   return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d > Date.now() ? NWB_V : 0), hpBonus: hp,
     maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.3 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
     maxMp: Math.round((30 + st.int * 5 + c.level * 3 + (C.main === 'int' ? 20 : 0) + (kn ? 25 : as ? 20 : tk ? 15 : pr ? 10 : 0) + G.mp) * (1 + sb('mpP') / 100)) + (gm ? 1000 : 0),
     dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a > Date.now() ? NWB_V : 0),
-    luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Dano Crítico vem das gemas
+    luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Impacto Crítico vem das gemas
     // Retornos decrescentes: crítico/esquiva/velocidade nunca disparam, por mais pontos que se invista.
     crit: 3 + (as ? 3 : 0) + (pr ? 5 : 0) + 10 * st.agi / (st.agi + 400) + G.crit + sb('crit'),   // v1.71: AGI dá bem pouco crítico (máx. ~10%); o forte são as gemas
     dodge: 25 * st.agi / (st.agi + 250) + G.eva + sb('eva'),
@@ -2952,27 +2952,27 @@ function skStat0(cls, i, rank) {
 /** Dano de um golpe. d = stats(); o = {mult, defMult, exec, marked, buffs:{dmg,defdmg,crit,combo}}; mon = {def, hp, maxHp}. */
 function hitDamage(d, o, mon) {
   const b = o.buffs || {}, V = mon.v || null;                         // V = atributos do DEFENSOR (só em PvP)
-  const cres = V ? Math.max(0, (V.rcrit || 0) - (d.ignRcrit || 0)) : 0;   // Resistência à Taxa Crítica (menos o que o atacante ignora)
+  const cres = V ? Math.max(0, (V.rcrit || 0) - (d.ignRcrit || 0)) : 0;   // Guarda de Crítico (menos o que o atacante ignora)
   const ccap = Math.min(.95, (d.critCap || (CRIT_CAP + (d.cmax || 0))) / 100);
   const crit = o.forceCrit || Math.random() < Math.min(ccap, (d.crit + (b.crit || 0) * 100 - cres) / 100);
-  const rA = V && d.ampAtk ? d.ampAtk * Math.min(1, (V.ramp || 0) / 100) * (d.dmg ? 1 : 0) : 0;   // v2.3.7: Resistência à Técnica Amp. (PvP) corta parte do Ataque que veio da Amp. do atacante
+  const rA = V && d.ampAtk ? d.ampAtk * Math.min(1, (V.ramp || 0) / 100) * (d.dmg ? 1 : 0) : 0;   // v2.3.7: Guarda de Potência (PvP) corta parte do Ataque que veio da Amp. do atacante
   const base = d.dmg - rA + (b.flat || 0) + (o.defMult ? d.def * o.defMult : 0) + (b.defdmg || 0) * d.def;
   let dmg = base * (1 + (b.dmg || 0)) * o.mult * rnd(.9, 1.1);
-  const cmul = V ? 1 + ((d.critMul || 1.7) - 1) * (1 - Math.min(90, Math.max(0, (V.rcdmg || 0) - (d.ignRcdmg || 0))) / 100) : (d.critMul || 1.7);   // Resistência ao Dano Crítico
+  const cmul = V ? 1 + ((d.critMul || 1.7) - 1) * (1 - Math.min(90, Math.max(0, (V.rcdmg || 0) - (d.ignRcdmg || 0))) / 100) : (d.critMul || 1.7);   // Guarda de Impacto
   if (crit) dmg *= cmul; if (o.marked) dmg *= 1.35; if (o.exec && mon.hp < mon.maxHp * .4) dmg *= 2; dmg *= (1 + (b.combo || 0));
-  const pen = Math.max(0, (d.pen || 0) - (V ? (V.ignPen || 0) / 100 : 0));   // Perfuração (menos o "Ignorar Perfuração" do defensor)
+  const pen = Math.max(0, (d.pen || 0) - (V ? (V.ignPen || 0) / 100 : 0));   // Quebra de Armadura (menos o "Anular Quebra de Armadura" do defensor)
   const mdef = mon.def * (1 - pen);
-  return { dmg: Math.max(1, Math.round(dmg * 100 / (100 + mdef * 2) + (d.add || 0))), crit };   // Dano Adicional: fixo, depois da defesa
+  return { dmg: Math.max(1, Math.round(dmg * 100 / (100 + mdef * 2) + (d.add || 0))), crit };   // Dano Bônus: fixo, depois da defesa
 }
 /** Defesa contra UM ataque. V = atributos de quem recebe • A = atributos de quem ataca (null = monstro) • evB = buff de esquiva (0..1).
- *  Devolve 'dodge' (Evasão, reduzida pelo Acerto do atacante), 'block' (Taxa de Defesa, reduzida por "Ignorar Bloqueio") ou null. */
+ *  Devolve 'dodge' (Esquiva, reduzida pela Mira do atacante), 'block' (Chance de Bloqueio, reduzida por "Anular Bloqueio") ou null. */
 function defRoll(V, A, evB) {
   const acc = Math.max(0, ((A && A.acc) || 0) - (V.ignAcc || 0));
   if (Math.random() * 100 < Math.max(0, (V.dodge || 0) + (evB || 0) * 100 - acc)) return 'dodge';
   if (Math.random() * 100 < Math.max(0, (V.drate || 0) * 100 - ((A && A.ignBlock) || 0))) return 'block';
   return null;
 }
-/** Redução de Danos: tira um valor fixo do golpe recebido (menos o "Ignorar Redução de Danos" do atacante). Mínimo 1. */
+/** Amortecimento: tira um valor fixo do golpe recebido (menos o "Anular Amortecimento" do atacante). Mínimo 1. */
 const flatRed = (V, A, dmg) => Math.max(1, Math.round(dmg - Math.max(0, (V.rdmg || 0) - ((A && A.ignRdmg) || 0))));
 /** Absorção por golpe em UM monstro atingido: % do dano + o limite fixo (que só existe com ≥2% de Aumento de Absorção). */
 const leech = (d, dmg) => ({ hp: dmg * (d.lhp || 0) + (d.lhpLim || 0), mp: dmg * (d.lmp || 0) + (d.lmpLim || 0) });
@@ -3089,7 +3089,7 @@ function rollLoot(T, mlvl, cls, luck) {
   }
   if (Math.random() < T.eq * (1 + luck / 100) * (T.dg ? 1.3 : 1)) { const slot = pick(slotPool(cls)); let rar = rarRoll((T.rb || 0) + (T.dg ? .35 : 0) + luck / 50); if (T.boss) rar = Math.max(2, rar); const lk = 1 + luck / 50, sl = T.dg ? (Math.random() < .022 * lk ? 2 : Math.random() < .11 * lk ? 1 : 0) : 0; { const it = genItem(slot, Math.max(1, mlvl + ri(T.dg ? 1 : 0, 2)), rar, undefined, cls, sl, astralMo(T.id, T.dg ? 'dg' : T.boss ? 'boss' : 'mob')); if (luck > 0 && rar === 3) it.plus = ri(0, 4); if (T.dg) dgAttrBoost(it); if (T.boss) rollBossAttr(it, cls); out.push(it); } }
   if (mlvl >= 6 && Math.random() < (T.boss ? .05 : T.dg ? .004 : .0025) * (1 + luck / 100)) out.push(genCape(mlvl + ri(0, 2), cls));
-  if (T.boss && !T.chest && Math.random() < (T.dg ? .035 : .02) * (1 + luck / 100)) out.push(rollScroll(cls, mlvl));   // pergaminho de opção: chance mínima em chefes
+  if (T.boss && !T.chest && Math.random() < (T.dg ? .035 : .02) * (1 + luck / 100)) out.push(rollScroll(cls, mlvl));   // gema: chance mínima em chefes
   if (CAMC && T.boss && !T.chest && mlvl >= CAM.lv && Math.random() < CAM.boss) out.push({ k: 'mat', id: 'pcaminho', n: 1 });   // v5.2.0
   if (Math.random() < T.pot) out.push({ k: 'pot', id: (Math.random() < .65 ? 'hp' : 'mp') + (T.lv[0] >= 50 ? '2' : ''), n: ri(1, T.boss ? 4 : 1) });
   return out;
@@ -3111,7 +3111,7 @@ function dgChestLoot(dg, tier, cls, luck) {
   if (Math.random() < [.02, .04, .1][tier - 1] * (1 + luck / 100)) out.push(genCape(ri(dg.ilvl[0], dg.ilvl[1]), cls));
   out.push({ k: 'gold', n: ri(600, 1100) * tier });
   if (Math.random() < .5) out.push({ k: 'mat', id: 'essencia', n: ri(1, 1 + tier) });
-  if (Math.random() < [.01, .02, .05][tier - 1] * (1 + luck / 100)) out.push(rollScroll(cls, dg.ilvl[1]));   // pergaminho de opção (raro)
+  if (Math.random() < [.01, .02, .05][tier - 1] * (1 + luck / 100)) out.push(rollScroll(cls, dg.ilvl[1]));   // gema (raro)
   return out;
 }
 function gainXp(c, n) { if (c.level >= MAX_LEVEL) { c.level = MAX_LEVEL; c.xp = 0; return 0; } c.xp += n; let up = 0; while (c.level < MAX_LEVEL && c.xp >= xpNeed(c.level)) { c.xp -= xpNeed(c.level); c.level++; c.pts += PTS_PER_LEVEL; c.sp++; up++; } if (c.level >= MAX_LEVEL) c.xp = 0; return up; }
@@ -3214,7 +3214,7 @@ const SPECS = {
  assassino: [
   { id: 'sombra', n: 'Sombra Mortal', i: '🌑', c: '#8a7aff', t: 'O Silencioso', d: 'Furtividade e golpes críticos fulminantes, surgindo do nada.' },
   { id: 'veneno', n: 'Mestre dos Venenos', i: '☠️', c: '#5adf6a', t: 'O Peçonhento', d: 'Lâminas envenenadas e armadilhas: dano contínuo que se acumula no alvo.' },
-  { id: 'fantasma', n: 'Lâmina Fantasma', i: '🌀', c: '#7fe0ff', t: 'O Intocável', d: 'Evasão e mobilidade extremas, com clones de sombra que confundem o inimigo.' }],
+  { id: 'fantasma', n: 'Lâmina Fantasma', i: '🌀', c: '#7fe0ff', t: 'O Intocável', d: 'Esquiva e mobilidade extremas, com clones de sombra que confundem o inimigo.' }],
  cavaleiro: [
   { id: 'paladino', n: 'Paladino da Aurora', i: '✨', c: '#ffe28a', t: 'A Luz', d: 'Luz sagrada: proteção, cura de aliados e golpes que queimam os profanos.' },
   { id: 'lanceiro', n: 'Lanceiro Real', i: '🐎', c: '#ffb347', t: 'A Carga', d: 'Investidas devastadoras e golpes de impacto: o cavaleiro que ataca primeiro.' },
@@ -3666,9 +3666,9 @@ const GUILD = { cost: 1e7, nmin: 3, nmax: 16, tmin: 2, tmax: 4, cap: 30, capL: 5
 const GP = { kill: 1, boss: 20, dg: 80, wb: 60, dq: 15, wq: 50 };
 const GTIERS = [
   { n: 'Bronze',   i: '🥉', c: '#cd8b4a', per: 600,  rw: 'Ouro, poções e minério de ferro' },
-  { n: 'Prata',    i: '🥈', c: '#c8d0d8', per: 1800, rw: 'Mais ouro, essências e 25% de chance de um Pergaminho (Nv 50+)' },
-  { n: 'Ouro',     i: '🥇', c: '#ffd24a', per: 4000, rw: 'Equipamento Incomum+ do seu nível, bom ouro e 60% de chance de Pergaminho' },
-  { n: 'Lendário', i: '👑', c: '#ff7a4a', per: 8000, rw: 'Equipamento Raro+ do seu nível, muito ouro e um Pergaminho garantido (Nv 50+)' }];
+  { n: 'Prata',    i: '🥈', c: '#c8d0d8', per: 1800, rw: 'Mais ouro, essências e 25% de chance de uma Gema (Nv 50+)' },
+  { n: 'Ouro',     i: '🥇', c: '#ffd24a', per: 4000, rw: 'Equipamento Incomum+ do seu nível, bom ouro e 60% de chance de Gema' },
+  { n: 'Lendário', i: '👑', c: '#ff7a4a', per: 8000, rw: 'Equipamento Raro+ do seu nível, muito ouro e uma Gema garantida (Nv 50+)' }];
 /** nível da guilda pelos PG totais */
 const guildLv = exp => Math.min(GUILD.maxLv, 1 + Math.floor(Math.sqrt(Math.max(0, exp) / 4000)));
 const guildCap = lv => GUILD.cap + GUILD.capL * (lv - 1), guildChest = lv => GUILD.chest + GUILD.chestL * (lv - 1);
@@ -3683,7 +3683,7 @@ function dwChestLoot(c, w, i) {
   items.push({ k: 'pot', id: L >= 75 ? 'hp2' : 'hp', n: (i + 1) * (w ? 10 : 5) });
   if (i >= 1) { items.push({ k: 'mat', id: 'ferro', n: Math.round((6 + L * .25) * i * k) }); items.push({ k: 'mat', id: 'essencia', n: Math.max(1, Math.round((1 + L * .08) * i * k)) }); }
   if (i === 2 || (w && i === 1)) items.push(genItem(pick(slotPool(c.cls)), Math.max(1, L + ri(0, 2)), w && i === 2 ? Math.max(2, rarRoll(2)) : rarRoll(w ? 2 : 1), c.cls, c.cls, 0, true));
-  if (L >= 50 && Math.random() < (w ? [0, .3, 1][i] : [0, 0, .1][i])) items.push(rollScroll(c.cls, L));       // pergaminho de opção: raro no dia, garantido no baú Ouro da semana
+  if (L >= 50 && Math.random() < (w ? [0, .3, 1][i] : [0, 0, .1][i])) items.push(rollScroll(c.cls, L));       // gema: raro no dia, garantido no baú Ouro da semana
   return { gold: Math.round(dwGold(L) * CH.g / 100) * 100, items };
 }
 /** prêmio coletivo semanal da guilda (i = 0 Bronze … 3 Lendário) — o servidor entrega pelo Correio */
@@ -4305,14 +4305,14 @@ function act(sess, m, ctx) {
     if (it.slot === 'cape') return fail('Capas não têm engastes.');
     if (t === 'extend') {
       if ((it.sl || 0) >= MXS) return fail('Este item já tem o máximo de ' + MXS + ' engastes.');
-      const ei = c.inv.findIndex(s => s && s.k === 'mat' && s.id === 'g_ext'); if (ei < 0) return fail('Você precisa de um Extensor de Slot (60.000.000).');
+      const ei = c.inv.findIndex(s => s && s.k === 'mat' && s.id === 'g_ext'); if (ei < 0) return fail('Você precisa de um Cinzel de Engaste (60.000.000).');
       c.inv[ei].n--; if (c.inv[ei].n <= 0) c.inv[ei] = null;
       it.sl = (it.sl || 0) + 1; it.gm = Array.isArray(it.gm) ? it.gm.slice(0, it.sl - 1) : []; while (it.gm.length < it.sl) it.gm.push(null); if (!it.gm.some(Boolean)) delete it.gm;
       F('upOk'); T('🔳 Novo engaste! ' + nm(it)); L(`<span style="color:#c9a8ff">🔳 ${isPet || isWg ? nm(it) : it.name} ganhou um engaste: agora tem <b>${it.sl}</b>.</span>`); return done();
     }
     const si = m.si; if (!intIn(si, 0, it.sl || 0)) return fail('Escolha um engaste.');
     const gi = m.gi; if (!intIn(gi, 0, c.inv.length)) return fail(); const sc = c.inv[gi];
-    if (!sc || sc.k !== 'mat' || !MATS[sc.id] || !MATS[sc.id].gem) return fail('Escolha um pergaminho de opção.');
+    if (!sc || sc.k !== 'mat' || !MATS[sc.id] || !MATS[sc.id].gem) return fail('Escolha uma gema.');
     const g = GEMD[MATS[sc.id].gem], cat = isWg ? 'x' : isPet ? 'p' : gemCat(it);
     if (g.cat !== cat && (isWg || g.cat === 'x')) return fail(isWg ? 'Asas só aceitam GEMAS DE ASA (aba 🪽 Gemas de Asa dos Gemólogos).' : 'Gemas de asa só servem em asas.');
     if (g.cat !== cat) return fail(cat === 'p' ? 'Mascotes só aceitam GEMAS DE MASCOTE (vendidas pelos Gemólogos).' : g.cat === 'p' ? 'Gemas de mascote só servem em mascotes.' : cat === 'w' ? 'Esta gema é de ARMADURA: não serve em armas nem em anéis.' : 'Esta gema é de ARMA: só serve em armas e anéis.');
@@ -4338,7 +4338,7 @@ function act(sess, m, ctx) {
     for (const id of ids) if (!addItem(inv2, { k: 'mat', id: 'g_' + id, n: 1 })) return fail('Mochila cheia!');
     for (const id of ids) addItem(c.inv, { k: 'mat', id: 'g_' + id, n: 1 });
     for (const i of idx) it.gm[i] = null; if (!it.gm.some(Boolean)) delete it.gm;
-    F('upOk'); T('💎 Gema(s) retirada(s): ' + ids.length); L(`<span style="color:#7fe0ff">💎 GM: ${ids.length} gema(s) retirada(s) de ${it.k === 'pet' || it.k === 'wg' ? nm(it) : it.name} (voltaram como pergaminho).</span>`); return done();
+    F('upOk'); T('💎 Gema(s) retirada(s): ' + ids.length); L(`<span style="color:#7fe0ff">💎 GM: ${ids.length} gema(s) retirada(s) de ${it.k === 'pet' || it.k === 'wg' ? nm(it) : it.name} (voltaram para a mochila).</span>`); return done();
   }
   if (t === 'tk_set' || t === 'tk_reset') {   // v4.96.0: caminho de uma magia (p = '' retira)
     if (!tvOn(c)) return fail('A árvore de habilidades ainda não está disponível.');
@@ -4622,7 +4622,7 @@ const OF_SHOP = [
   { id: 'potm', n: '10 poções de mana', i: '💧', c: 3, r: 0, mk: c => ({ k: 'pot', id: c.level >= 75 ? 'mp2' : 'mp', n: 10 }) },
   { id: 'ess', n: '5 essências', i: '✨', c: 6, r: 1, mk: () => ({ k: 'mat', id: 'essencia', n: 5 }) },
   { id: 'eq', n: 'Equipamento Raro+ do seu nível', i: '🎁', c: 25, r: 2, mk: c => genItem(pick(slotPool(c.cls)), Math.max(1, c.level | 0), Math.max(2, rarRoll(2)), c.cls, c.cls, 0, true) },
-  { id: 'scr', n: 'Pergaminho de gema', i: '📜', c: 40, r: 3, lv: 50, mk: c => rollScroll(c.cls, c.level) },
+  { id: 'scr', n: 'Gema de poder', i: '💎', c: 40, r: 3, lv: 50, mk: c => rollScroll(c.cls, c.level) },
   { id: 'fw', n: 'Fantasia de arma da sua classe', i: '⚔️', c: 400, r: 4, mk: c => newFz(pick(FWK.filter(k => FZS[k].cl.includes(wfCls(c.cls))))) },
   { id: 'pet', n: 'Mascote surpresa', i: '🐾', c: 600, r: 5, mk: () => rollPet() }];
 const ofO = c => { if (!c.of || typeof c.of !== 'object') c.of = { g: {}, sh: '' }; if (!c.of.g) c.of.g = {}; return c.of; };
