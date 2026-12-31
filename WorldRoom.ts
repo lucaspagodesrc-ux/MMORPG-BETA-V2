@@ -16,7 +16,8 @@ import { WorldBosses, wbNow } from "./worldboss";
 import { guildMsg, guildAnswer, guildJoin, guildLeave, guildChat, gpAdd, gpFromOut, guildDispose } from "./guild";
 import { Pvp } from "./pvp";
 import { NWar } from "./nwar";
-import { BOTS } from "./bots";
+import { BOTS, MUNDO } from "./bots";
+import { patchUnico, redeJogador } from "./rede";
 import { pool } from "./db";
 import { tkSig } from "./tksig";
 import { playTick, gmPlayers, gmFala } from "./gmtools";
@@ -261,6 +262,10 @@ export class WorldRoom extends Room<WorldState> {
   }
   /** IA dos clones (a cada passo do servidor): escolhem alvos, andam até eles e dão ataques básicos; sem alvo, os Ilusórios giram em volta do dono. */
   private clonesTick(now: number, dt: number) {
+    /* v5.8.1: monstros em quadrados de 32 m, montados só se alguém tem clone/invocado (antes cada dono percorria os ~1.500 monstros a cada ciclo) */
+    let G: Map<number, any[]> | null = null; const key = (i: number, a: number, b: number) => (i * 4096 + a + 2048) * 4096 + b + 2048;
+    const perto = (x: number, z: number, inst: number) => { if (!G) { G = new Map(); for (const q of this.sim.list) { if (!q.m.alive) continue; const k = key(q.inst || 0, Math.floor(q.m.x / 32), Math.floor(q.m.z / 32)), L = G.get(k); if (L) L.push(q); else G.set(k, [q]); } }
+      const o: any[] = [], a = Math.floor(x / 32), b = Math.floor(z / 32); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L = G.get(key(inst, a + i, b + j)); if (L) for (const q of L) o.push(q); } return o; };
     for (const s of this.sess.values()) {
       let L = s.cls; if (!L || !L.length) continue;
       const p = this.playerOf(s);
@@ -268,7 +273,7 @@ export class WorldRoom extends Room<WorldState> {
       const n0 = L.length; L = s.cls = L.filter((c) => { const ok = now < c.until && c.inst === (p.inst || 0) && (c.mhp === undefined || (c.hp || 0) > 0); if (!ok && c.key) this.sim.dropDecoy(c.key); return ok; });
       if (!L.length) { if (n0) this.clonesSend(s, p, now); continue; }
       const duel = !!(s.pv && s.pv.mode === "duel"), inst = p.inst || 0, F: any[] = [];
-      if (!duel) for (const sim of this.sim.list) {
+      if (!duel) for (const sim of perto(p.x, p.z, inst)) {
         if (!sim.m.alive || sim.inst !== inst || sim.immune || (sim as any).buried || sim.T.node || Math.abs(sim.m.x - p.x) > 24 || Math.abs(sim.m.z - p.z) > 24) continue;
         if (sim.inst && this.dg.dormant(sim)) continue;
         F.push(sim);
@@ -1124,6 +1129,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
   onCreate() {
     this.autoDispose = false;   // v1.74: o mundo não é recriado quando o último jogador sai (senão chefes como o Dragão Rubro renasciam na hora)
     this.setState(new WorldState());
+    MUNDO.st = this.state; patchUnico(this);
     // a cada minuto: anúncios vencidos do leilão voltam por correio; limpa cartas velhas
     this.hunt = new Hunt(this); setTimeout(() => this.hunt.tick(), 3000);   // primeira leva logo depois de criar os monstros
     this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); this.hunt.tick(); playTick(this.sess.values()); }, 60_000); auctionSweep(this);
@@ -1609,7 +1615,8 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     const now = Date.now();
     const s: Sess = { client, acc: a.acc, charId: c.id, c, stash: a.stash, t: now, budget: BURST, lastChat: 0, lastRecall: 0, lastPortal: 0, lastRevive: 0,
       dirty: true, saving: false, d: null, tokens: 30, tokT: now, cd: Array(R.SK_MAX || 16).fill(0), lastBasic: 0, buffs: {}, cst: 0, cstAt: 0, lastSkill: -1, lastSkillAt: 0, seen: new Set(), busyUntil: 0, partyId: 0 };
-    if (String(a.acc.username || "").startsWith("#bot_")) { s.bot = true; const snd = client.send.bind(client) as any; (client as any).send = (t: any, m?: any, o?: any) => { if (typeof t !== "string" || WorldRoom.BOT_T.has(t)) snd(t, m, o); }; }   // v4.45.0
+    if (!String(a.acc.username || "").startsWith("#bot_")) redeJogador(client);
+    if (String(a.acc.username || "").startsWith("#bot_")) { s.bot = true; { const cr = client as any, raw0 = cr.raw.bind(cr); cr.bot = true; cr.raw = (d: any, o?: any, cb?: any) => { if (d && d[0] === 14) return; raw0(d, o, cb); }; }   /* v5.8.1: bot não recebe o estado pela rede (lê MUNDO.st) */ const snd = client.send.bind(client) as any; (client as any).send = (t: any, m?: any, o?: any) => { if (typeof t !== "string" || WorldRoom.BOT_T.has(t)) snd(t, m, o); }; }   // v4.45.0
     s.pt0 = now;
     this.sess.set(client.sessionId, s);
     mailNotify(this, s.acc.id);

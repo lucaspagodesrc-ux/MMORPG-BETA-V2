@@ -144,7 +144,7 @@ async function main() {
 
   const server = http.createServer(app);
   // v1.67: mensagens do jogo comprimidas (permessage-deflate) — corta bastante o tráfego de saída
-  const game = new Server({ transport: new WebSocketTransport({ server, perMessageDeflate: { threshold: 256, zlibDeflateOptions: { level: 3 } } } as any) });
+  const game = new Server({ transport: new WebSocketTransport({ server, perMessageDeflate: { serverNoContextTakeover: true, threshold: 256, zlibDeflateOptions: { level: 3 } } } as any) });
   game.define("world", WorldRoom);
   const port = Number(process.env.PORT) || 3000;
   await game.listen(port);

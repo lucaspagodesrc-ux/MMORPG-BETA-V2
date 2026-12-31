@@ -26,6 +26,7 @@ function wsClient() {
   return WsClient;
 }
 
+export const MUNDO: { st: any } = { st: null };   // v5.8.1: estado vivo do mundo, preenchido pela sala
 const LIFE_MS = 2 * 3600_000;        // 2 horas (cada bot, contando da entrada dele)
 const GAP_MS = process.env.BOT_TEST ? 20_000 : 5 * 60_000;   // v2.6.1: os bots entram um a cada 5 minutos
 const MAX_SQUADS = 50;               // v4.61.0: sem o limite antigo de 180 (50 × 20 = 1.000, só para não estourar a memória por engano)
@@ -169,7 +170,10 @@ class Bot {
   send(t: string, m?: any) { if (this.room) try { this.room.send(t, m); } catch {} }
   act(m: any) { const now = Date.now(); if (now - this.lastAct < 450) return false; this.lastAct = now; this.send("a", m); return true; }
   full() { const d = this.D(); this.hp = d.maxHp; this.mp = d.maxMp; }
-  me() { return this.room && this.room.state && this.room.state.players ? this.room.state.players.get(this.sid) : null; }
+  me() { const P = this.jog(); return P ? P.get(this.sid) : null; }
+  /* v5.8.1: os bots leem o estado direto do mundo (mesmo processo). Antes cada bot recebia e decodificava, 20x por segundo, o movimento de TODOS os jogadores: custo ao quadrado */
+  est(): any { return this.room ? MUNDO.st : null; }
+  jog(): any { const e = this.est(); return e ? e.players : null; }
 
   /* ---------- vida ---------- */
   hurtMon(raw: number) {
@@ -439,7 +443,7 @@ class Bot {
   doable(q: any) { const T = R.MT[q.tg], lv = this.c.level, f = this.fraco(); if (!T || T.boss || T.wb) return false; if (T.lv[0] > lv - f + 3 + UPL(lv) || T.lv[1] < lv - 22 - f) return false; return this.qZones(q).length > 0; }
   /** quantos OUTROS estão no spot: bots pelo spot escolhido (mesmo viajando) + jogadores de verdade pela posição */
   crowd(z: any) { let n = 0; const bs = new Set<string>(); for (const b of ALL) { if (b.sid) bs.add(b.sid); if (b !== this && b.alive && b.room && b.zone === z) n++; }
-    const P = this.room && this.room.state && this.room.state.players; if (P) P.forEach((p: any, sid: string) => { if (sid !== this.sid && !bs.has(sid) && hyp(p, z) < z.r + 6) n++; }); return n; }
+    const P = this.jog(); if (P) P.forEach((p: any, sid: string) => { if (sid !== this.sid && !bs.has(sid) && hyp(p, z) < z.r + 6) n++; }); return n; }
   /** tem vaga? (até 3 bots por spot; quem já está nele tolera um pouco mais) */
   free(z: any) { const cr = this.crowd(z); return z === this.zone ? cr < 4 : cr < 2; }
   /** v4.61.0: quem está no spot SÓ para subir de nível sai quando chega alguém da missão, então não ocupa vaga para quem tem a missão */
@@ -448,7 +452,7 @@ class Bot {
   /** chegou alguém (bot ou jogador) com a missão deste spot? */
   donoChegou(z: any): boolean {
     for (const b of ALL) if (b !== this && b.alive && b.room && b.zone === z && b.prefT === z.t && hyp(b.pos, z) < z.r + 22) return true;
-    const P = this.room && this.room.state && this.room.state.players; let sim = false;
+    const P = this.jog(); let sim = false;
     if (P) P.forEach((p: any, sid: string) => { if (!sim && sid !== this.sid && !p.inst && hyp(p, z) < z.r + 12 && BOTS.missaoDe(sid, z.t)) sim = true; });
     return sim;
   }
@@ -811,7 +815,7 @@ class Bot {
   /* ---------- revide: jogador bate no bot fora de duelo/arena/guerra (zona PK, Cidade das Máquinas...) ---------- */
   /** "phit" fora do PvP só vem de jogador: revida em quem bateu (se a mensagem disser quem) ou no jogador de verdade mais perto (até 30 m) */
   markRevenge(m: any) {
-    const now = Date.now(), P = this.room && this.room.state && this.room.state.players; if (!P) return;
+    const now = Date.now(), P = this.jog(); if (!P) return;
     for (const k of ["pid", "from", "by", "src", "a"]) { const v = m && m[k]; if (typeof v === "string" && v !== this.sid && P.get(v) && !BOTS.isBotSid(v)) { this.rev = { sid: v, until: now + 15_000 }; return; } }
     if (this.rev && now < this.rev.until && P.get(this.rev.sid)) { this.rev.until = now + 15_000; return; }
     let best = "", bd = 30;
@@ -819,7 +823,7 @@ class Bot {
     if (best) this.rev = { sid: best, until: now + 15_000 };
   }
   revengeTick(now: number): boolean {
-    const r = this.rev!, P = this.room && this.room.state && this.room.state.players, p = P && P.get(r.sid);
+    const r = this.rev!, P = this.jog(), p = P && P.get(r.sid);
     if (!p || p.dead || p.inst || now > r.until || R.inTown(p.x, p.z) || R.inTown(this.pos.x, this.pos.z) || hyp(p, this.pos) > 40) { this.rev = null; return false; }   // sumiu, morreu, saiu do alcance, ou está na cidade (zona segura)
     this.tgt = null; this.tasks = []; this.fight(now, { x: p.x, z: p.z, id: 0, pid: r.sid }); return true;
   }
@@ -873,7 +877,7 @@ class Bot {
     if (S.ph === "wait") { if (!this.nwBuy && (this.c.gold || 0) > 15e6) { this.nwBuy = 1; this.send("nw", { op: "buy", k: "atk" }); setTimeout(() => this.send("nw", { op: "buy", k: "def" }), 1500); } return; }
     if (S.ph !== "play" || !S.b) return;
     if (now - this.nwAct > 4000) for (const [id, f] of [["nwba", "a"], ["nwbd", "d"]]) { if ((this.c.inv || []).some((q: any) => q && q.k === "mat" && q.id === id) && !((this.c.nwb && this.c.nwb[f]) > Date.now())) { this.nwAct = now; this.send("nw", { op: "use", id }); break; } }   // usa as bênçãos compradas
-    const P = this.room && this.room.state && this.room.state.players; if (!P) return;
+    const P = this.jog(); if (!P) return;
     const enemy = (x: number, z: number, r: number) => { let b: any = null, bd = r; P.forEach((p: any, sid: string) => { if (sid === this.sid || p.dead || !p.nt || p.nt === nat || !R.nwIn(p.x)) return; const dd = Math.hypot(p.x - x, p.z - z); if (dd < bd) { bd = dd; b = { x: p.x, z: p.z, id: 0, pid: sid }; } }); return b; };
     /* pouca vida: foge para o ponto seguro mais perto e espera recuperar */
     if (this.hp < d.maxHp * 0.3 || (now < this.nwFlee && this.hp < d.maxHp * 0.8)) {
@@ -911,12 +915,12 @@ class Bot {
   noHumanAt = 0; pws: any[] = []; detour: any = null; stkT = 0; stkP = { x: 0, z: 0 };
   /** v3.0.1: há algum jogador de verdade (não bot) vivo dentro da Arena PK? */
   humanInArena(): boolean {
-    const P = this.room && this.room.state && this.room.state.players; if (!P) return false; let yes = false;
+    const P = this.jog(); if (!P) return false; let yes = false;
     P.forEach((p: any, sid: string) => { if (!yes && R.arenaIn(p.x) && !p.inst && !BOTS.isBotSid(sid)) yes = true; });
     return yes;
   }
   foes(): any[] {
-    const st = this.room && this.room.state; if (!st) return [];
+    const st = this.est(); if (!st) return [];
     const out: any[] = [];
     st.players.forEach((p: any, sid: string) => {
       if (sid === this.sid || p.dead || p.inst) return;
