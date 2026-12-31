@@ -21,7 +21,7 @@ for f in tela_*.jpg; do [ -f "$f" ] && cp "$f" dist/telas/; done   # v1.85: arte
 M=$(ls tema.mp3 2>/dev/null || ls *.mp3 2>/dev/null | grep -v "^sfx" | head -1 || true); [ -n "$M" ] && cp "$M" dist/audio/tema.mp3
 [ -f sfx.mp3 ] && cp sfx.mp3 dist/audio/sfx.mp3   # v2.2.6: efeitos sonoros gravados (habilidades, monstros, passos, ambiente)
 for f in mus_*.mp3 sfx2.mp3 sfx3.mp3; do [ -f "$f" ] && cp "$f" dist/audio/; done   # v4.42.0: trilhas dos mapas e sons das habilidades
-[ -d voz ] && mkdir -p dist/audio/voz && cp voz/*.mp3 dist/audio/voz/   # v5.3.0: vozes dos NPCs
+[ -d voz ] && mkdir -p dist/audio/voz/b && cp voz/*.mp3 dist/audio/voz/ && cp voz/b/*.mp3 dist/audio/voz/b/   # v5.3.0: vozes dos NPCs; b/ = chefes
 echo "window.GAME_SERVER='${GAME_SERVER:-}';" > dist/config.js
 cat > dist/_headers <<'H'
 /

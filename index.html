@@ -1114,9 +1114,9 @@ function applyVols(){
 /* v5.3.0: voz dos NPCs (audio/voz/<id>.mp3): baixa só na hora, segue o volume de efeitos; a música abaixa enquanto fala */
 let VZK=1,VZ_=null;
 function vozStop(){const v=VZ_;if(!v)return;VZ_=null;if(v.s){try{const t=ctx.currentTime;v.g.gain.setTargetAtTime(0,t,.05);v.s.stop(t+.25);}catch(e){}}VZK=1;applyVols();if(v.cb)v.cb();}
-function voz(id,cb){vozStop();if(!init()||cfg.sm)return false;const v=VZ_={id,cb,s:null,g:null};
+function voz(id,cb,k){vozStop();if(!init()||cfg.sm)return false;const v=VZ_={id,cb,s:null,g:null};
  fetch((location.protocol.indexOf('http')===0?'audio/':'')+'voz/'+id+'.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((ok,no)=>{const p=ctx.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no);})).then(b=>{
-  if(VZ_!==v)return;const s=v.s=ctx.createBufferSource(),g=v.g=ctx.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(bus);s.onended=()=>{if(VZ_===v)vozStop();};VZK=.3;applyVols();s.start();}).catch(()=>{if(VZ_===v)vozStop();});return true;}
+  if(VZ_!==v)return;const s=v.s=ctx.createBufferSource(),g=v.g=ctx.createGain();s.buffer=b;g.gain.value=k||1.15;s.connect(g);g.connect(bus);s.onended=()=>{if(VZ_===v)vozStop();};VZK=.3;applyVols();s.start();}).catch(()=>{if(VZ_===v)vozStop();});return true;}
 
 /* ---------- primitivas de síntese ---------- */
 const shapers={};
@@ -9385,6 +9385,7 @@ function hideDungeon(){
  setMood(false);
 }
 function leaveDungeonLocal(m){
+ BSV.sai();
  try{LOAD.travel('Voltando…');}catch(e){}
  setPaused(false);NET.inst=0;P.inst=0;DG.st=null;DG.lx=undefined;P.dgp=null;P.dgMaxZ=undefined;hideDungeon();$('dgHud').style.display='none';if(S)try{renderTracker();}catch(e){}
  if(m&&Number.isFinite(m.x)){P.pos.set(m.x,0,m.z);camera.target.copyFromFloats(m.x,.6,m.z);}
@@ -11636,6 +11637,7 @@ function dgShell(m){
 function syncMon(m,sm,dt,now){
  const p=m.pos,T=m.T;
  m.db=sm.alive?(sm.db|0):0;dbPlate(m.plate,m.db);   /* v3.9.9 */
+ if(T.boss&&T.dg&&!(sm.st&32))BSV.v(m,sm);
  if(sm.alive&&(sm.st&32)){if(!m.buried){m.buried=true;m.alive=false;m.dying=false;m.root.setEnabled(false);m.plate.style.display='none';if(P.sel===m)selectMonster(null);if(P.atkTarget===m)P.atkTarget=null;}p.set(sm.x,0,sm.z);return;}   /* v3.4: enterrado */
  if(m.buried&&sm.alive){m.buried=false;m.riseAt=now;try{umRiseFx(m);}catch(e){}}
  if(sm.alive&&!m.alive){m.alive=true;m.dying=false;m.root.setEnabled(true);m.root.scaling.setAll(m.bs);p.set(sm.x,0,sm.z);m.lvl=sm.lvl;m.pn.innerHTML=plateTxt(m);m.hp=sm.hp;m.maxHp=sm.maxHp;}
@@ -12494,12 +12496,22 @@ function renderTracker(){
 
 /* =================== DIÁLOGO NPC =================== */
 let dlg=null;
+/* v5.4.0: vozes dos chefes de calabouço (audio/voz/b/<tipo>_<1|2|3>.mp3): 1 = provocação ao chegar perto, 2 = metade da vida, 3 = derrota. Mesma trava de teste das vozes dos NPCs (VZN.VZGM) */
+const BSV={i:0,f:new Map(),
+ toca(k,n){return AUD.voz('b/'+k+'_'+n,null,1.45);},
+ v(m,sm){if(!NET.inst||!m.T.dg||!m.T.boss||!DG.cur||DG.cur.torre||!S||(VZN.VZGM&&!S.gm)||I18N.lang!=='pt')return;
+  if(this.i!==NET.inst){this.i=NET.inst;this.f.clear();}const k=sm.type,f=this.f.get(k)|0;if(f&4)return;
+  if(!sm.alive){if(f){this.f.set(k,f|4);this.toca(k,3);}return;}
+  const d=Math.hypot(P.pos.x-sm.x,P.pos.z-sm.z),q=sm.hp/Math.max(1,sm.maxHp);
+  if(!f){const e=(DG.cur.stages||[])[dgSt()];if(e&&e.k==='boss'&&e.t!==k)return;if(d>20&&q>=1||d>40||P.dead)return;this.f.set(k,q>.5?1:3);this.toca(k,q>.5?1:2);for(const n of[2,3])try{fetch((location.protocol.indexOf('http')===0?'audio/':'')+'voz/b/'+k+'_'+n+'.mp3?v=1').catch(()=>{});}catch(e){}return;}
+  if(!(f&2)&&q<=.5&&!AUD.vozId()){this.f.set(k,f|2);if(d<45)this.toca(k,2);}},
+ sai(){if(/^b\//.test(AUD.vozId()||''))AUD.vozStop();}};
 /* v5.3.0: vozes dos NPCs — por enquanto só na conta GM (troque VZGM para 0 para liberar). Toca sozinha na 1ª conversa da sessão; 🔊 na janela ouve de novo */
 const VZN={VZGM:1,ids:new Set('ferreiro mercador capitao mestre leilao evento mascotes elda lyra brum anselmo kira torg yuki vulkan orion gemas_a guilda_a arena_a valen arauto_a asas of_cac of_a lenda nina ferreira mercador2 khalid nadir neferu zafira ibrahim anuket guarda_cripta hamid gemas_s guilda_s arena_s arauto_s of_s guarda_gelo ferreiro_gelo mercador3 astrid bjorn skadi hilda ingrid leif solveig odin gemas_n guilda_n arena_n of_her of_n arena_g guarda_lava ferreiro_lava mercador4 gemas_v vc_ignis vc_pyra vc_obsid vc_magnus vc_cinder vc_vulkar vc_ashen vc_drakon vc_kessa arauto_v of_ass of_v mc_pot1 mc_pot2 of_art of_m mare_chefe mare_pesc mare_merc mare_ferr guarda_mare of_exp of_p um_morwen um_padre um_merc um_ferreiro um_coveiro um_brasa um_ermitao um_estudiosa um_paladino um_dg of_u ce_cmd ce_merc ce_ferreiro ce_dg ce_aura ce_sylvan ce_teo ce_abade ce_bento ce_kael ce_lume ce_seraph ce_corrida ce_carteiro of_c'.split(' ')),ja:new Set(),t:0,
  tem(n){return !!n&&this.ids.has(n.id)&&!!S&&(!this.VZGM||!!S.gm)&&I18N.lang==='pt';},
  bt(){const b=document.querySelector('#dialog [data-act="voz"]');if(b&&dlg)b.textContent=AUD.vozId()===dlg.npc.id?'⏹':'🔊';},
  aberto(){return !!dlg||AH.open||$('win-skill').style.display==='block';},
- fala(n){if(!AUD.voz(n.id,()=>this.bt()))return;this.ja.add(n.id);clearInterval(this.t);this.t=setInterval(()=>{if(!AUD.vozId())clearInterval(this.t);else if(!this.aberto()){clearInterval(this.t);AUD.vozStop();}},200);},
+ fala(n){if(!AUD.voz(n.id,()=>this.bt()))return;this.ja.add(n.id);clearInterval(this.t);this.t=setInterval(()=>{if(AUD.vozId()!==n.id)clearInterval(this.t);else if(!this.aberto()){clearInterval(this.t);AUD.vozStop();}},200);},
  abre(n){if(AUD.vozId()&&AUD.vozId()!==n.id)AUD.vozStop();if(this.tem(n)&&!this.ja.has(n.id))this.fala(n);},
  troca(n){if(AUD.vozId()===n.id)AUD.vozStop();else{if(AUD.cfg.sm)toast('🔇 Os efeitos sonoros estão no mudo.');this.fala(n);}this.bt();}};
 function openDialog(npc){if(npc&&npc.intexit){INT.leave();return;}if(npc&&!npc.__in&&!INT.on&&INT.kind(npc)&&INT.enter(npc))return;if(npc&&npc._chestC){const C=npc._chestC,g=C.G.Open;if(g){clearTimeout(C.tc);g.stop();g.start(false,1,g.from,g.to);C.tc=setTimeout(()=>{try{g.stop();g.start(false,-1,g.from,g.to);}catch(e){}},4500);}}if(npc&&!npc.dgexit&&!P.moving&&!P.dead&&S){const t=performance.now();P.swingAt=t;P.swKind=(npc.id==='bau'||npc.chest||/ba[uú]/i.test(npc.name||''))?'chest':'talk';P.swKA=t;}   /* v2.1.7: gesto de conversa */
