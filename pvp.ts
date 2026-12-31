@@ -149,6 +149,7 @@ export class Pvp {
     const buffs = { dmg: room.buff(s, "dmg") + room.buff(s, "apw_atk"), defdmg: room.buff(s, "defdmg") * (PV.defDmg ?? 1),   // v2.3.3: Bastião não converte defesa em dano contra jogadores
                     crit: room.buff(s, "crit"), combo: room.buff(s, "combo"), flat: room.buff(s, "flat") };
     const defv = V.def * (1 - room.buff(ts, "defloss")) * PV.def * (1 - (o.pierce || 0));
+    if (!o.basic) mult *= R.skPvp(s.c.cls, o.sr || 20);                                             // v4.98.1: o ajuste de dano por classe é só contra monstros
     const r = R.hitDamage(SA, { mult, basic: o.basic, defMult: (o.defMult || 0) * (PV.defMult ?? 1), exec: o.exec, forceCrit: o.forceCrit, marked: t < q.markUntil, buffs }, { def: defv, hp: vm.hp, maxHp: vm.max, v: V });
     let d = r.dmg * R.pvpK(s.c.cls, s.c.level);
     d *= 1 - Math.min(0.85, room.buff(ts, "shield") + room.buff(ts, "apw_def"));

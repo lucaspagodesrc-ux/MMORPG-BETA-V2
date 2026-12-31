@@ -111,9 +111,9 @@ const CLASSES={
  assassino:{n:'Assassino',i:'🥷',wi:'🔪',main:'agi',base:{str:4,agi:12,int:4,vit:5},range:2.4,ranged:false,combo:true,
   d:'Lâminas e sombras. +20% vel. de ataque, +3% crítico, -10% vida e -20% de dano base (habilidades com +40% de dano). Encadeie habilidades em COMBOS: bônus de dano, mana de volta e recargas reiniciadas.',
   skills:[
-   {n:'Corte Rápido',i:'🔪',lv:1,cd:2.5,mp:6,type:'xslash',mult:4.0,range:3.4,color:'#c79bff',anim:'both',after:[1,3],cbonus:.4,d:'Cruza os braços e solta um corte em "X" com as duas lâminas: o corte avança 1 m à frente e fere todos os monstros no caminho. COMBO após Passo Sombrio ou Dança das Lâminas.'},
+   {n:'Corte Rápido',i:'🔪',lv:1,cd:5,mp:6,type:'xslash',mult:3.2,range:3.4,color:'#c79bff',anim:'both',after:[1,3],cbonus:.4,d:'Cruza os braços e solta um corte em "X" com as duas lâminas: o corte avança 1 m à frente e fere todos os monstros no caminho. COMBO após Passo Sombrio ou Dança das Lâminas.'},
    {n:'Passo Sombrio',i:'💨',lv:3,cd:7,mp:12,type:'dash',mult:1.2,range:6,knee:1,aoeR:1.6,maxT:3,anim:'stomp',color:'#8f7aff',d:'Avança até o alvo (alcance curto) com uma joelhada: ao acertar solta fumaça e fere até 3 monstros bem próximos uns dos outros. Abertura de combo.'},
-   {n:'Chuva de Adagas',i:'🗡️',lv:5,cd:8,mp:16,type:'daggerFan',mult:6.05,range:8,dagMin:1,dagMax:5,color:'#e0c4ff',after:[1,0],cbonus:.5,d:'Lança adagas em leque (1 no nível 1, até 5 no nível máximo), com dano em área. Elas ficam presas no chão por 2s e voltam ao personagem causando dano de novo. Use a habilidade de novo enquanto estiverem presas para chamá-las de volta na hora. COMBO após Passo Sombrio ou Corte Rápido.'},
+   {n:'Chuva de Adagas',i:'🗡️',lv:5,cd:10,mp:16,type:'daggerFan',mult:6.05,range:8,dagMin:1,dagMax:5,color:'#e0c4ff',after:[1,0],cbonus:.5,d:'Lança adagas em leque (1 no nível 1, até 5 no nível máximo), com dano em área. Elas ficam presas no chão por 2s e voltam ao personagem causando dano de novo. Use a habilidade de novo enquanto estiverem presas para chamá-las de volta na hora. COMBO após Passo Sombrio ou Corte Rápido.'},
    {n:'Dança das Lâminas',i:'🌬️',lv:8,cd:9,mp:18,type:'aoeSelf',mult:1.6,radius:3.8,color:'#ff7ad9',anim:'spin',after:[0,1,2],cbonus:.6,reset:[1],blades:1,d:'O personagem gira com as lâminas, lançando lâminas que acompanham o giro e ferem todos em volta. COMBO reinicia o Passo Sombrio.'},
    {n:'Marca da Morte',i:'☠️',lv:12,cd:14,mp:20,type:'mark',mult:.6,range:9,mark:6,recall:20,color:'#ff4a6a',after:[3],cbonus:.3,d:'Lança uma faca no alvo: causa um pouco de dano e o marca por 6s (alvo marcado recebe +35% de dano). Use de novo enquanto a marca durar para voar até o alvo (até 20 m).'},
    {n:'Véu Sombrio',i:'🌑',lv:15,cd:40,cdMin:40,mp:25,type:'buff',buffs:{evade:.35,crit:.3,haste:.3},dur:20,fixDur:1,color:'#7a6aff',d:'+35% esquiva, +30% crítico e +30% velocidade por 20s.'},
@@ -2825,9 +2825,13 @@ function formaTrava(cls, i, form) { if (cls !== 'druida' || !form) return ''; co
   if (sk.form) return sk.form === form ? '🐺 Você já está em forma de lobisomem' : '🐺 Volte ao normal antes de virar urso';
   return sk.type === 'clone' ? '🐺 A matilha só atende fora da forma de lobisomem' : ''; }
 function skForma(cls, i, sk, form) { const v = cls === 'druida' && form && FORMA_SK[form] && FORMA_SK[form][i]; if (!v || !sk) return sk; const r = { ...sk, ...v, fm: form }; delete r.x; delete r.t; if (v.x) for (const k in v.x) if (sk[k]) r[k] = sk[k] * v.x[k]; if (v.clones) r.cloneN = v.clones; return r; }
-const SK_DMG = { assassino: 1.4 };
+/* v4.98.1: equilíbrio do dano das habilidades por classe, medido em 1 minuto contra um alvo só (nível 400, melhor equipamento, árvore completa).
+   Vale contra MONSTROS; em PvP o skPvp desfaz o fator (os duelos já tinham o equilíbrio próprio deles em pvpK). */
+const SK_DMG = { assassino: .8, guerreiro: 1.9, cavaleiro: .55, tanque: 4.9 }, SK_DMG1 = { assassino: 1, cavaleiro: .8 };   // SK_DMG1 = no rank 1: a redução cresce com o rank, quem está começando quase não sente
+const skDmg = (cls, rank) => { const k = SK_DMG[cls] || 1, a = SK_DMG1[cls]; return a ? a + (k - a) * Math.min(1, Math.max(0, ((rank || 1) - 1) / 19)) : k; };
+const skPvp = (cls, rank) => (cls === 'assassino' ? 1.4 : 1) / skDmg(cls, rank);
 function skStat(cls, i, rank) {
-  const r = skStat0(cls, i, rank), k = SK_DMG[cls]; if (!k) return r;
+  const r = skStat0(cls, i, rank), k = skDmg(cls, rank); if (k === 1) return r;
   if (r.mult) r.mult *= k; if (r.jmult) r.jmult *= k; return r;
 }
 function skStat0(cls, i, rank) {
@@ -4240,7 +4244,7 @@ const animMs = (cls, i) => { const s = CLASSES[cls] && CLASSES[cls].skills[i]; r
 const DG_ID0 = 1000000;
 for (const n of NPCS) if (n.tabs.includes('aprimorar') && !n.tabs.includes('tintas')) n.tabs.push('tintas');   // v3.5: Tintas do conjunto Sombrio
 Object.assign(R, { DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
-Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skNeed });
+Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skDmg, skPvp, skNeed });
 Object.assign(R, { LKX, lkNew, lkMax, lkGMHair, lkNoGM });
 /** v3.9.9: debuffs que aparecem em cima da cabeça, no alvo e na barra lateral (bit = campo db de monstros e jogadores) */
 const DEBUFFS = [

@@ -830,7 +830,7 @@ export class WorldRoom extends Room<WorldState> {
       let q: any = (s.pv && s.pv.mode && m?.pid) ? this.pvp.target(s, String(m.pid)) : this.sim.byId.get(Number(m?.tid));
       if (!q || !q.m.alive || (q.inst || 0) !== (p.inst || 0) || cx(q.m.x) !== cx(p.x) || Math.hypot(q.m.x - p.x, q.m.z - p.z) > lim + bodyR(q.bs || 1) * 1.2) q = null;
       if (q) { const dx = q.m.x - p.x, dz = q.m.z - p.z, d = Math.hypot(dx, dz) || 1, mv = Math.max(0, d - 1.4), ox = p.x, oz = p.z; p.x = clampX(p.x + (dx / d) * mv, p.x); p.z = clampZ(p.z + (dz / d) * mv, p.inst); this.dgClamp(p, ox, oz); s.tpAt = Date.now(); s.t = Date.now();
-        const mlt = (sk0.jmult || .9) * (R.SK_DMG[c.cls] || 1) * (1 + Math.min(1, Math.max(0, (rank - 1)) / 19)); /* v3.2.7: ajuste de dano da classe */ const TC: any = c.tk ? R.tkOps(c, i) : null, oc: any = TC ? { K: TC, ski: i, cr: TC.cr } : {}; this.later(260, () => this.hit(s, q, mlt * (1 + ((TC && TC.d) || 0) / 100), oc)); }
+        const mlt = (sk0.jmult || .9) * R.skDmg(c.cls, rank) * (1 + Math.min(1, Math.max(0, (rank - 1)) / 19)); /* v3.2.7: ajuste de dano da classe */ const TC: any = c.tk ? R.tkOps(c, i) : null, oc: any = TC ? { sr: rank, K: TC, ski: i, cr: TC.cr } : { sr: rank }; this.later(260, () => this.hit(s, q, mlt * (1 + ((TC && TC.d) || 0) / 100), oc)); }
       this.broadcast("fx", { by: s.client.sessionId, i, rc: 1, x: p.x, z: p.z }, { except: s.client });
       return;
     }
@@ -906,7 +906,7 @@ export class WorldRoom extends Room<WorldState> {
     }
     const pq: any = tgt && (tgt as any).pv ? tgt : ft && ft.pv ? ft : star.find((q: any) => q.pv);          // alvo jogador (PvP)
     this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tv: tvB || undefined, tn: TK && (TK.h || TK.fl) ? (TK.h || TK.fl) : undefined, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
-    const pr = (sk as any).mel ? null : sk.proj || (C.ranged ? C.proj : null), so: any = { drain: (sk as any).drain, slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce, el: (sk as any).fx };
+    const pr = (sk as any).mel ? null : sk.proj || (C.ranged ? C.proj : null), so: any = { sr: rank, drain: (sk as any).drain, slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce, el: (sk as any).fx };
 if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = Math.max(so.root || 0, TK.rt * 1000); if (TK.dr) so.drain = (so.drain || 0) + TK.dr / 100; if (TK.q || TK.l || TK.sg || TK.v || TK.gl || TK.z) so.fx = { q: TK.q, l: TK.l, sg: TK.sg, v: TK.v, gl: TK.gl, z: TK.z, al: TK.al }; }
     const flight = tgt ? Math.max(0.2, Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z)) / 24 * 1000 : 0;
     const roda = (mult: number, so: any) => {                             // o golpe em si (o Eco da árvore roda de novo, mais fraco)
@@ -1047,7 +1047,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
         const ret = () => {
           if (back || s.dag !== dg) return; back = true; dg.st = "ret";
           const seen2: Set<Sim>[] = ends.map(() => new Set<Sim>());
-          ends.forEach((e, j) => { for (let t = 0; t <= tFly; t += 100) this.later(t, () => { const q = this.playerOf(s); if (!q) return; const f = t / tFly; this.hitNear(s, e.x + (q.x - e.x) * f, e.z + (q.z - e.z) * f, 1.2, mult, so, seen2[j]); }); });
+          ends.forEach((e, j) => { for (let t = 0; t <= tFly; t += 100) this.later(t, () => { const q = this.playerOf(s); if (!q) return; const f = t / tFly; this.hitNear(s, e.x + (q.x - e.x) * f, e.z + (q.z - e.z) * f, 1.2, mult * Math.min(1, 1.5 / n), so, seen2[j]); }); });   // v4.98.1: a volta soma no máximo 1,5x (antes cada uma das 5 adagas batia com o dano cheio)
           this.later(tFly + 50, () => { if (s.dag === dg) s.dag = undefined; });
         };
         dg.ret = ret;
