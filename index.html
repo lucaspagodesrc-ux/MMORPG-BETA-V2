@@ -30,7 +30,7 @@
  document.documentElement.lang='en';
  const oA=window.alert.bind(window),oC=window.confirm.bind(window),oP=window.prompt.bind(window);
  window.alert=m=>oA(I.tr(String(m)));window.confirm=m=>oC(I.tr(String(m)));window.prompt=(m,d)=>oP(I.tr(String(m)),d);
- const sc=document.createElement('script');sc.src='lang_en.js?v=358';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
+ const sc=document.createElement('script');sc.src='lang_en.js?v=359';sc.onload=start;sc.onerror=()=>console.warn('lang_en.js não carregou');document.head.appendChild(sc);
  function start(){
   const DT=window.LANG_EN||{d:{},p:[]},D=DT.d,cache=new Map(),LET=/[A-Za-zÀ-ÿ]{2}/;
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -13977,11 +13977,13 @@ Object.assign(ARV,{
   case 47:{if(!m.e){S1('nova_a',.4,.8);break;}this.som('onda2',pos,.6,.9);F.clarao(x,1,z,1.6,c,{l:.18});F.parede(x,z,m.r,.8,560,c,{op:.8,ad:.55});F.anel(x,z,m.r,c,480,{al:.85});for(let i=0;i<34;i++){const a=i/34*TAU,v=m.r/.45;mt(x+Math.cos(a)*.4,.7,z+Math.sin(a)*.4,Math.cos(a)*v,rr(0,.6),Math.sin(a)*v,.45,.8);}break;}
   }}
 });
-{ARV.tela=function(){const b=$('tvBody');if(!b||!S)return;if(!RULES.tvOn(S)){b.innerHTML='<p class="muted">Ainda não disponível.</p>';return;}if(!CLASSES[S.cls].skills[this.aba]||this.cl!==S.cls){this.aba=0;this.foco='';this.cl=S.cls;}
+/* v5.7.1: refazer a árvore mostra o custo e pede confirmação */
+{ARV.cf=0;ARV.conf=()=>{const q=S.gm||S.gold>=RULES.TV_RESET;return `<div class="tki" style="margin-top:8px;border-color:#b8923f"><div style="flex:1;min-width:0"><b>Refazer a árvore inteira?</b><p><span>Todos os caminhos serão apagados.</span><br><span>Custo:</span> <b style="color:${q?'#ffd76a':'#ff8a7a'}">${S.gm?'grátis (GM)':fmt(RULES.TV_RESET)+' 💰'}</b>${S.gm?'':` • <span>você tem</span> <b>${fmt(S.gold)} 💰</b><br><span>Pontos de habilidade devolvidos:</span> <b>${RULES.tkUsed(S)*RULES.TKPC}</b>`}</p>${q?'':'<small class="tvw">Ouro insuficiente.</small>'}</div><div class="tkb"><button data-tkcf="1" class="tvmais" ${q?'':'disabled'}>✔ Confirmar</button> <button data-tkcf="0">Cancelar</button></div></div>`;};
+ARV.tela=function(){const b=$('tvBody');if(!b||!S)return;if(!RULES.tvOn(S)){b.innerHTML='<p class="muted">Ainda não disponível.</p>';return;}if(!CLASSES[S.cls].skills[this.aba]||this.cl!==S.cls){this.aba=0;this.foco='';this.cl=S.cls;}
   const i=this.aba,sk=CLASSES[S.cls].skills[i],st=b.scrollTop,sx=(b.querySelector('.tkw')||{}).scrollLeft||0,tx=(b.querySelector('.tkt')||{}).scrollLeft||0;
-  b.innerHTML=this.cabo()+`<div class="tvtop"><div><b class="tvpt">${S.gm?'∞':S.sp|0}</b> <span class="muted">pontos de habilidade</span></div><b style="color:${sk.color}">${sk.n}</b><button data-tkreset ${S.tk?'':'disabled'}>🔄 Refazer todos</button></div>${this.graf(i)}<div id="tkInfo">${this.info(i)}</div>${this.resumo(i)}`;b.scrollTop=st;const w=b.querySelector('.tkw');if(w)w.scrollLeft=sx;const t=b.querySelector('.tkt');if(t)t.scrollLeft=tx;};
+  b.innerHTML=this.cabo()+`<div class="tvtop"><div><b class="tvpt">${S.gm?'∞':S.sp|0}</b> <span class="muted">pontos de habilidade</span></div><b style="color:${sk.color}">${sk.n}</b><button data-tkreset ${S.tk?'':'disabled'}><span>🔄 Refazer todos</span>${S.gm?'':` <b style="color:${S.gold<RULES.TV_RESET?'#ff8a7a':'#ffd76a'}">${fmt(RULES.TV_RESET)} 💰</b>`}</button></div>${this.cf&&S.tk?this.conf():''}${this.graf(i)}<div id="tkInfo">${this.info(i)}</div>${this.resumo(i)}`;b.scrollTop=st;const w=b.querySelector('.tkw');if(w)w.scrollLeft=sx;const t=b.querySelector('.tkt');if(t)t.scrollLeft=tx;};
  const B=$('tvBody'),vai=p=>{const i=ARV.aba,o=(S.tk||{})[i]||'';ACT({t:'tk_set',i,p});if(p.length>o.length||p&&!o.startsWith(p))ARV.som(p.length===4?'no_fim':'no_abre',null,.8);ARV.foco=p;setTimeout(()=>ARV.tela(),60);};
- B.addEventListener('click',e=>{const t=e.target.closest('[data-tkt]');if(t){ARV.aba=+t.dataset.tkt;ARV.foco='';ARV.tela();return;}if(e.target.closest('[data-tkreset]')){ACT({t:'tk_reset'});ARV.foco='';setTimeout(()=>ARV.tela(),60);return;}const g=e.target.closest('[data-tkgo]');if(g&&!g.disabled){vai(g.dataset.tkgo);return;}
+ B.addEventListener('click',e=>{const t=e.target.closest('[data-tkt]');if(t){ARV.aba=+t.dataset.tkt;ARV.foco='';ARV.cf=0;ARV.tela();return;}if(e.target.closest('[data-tkreset]')){ARV.cf=ARV.cf?0:1;ARV.tela();return;}const cf=e.target.closest('[data-tkcf]');if(cf){if(cf.disabled)return;ARV.cf=0;if(cf.dataset.tkcf==='1'){ACT({t:'tk_reset'});ARV.foco='';setTimeout(()=>ARV.tela(),60);}else ARV.tela();return;}const g=e.target.closest('[data-tkgo]');if(g&&!g.disabled){vai(g.dataset.tkgo);return;}
   const n=e.target.closest('[data-tk]');if(n){const k=n.dataset.tk,cur=(S.tk||{})[ARV.aba]||'';if(MOB&&ARV.foco!==k||cur===k||RULES.tkWhy(S,ARV.aba,k)){ARV.foco=k;ARV.tela();return;}vai(k);}});
  if(!MOB)B.addEventListener('mouseover',e=>{const n=e.target.closest('[data-tk]');if(!n||ARV.foco===n.dataset.tk)return;ARV.foco=n.dataset.tk;const f=$('tkInfo');if(f)f.innerHTML=ARV.info(ARV.aba);});}
 document.body.insertAdjacentHTML('beforeend',`<style>

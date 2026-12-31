@@ -3630,7 +3630,7 @@ const tvForma = c => { const o = c.cls === 'mago' && tkOps(c, 0); return o && o.
 function tkWhy(c, i, p) {
   const N = tvOn(c) && tkNos(c.cls, i); if (!N || !Object.prototype.hasOwnProperty.call(N, p)) return 'Indisponível.';
   if (!(c.sk && c.sk[i] > 0) && !c.gm) return 'Aprenda a habilidade primeiro.';
-  const was = (c.tk && c.tk[i]) || '', rk = c.gm ? MAXRANK : c.sk[i]; if (!c.gm && was && !p.startsWith(was)) return 'Para trocar de ramo, use Refazer todos.';
+  const was = (c.tk && c.tk[i]) || '', rk = c.gm ? MAXRANK : c.sk[i]; if (!c.gm && was && !p.startsWith(was)) return 'Para trocar de ramo, use Refazer todos (custa ' + fmtN(TV_RESET) + ' 💰).';
   if (rk < TKR[p.length - 1]) return `Precisa da habilidade no rank ${TKR[p.length - 1]} (está no ${rk}).`;
   const f = c.gm ? 0 : (p.length - was.length) * TKPC - (c.sp | 0); return f > 0 ? `Falta${f > 1 ? 'm' : ''} ${f} ponto${f > 1 ? 's' : ''} de habilidade.` : '';
 }
@@ -4342,7 +4342,7 @@ function act(sess, m, ctx) {
   }
   if (t === 'tk_set' || t === 'tk_reset') {   // v4.96.0: caminho de uma magia (p = '' retira)
     if (!tvOn(c)) return fail('A árvore de habilidades ainda não está disponível.');
-    if (t === 'tk_reset') { if (!c.tk) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; c.sp = (c.sp || 0) + tkUsed(c) * TKPC; } delete c.tk; T('🌳 Caminhos das habilidades refeitos: os pontos voltaram.'); return done(); }
+    if (t === 'tk_reset') { if (!c.tk) return fail(); if (!c.gm) { if (c.gold < TV_RESET) return fail('São necessários ' + fmtN(TV_RESET) + ' 💰.'); c.gold -= TV_RESET; c.sp = (c.sp || 0) + tkUsed(c) * TKPC; } delete c.tk; T('🌳 Caminhos das habilidades refeitos: os pontos voltaram.'); if (!c.gm) L(`🌳 Árvore refeita: <b>-${fmtN(TV_RESET)} 💰</b>`); return done(); }
     const i = m.i, p = String(m.p || '').slice(0, 4), was = (c.tk && c.tk[i]) || ''; if (!intIn(i, 0, (TK[c.cls] || []).length)) return fail();
     if (!c.gm && was && (!p.startsWith(was) || p === was)) return fail('Para trocar de caminho, refaça a árvore.');
     if (!p) { if (!was) return fail(); c.tk = { ...c.tk }; delete c.tk[i]; if (!Object.keys(c.tk).length) delete c.tk; return done(); }
