@@ -18,6 +18,8 @@ import { Pvp } from "./pvp";
 import { NWar } from "./nwar";
 import { BOTS } from "./bots";
 import { pool } from "./db";
+import { tkSig } from "./tksig";
+import { playTick, gmPlayers, gmFala } from "./gmtools";
 import { calSend, calClaim } from "./calendar";
 const R: any = require("./rules.js");
 
@@ -52,6 +54,7 @@ type PClone = { hp?: number; mhp?: number; prov?: number; key?: string; j: numbe
 type Sess = {
   fk?: string; fkU?: number;   // v4.48.0: forma do Druida
   bot?: boolean;   // v4.45.0
+  pt0?: number;    // v4.99.0: última marcação do tempo de jogo
   client: Client; acc: AuthUser; charId: string; c: any; stash: any[]; potAt?: number; sgold?: number;
   t: number; budget: number; lastChat: number; lastRecall: number; lastPortal: number; lastRevive: number;
   dirty: boolean; saving: boolean; d: any;
@@ -474,6 +477,7 @@ export class WorldRoom extends Room<WorldState> {
     this.broadcast("dmg", o.drain ? { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid, v: Math.round(Math.min(r.dmg, hp0) * o.drain) } : { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });   // v = vida sugada (Necromante e Druida)
     this.hitXp(s, sim, Math.min(r.dmg, hp0), o);                // XP a cada golpe (não só ao matar)
     if (!o.basic && !o.clone && !sim.T.chest && !(sim.T as any).nw) this.techXp(s);   // v2.5.2: XP técnica (só golpes de habilidade; vale no fantoche)
+    { const a: any = s; if (r.crit && a.tkCrt && !o.sem) { const n = Date.now(); if (n < a.tkCrt.u && n - a.tkCrt.t > 700) { a.tkCrt.t = n; a.tkCrt.f(sim); } } if (died && a.tkMat && Date.now() < a.tkMat.u && !sim.T.chest) a.tkMat.f(sim.m.x, sim.m.z); }   // v5.0.0
     if (died) { if (TV) { const fx = o.fx; if (fx && !o.sem && (fx.q || fx.l || fx.sg)) { const t = (sim as any).tvs || this.tvSt(sim); t.q.d = Math.max(Date.now() < t.q.u ? t.q.d : 0, Math.min(r.dmg, hp0) * 0.012 * (fx.q || fx.l || fx.sg)); t.q.u = Date.now() + 1000; t.q.k = fx.q ? "q" : fx.l ? "l" : "s"; t.al = fx.al; } this.tvMorte(s, sim, r.dmg);
         const K = o.K; if (K && !o.sem && !sim.T.chest) { const x = sim.m.x, z = sim.m.z;
           if (K.km) { const q = (s as any).tkKn || 0; (s as any).tkKn = q + K.km; if (q < 3) this.tkCd(s, o.ski, Math.min(K.km, 3 - q) * 1000); }
@@ -598,6 +602,8 @@ export class WorldRoom extends Room<WorldState> {
       if (K.nf) this.later(Math.min(20, sk.dur || sk.hotDur || 4) * 1000, () => { if (!ok()) return; const q = this.playerOf(s)!, k = K.nf / 100; this.tkFx(s, { k: "no", x: q.x, z: q.z, r: 4.6, el }); this.hitArea(s, q.x, q.z, 4.6, bm * k, a(k)); });
       if (K.au) { const n = Math.min(75, Math.round(sk.dur || 10)), k = K.au / 100, tk = ((s as any).tkAu = ((s as any).tkAu || 0) + 1); this.tkFx(s, { k: "au", ms: n * 1000, el }); for (let j = 1; j <= n; j++) this.later(j * 1000, () => { if (!ok() || (s as any).tkAu !== tk) return; const q = this.playerOf(s)!; this.hitArea(s, q.x, q.z, 3.5, bm * k, a(k)); }); }
     }
+    const nc = !sk.mult || !mult, sg = K.as || (nc ? K.ab : 0);      // v5.0.0: assinatura do poder final (tksig.ts)
+    if (sg && (nc || sg >= 40)) { const [bm, bd] = this.tkBase(s); tkSig(this, { n: sg, s, M: bm, el, inst, T0: 200, R: 3.2, ux, uz, dur: sk.dur || sk.hotDur || 0, base: true, tgt, ok, cen: () => { const q = tgt && !tgt.virt && tgt.m.alive ? tgt.m : this.playerOf(s)!; return { x: q.x, z: q.z }; }, o: () => ({ el, sem: 1, defMult: bd || undefined, sr: so.sr, K: { mt: 0 } }) }); }
     if (!sk.mult && K.px) this.tkPuxa(s, x0, z0, 6, K.px, inst, el);
     if (!sk.mult || !mult) return;
     /* centro, raio, hora do impacto e dano total do golpe, por tipo de habilidade */
@@ -609,6 +615,7 @@ export class WorldRoom extends Room<WorldState> {
     const N = ({ stab3: 3, multi: H, nuke: H, aoeMulti: H, roll: 4, shieldBeam: 6, shieldThrow: 3, daggerFan: 1.5 } as any)[ty] || 1, M = mult * N, Rr = Math.max(2.4, f === "f_gig" ? 3 * (1 + (K.fr || 0) / 100) : sk.radius || (sk.starR || 0) * 0.62 || (ty === "wave" ? 3 : 2.6));
     const area = (x: number, z: number, r: number, k: number, e = 0) => this.hitArea(s, x, z, r, M * k, e ? so : sem());
     const cen = () => { if (self) { const q = this.playerOf(s)!; return { x: q.x, z: q.z }; } return C; };
+    if (sg && sg < 40) tkSig(this, { n: sg, s, M, el, inst, T0, R: Rr, ux, uz, dur: 0, base: false, tgt, ok, cen, o: sem });
     if (K.px) this.later(Math.max(0, T0 - 380), () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "px", ...c, r: Rr + 2, el }); const L = this.tvPerto(s, c.x, c.z, Rr + 1 + K.px).filter((q) => !q.pv && !q.boss && !q.T.dummy && !q.T.node && !q.T.gate);
       const st = L.map((q) => ({ x: q.m.x, z: q.m.z })); for (let n = 1; n <= 5; n++) this.later(n * 60, () => L.forEach((q, j) => { if (!q.m.alive) return; const a = j * 2.4, u = n / 5, nx = st[j].x + (c.x + Math.cos(a) * 0.9 - st[j].x) * u, nz = st[j].z + (c.z + Math.sin(a) * 0.9 - st[j].z) * u; if (this.livre(inst, q.m.x, q.m.z, nx, nz)) { q.m.x = nx; q.m.z = nz; } })); });
     if (K.mk || K.rc) this.later(T0 + 60, () => { if (!ok()) return; const c = cen(), L = this.tvPerto(s, c.x, c.z, Rr); if (K.mk) { for (const q of L) q.markUntil = Math.max(q.markUntil || 0, Date.now() + K.mk * 1000); this.tkFx(s, { k: "mk", ids: L.filter((q) => !q.pv).slice(0, 12).map((q) => q.m.id), ms: K.mk * 1000 }); } if (K.rc && L.length) this.tkCd(s, i, Math.min(1.5, L.length * K.rc) * 1000); });
@@ -1114,7 +1121,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     this.setState(new WorldState());
     // a cada minuto: anúncios vencidos do leilão voltam por correio; limpa cartas velhas
     this.hunt = new Hunt(this); setTimeout(() => this.hunt.tick(), 3000);   // primeira leva logo depois de criar os monstros
-    this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); this.hunt.tick(); }, 60_000); auctionSweep(this);
+    this.maintT = setInterval(() => { auctionSweep(this); mailSweep(); this.bagSweep(); this.hunt.tick(); playTick(this.sess.values()); }, 60_000); auctionSweep(this);
     this.setPatchRate(50);
     this.sim = new MonsterSim(this.state, {
       hit: (sid, dmg, mid) => { const o = this.sess.get(sid); if (o) o.client.send("mhit", { raw: mid >= R.IV.id0 && mid < R.NW.id0 ? Math.round(dmg * R.ivAtk(o.c.level)) : dmg, id: mid }); },   // v4.71.0: invasão bate conforme o nível
@@ -1380,6 +1387,17 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
       for (const t of targets) { t.c.gmu = until; this.touch(t); this.sync(t); t.client.send("gmb", { on: 1, until, by: s.c.name }); }
       s.client.send("res", { ok: true, out: [{ toast: targets.length ? "✨ Buff do GM aplicado em " + targets.length + " jogador(es) por 5 min" : "Nenhum jogador encontrado" }] });
     });
+    // v4.99.0: GM fala com TODOS os jogadores: letras grandes no meio da tela
+    this.onMessage("gmsay", (client, m) => {
+      const s = this.S(client); if (!s || !s.c.gm || !this.okRate(s, 2)) return;
+      this.gmSay(s, m?.t, Number(m?.s));
+    });
+    // v4.99.0: GM vê quem já jogou: nível, último acesso e tempo de jogo
+    this.onMessage("gmpl", (client, m) => {
+      const s = this.S(client); if (!s || !s.c.gm || !this.okRate(s, 2)) return;
+      const on = new Set<number>(); for (const o of this.sess.values()) if (!o.bot) on.add(o.acc.id);
+      gmPlayers(on, m).then((r) => { if (this.sess.get(client.sessionId) === s) client.send("gmpl", r); }).catch((e) => { console.error("[gmpl]", e); client.send("gmpl", { err: 1 }); });
+    });
     // GM: teletransporte pelo minimapa (só no mundo aberto e dentro da região atual)
     this.onMessage("gmtp", (client, m) => {
       const p = this.state.players.get(client.sessionId), s = this.S(client);
@@ -1502,6 +1520,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
       if (!text) return;
       { const gw = /^\/guerra(?:\s+(\S+))?$/i.exec(text); if (gw) { if (!s.c.gm) return; this.nw.gm(s, String(gw[1] || "").toLowerCase()); return; } }   /* v4.11.0 */
       { const ge = /^\/evento(?:\s+(\S+))?$/i.exec(text); if (ge) { if (!s.c.gm) return; this.sysTo(s, this.ev.force(String(ge[1] || "").toLowerCase().replace("ã", "a"))); return; } }   /* v4.71.0 */
+      { const ga = /^\/aviso(?:\s+(.+))?$/i.exec(text); if (ga) { if (!s.c.gm) return; if (!ga[1]) this.sysTo(s, "Use: /aviso mensagem"); else this.gmSay(s, ga[1], 0); return; } }   /* v4.99.0: aviso grande na tela de todos */
       const gb = /^\/chefe(?:\s+(\S+))?$/i.exec(text);                // GM: invoca um chefe de mundo na hora (teste/evento)
       if (gb) {
         if (!s.c.gm) return;
@@ -1543,6 +1562,14 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     });
   }
 
+  /** v4.99.0: aviso do GM em letras grandes para todos os jogadores conectados. */
+  private gmSay(s: Sess, txt: any, seg: number) {
+    const t = gmFala(txt); if (!t) return;
+    const ms = Math.round(Math.max(4, Math.min(30, seg || Math.max(6, 4 + t.length * 0.07))) * 1000); let n = 0;
+    for (const o of this.sess.values()) if (!o.bot) { o.client.send("gmsay", { t, ms, by: s.c.name }); n++; }
+    this.sysTo(s, `📢 Aviso enviado para ${n} jogador${n === 1 ? "" : "es"}.`);
+  }
+
   async onAuth(_c: Client, options: any) {
     const acc = verifyToken(options?.token);
     if (!acc) throw new ServerError(401, "Sessão inválida.");
@@ -1576,6 +1603,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     const s: Sess = { client, acc: a.acc, charId: c.id, c, stash: a.stash, t: now, budget: BURST, lastChat: 0, lastRecall: 0, lastPortal: 0, lastRevive: 0,
       dirty: true, saving: false, d: null, tokens: 30, tokT: now, cd: Array(R.SK_MAX || 16).fill(0), lastBasic: 0, buffs: {}, cst: 0, cstAt: 0, lastSkill: -1, lastSkillAt: 0, seen: new Set(), busyUntil: 0, partyId: 0 };
     if (String(a.acc.username || "").startsWith("#bot_")) { s.bot = true; const snd = client.send.bind(client) as any; (client as any).send = (t: any, m?: any, o?: any) => { if (typeof t !== "string" || WorldRoom.BOT_T.has(t)) snd(t, m, o); }; }   // v4.45.0
+    s.pt0 = now;
     this.sess.set(client.sessionId, s);
     mailNotify(this, s.acc.id);
     calSend(s);
@@ -1606,6 +1634,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     { const so = this.sess.get(client.sessionId); if (so) guildLeave(this, so); }
     const p = this.state.players.get(client.sessionId), s = this.sess.get(client.sessionId);
     if (p) this.broadcast("chat", { kind: "sys", text: `${p.name} saiu do mundo.` }, { except: client });
+    if (s) playTick([s]);
     if (s) { this.svFree(s); this.nw.leaveGame(s); this.pvp.leaveGame(s); this.dg.leave(s, false); for (const dd of this.wd.values()) if (dd.owner === client.sessionId) { this.wdIdx(dd, false); dd.owner = ""; this.wdIdx(dd, true); } this.partyOffline(client.sessionId); this.invites.delete(client.sessionId); s.saving = false; await this.save(s); }
     this.state.players.delete(client.sessionId);
     this.sess.delete(client.sessionId);
@@ -1613,5 +1642,5 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
   }
 
   async onDispose() {
-    if (this.maintT) clearInterval(this.maintT); guildDispose(this); await this.saveAll(); }
+    if (this.maintT) clearInterval(this.maintT); await playTick(this.sess.values()); guildDispose(this); await this.saveAll(); }
 }

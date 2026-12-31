@@ -1069,6 +1069,10 @@ Object.assign(MT, {
   mc_ves: mcMob('mwasp', { n: 'Vespa de Aço', lv: [141, 145], fly: 1, rng: 5.5, atkInt: 2200, spd: 3.8, burst: 2, dive: { every: 6500, mult: 1.7 }, h: 4.4 }),
   mc_gol: mcMob('gearGolem', { n: 'Golem de Engrenagens', lv: [145, 149], spd: 2.3, rng: 2.8, atkInt: 1800, h: 4.4 }),
   mc_cei: mcMob('reaper', { n: 'Ceifador de Cromo', lv: [146, 150], spd: 3.2, rng: 2.6, h: 3.7 }),
+  /* v5.0.0: Distrito Proibido (sul da Cidade das Máquinas) — antes não havia nenhum monstro entre os níveis 151 e 169 */
+  mc_aut2: mcMob('automaton', { n: 'Carrasco Blindado', lv: [151, 156], spd: 3.1, h: 3.3 }),
+  mc_gol2: mcMob('gearGolem', { n: 'Golem da Fornalha', lv: [157, 162], spd: 2.4, rng: 2.8, atkInt: 1800, h: 4.6, tint: '#e08a50' }),
+  mc_cei2: mcMob('reaper', { n: 'Ceifador Ômega', lv: [163, 169], spd: 3.3, rng: 2.6, h: 4.0, tint: '#c04a5a' }),
   mc_b1: mcBoss('mtitan', { n: 'Colosso Esmagador', lv: [140, 140], sc: 1.1, h: 7 }),
   mc_b2: mcBoss('mspider', { n: 'A Matriarca de Aço', lv: [145, 145], sc: 1.9, rng: 4.2, h: 5 }),
   mc_b3: mcBoss('dragao', { n: 'Wyrm Ômega', lv: [150, 150], tint: '#5a6470', sc: 1.05, fly: 1, rng: 6, h: 6.5 })
@@ -1083,6 +1087,7 @@ Object.assign(OG, {
   mc_ves: { sf: 'da Vespa de Aço', col: '#c8a03a', col2: '#3a2a10', el: 'poison', ft: 'stinger', vset: 2 },
   mc_gol: { sf: 'das Engrenagens', col: '#a88a5a', col2: '#3a2c18', el: 'fire', ft: 'rock', vset: 2 },
   mc_cei: { sf: 'de Cromo', col: '#c8d0dc', col2: '#2a2e36', el: 'soul', ft: 'horns', vset: 2 },
+  mc_aut2: { sf: 'do Carrasco', col: '#8a94a8', col2: '#1e2430', el: 'lightning', ft: 'rock', vset: 2 }, mc_gol2: { sf: 'da Fornalha', col: '#d0703a', col2: '#3a1a0c', el: 'fire', ft: 'rock', vset: 2 }, mc_cei2: { sf: 'Ômega', col: '#c04a5a', col2: '#2a0e16', el: 'soul', ft: 'horns', vset: 2 },
   mc_b1: { sf: 'do Colosso Esmagador', col: '#8a5a4a', col2: '#2a1610', el: 'fire', ft: 'rock', vset: 2 },
   mc_b2: { sf: 'da Matriarca', col: '#7a8a9a', col2: '#1a222a', el: 'poison', ft: 'crown', vset: 2 },
   mc_b3: { sf: 'Ômega', col: '#d03a4a', col2: '#3a0a12', el: 'lightning', ft: 'spikes', vset: 2 } });
@@ -1100,7 +1105,7 @@ ZONES.push(
   { t: 'mc_b2', x: -827, z: 0, r: 4, n: 1, col: '#1a222a', name: 'Teia da Matriarca' },
   { t: 'mc_b3', x: -900, z: 0, r: 6, n: 1, col: '#2a0a12', name: 'Reator Ômega' });
 Object.assign(QNAME, { mc_ara: 'aranhas de sucata', mc_cao: 'cães mecânicos', mc_aut: 'autômatos carrascos', mc_dro: 'drones vigia', mc_cor: 'corvos de ferro', mc_ser: 'rastejantes serradores',
-  mc_ves: 'vespas de aço', mc_gol: 'golens de engrenagens', mc_cei: 'ceifadores de cromo', mc_b1: 'Colosso Esmagador', mc_b2: 'Matriarca de Aço', mc_b3: 'Wyrm Ômega',
+  mc_ves: 'vespas de aço', mc_gol: 'golens de engrenagens', mc_cei: 'ceifadores de cromo', mc_aut2: 'carrascos blindados', mc_gol2: 'golens da fornalha', mc_cei2: 'ceifadores ômega', mc_b1: 'Colosso Esmagador', mc_b2: 'Matriarca de Aço', mc_b3: 'Wyrm Ômega',
   dg_xboss: 'Supervisor Ferro-Velho', dg_yboss: 'Forja-Mãe' });
 
 /* ---- calabouços da Cidade das Máquinas: mecânicas novas (lasers, geradores, alavancas, escolta, sobrecarga) ---- */
@@ -1238,6 +1243,9 @@ NPCS.push(
     MQ('mck10', 'vc_kessa', 'O Coração da Máquina', 'A Forja-Mãe alimenta toda a cidade. Desça ao Núcleo e derrote-a.', 'dg_yboss', 1, 147, { sp: 2 }),
     MQ('mck11', 'vc_kessa', 'Ceifadores de Cromo', 'Os ceifadores guardam a última câmara. Elimine 30.', 'mc_cei', 30, 148, E('boots', 150, 3)),
     MQ('mck12', 'vc_kessa', 'Desligar a Cidade', 'Quase lá. Elimine mais 45 ceifadores de cromo e a cidade vai parar de fabricar.', 'mc_cei', 45, 150, { sp: 2 }),
+    MQ('mck13', 'vc_kessa', 'O Distrito Proibido', 'Ao sul da Cidade das Máquinas há um distrito que nem os mapas mostram. Os carrascos de lá usam blindagem dupla. Elimine 30.', 'mc_aut2', 30, 153, { sp: 1 }),
+    MQ('mck14', 'vc_kessa', 'Fogo nas Veias', 'Os golens da fornalha ainda queimam o carvão de cem anos atrás. Apague 30 deles.', 'mc_gol2', 30, 159, { sp: 1 }),
+    MQ('mck15', 'vc_kessa', 'A Última Letra', 'Os ceifadores ômega foram feitos para desligar os outros. Ninguém sobrou para desligá-los. Elimine 40.', 'mc_cei2', 40, 165, { sp: 2 }),
     MQ('mci1', 'vc_ignis', 'O Colosso Esmagador', 'Um colosso de aço patrulha o pátio oeste da Cidade das Máquinas. Derrube-o!', 'mc_b1', 1, 140, { ...E('armor', 141, 3), sp: 2 }),
     MQ('mci2', 'vc_ignis', 'A Matriarca de Aço', 'A mãe de todas as aranhas de sucata tece sua teia a leste. Destrua-a!', 'mc_b2', 1, 145, { ...E('helmet', 146, 3), sp: 2 }),
     MQ('mci3', 'vc_ignis', 'Wyrm Ômega', 'No reator do centro da cidade dorme um dragão de aço. Derrote o Wyrm Ômega!', 'mc_b3', 1, 150, { ...E('weapon', 151, 3), sp: 3 })); }
@@ -1466,6 +1474,11 @@ ZONES.push(
   for (const z of ZONES) { const T = MT[z.t]; if (z.x < 450 && !z.wb && !T.dummy && !T.boss && z.n > 1) z.n = Math.round(z.n * 1.5); }
   for (const [i, x, z] of TW) ZONES.push(Object.assign({}, ZONES[i], { x, z, twin: i }));
 }
+/* v5.0.0: Distrito Proibido — sul da Cidade das Máquinas, que estava vazio (Nv 151–169) */
+ZONES.push(
+  { t: 'mc_aut2', x: 236, z: -258, r: 11, n: 16, col: '#4a5060', name: 'Muralha dos Carrascos' }, { t: 'mc_aut2', x: 200, z: -264, r: 11, n: 16, col: '#4a5060', name: 'Muralha dos Carrascos' },
+  { t: 'mc_gol2', x: 276, z: -288, r: 11, n: 16, col: '#6a3a20', name: 'Fornalhas Esquecidas' }, { t: 'mc_gol2', x: 316, z: -250, r: 11, n: 16, col: '#6a3a20', name: 'Fornalhas Esquecidas' },
+  { t: 'mc_cei2', x: 344, z: -272, r: 11, n: 16, col: '#4a1a24', name: 'Torre Ômega' }, { t: 'mc_cei2', x: 402, z: -266, r: 11, n: 16, col: '#4a1a24', name: 'Torre Ômega' });
 /* ===== v3.4: TERRAS MORTAS (Nv 200–300) =====
    Mapa separado ao sul do mundo (x -320..320, z -600..-1080), depois do mar — só se chega pelo portal da Vila da Maré (Nv 200+).
    Noite eterna, neblina e chuva de vez em quando. Cemitério com cerca de ferro (oeste), floresta queimada (noroeste), planície das
@@ -3136,7 +3149,7 @@ function spEv(c, ev, a) {
    Cada habilidade tem 3 ramos (a, b, c) → cada ramo abre 2 (1, 2) → cada um tem 2 atalhos (x, y) que se juntam no poder final (f).
    c.tk = { nº da habilidade: caminho }, ex.: 'a1xf'. Só UM caminho por habilidade; cada letra custa 1 ponto.
    TK[classe][i] = 'M:Raiz,Final 1,Final 2|M:...|M:...' — M = modelo do ramo (TKM: raiz | passo 1 | final 1 | passo 2 | final 2); ^n = criatura do poder final. */
-const TV_GM = 1, TV_LV = 100, TV_RESET = 5e6;
+const TV_GM = 1, TV_LV = 100, TV_RESET = 5e6;   // a árvore abre no nível 100 (decisão do dono, 31/12)
 /* v4.98.0: cada modelo tem VARIAÇÕES; a 1ª vez que a classe usa a letra pega a 1ª, a 2ª vez pega a 2ª… assim os ramos não se repetem na mesma classe */
 const TKM = {
   P: ['d:4|cr:4|d:6,ex:10|pv:8|cg:24', 'cg:18|ds:3|ds:5,d:4|cf:6|cf:10,pr:6', 'pv:12|ad:4|ad:6,d:4|lg:6|d:5,so:10', 'lg:6|af:6|af:9,d:4|ex:8|ex:12,km:2', 'ds:4|so:6|so:9,pr:6|cr:5|cr:6,cg:12'],        // potência
@@ -3306,6 +3319,7 @@ const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de rec
   vc: v => `+${v}% de velocidade por 3s depois de usar`, cu: v => `cura ${v}% da sua vida ao usar`, mn: v => `devolve ${v}% da mana ao usar`, em: v => `empurra os inimigos ${vg(v)} m para trás`, ad: v => `rasga a armadura: -${v}% de defesa por 5s`,
   bm: v => `deixa uma carga que explode 2,5s depois com ${v}% do dano`, mt: v => `quem morre com o golpe explode, com ${v}% do dano em volta`, km: v => `cada inimigo morto tira ${v}s da recarga (até 3s)`,
   cz: v => `4 impactos em cruz em volta (${v}% do dano cada)`, vt: v => `o golpe volta até você com ${v}% do dano`, gi: v => `lâminas giram em volta de você por 3s: ${v}% do dano por segundo`, rt: v => `prende no chão por ${vg(v)}s`,
+  as: v => TKA[v][1], ab: v => TKA[v][1],
   rv: v => `recupera ${vg(v)}% da vida por segundo durante o efeito`, nf: v => `quando o efeito acaba, explode em volta (${v}% da 1ª habilidade)` };
 /** nome e ícone dos passos do meio, pelo efeito principal */
 const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['Sem Piedade', '🗡️'], r: ['Alcance Maior', '⭕'], zo: ['Marca no Chão', '🕳️'], st: ['Impacto', '💫'], px: ['Atração', '🧲'], ch: ['Mais Impactos', '🌠'], sa: ['Mais um Salto', '🔗'], dr: ['Dreno', '🩸'], cd: ['Ritmo', '⏱️'], rc: ['Embalo', '🔁'],
@@ -3314,13 +3328,62 @@ const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['S
   vc: ['Arranque', '💨'], cu: ['Fôlego de Vida', '💗'], mn: ['Mana de Volta', '🔷'], em: ['Empurrão', '🫸'], ad: ['Rasga-Armadura', '🪓'], bm: ['Carga', '💣'], mt: ['Morte Explosiva', '☠️'], km: ['Ceifador', '⚰️'], cz: ['Cruz', '✴️'], vt: ['Vai e Volta', '🔄'], gi: ['Lâminas Giratórias', '🌪️'], rt: ['Raízes', '🌱'], rv: ['Regeneração', '💞'], nf: ['Último Estouro', '🎇'],
   mp: ['Economia', '💧'], fo: ['Forma', '🔥'], bi: ['Criatura', '🐉'], al: ['Contágio', '🦠'],
   q: ['Brasas', '🔥'], l: ['Luz Ardente', '✨'], sg: ['Sangramento', '🩸'], v: ['Veneno', '☠️'], gl: ['Geada', '❄️'], z: ['Faísca', '⚡'] };
+/* v5.0.0: ASSINATURAS dos poderes finais: cada uma acontece de um jeito diferente (servidor: tksig.ts; visual: ARV.sig). % = do dano da habilidade; nos buffs e curas, da 1ª habilidade da classe.
+   número: [ícone, texto] */
+const TKA = {
+  1: ['🪐', 'três esferas giram em volta de você e, uma por vez, se atiram no inimigo mais perto (5% cada)'],
+  2: ['🌪️', 'solta um redemoinho que anda sozinho atrás dos inimigos por 4s (2% a cada meio segundo)'],
+  3: ['🕳️', 'abre um vórtice que suga todos para o centro e implode 1,2s depois (15%)'],
+  4: ['🪃', 'arremessa um bumerangue que faz a curva e volta para a sua mão, batendo na ida e na volta (7% cada)'],
+  5: ['🧱', 'ergue um muro no lugar do golpe por 4s: fere (4% por segundo) e deixa lento quem encosta'],
+  6: ['🔏', 'grava um selo em cada inimigo atingido; 2s depois todos os selos estouram juntos (14%)'],
+  7: ['🪭', 'cinco estilhaços saem em leque da sua mão e atravessam tudo (5% cada)'],
+  8: ['🌀', 'uma espiral de três braços se abre a partir do golpe (até 3 acertos de 5%)'],
+  9: ['👣', 'por 5s o chão por onde você passa fica ativo e fere quem pisa nele (3% por segundo)'],
+  10: ['👥', 'duas sombras suas surgem dos lados do alvo e o golpeiam (7,5% cada)'],
+  11: ['🗼', 'quatro lanças caem do céu, uma de cada vez, nos inimigos em volta (4% cada)'],
+  12: ['🪤', 'deixa três armadilhas no chão por 8s, que estouram quando um inimigo chega perto (5% cada)'],
+  13: ['⛓️', 'prende até 4 inimigos por elos, que queimam todos ao mesmo tempo por 3s (5% por segundo)'],
+  14: ['👻', 'arranca uma alma de cada inimigo atingido (10%); cada alma volta para você e cura 1,2% da vida'],
+  15: ['🦷', 'uma bocarra se fecha sobre o alvo (13%) e devora na hora quem ficar com menos de 10% da vida (menos chefes)'],
+  16: ['🌋', 'uma coluna rompe o chão embaixo do alvo e pulsa 3 vezes (5% cada)'],
+  17: ['🌿', 'o golpe se ramifica como galhos: três caminhos que se dividem em seis (13%)'],
+  18: ['📡', 'três ondas saem de dentro do golpe, cada uma maior que a outra (5% cada)'],
+  19: ['🗿', 'planta um totem que dispara cinco vezes no inimigo mais perto (3% cada)'],
+  20: ['☄️', 'uma massa enorme cai sobre o lugar do golpe 1,4s depois e atordoa (15%)'],
+  21: ['⛲', 'o chão explode em jatos embaixo de até 5 inimigos e joga cada um para o alto (até 14%)'],
+  22: ['🌙', 'uma foice gigante dá a volta em torno do golpe e corta todos em volta (13%)'],
+  23: ['🔮', 'fecha uma cúpula por 4s: quem está nela fica lento e perde 3% por segundo; dentro dela você recebe 12% menos dano'],
+  24: ['🧚', 'quatro espíritos saem de você, cada um atrás de um inimigo diferente (4% cada)'],
+  25: ['❌', 'dois cortes gigantes se cruzam em X no lugar do golpe (7,5% cada)'],
+  26: ['🌊', 'uma onda nasce atrás de você e varre tudo à frente, empurrando os inimigos (13%)'],
+  27: ['🌧️', 'uma nuvem gruda no alvo e chove sobre ele por 4s (1,8% a cada meio segundo)'],
+  28: ['🔆', 'dois feixes giram a partir do golpe como um farol, dando a volta completa (até 4 acertos de 4,5%)'],
+  40: ['🌩️', 'durante o efeito, a cada 2,5s o céu castiga os 2 inimigos mais perto (8%)'],
+  41: ['🛰️', 'durante o efeito, três esferas te seguem e atiram no inimigo mais perto a cada 1,5s (7%)'],
+  42: ['💥', 'durante o efeito, seus golpes críticos explodem em volta do alvo (5%)'],
+  43: ['🐾', 'durante o efeito, o chão por onde você anda fica ativo e fere quem está perto (5% por segundo)'],
+  44: ['⏳', 'durante o efeito, a cada 3s todas as suas recargas perdem 0,3s'],
+  45: ['📈', 'durante o efeito, seu dano cresce 1% a cada 2s, até 8%'],
+  46: ['⚰️', 'durante o efeito, cada inimigo morto solta uma alma: cura 2% da vida e dá +4% de dano por 6s'],
+  47: ['💓', 'durante o efeito, a cada 4s uma onda sai de você, fere e deixa lento quem está perto (14%)'] };
+/*TKF*/const TKF = {
+  guerreiro: ['25 cg:30 eco:14 4 9 14', '22 2 28 1 27 al:1,ef:1,af:6', 'em:3,bm:10 pv:20,ad:4 13 26 5 sh:8,d:4', '41 bc:7 bv:7,cu:2 47 nf:40 no:35,st:0.4', 'cz:4 8 15 21 19 vt:16', '46 sh:9,cu:2 bd:5 42 fd:9 gp:9', '45 du:5,bd:1 44 bs:6 43 40', 'zo:4 gi:5 17 sa:3 6 12', 'd:5 7 ef:2,d:4 rt:0.8,af:8 10 18', '11 24 16 3 20 23'],
+  arqueiro: ['ds:13 cg:30 7 4 eco:14 1', '11 ch:4 23 cf:16 mk:3,cr:5 pv:20,ad:4', 'bv:7,cu:2 ha:12,vc:12 no:35,st:0.4 mr:0.9,mn:4 bc:7 22', '45 46 24 43 47 nf:40', '8 sa:3 25 ef:2,d:4 km:2,ex:12 rc:0.4,cd:-6', 'em:3,bm:10 3 2 sh:8,d:4 27 mt:25,d:4', '13 17 on:16 18 lg:15 15', 'so:14,d:4 14 16 al:1,ef:1,af:6 26 ro:16', 'gi:5 h:1,ds:6 21 cz:4 5 zo:4', 'd:5 20 10 28 pr:12,mn:4 6', 'gp:9 fd:9 19 12 cd:-10 px:2,no:25', '42 41 bs:6 44 40 bd:5'],
+  mago: ['27 so:14,d:4 16 28 7 25', '8 10 eco:14 1 5 sh:8,d:4', '44 bs:6 22 43 px:2,no:25 47', 'gi:5 20 cz:4 ch:4 d:5 vt:16', '13 sa:3 23 ef:2,d:4 14 dr:4,pd:14', 'hs:50 hl:8 fd:9 gp:9 nf:40 no:35,st:0.4', 'd:5 2 24 bm:16 rt:0.8,af:8 21', '6 11 ds:13 cg:30 nr:14 pr:12,mn:4', 'mk:3,cr:5 h:1,ds:6 12 15 d:5 17', '3 em:3,bm:10 26 km:2,ex:12 19 18', 'bd:5 45 40 41 4 46'],
+  assassino: ['so:14,d:4 cg:30 al:1,ef:1,af:6 27 25 eco:14', 'km:2,ex:12 9 pr:12,mn:4 19 10 gi:5', '11 28 26 mt:25,d:4 rt:0.8,af:8 mk:3,cr:5', 'cz:4 zo:4 4 25 dr:4,pd:14 7', '6 pv:20,ad:4 em:3,bm:10 rc:0.4,cd:-6 sh:8,d:4 sa:3', '42 45 bs:6 47 cd:-10 44', '17 28 10 5 18 22', '23 20 ds:13 bm:16 ch:4 2', '8 3 22 h:1,ds:6 on:16 15', 'd:5 ro:16 vt:16 1 14 21', '13 6 lg:15 cf:16 12 24', 'dd:2,de:3 de:5 16 ef:2,d:4 24 nr:14'],
+  cavaleiro: ['km:2,ex:12 25 em:3,bm:10 bm:16 cg:30 sh:8,d:4', '9 15 20 5 vt:16 mk:3,cr:5', '44 19 40 41 px:2,no:25 47', 'bd:5 46 ha:12,vc:12 45 no:35,st:0.4 nf:40', 'on:16 zo:4 21 3 ch:4 24', 'sh:9,cu:2 hl:8 11 fd:9 cd:-10 1', '23 7 pr:12,mn:4 4 mt:25,d:4 6', '28 pv:20,ad:4 al:1,ef:1,af:6 lg:15 14 dr:4,pd:14', '22 12 au:5 43 gp:9 42', '8 10 cz:4 27 d:5 ds:13', 'gi:5 rt:0.8,af:8 18 eco:14 rc:0.4,cd:-6 13', 'bs:6 bv:7,cu:2 rz:1.5 mr:0.9,mn:4 16 bc:7', '26 ro:16 ef:2,d:4 17 cf:16 2'],
+  tanque: ['15 16 pv:20,ad:4 km:2,ex:12 12 nr:14', '8 18 ch:4 21 9 24', '19 bv:7,cu:2 1 40 nf:40 no:35,st:0.4', 'rt:0.8,af:8 13 6 ef:2,d:4 25 10', '28 cg:30 2 gi:5 5 cz:4', 'rv:0.8,mr:0.4 44 22 47 41 43', 'so:14,d:4 ds:13 3 23 sh:8,d:4 14', 'on:16 zo:4 eco:14 4 d:5 17', '26 7 11 em:3,bm:10 27 20'],
+  pierrot: ['so:14,d:4 25 ef:2,d:4 9 1 13', 'ds:13 28 4 sa:3 10 46', 'bv:7,cu:2 ha:12,vc:12 px:2,no:25 22 cd:-10 bc:7', '42 18 41 nf:40 44 sh:9,cu:2', '17 3 al:1,ef:1,af:6 mt:25,d:4 19 nr:14', '40 45 hc:30,cm:4 cm:11 no:35,st:0.4 47', 'zo:4 2 24 eco:14 15 14', 'bm:16 cg:30 12 21 27 16', 'h:1,ds:6 20 23 on:16 d:5 26', '11 7 ch:4 cz:4 6 8'],
+  necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', '15 dr:4,pd:14 13 sa:3 mk:3,cr:5 12', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 gp:9 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
+  druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 rv:0.8,mr:0.4 18 px:2,no:25', '12 hs:50 gp:9 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'] };/*FTKF*/
 const TKC = {};
 /** o bônus serve para este tipo de habilidade? */
 function tkVale(k, sk, cls) {
   const dano = !!(sk.mult || sk.jmult) && sk.type !== 'cloak', dur = !!sk.dur && ['buff', 'pbuff', 'transform', 'dashBack', 'heal', 'taunt'].includes(sk.type), perto = ['aoeSelf', 'aoeMulti', 'stab3', 'xslash', 'roll', 'dash'].includes(sk.type) || (sk.range || 9) <= 5, clo = sk.type === 'clone' || !!sk.cloneMult;
   if (sk.type === 'cloak' && ['d', 'cr', 'ex', 'pv', 'af', 'so', 'ds', 'cf', 'pt'].includes(k)) return true;
   switch (k) {
-    case 'cd': case 'mp': case 'sh': case 'vc': case 'mn': case 'cu': case 'nr': case 'pr': case 'rz': case 'fd': case 'gp': case 'no': return true;
+    case 'cd': case 'mp': case 'sh': case 'vc': case 'mn': case 'cu': case 'nr': case 'pr': case 'rz': case 'fd': case 'gp': case 'no': case 'as': case 'ab': return true;
     case 'nf': return dur || clo || sk.type === 'cloak' || !!sk.hotDur; case 'bs': case 'bv': case 'bc': case 'bd': case 'ha': case 'rv': case 'mr': case 'au': return dur || sk.type === 'cloak' && k !== 'mr' || sk.type === 'foilStep' && k !== 'mr';
     case 'du': return dur || clo || !!sk.hotDur; case 'hl': return sk.type === 'heal'; case 'hs': return !!sk.hot; case 'cm': case 'cn': case 'hc': return clo;
     case 'r': return dano && !!(sk.radius || sk.starR || sk.type === 'wave'); case 'h': return !!sk.hits; case 'lg': return dano && !perto; case 'pt': return dano && perto; case 'px': case 'st': return true;
@@ -3332,13 +3395,13 @@ function tkNos(cls, i) {
   if (TKC[cls + i]) return TKC[cls + i]; if (!TK[cls] || !TK[cls][i] || !CLASSES[cls].skills[i]) return null;
   const vez = {}, usoA = {}, chave = Object.keys(CLASSES).indexOf(cls);                             // a classe inteira de uma vez: as variações e os atalhos dependem do que já saiu
   TK[cls].forEach((S, n) => { const sk = CLASSES[cls].skills[n], o = TKC[cls + n] = {}, el = tkEl(tkFx(cls, n)), aqui = new Set(), visto = new Set(), fila = [], bate = !!(sk.mult || sk.jmult);
-    const le = t => { const op = {}; for (const q of t.split(',')) { let [k, v] = q.split(':'); if (TKTROCA[k] && !tkVale(k, sk, cls)) { k = TKTROCA[k]; if (TKVAL[k]) v = TKVAL[k]; } if (k === 'al' && (el === 'gl' || el === 'z')) { k = 'mt'; v = 12; } const kk = k === 'ef' ? el : k; aqui.add(k); op[kk] = Math.round(((op[kk] || 0) + +v) * 100) / 100; } return op; }, pas = op => TKP[Object.keys(op)[0]];
+    const le = t => { const op = {}; for (const q of t.split(',')) { let [k, v] = q.split(':'); if (TKTROCA[k] && !tkVale(k, sk, cls)) { k = TKTROCA[k]; if (TKVAL[k]) v = TKVAL[k]; } if (k === 'al' && (el === 'gl' || el === 'z')) { k = 'mt'; v = 12; } const kk = k === 'ef' ? el : k; aqui.add(k); op[kk] = Math.round(((op[kk] || 0) + +v) * 100) / 100; } return op; }, pas = op => TKP[Object.keys(op)[0]], fin = (n, q) => { const t = TKF[cls] && TKF[cls][n] && TKF[cls][n].split(' ')[q]; return t ? /^\d+$/.test(t) ? { [sk.mult ? 'as' : 'ab']: +t } : le(t) : null; };
     { const z = {}; for (const B of S.split('|')) { const mv = TKM[B[0]]; z[B[0]] = (z[B[0]] ?? (vez[B[0]] ?? -1)) + 1; visto.add(JSON.stringify(le(mv[z[B[0]] % mv.length].split('|')[0]))); } }   // as três raízes já contam
     S.split('|').forEach((B, b) => { const L = 'abc'[b], mv = TKM[B[0]], z = vez[B[0]] = (vez[B[0]] ?? -1) + 1, M = mv[z % mv.length].split('|').map(le), N = B.slice(2).split(','); o[L] = { n: N[0], i: pas(M[0])[1], op: M[0] };
-      [1, 2].forEach(j => { let a = M[j * 2 - 1]; const ta = JSON.stringify(a), f = { ...M[j * 2] }, [nf, cr] = N[j].split('^'), rep = visto.has(ta) || (usoA['m' + ta] || 0) > 1; if (cr) f.bi = +cr;
+      [1, 2].forEach(j => { let a = M[j * 2 - 1]; const ta = JSON.stringify(a), f = fin(n, b * 2 + j - 1) || { ...M[j * 2] }, [nf, cr] = N[j].split('^'), rep = visto.has(ta) || (usoA['m' + ta] || 0) > 1; if (cr) f.bi = +cr;
         if (rep) { const L2 = TKSO.concat(TKSU).filter(t => { const k = t.split(':')[0]; return k !== 'cd' && k !== 'mp' && k !== 'st' && !aqui.has(k) && tkVale(k, sk, cls); }).sort((x, y) => (usoA[x] || 0) - (usoA[y] || 0)); if (L2[0]) { const [k, v] = L2[0].split(':'); a = { [k]: +v }; aqui.add(k); usoA[L2[0]] = (usoA[L2[0]] || 0) + 1; } }
         const p1 = pas(a); visto.add(JSON.stringify(a)); usoA['m' + JSON.stringify(a)] = (usoA['m' + JSON.stringify(a)] || 0) + 1; o[L + j] = { n: p1[0], i: p1[1], op: a }; o[L + j + 'x'] = o[L + j + 'y'] = null;
-        const q = { n: nf, i: cr ? TKCR[cr][2] : TKP[Object.keys(M[j * 2])[0]][1], op: f, fim: 1 }; o[L + j + 'xf'] = o[L + j + 'yf'] = q; fila.push(L + j); }); });
+        const q = { n: nf, i: cr ? TKCR[cr][2] : f.as || f.ab ? TKA[f.as || f.ab][0] : TKP[Object.keys(f)[0]][1], op: f, fim: 1 }; o[L + j + 'xf'] = o[L + j + 'yf'] = q; fila.push(L + j); }); });
     for (const [sf, P] of [['x', TKSO], ['y', TKSU]]) for (const k0 of fila) {                       // o menos usado na classe primeiro; nunca igual a outro bônus da mesma habilidade
       const L = P.map((t, m) => ({ t, k: t.split(':')[0], o: (usoA[t] || 0) * 100 + (m * 7 + chave * 5 + n * 3) % P.length })).filter(q => tkVale(q.k, sk, cls) && (q.k !== 'st' || bate)); L.sort((a, b) => (aqui.has(a.k) ? 1e4 : 0) + a.o - (aqui.has(b.k) ? 1e4 : 0) - b.o);
       const q = L[0]; let [k, v] = q.t.split(':'); v = +v; while (visto.has(JSON.stringify({ [k]: v }))) v = Math.round(v * 1.5 * 10) / 10; visto.add(JSON.stringify({ [k]: v })); aqui.add(k); usoA[q.t] = (usoA[q.t] || 0) + 1; o[k0 + sf] = { n: TKP[k][0], i: TKP[k][1], op: { [k]: v } }; } });
@@ -3348,7 +3411,7 @@ const tkTxt = op => { const t = Object.keys(op).filter(k => op[k]).map(k => TKD[
 /** a árvore vale para este personagem? */
 const tvOn = c => !!(c && TK[c.cls] && (c.gm || (!TV_GM && c.level >= TV_LV)));
 const tkMax = cls => TK[cls].length * 4;
-const tkPts = c => c.gm ? tkMax(c.cls) : Math.max(0, Math.min(tkMax(c.cls), Math.floor(((c.level || 1) - TV_LV) / 5) + 1));   // v4.97.2: 1 ponto no nível 100 e mais 1 a cada 5 níveis, até completar a árvore
+const tkPts = c => c.gm ? tkMax(c.cls) : Math.max(0, Math.min(tkMax(c.cls), Math.floor(((c.level || 1) - TV_LV) / 5) + 1));   // v4.97.2: 1 ponto quando abre (nível TV_LV) e mais 1 a cada 5 níveis, até completar a árvore
 const tkUsed = c => { let n = 0; if (c.tk) for (const k in c.tk) n += c.tk[k].length; return n; };
 const TKO = new Map();
 /** soma dos efeitos do caminho escolhido para a habilidade (null = nenhum) */
@@ -4555,7 +4618,7 @@ function anAct(c, m, H) {
   return fail(); }
 { const n = NPCS.find(n => n.id === 'evento'); n.tabs.push('anovo'); }
 Object.assign(R, { GH, ghEnd, ghOn, ghK, ghNext, IV, ivNext, ivPay, ivAtk, evClock, ANV, anOn, AN_M, anTxt });
-Object.assign(R, { TK, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, tkPts, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, tkPts, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FXN, mkNav, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).

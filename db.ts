@@ -1,3 +1,4 @@
+import { gmToolsInit } from "./gmtools";
 import { Pool, types } from "pg";
 
 // bigint (ouro, preços de milhões) vem do banco como número, não como texto.
@@ -85,6 +86,7 @@ export async function migrate() {
   // v1.37: chefes de mundo — guarda o último horário já atendido de cada chefe (reiniciar o servidor não faz o chefe nascer de novo)
   try { await pool.query(`create table if not exists wb_state(id text primary key, slot bigint not null default 0, kills int not null default 0, updated_at timestamptz not null default now())`); }
   catch (e) { console.error("[chefes] tabela falhou", e); }
+  await gmToolsInit();   // v4.99.0: tempo de jogo
   // v1.37: guildas (chat, baú compartilhado, cofre de ouro, prêmio coletivo semanal)
   try {
     await pool.query(`
