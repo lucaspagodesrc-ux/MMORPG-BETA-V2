@@ -242,7 +242,7 @@ export class Pvp {
     this.duels.set(d.id, d); this.of.set(a, d); this.of.set(b, d);
     this.room.sim.noAggro.add(a); this.room.sim.noAggro.add(b);       // duelo justo: monstros ignoram os dois até o fim
     for (const [me, fo] of [[f, s], [s, f]]) {
-      const v = this.pv(me); v.mode = "duel"; v.prot = 0; v.rs = 0; this.fresh(me); this.room.clearWard(me, "duel");
+      const v = this.pv(me); v.mode = "duel"; v.prot = 0; v.rs = 0; this.fresh(me); this.room.clearWard(me, "duel"); me.bfSv = me.buffs; me.buffs = {}; R.DUELO.s.add(me.c); me.fkU = 0; me.form = 0; me.tkSg = {}; me.tkCrt = me.tkMat = null;   // v5.1.0: PvP (duelo) sem buffs; os que estavam ativos voltam no fim
       const fp = this.P(fo.client.sessionId);
       me.client.send("duel", { st: "count", ms: DU.count, limit: DU.limit, cx: d.cx, cz: d.cz, r: DU.r, out: DU.out, foe: { id: fo.client.sessionId, name: fp.name, lv: fp.level, cls: fp.cls } });
     }
@@ -258,7 +258,7 @@ export class Pvp {
     this.room.sim.noAggro.delete(d.a); this.room.sim.noAggro.delete(d.b);
     for (const sid of [d.a, d.b]) {
       const s = this.S(sid); if (!s) continue;
-      const v = this.pv(s); v.mode = ""; v.zero = 0;
+      const v = this.pv(s); v.mode = ""; v.zero = 0; R.DUELO.s.delete(s.c); if (s.bfSv) { s.buffs = s.bfSv; s.bfSv = null; for (const k of ["haste", "aspd", "crit", "evade", "shield", "dmg", "flat", "defdmg"]) if (s.fk) delete s.buffs[k]; s.fk = ""; }
       const win = loser === null ? 2 : loser === sid ? 0 : 1;
       if (win !== 2) { s.c.dl = s.c.dl || { w: 0, l: 0 }; if (win) s.c.dl.w++; else s.c.dl.l++; this.room.touch(s); }
       s.client.send("duel", { st: "end", win, why, w: s.c.dl ? s.c.dl.w : 0, l: s.c.dl ? s.c.dl.l : 0 });

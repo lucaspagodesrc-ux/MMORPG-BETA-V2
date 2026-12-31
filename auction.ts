@@ -15,6 +15,7 @@ const fold = (s: string) => String(s || "").toLowerCase().normalize("NFD").repla
 
 function fitsClass(it: any, cls: string) {
   if (it.k !== "eq") return false;
+  if (it.xc && it.xc !== cls) return false;   // v5.2.0
   if (it.cls && it.cls !== R.wcOf(cls)) return false;
   if (it.slot === "cape" && it.cs !== R.capeKind(cls)) return false;
   return true;

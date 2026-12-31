@@ -96,6 +96,7 @@ export class WorldRoom extends Room<WorldState> {
   private S(client: Client) { return this.sess.get(client.sessionId); }
   private stats(s: Sess) { const g = (s.c.gmu || 0) > Date.now(); if (s.d && !!s.d.gm !== g) s.d = null; return s.d || (s.d = R.stats(s.c)); }
   private touch(s: Sess) { s.d = null; s.dirty = true; }
+  private buffPuro(s: Sess, k: string): number { const b = s.buffs[k]; return b && b.until > Date.now() ? b.val : 0; }
   private buff(s: Sess, k: string): number { const b = s.buffs[k], v = b && b.until > Date.now() ? b.val : 0; const a = BUFF_ALIAS[k]; return a ? v + this.buff(s, a) : v; }   // v3.7.0: buffs de grupo somam com os da classe
   /** Égide do Guardião: escudo que absorve dano. Vai para quem lançou e para os membros do grupo por perto (nunca para quem está em duelo). */
   private giveWard(s: Sess, v: number, dur: number, i: number) {
@@ -123,7 +124,7 @@ export class WorldRoom extends Room<WorldState> {
   }
   /** tira o escudo (começo de duelo) */
   clearWard(s: Sess, why = "") { if (s.ward) { s.ward = undefined; s.client.send("ward", { v: 0, why }); } }
-  private addBuff(s: Sess, k: string, val: number, dur: number) { s.buffs[k] = { val, until: Date.now() + dur * 1000 }; }
+  private addBuff(s: Sess, k: string, val: number, dur: number) { if (s.pv && s.pv.mode === "duel" && k !== "combo") return;   /* v5.1.0: duelo (PvP) sem buffs */ s.buffs[k] = { val, until: Date.now() + dur * 1000 }; }
   private okRate(s: Sess, cost = 1) {            // balde de fichas por jogador (contra spam de mensagens)
     const now = Date.now(); s.tokens = Math.min(30, s.tokens + (now - s.tokT) / 1000 * 12); s.tokT = now;
     if (s.tokens < cost) return false; s.tokens -= cost; return true;
@@ -467,7 +468,9 @@ export class WorldRoom extends Room<WorldState> {
       return;
     }
     if (TV) mult *= this.tvMult(s, sim, o);
-    const buffs = { dmg: this.buff(s, "dmg") + this.buff(s, "tkd"), defdmg: this.buff(s, "defdmg"), crit: this.buff(s, "crit") + (TV ? (o.cr || 0) / 100 : 0), combo: this.buff(s, "combo"), flat: this.buff(s, "flat") };
+    if (s.c.cls === "clerigo" && R.mortoVivo(sim.m.type || "")) mult *= 1.25;   // v5.1.0: a luz fere mais os mortos-vivos
+    const urso = s.c.cls === "druida" && s.fk === "urso" && Date.now() < (s.fkU || 0) && (!o.basic || o.clone) ? this.buffPuro(s, "dmg") : 0;   // v5.1.0: a força do Urso vale só para as patadas dele (antes os lobos também batiam 9x)
+    const buffs = { dmg: this.buff(s, "dmg") - urso + this.buff(s, "tkd"), defdmg: this.buff(s, "defdmg"), crit: this.buff(s, "crit") + (TV ? (o.cr || 0) / 100 : 0), combo: this.buff(s, "combo"), flat: this.buff(s, "flat") };
     const r = R.hitDamage(this.stats(s), { mult, basic: o.basic, defMult: o.defMult, exec: o.exec, forceCrit: o.forceCrit, marked: Date.now() < sim.markUntil, buffs }, { def: sim.def * (1 - (o.pierce || 0)) * (1 - 0.02 * this.tvDoses(sim)) * (Date.now() < ((sim as any).ddUntil || 0) ? 1 - ((sim as any).ddV || 0) : 1), hp: sim.m.hp, maxHp: sim.m.maxHp });
     const hp0 = sim.m.hp; (sim as any).lastSid = sid;
     (sim as any).lhSk = !o.basic || !!o.clone;                  // v1.69: o último golpe foi de habilidade (ou de clone)? vale para a sorte do Pierrot em chefes e baús
@@ -603,7 +606,7 @@ export class WorldRoom extends Room<WorldState> {
       if (K.au) { const n = Math.min(75, Math.round(sk.dur || 10)), k = K.au / 100, tk = ((s as any).tkAu = ((s as any).tkAu || 0) + 1); this.tkFx(s, { k: "au", ms: n * 1000, el }); for (let j = 1; j <= n; j++) this.later(j * 1000, () => { if (!ok() || (s as any).tkAu !== tk) return; const q = this.playerOf(s)!; this.hitArea(s, q.x, q.z, 3.5, bm * k, a(k)); }); }
     }
     const nc = !sk.mult || !mult, sg = K.as || (nc ? K.ab : 0);      // v5.0.0: assinatura do poder final (tksig.ts)
-    if (sg && (nc || sg >= 40)) { const [bm, bd] = this.tkBase(s); tkSig(this, { n: sg, s, M: bm, el, inst, T0: 200, R: 3.2, ux, uz, dur: sk.dur || sk.hotDur || 0, base: true, tgt, ok, cen: () => { const q = tgt && !tgt.virt && tgt.m.alive ? tgt.m : this.playerOf(s)!; return { x: q.x, z: q.z }; }, o: () => ({ el, sem: 1, defMult: bd || undefined, sr: so.sr, K: { mt: 0 } }) }); }
+    if (sg && (nc || sg >= 40)) { const [bm, bd] = this.tkBase(s); tkSig(this, { n: sg, s, M: bm * (K.asK || 1), el, inst, T0: 200, R: 3.2, ux, uz, dur: sk.dur || sk.hotDur || 0, base: true, tgt, ok, cen: () => { const q = tgt && !tgt.virt && tgt.m.alive ? tgt.m : this.playerOf(s)!; return { x: q.x, z: q.z }; }, o: () => ({ el, sem: 1, defMult: bd || undefined, sr: so.sr, K: { mt: 0 } }) }); }
     if (!sk.mult && K.px) this.tkPuxa(s, x0, z0, 6, K.px, inst, el);
     if (!sk.mult || !mult) return;
     /* centro, raio, hora do impacto e dano total do golpe, por tipo de habilidade */
@@ -615,7 +618,7 @@ export class WorldRoom extends Room<WorldState> {
     const N = ({ stab3: 3, multi: H, nuke: H, aoeMulti: H, roll: 4, shieldBeam: 6, shieldThrow: 3, daggerFan: 1.5 } as any)[ty] || 1, M = mult * N, Rr = Math.max(2.4, f === "f_gig" ? 3 * (1 + (K.fr || 0) / 100) : sk.radius || (sk.starR || 0) * 0.62 || (ty === "wave" ? 3 : 2.6));
     const area = (x: number, z: number, r: number, k: number, e = 0) => this.hitArea(s, x, z, r, M * k, e ? so : sem());
     const cen = () => { if (self) { const q = this.playerOf(s)!; return { x: q.x, z: q.z }; } return C; };
-    if (sg && sg < 40) tkSig(this, { n: sg, s, M, el, inst, T0, R: Rr, ux, uz, dur: 0, base: false, tgt, ok, cen, o: sem });
+    if (sg && sg < 40) tkSig(this, { n: sg, s, M: M * (K.asK || 1), el, inst, T0, R: Rr, ux, uz, dur: 0, base: false, tgt, ok, cen, o: sem });
     if (K.px) this.later(Math.max(0, T0 - 380), () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "px", ...c, r: Rr + 2, el }); const L = this.tvPerto(s, c.x, c.z, Rr + 1 + K.px).filter((q) => !q.pv && !q.boss && !q.T.dummy && !q.T.node && !q.T.gate);
       const st = L.map((q) => ({ x: q.m.x, z: q.m.z })); for (let n = 1; n <= 5; n++) this.later(n * 60, () => L.forEach((q, j) => { if (!q.m.alive) return; const a = j * 2.4, u = n / 5, nx = st[j].x + (c.x + Math.cos(a) * 0.9 - st[j].x) * u, nz = st[j].z + (c.z + Math.sin(a) * 0.9 - st[j].z) * u; if (this.livre(inst, q.m.x, q.m.z, nx, nz)) { q.m.x = nx; q.m.z = nz; } })); });
     if (K.mk || K.rc) this.later(T0 + 60, () => { if (!ok()) return; const c = cen(), L = this.tvPerto(s, c.x, c.z, Rr); if (K.mk) { for (const q of L) q.markUntil = Math.max(q.markUntil || 0, Date.now() + K.mk * 1000); this.tkFx(s, { k: "mk", ids: L.filter((q) => !q.pv).slice(0, 12).map((q) => q.m.id), ms: K.mk * 1000 }); } if (K.rc && L.length) this.tkCd(s, i, Math.min(1.5, L.length * K.rc) * 1000); });
@@ -785,7 +788,7 @@ export class WorldRoom extends Room<WorldState> {
       const gf = (this.stats(s).gf || 0) + R.twBonus(c) + R.ghK();                               // bônus de conjunto: mais ouro dos monstros
       const fin = T.boss && sid === sim.lastHitBy && (sim as any).lhSk && c.cls === "pierrot" ? R.FINISH_LUCK : 0;   // v1.69: golpe final do Pierrot com habilidade em chefe: mais sorte no drop
       if (fin) this.res(s, [{ log: `<span style="color:#6fdc7f">🍀 Golpe final do Pierrot: +${Math.round(fin * 100)}% de sorte neste drop!</span>` }], false);
-      if (!sim.lazy || Math.random() < 0.5) for (const it of R.rollLoot(T, mlvl, c.cls, R.luckOf(c, this.buff(s, "luck") + fin))) { if (it.k === "gold" && gf) it.n = Math.round(it.n * (1 + gf)); if (it.k === "eq" && sim.inst) { const dk = this.dg.diffOf(sim.inst); if (dk > 1) R.dgDiffBoost(it, dk, c.cls); } this.addDrop(s, it, mx, mz, 0); }
+      if (!sim.lazy || Math.random() < 0.5) for (const it of (R.camCtx(c), R.rollLoot(T, mlvl, c.cls, R.luckOf(c, this.buff(s, "luck") + fin)))) { if (it.k === "gold" && gf) it.n = Math.round(it.n * (1 + gf)); if (it.k === "eq" && sim.inst) { const dk = this.dg.diffOf(sim.inst); if (dk > 1) R.dgDiffBoost(it, dk, c.cls); } this.addDrop(s, it, mx, mz, 0); }
       if (R.anOn() && !sim.lazy && !s.bot) { if (T.boss) this.addDrop(s, { k: "mat", id: "fogos", n: R.ANV.pb }, mx, mz, 0); else if (Math.random() < R.ANV.p) this.addDrop(s, { k: "mat", id: "fogos", n: 1 }, mx, mz, 0); }   // v4.71.0: Ano Novo
       if (!sim.inst) {                                                  // ingresso de dungeon — v1.78: monstro comum do mapa 1% (fixo, a sorte não aumenta) / chefe 4% (com sorte)
         const reg = R.regAt(mx, mz), cand = R.DUNGEONS.filter((d: any) => (d.reg || 300) === reg && mlvl >= d.minLevel - 8);
@@ -816,6 +819,7 @@ export class WorldRoom extends Room<WorldState> {
     if (c.cls === "druida" && Date.now() < (s.fkU || 0) - 300 && R.formaTrava(c.cls, i, s.fk || "")) return;   // v4.51.0: lobisomem não vira urso nem chama lobos; urso só ataque básico
     if (s.form && Date.now() < s.form) return;                         // Metamorfose: só ataque básico
     if (this.isPaused(p)) return;
+    if (s.pv && s.pv.mode === "duel" && R.duelNo(C.skills[i])) return;   // v5.1.0: duelo sem buffs
     if (C.skills[i].type === "foilStep" && s.foil && !s.foil.used && Date.now() < s.foil.until) {   // Passo de Bailarino de novo: troca de lugar com o florete cravado
       const f = s.foil; if ((p.inst || 0) !== f.inst || cx(f.x) !== cx(p.x)) { s.foil = undefined; return; }
       const ox = p.x, oz = p.z; p.x = f.x; p.z = f.z; f.x = ox; f.z = oz; f.used = true; s.tpAt = Date.now(); s.t = Date.now();
@@ -966,7 +970,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
       }
       case "clone": {                       // Clones Ilusórios: 3 clones em volta do dono
         const n = sk.clones || 3;
-        const ck = (sk as any).ck || "o", j0 = ck === "z" ? 10 : ck === "w" ? 20 : ck === "s" ? 30 : 0;
+        const ck = (sk as any).ck || "o", j0 = ck === "t" ? 40 : ck === "z" ? 10 : ck === "w" ? 20 : ck === "s" ? 30 : 0;
         this.cloneAdd(s, ck, Array.from({ length: n }, (_, q) => { const j = q + j0; const a = now * 0.0016 + j * 6.2832 / n; return { j, x: p.x + Math.cos(a) * 1.9, z: p.z + Math.sin(a) * 1.9, tid: null }; }), sk);
         break;
       }
@@ -1107,6 +1111,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     if (!tgt || !tgt.m.alive || tgt.inst !== p.inst || cx(tgt.m.x) !== cx(p.x) || Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z) > C.range + HIT_SLACK + bodyR(tgt.bs || 1) * 1.2) return;
     s.lastBasic = now; s.busyUntil = now + 260;
     const isP = !!(tgt as any).pv;
+    if (s.c.cls === "monge") { const a = s as any; a.foco = now < (a.focoU || 0) ? Math.min(5, a.foco + 1) : 1; a.focoU = now + 5000; this.addBuff(s, "combo", 0.04 * a.foco, 5); }   // v5.1.0: Foco do Monge
     this.broadcast("matk", { by: s.client.sessionId, tid: isP ? 0 : tgt.m.id, ptid: isP ? (tgt as any).sid : undefined }, { except: s.client });
     const flight = Math.max(0.2, Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z)) / 24 * 1000;
     const hi = !isP && (tgt.m.lvl || 0) >= R.BASIC_HI.lv;   // v2.4.1: monstros 130+ (Cidade das Máquinas): básico ×2 e ignora 50% da defesa
@@ -1204,6 +1209,8 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
       if (m.t === "ack") { delete s.c._respec; this.touch(s); return; }
       const near = (n: any) => !!n && cx(n.x) === cx(p.x) && Math.hypot(n.x - p.x, n.z - p.z) <= NPC_REACH;
       const pvm = !!(s.pv && s.pv.mode && (s.pv.mode !== "war" || Date.now() - (s.pv.at || 0) < R.WAR.potWin));   // v1.91: na guerra, regra de poção de PvP só logo depois de lutar com alguém
+      if (m.t === "pot" && s.pv && s.pv.mode === "duel") { this.res(s, [{ toast: "⚔️ Duelo (PvP): sem poções de vida e mana" }], false); return; }   // v5.1.0
+      R.camCtx(s.c);   // v5.2.0: itens do Caminho
       const r = R.act(s, m, { near, now: Date.now(), potCd: pvm ? R.PVP.potCd : 0 });
       if (pvm && m.t === "pot" && r.ok) this.pvp.onPotion(s, String(m.kind));
       for (const sp of r.spawn) this.addDrop(s, sp.item, p.x, p.z, sp.life);

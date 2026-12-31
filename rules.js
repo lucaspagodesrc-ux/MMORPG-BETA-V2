@@ -229,6 +229,86 @@ CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪓', main: 'int', base: { str:
    { n: 'Toque da Natureza', i: '💚', lv: 10, cd: 25, mp: 30, type: 'heal', pct: .45, fixPct: 1, hot: 50, hotDur: 5, color: '#6fdc7f', fx: 'nature', d: 'Recupera 45% da vida e mais um pouco por 5s.' },
    { n: 'Tempestade Viva', i: '⛈️', lv: 30, cd: 24, mp: 70, type: 'nuke', mult: 2.2, hits: 5, fixHits: 1, gap: 260, delay: 450, radius: 4.5, range: 10.2, stun: 400, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: '5 raios caem na área do alvo.' },
    { n: 'Fúria da Natureza', i: '🌋', lv: 35, cd: 45, mp: 110, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 400, radius: 6.5, mult: 2.4, stun: 700, fixStun: 1, color: '#6fae4a', fx: 'earth', d: 'Terremoto, raízes, vento e raios em volta de você: 4 ondas de dano.' }] };
+/* ===== v5.1.0: 6 CLASSES NOVAS (em teste: só a conta GM cria) =====
+   gm = não aparece para os jogadores nem no sorteio • bc = classe de base (armas, equipamentos e tabelas) • a arma na mão é desenhada pela classe (CLW, no index.html) */
+CLASSES.monge = { n: 'Monge', i: '👊', wi: '👊', main: 'agi', base: { str: 6, agi: 10, int: 2, vit: 6 }, range: 2.5, ranged: false, pcol: '#ffd98a', bc: 'assassino', gm: 1,
+  d: 'Luta com as mãos: socos, chutes e a força interior. Cada golpe básico junta FOCO (+4% de dano por golpe, até +20%, por 5s).',
+  skills: [
+   { n: 'Punho de Pedra', i: '👊', lv: 1, cd: 3, mp: 8, type: 'multi', hits: 3, fixHits: 1, mult: .95, range: 3.4, color: '#e0b070', fx: 'earth', d: 'Três socos pesados seguidos no alvo.' },
+   { n: 'Passo de Nuvem', i: '☁️', lv: 3, cd: 7, mp: 12, type: 'dash', mult: 1.7, range: 9, color: '#dfeef5', fx: 'wind', d: 'Desliza como uma nuvem até o alvo, a até 9 m, e golpeia ao chegar.' },
+   { n: 'Chute Giratório', i: '🌀', lv: 5, cd: 7, mp: 16, type: 'aoeSelf', mult: 2.3, radius: 4, delay: 250, color: '#ffc46a', fx: 'wind', d: 'Gira no ar com a perna estendida e acerta todos em volta.' },
+   { n: 'Postura do Tigre', i: '🐯', lv: 8, cd: 45, cdMin: 45, mp: 24, type: 'buff', buffs: { dmg: .3, crit: .1, aspd: .2 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ff9a3a', fx: 'fire', d: 'Por 15s: +30% de dano, +10% de crítico e +20% de velocidade de ataque.' },
+   { n: 'Palma do Trovão', i: '🖐️', lv: 12, cd: 10, mp: 26, type: 'wave', mult: 2.5, range: 6.5, w: 3, delay: 240, stun: 1200, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: 'Uma palma aberta solta uma onda de choque: fere e atordoa por 1,2s quem estiver na frente.' },
+   { n: 'Respiração Interior', i: '🧘', lv: 15, cd: 30, mp: 28, type: 'heal', pct: .3, fixPct: 1, hot: 50, hotDur: 5, color: '#8fe0b0', fx: 'nature', d: 'Recupera 30% da vida e mais 50 por segundo durante 5s.' },
+   { n: 'Corpo de Ferro', i: '🛡️', lv: 20, cd: 45, cdMin: 45, mp: 30, type: 'buff', buffs: { shield: .4, evade: .1 }, fixBuff: 1, dur: 12, fixDur: 1, color: '#c9b48a', fx: 'steel', d: 'Endurece o corpo por 12s: -40% de dano recebido e +10% de esquiva.' },
+   { n: 'Queda da Montanha', i: '⛰️', lv: 25, cd: 18, mp: 45, type: 'aoeSelf', mult: 4.6, radius: 5, delay: 650, stun: 1000, fixStun: 1, anim: 'jump', color: '#c08a4a', fx: 'earth', d: 'Salta bem alto e cai com os dois punhos: o chão se parte, fere e atordoa por 1s.' },
+   { n: 'Punho do Dragão', i: '🐉', lv: 30, cd: 16, mp: 55, type: 'wave', mult: 5.6, range: 12, w: 2.6, delay: 300, color: '#ffb03a', fx: 'fire', d: 'O soco solta a força interior em chamas, que atravessa tudo por 12 m.' },
+   { n: 'Mil Punhos', i: '💥', lv: 35, cd: 40, mp: 95, type: 'aoeMulti', hits: 7, fixHits: 1, gap: 190, mult: 1.75, radius: 5.5, color: '#ffd98a', fx: 'arcane', d: 'Uma chuva de socos rápidos demais para o olho: 7 ondas de golpes em volta de você.' }] };
+CLASSES.lanceiro = { n: 'Lanceiro Dracônico', i: '🔱', wi: '🔱', main: 'str', base: { str: 11, agi: 5, int: 2, vit: 7 }, range: 3.6, ranged: false, pcol: '#8fe0e0', bc: 'guerreiro', gm: 1,
+  d: 'Lança longa e sangue de dragão: ataca de mais longe que os outros guerreiros, em linha reta e em volta.',
+  skills: [
+   { n: 'Estocada Longa', i: '🔱', lv: 1, cd: 3, mp: 8, type: 'wave', mult: 2.4, range: 7, w: 1.8, delay: 180, anim: 'stab', color: '#bfe8ee', fx: 'steel', d: 'Uma estocada que atravessa todos em linha reta por 7 m.' },
+   { n: 'Giro da Lança', i: '🌪️', lv: 3, cd: 7, mp: 14, type: 'aoeSelf', mult: 2.1, radius: 4.6, slow: 2000, delay: 220, anim: 'spin', color: '#9fe7e0', fx: 'wind', d: 'Gira a lança e afasta todos em volta: dano em área e lentidão.' },
+   { n: 'Salto do Dragão', i: '🐲', lv: 5, cd: 9, mp: 18, type: 'dash', mult: 2.7, range: 10, knee: 1, aoeR: 3, maxT: 6, anim: 'jump', color: '#5fd0c8', fx: 'fire', d: 'Salta até o alvo e crava a lança: fere até 6 inimigos em volta.' },
+   { n: 'Escamas Vivas', i: '🐉', lv: 8, cd: 45, cdMin: 45, mp: 22, type: 'buff', buffs: { shield: .35, dmg: .1 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#3fb0a8', fx: 'nature', d: 'Escamas de dragão cobrem o corpo por 15s: -35% de dano recebido e +10% de dano.' },
+   { n: 'Lança Arremessada', i: '☄️', lv: 12, cd: 9, mp: 24, type: 'single', mult: 4, range: 12, pierce: .3, pre: 250, proj: 'arrow', anim: 'throw', color: '#dff6ff', fx: 'lightning', d: 'Arremessa a lança carregada de raios no alvo, a até 12 m: ignora 30% da defesa.' },
+   { n: 'Rugido Ancestral', i: '📣', lv: 15, cd: 60, cdMin: 60, mp: 35, type: 'pbuff', buffs: { pdmg: .15, pcrit: .05 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#ff9a5a', fx: 'fire', d: 'Você e o grupo por perto: +15% de dano e +5% de crítico por 30s.' },
+   { n: 'Muralha de Lanças', i: '🏹', lv: 20, cd: 16, mp: 40, type: 'nuke', mult: 1.7, hits: 3, fixHits: 1, gap: 300, delay: 400, radius: 4, range: 9, stun: 600, fixStun: 1, color: '#a8d8e0', fx: 'steel', d: 'Lanças brotam do chão em volta do alvo, 3 vezes: ferem e atordoam por 0,6s.' },
+   { n: 'Coração Dracônico', i: '❤️‍🔥', lv: 25, cd: 45, cdMin: 45, mp: 32, type: 'heal', pct: .32, fixPct: 1, buffs: { dmg: .1 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ff7a5a', fx: 'blood', d: 'Recupera 32% da vida e ganha +10% de dano por 15s.' },
+   { n: 'Sopro do Dragão', i: '🔥', lv: 30, cd: 18, mp: 60, type: 'wave', mult: 7, range: 11, w: 3.6, delay: 320, color: '#ff8a3a', fx: 'fire', d: 'Solta o fogo do dragão pela ponta da lança: uma rajada larga que varre 11 m.' },
+   { n: 'Fúria Dracônica', i: '⚡', lv: 35, cd: 42, mp: 95, type: 'nuke', mult: 2.4, hits: 6, fixHits: 1, gap: 280, delay: 600, radius: 6, range: 11, color: '#7fe8ff', fx: 'lightning', d: 'Uma chuva de lanças de raio cai do céu na área do alvo, 6 vezes.' }] };
+CLASSES.bardo = { n: 'Bardo', i: '🎻', wi: '🎻', main: 'int', base: { str: 2, agi: 6, int: 10, vit: 5 }, range: 9, ranged: true, proj: 'orb', pcol: '#ffd98a', bc: 'mago', gm: 1,
+  d: 'A música é a arma: canções que fortalecem e curam o grupo e notas que cortam, confundem e adormecem.',
+  skills: [
+   { n: 'Nota Cortante', i: '🎵', lv: 1, cd: 3, mp: 9, type: 'wave', mult: 2.2, range: 10, w: 2, delay: 200, color: '#ffd98a', fx: 'arcane', d: 'Uma onda de som afiada corta em linha reta por 10 m.' },
+   { n: 'Canção de Guerra', i: '🥁', lv: 3, cd: 45, cdMin: 45, mp: 28, type: 'pbuff', buffs: { pdmg: .2, pcrit: .05 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#ff9a5a', fx: 'fire', d: 'Você e o grupo por perto: +20% de dano e +5% de crítico por 30s.' },
+   { n: 'Dissonância', i: '🎶', lv: 5, cd: 9, mp: 20, type: 'nuke', mult: 1.15, hits: 3, fixHits: 1, gap: 320, delay: 350, radius: 4.4, range: 9.35, slow: 2500, color: '#b07aff', fx: 'shadow', d: 'Acordes desafinados explodem em volta do alvo, 3 vezes: ferem e deixam lento.' },
+   { n: 'Balada Serena', i: '🎼', lv: 8, cd: 22, cdMin: 22, mp: 30, type: 'pbuff', heal: 700, radius: 17, color: '#8fe0c0', fx: 'nature', d: 'Recupera 700 de vida em você e no grupo por perto.' },
+   { n: 'Acorde Trovejante', i: '🎸', lv: 12, cd: 10, mp: 30, type: 'arcRay', mult: 3, range: 10, radius: 3.6, dot: 180, dotDur: 4, slow: 2000, color: '#9fd8ff', fx: 'lightning', d: 'Um acorde vira raio no alvo: dano em área, 180 por segundo durante 4s e lentidão.' },
+   { n: 'Marcha Ligeira', i: '👟', lv: 15, cd: 45, cdMin: 45, mp: 26, type: 'buff', buffs: { haste: .3, evade: .15, crit: .1 }, fixBuff: 1, dur: 20, fixDur: 1, color: '#c8f0d8', fx: 'wind', d: 'Por 20s: +30% de velocidade, +15% de esquiva e +10% de crítico.' },
+   { n: 'Canção de Ninar', i: '🌙', lv: 20, cd: 18, mp: 38, type: 'aoeTarget', sem: 1, mult: 1.5, radius: 4, range: 9.35, stun: 2500, fixStun: 1, color: '#8fa8ff', fx: 'arcane', d: 'Uma melodia lenta adormece os inimigos da área por 2,5s.' },
+   { n: 'Banda Fantasma', i: '👥', lv: 25, cd: 40, cdMin: 40, mp: 45, type: 'clone', cloneN: 3, cloneMult: .55, seek: 12, dur: 18, fixDur: 1, color: '#e0c4ff', fx: 'arcane', d: '3 músicos fantasmas iguais a você tocam e atacam ao seu lado por 18s.' },
+   { n: 'Solo Virtuoso', i: '🎺', lv: 30, cd: 14, mp: 55, type: 'multi', hits: 6, fixHits: 1, mult: 1.2, range: 10, color: '#ffb84a', fx: 'fire', d: '6 notas em chamas, uma atrás da outra, no mesmo alvo.' },
+   { n: 'Grande Concerto', i: '🎆', lv: 35, cd: 42, mp: 105, type: 'aoeMulti', hits: 5, fixHits: 1, gap: 420, mult: 2.7, radius: 6.5, slow: 2500, color: '#ffd24a', fx: 'holy', d: 'O final do espetáculo: 5 ondas de som e luz saem de você, cada vez mais fortes.' }] };
+CLASSES.artifice = { n: 'Artífice', i: '🔧', wi: '🔧', main: 'str', base: { str: 9, agi: 5, int: 4, vit: 7 }, range: 2.9, ranged: false, pcol: '#ffb46a', bc: 'guerreiro', gm: 1,
+  d: 'Inventor de campo: martelo a vapor, minas, autômatos e bombas. Prepara o terreno e deixa as máquinas trabalharem.',
+  skills: [
+   { n: 'Golpe de Martelo', i: '🔨', lv: 1, cd: 4, mp: 9, type: 'single', mult: 2.8, range: 3.4, stun: 400, fixStun: 1, color: '#e0a060', fx: 'steel', d: 'Uma martelada pesada no alvo, que fica atordoado por 0,4s.' },
+   { n: 'Jato de Vapor', i: '♨️', lv: 3, cd: 6, mp: 14, type: 'wave', mult: 2.3, range: 7, w: 3.6, delay: 220, slow: 1500, color: '#e8f0f2', fx: 'water', d: 'Vapor fervendo sai da mochila em um cone largo de 7 m: fere e deixa lento.' },
+   { n: 'Mina a Vapor', i: '💣', lv: 5, cd: 9, mp: 20, type: 'bomb', anim: 'throw', mult: 3.4, radius: 4, range: 9, fuse: 1.5, color: '#ff9a4a', fx: 'fire', d: 'Joga uma mina que apita por 1,5s e explode em área.' },
+   { n: 'Autômatos de Guerra', i: '🤖', lv: 8, cd: 40, cdMin: 40, mp: 35, type: 'clone', cloneN: 2, cloneMult: .9, seek: 14, dur: 25, fixDur: 1, vis: 'automato', ck: 't', shp: .6, prov: .7, color: '#c8a060', fx: 'steel', d: '2 autômatos montados na hora lutam ao seu lado por 25s. Cada um tem 60% da sua vida e chama a atenção dos monstros.' },
+   { n: 'Engrenagens Cortantes', i: '⚙️', lv: 12, cd: 10, mp: 28, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 260, mult: .95, radius: 4.4, color: '#d9b45a', fx: 'steel', d: 'Engrenagens afiadas giram em volta de você: 4 cortes em área.' },
+   { n: 'Blindagem Térmica', i: '🛡️', lv: 15, cd: 45, cdMin: 45, mp: 26, type: 'buff', buffs: { shield: .38 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ffb46a', fx: 'earth', d: 'Placas se fecham em volta do corpo por 15s: -38% de dano recebido.' },
+   { n: 'Sobrecarga', i: '🔋', lv: 20, cd: 50, cdMin: 50, mp: 34, type: 'buff', buffs: { dmg: .35, aspd: .25 }, fixBuff: 1, dur: 14, fixDur: 1, color: '#7fd8ff', fx: 'lightning', d: 'A caldeira passa do limite por 14s: +35% de dano e +25% de velocidade de ataque.' },
+   { n: 'Reparo de Emergência', i: '🧰', lv: 25, cd: 35, mp: 32, type: 'heal', pct: .35, fixPct: 1, hot: 60, hotDur: 5, color: '#8fe0a0', fx: 'nature', d: 'Recupera 35% da vida e mais 60 por segundo durante 5s.' },
+   { n: 'Bombardeio', i: '🚀', lv: 30, cd: 22, mp: 62, type: 'nuke', mult: 1.75, hits: 5, fixHits: 1, gap: 260, delay: 500, radius: 5, range: 10, color: '#ff7a3a', fx: 'fire', d: 'Foguetes saem da mochila e caem na área do alvo: 5 explosões.' },
+   { n: 'Martelo Colossal', i: '🏗️', lv: 35, cd: 42, mp: 98, type: 'nuke', mult: 11, hits: 1, delay: 1000, radius: 6.5, range: 10, stun: 1200, fixStun: 1, color: '#ffc46a', fx: 'earth', d: 'Um martelo a vapor gigante cai do céu sobre o alvo: dano enorme em área e atordoa por 1,2s.' }] };
+CLASSES.xama = { n: 'Xamã', i: '🪶', wi: '🪶', main: 'int', base: { str: 3, agi: 4, int: 10, vit: 6 }, range: 9, ranged: true, proj: 'orb', pcol: '#7fe8d8', bc: 'mago', gm: 1,
+  d: 'Fala com os ancestrais e com os elementos: finca totens de fogo, água, terra e vento e chama os espíritos das feras.',
+  skills: [
+   { n: 'Raio Ancestral', i: '⚡', lv: 1, cd: 3, mp: 10, type: 'single', mult: 2.5, range: 10, proj: 'orb', color: '#7fe8ff', fx: 'lightning', d: 'Um raio chamado pelos ancestrais acerta o alvo.' },
+   { n: 'Totem de Fogo', i: '🔥', lv: 3, cd: 10, mp: 20, type: 'nuke', mult: .85, hits: 5, fixHits: 1, gap: 700, delay: 450, radius: 4, range: 9.35, color: '#ff8a3a', fx: 'fire', d: 'Finca um totem perto do alvo: 5 ondas de fogo queimam a área.' },
+   { n: 'Totem de Água', i: '💧', lv: 5, cd: 22, cdMin: 22, mp: 28, type: 'pbuff', heal: 650, radius: 17, color: '#7fc8ff', fx: 'water', d: 'A água do totem cura 650 de vida em você e no grupo por perto.' },
+   { n: 'Pele de Pedra', i: '🪨', lv: 8, cd: 45, cdMin: 45, mp: 24, type: 'buff', buffs: { shield: .35, dmg: .08 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#c0a070', fx: 'earth', d: 'A terra cobre o corpo por 15s: -35% de dano recebido e +8% de dano.' },
+   { n: 'Espírito da Fera', i: '🐺', lv: 12, cd: 9, mp: 28, type: 'wave', mult: 3.2, range: 11, w: 2.8, delay: 240, color: '#7fe8d8', fx: 'nature', d: 'O espírito de um grande lobo corre em linha reta por 11 m e fere tudo no caminho.' },
+   { n: 'Totem de Terra', i: '🗿', lv: 15, cd: 16, mp: 32, type: 'aoeTarget', sem: 1, mult: 1.5, radius: 4, range: 9.35, stun: 2000, fixStun: 1, color: '#c08a4a', fx: 'earth', d: 'O totem prende os inimigos da área ao chão por 2s.' },
+   { n: 'Totem de Vento', i: '🍃', lv: 20, cd: 60, cdMin: 60, mp: 38, type: 'pbuff', buffs: { pdmg: .15, pev: .1 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#c8f0d8', fx: 'wind', d: 'Você e o grupo por perto: +15% de dano e +10% de esquiva por 30s.' },
+   { n: 'Matilha dos Ancestrais', i: '👻', lv: 25, cd: 40, cdMin: 40, mp: 45, type: 'clone', cloneN: 2, cloneMult: .8, seek: 16, dur: 25, fixDur: 1, vis: 'lobo', ck: 'w', shp: .45, prov: .5, color: '#7fe8d8', fx: 'shadow', d: '2 lobos ancestrais lutam ao seu lado por 25s. Cada um tem 45% da sua vida.' },
+   { n: 'Corrente de Raios', i: '🌩️', lv: 30, cd: 18, mp: 60, type: 'arcRay', mult: 6, range: 10, radius: 5, dot: 300, dotDur: 4, slow: 2500, color: '#9fd8ff', fx: 'lightning', d: 'Raios saltam entre os inimigos: dano em área e 300 por segundo durante 4s.' },
+   { n: 'Dança dos Ancestrais', i: '🌟', lv: 35, cd: 42, mp: 105, type: 'aoeMulti', hits: 6, fixHits: 1, gap: 380, mult: 2.2, radius: 6.5, color: '#5fe0d0', fx: 'arcane', d: 'Os espíritos dançam em volta de você e atacam tudo por perto, 6 vezes.' }] };
+CLASSES.clerigo = { n: 'Clérigo', i: '☀️', wi: '☀️', main: 'int', base: { str: 2, agi: 4, int: 10, vit: 7 }, range: 9, ranged: true, proj: 'orb', pcol: '#fff0b0', bc: 'mago', gm: 1,
+  d: 'A luz que cura e a luz que queima: protege o grupo e causa +25% de dano em mortos-vivos.',
+  skills: [
+   { n: 'Raio Sagrado', i: '✨', lv: 1, cd: 3, mp: 10, type: 'single', mult: 2.4, range: 10, proj: 'orb', drain: .1, color: '#fff0b0', fx: 'holy', d: 'Um raio de luz no alvo; 10% do dano volta como vida para você.' },
+   { n: 'Toque de Luz', i: '🤲', lv: 3, cd: 20, mp: 24, type: 'heal', pct: .42, fixPct: 1, hot: 50, hotDur: 5, color: '#ffe9a0', fx: 'nature', d: 'Recupera 42% da vida e mais 50 por segundo durante 5s.' },
+   { n: 'Solo Bendito', i: '🌅', lv: 5, cd: 10, mp: 22, type: 'nuke', mult: .95, hits: 4, fixHits: 1, gap: 500, delay: 400, radius: 4.4, range: 9.35, drain: .06, color: '#ffe08a', fx: 'holy', d: 'O chão sob o alvo se enche de luz: 4 pulsos ferem os inimigos e curam você um pouco.' },
+   { n: 'Escudo da Fé', i: '🔰', lv: 8, cd: 40, cdMin: 40, mp: 34, type: 'buff', ward: 1800, dur: 20, fixDur: 1, color: '#bfe0ff', fx: 'steel', d: 'Um escudo de luz absorve 1800 de dano por 20s, em você e no grupo por perto. Não funciona em duelo.' },
+   { n: 'Martelo da Justiça', i: '⚒️', lv: 12, cd: 11, mp: 30, type: 'aoeTarget', sem: 1, mult: 3, radius: 3.8, range: 9.35, stun: 1000, fixStun: 1, color: '#ffd24a', fx: 'steel', d: 'Um martelo de luz cai sobre o alvo: dano em área e atordoa por 1s.' },
+   { n: 'Bênção Divina', i: '🕊️', lv: 15, cd: 75, cdMin: 75, mp: 45, type: 'pbuff', buffs: { pdmg: .15, hpf: 800 }, fixBuff: 1, dur: 60, fixDur: 1, radius: 20, color: '#fff2c8', fx: 'wind', d: 'Por 60s, em você e no grupo por perto: +15% de ataque e +800 de vida.' },
+   { n: 'Correntes de Luz', i: '⛓️', lv: 20, cd: 20, mp: 32, type: 'debuff', mult: 1, range: 10, root: 5000, fixRoot: 1, rootCap: 5000, ddown: .25, ddur: 6, color: '#ffe9a8', fx: 'holy', d: 'Prende o alvo no chão por 5s e tira 25% da defesa dele por 6s.' },
+   { n: 'Cura em Massa', i: '💛', lv: 25, cd: 30, cdMin: 30, mp: 50, type: 'pbuff', heal: 1300, radius: 20, color: '#ffe27a', fx: 'nature', d: 'Recupera 1300 de vida em você e no grupo por perto (até 20 m).' },
+   { n: 'Lança da Aurora', i: '🌄', lv: 30, cd: 16, mp: 58, type: 'wave', mult: 6.2, range: 14, w: 2.4, delay: 320, color: '#ffe9a0', fx: 'holy', d: 'Uma lança feita de luz atravessa tudo em linha reta por 14 m.' },
+   { n: 'Julgamento Final', i: '👼', lv: 35, cd: 42, mp: 110, type: 'nuke', mult: 3.4, hits: 4, fixHits: 1, gap: 400, delay: 600, radius: 6.5, range: 11, stun: 500, fixStun: 1, color: '#fff0b0', fx: 'fire', d: 'Quatro colunas de luz descem do céu sobre a área do alvo e queimam tudo.' }] };
 const bcOf = (c) => (CLASSES[c] && CLASSES[c].bc) || c, CLS_GM = Object.keys(CLASSES).filter((k) => CLASSES[k].gm), CLS_BC = Object.keys(CLASSES).filter((k) => CLASSES[k].bc);   // v4.52.0: Necromante e Druida abertos a todos; CLS_GM = ainda em teste (hoje nenhuma) • CLS_BC = usam as tabelas de outra classe
 /* v4.46.0: classe das ARMAS que cada um usa: o Druida luta de machado (armas do Tanque; no desenho é sempre um machado). AXW = machados por raridade (números da lista WVN) */
 const wcOf = (c) => (c === 'druida' ? 'tanque' : bcOf(c)), AXW = [[56, 105], [64, 106], [22, 66], [43, 65]];
@@ -840,7 +920,7 @@ const RECIPES=[
  {id:'s_farao',at:'ferreira',n:'Arma Faraônica (Nv 74)',icon:'👑',d:'Arma da sua classe • Épico',ing:{selo:3,obsidiana:4,ankh:10,essencia:30},gold:80000,out:(cls)=>genItem('weapon',74,3,cls,cls,0,'farao')}];
 const SHOPT=['missoes','comprar','vender'];
 const NPCS=[
- {id:'ferreiro',name:'Dorn, o Ferreiro',icon:'🔨',x:-6,z:-3,col:'#8a5a3a',tabs:['forja','aprimorar','quebrar'],greet:'Traga materiais e ouro e eu forjo o que precisar. Também posso aprimorar seu equipamento — mas há risco!'},
+ {id:'ferreiro',name:'Dorn, o Ferreiro',icon:'🔨',x:-6,z:-3,col:'#8a5a3a',tabs:['forja','aprimorar','quebrar','caminho'],greet:'Traga materiais e ouro e eu forjo o que precisar. Também posso aprimorar seu equipamento — mas há risco!'},
  {id:'mercador',name:'Mira, a Mercadora',icon:'💰',x:6,z:-3,col:'#c79a3b',tabs:['comprar','vender'],greet:'Poções, caixas misteriosas e compro o que você não precisar!'},
  {id:'capitao',name:'Capitão Aldric',icon:'🛡️',x:0,z:-7,col:'#3f6fb5',tabs:['missoes'],greet:'A vila precisa de heróis. Cumpra as missões principais e será recompensado.'},
  {id:'mestre',name:'Mestre Kaelen',icon:'📖',x:-4.5,z:4,col:'#6b46b5',tabs:[],greet:'',hat:'#4b2f85'},
@@ -861,7 +941,7 @@ const NPCS=[
  {id:'portal_a',name:'🌀 Portal de Solara (Nv 50+)',icon:'🌀',x:14,z:56,col:'#9b7bff',tabs:[],greet:'',portal:{name:'Oásis de Solara',lvl:50,to:{x:300,z:-7}}},
  {id:'portal_b',name:'🌀 Portal para a Vila Aurora',icon:'🌀',x:300,z:-11,col:'#ffcf6b',tabs:[],greet:'',portal:{name:'Vila Aurora',lvl:0,to:{x:14,z:52}}},
  {id:'bau2',name:'Baú do Aventureiro',icon:'📦',x:304.5,z:4,col:'#8a6a43',tabs:['bau'],greet:'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.',chest:true},
- {id:'ferreira',name:'Sahir, o Ferreiro Solar',icon:'🔨',x:293,z:-2,col:'#a86a3a',tabs:['forja','aprimorar','quebrar'],greet:'Materiais do deserto forjam o melhor aço que você já viu. Também aprimoro equipamentos — mas há risco!',hat:'#6a3a1a',smith:true},
+ {id:'ferreira',name:'Sahir, o Ferreiro Solar',icon:'🔨',x:293,z:-2,col:'#a86a3a',tabs:['forja','aprimorar','quebrar','caminho'],greet:'Materiais do deserto forjam o melhor aço que você já viu. Também aprimoro equipamentos — mas há risco!',hat:'#6a3a1a',smith:true},
  {id:'mercador2',name:'Hakim, o Mercador',icon:'💰',x:307,z:-2,col:'#2f7a8a',tabs:['comprar','vender'],greet:'Poções superiores e caixas raras, direto das caravanas! Tudo mais caro, mas vale cada moeda.',hat:'#d8c9a0',shop:'solara'},
  {id:'khalid',name:'Comandante Khalid',icon:'🛡️',x:295,z:-6,col:'#a8832a',tabs:['missoes'],greet:'Solara resiste graças a heróis como você. Cumpra as missões principais do deserto.',hat:'#c9a227'},
  {id:'nadir',name:'Caçador Nadir',icon:'🦂',x:321,z:-9,col:'#8a6a3a',tabs:SHOPT,greet:'Os escorpiões ficaram enormes. Cuidado com o ferrão!',hat:'#d8c9a0',camp:true,shop:'solara'},
@@ -879,7 +959,7 @@ const NPCS=[
  {id:'dg_cidadela',name:'🏰 Cidadela Congelada (Nv 78+)',icon:'🏰',x:-368,z:-70,col:'#8fd8ff',tabs:[],greet:'',dungeon:'cidadela'},
  {id:'dg_abismo',name:'🌌 Abismo do Vazio (Nv 90+)',icon:'🌌',x:-232,z:68,col:'#a070ff',tabs:[],greet:'',dungeon:'abismo'},
  {id:'bau3',name:'Baú do Aventureiro',icon:'📦',x:-295.5,z:4,col:'#8a6a43',tabs:['bau'],greet:'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.',chest:true},
- {id:'ferreiro_gelo',name:'Ragnar, o Ferreiro do Gelo',icon:'🔨',x:-307,z:-2,col:'#6a8aa8',tabs:['forja','aprimorar','quebrar'],greet:'O aço temperado na neve nunca quebra. Também aprimoro equipamentos — mas há risco!',hat:'#3a5a78',smith:true},
+ {id:'ferreiro_gelo',name:'Ragnar, o Ferreiro do Gelo',icon:'🔨',x:-307,z:-2,col:'#6a8aa8',tabs:['forja','aprimorar','quebrar','caminho'],greet:'O aço temperado na neve nunca quebra. Também aprimoro equipamentos — mas há risco!',hat:'#3a5a78',smith:true},
  {id:'mercador3',name:'Frida, a Mercadora Polar',icon:'💰',x:-293,z:-2,col:'#5a9ab8',tabs:['comprar','vender'],greet:'Poções, caixas e capas para o frio! Tudo caro, mas vale cada moeda.',hat:'#e8f2ff',shop:'gelo'},
  {id:'astrid',name:'Capitão Asgeir',icon:'🛡️',x:-305,z:-6,col:'#4a78a8',tabs:['missoes'],greet:'A Vila da Nevasca resiste graças a heróis como você. Cumpra as missões principais da tundra.',hat:'#c8dcee'},
  {id:'bjorn',name:'Caçador Bjorn',icon:'🐺',x:-288,z:-14,col:'#8a9aa8',tabs:SHOPT,greet:'Os lobos polares ficaram enormes. Não corra, eles são mais rápidos.',hat:'#e8f2ff',camp:true,shop:'gelo'},
@@ -914,7 +994,7 @@ NPCS.push(
  {id:'dg_fornalha',name:'⚒️ Fornalha dos Titãs (Nv 104+)',icon:'⚒️',x:-668,z:-70,col:'#ff7a2a',tabs:[],greet:'',dungeon:'fornalha'},
  {id:'dg_caldeira',name:'🌋 Caldeira do Dragão Ancestral (Nv 118+)',icon:'🌋',x:-532,z:68,col:'#ff3a10',tabs:[],greet:'',dungeon:'caldeira'},
  {id:'bau4',name:'Baú do Aventureiro',icon:'📦',x:-594.5,z:5,col:'#8a6a43',tabs:['bau'],greet:'O mesmo baú das outras cidades: seus itens guardados aqui são compartilhados com todos os seus personagens.',chest:true},
- {id:'ferreiro_lava',name:'Brakk, o Ferreiro da Lava',icon:'🔨',x:-608,z:-3,col:'#8a3a1a',tabs:['forja','aprimorar','quebrar'],greet:'Aqui a forja nunca apaga. Aprimoro equipamentos — e você também pode quebrar itens direto pela mochila.',hat:'#3a1a10',smith:true},
+ {id:'ferreiro_lava',name:'Brakk, o Ferreiro da Lava',icon:'🔨',x:-608,z:-3,col:'#8a3a1a',tabs:['forja','aprimorar','quebrar','caminho'],greet:'Aqui a forja nunca apaga. Aprimoro equipamentos — e você também pode quebrar itens direto pela mochila.',hat:'#3a1a10',smith:true},
  {id:'mercador4',name:'Ember, a Mercadora das Cinzas',icon:'💰',x:-592,z:-3,col:'#c05a2a',tabs:['comprar','vender'],greet:'Poções superiores e capas! No calor de Vulcânia, ninguém luta sem elas.',hat:'#ffd0a0',shop:'gelo'},
  {id:'gemas_v',name:'Lapidário Rubro',icon:'💎',x:-605.5,z:5,col:'#d03a2a',tabs:['comprar','engastar'],greet:'Gemas nascidas do magma. Vendo pergaminhos, amplio engastes e encaixo gemas no seu equipamento.',hat:'#5a1010',shop:'scr',gem:true},
  {id:'vc_ignis',name:'Comandante Ignis',icon:'🛡️',x:-606,z:-8,col:'#a8452a',tabs:['missoes'],greet:'O Forte de Vulcânia é a última linha antes do fogo. Cumpra as missões principais e mostre do que é feito.',hat:'#5a2418'},
@@ -1326,7 +1406,7 @@ NPCS.push(
   { id: 'mare_chefe', name: 'Iara, a Guardiã da Maré', icon: '🌊', x: 0, z: 0, col: '#2a7a9a', tabs: ['missoes'], greet: 'O mar devolveu à praia tudo o que engoliu em mil anos — e nem tudo voltou morto. Só os mais fortes aguentam a areia daqui (Nv 170+).', hat: '#e8d8a8' },
   { id: 'mare_pesc', name: 'Pescador Joca', icon: '🎣', x: 0, z: 0, col: '#c8a04a', tabs: ['missoes'], greet: 'Trinta anos de rede e nunca vi a maré assim. Os bichos saem da água com fome. Me ajuda?', hat: '#e8c870' },
   { id: 'mare_merc', name: 'Marisa, a Mercadora do Cais', icon: '💰', x: 0, z: 0, col: '#2a8a7a', tabs: ['comprar', 'vender'], greet: 'Poções boas, peixe fresco e nenhuma pergunta. O que vai ser?', hat: '#f0e0b0', shop: 'gelo' },
-  { id: 'mare_ferr', name: 'Ferreiro Âncora', icon: '🔨', x: 0, z: 0, col: '#4a5a6a', tabs: ['forja', 'aprimorar', 'quebrar'], greet: 'Sal come o ferro. Mas não o meu.', hat: '#2a3440', smith: true },
+  { id: 'mare_ferr', name: 'Ferreiro Âncora', icon: '🔨', x: 0, z: 0, col: '#4a5a6a', tabs: ['forja', 'aprimorar', 'quebrar','caminho'], greet: 'Sal come o ferro. Mas não o meu.', hat: '#2a3440', smith: true },
   { id: 'guarda_mare', name: 'Vigia do Farol', icon: '🗝️', x: 0, z: 0, col: '#3a6a8a', tabs: ['dungeon'], greet: 'Dois lugares o mar não devolve: o Naufrágio do Leviatã e a Gruta das Marés. Vendo o ingresso; o resto é com você.', hat: '#d4a62a' },
   { id: 'bau5', name: 'Baú do Aventureiro', icon: '📦', x: 0, z: 0, col: '#8a6a43', tabs: ['bau'], greet: 'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.', chest: true },
   { id: 'dg_naufragio', name: '⚓ Naufrágio do Leviatã (Nv 172+)', icon: '⚓', x: 0, z: 0, col: '#2a7aa8', tabs: [], greet: '', dungeon: 'naufragio' },
@@ -1599,7 +1679,7 @@ NPCS.push(
   { id: 'um_morwen', name: 'Capitão Morvan', icon: '⚓', x: -29, z: -968, col: '#4a5a6a', tabs: ['missoes'], greet: 'Você atravessou o portal? Então já está morto pela metade, como todos nós. O Porto Cinzento é o último lugar onde os vivos ainda acendem lanternas.', hat: '#2a2a30' },
   { id: 'um_padre', name: 'Padre Osric', icon: '🕯️', x: -21, z: -961, col: '#3a3a4a', tabs: ['missoes'], greet: 'Rezo pelos mortos que não descansam. Ultimamente, eles respondem.', hat: '#1a1a22' },
   { id: 'um_merc', name: 'Velha Hilde', icon: '💰', x: -14, z: -967, col: '#5a4a3a', tabs: ['comprar', 'vender'], greet: 'Poções, velas e ataduras. Os mortos não compram nada, então você é meu único cliente.', hat: '#3a2a20', shop: 'gelo' },
-  { id: 'um_ferreiro', name: 'Ferreiro Cinzas', icon: '🔨', x: -12, z: -978, col: '#3a3a3a', tabs: ['forja', 'aprimorar', 'quebrar'], greet: 'O fogo daqui é frio. Mas o aço sai bom.', hat: '#1a1a1a', smith: true },
+  { id: 'um_ferreiro', name: 'Ferreiro Cinzas', icon: '🔨', x: -12, z: -978, col: '#3a3a3a', tabs: ['forja', 'aprimorar', 'quebrar','caminho'], greet: 'O fogo daqui é frio. Mas o aço sai bom.', hat: '#1a1a1a', smith: true },
   { id: 'um_bau', name: 'Baú do Aventureiro', icon: '📦', x: -4, z: -982, col: '#8a6a43', tabs: ['bau'], greet: 'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.', chest: true },
   { id: 'um_coveiro', name: 'Coveiro Aldo', icon: '⚰️', x: -239.2, z: -851.6, col: '#5a5040', tabs: ['missoes'], greet: 'Enterrei essa gente toda com estas mãos. E agora eles cavam para fora. Não é justo.', hat: '#2a2418' },
   { id: 'um_brasa', name: 'Brasa, a Lenhadora', icon: '🪓', x: -47.2, z: -746.0, col: '#8a3a1a', tabs: ['missoes'], greet: 'A floresta queima há cem anos e nunca vira cinza. Alguma coisa alimenta esse fogo.', hat: '#3a1a0a' },
@@ -1800,7 +1880,7 @@ const CE_REG = 2100, CEP = {};   /* CEP = pontos do mapa (ilhas, ilhotas…) par
     { id: 'ce_portal', name: '❄️ Portal para Nevasca', icon: '❄️', x: P.portal[0], z: P.portal[1], col: '#bfe8ff', tabs: [], greet: '', portal: { name: 'Vila da Nevasca', lvl: 0, to: { x: 272, z: 148 } } },
     { id: 'ce_cmd', name: 'Comandante Aeris', icon: '🪽', x: 6, z: -1146, col: '#e8f4ff', tabs: ['missoes'], greet: 'Bem-vindo ao Porto dos Ventos. Aqui em cima o chão é pouco e o céu é muito — e quase tudo que voa quer nos derrubar.', hat: '#2ab8c8' },
     { id: 'ce_merc', name: 'Mercadora Brisa', icon: '💰', x: -10, z: -1162, col: '#bfe8ff', tabs: ['comprar', 'vender'], greet: 'Poções, capas e caixas trazidas nas costas de um grifo. Não pergunte o preço do frete.', hat: '#e8c86a', shop: 'gelo' },
-    { id: 'ce_ferreiro', name: 'Ferreiro Zéfiro', icon: '🔨', x: 12, z: -1160, col: '#d8dde4', tabs: ['forja', 'aprimorar', 'quebrar'], greet: 'Aço forjado no vento fica leve como pena e duro como a montanha.', hat: '#2a9aa8', smith: true },
+    { id: 'ce_ferreiro', name: 'Ferreiro Zéfiro', icon: '🔨', x: 12, z: -1160, col: '#d8dde4', tabs: ['forja', 'aprimorar', 'quebrar','caminho'], greet: 'Aço forjado no vento fica leve como pena e duro como a montanha.', hat: '#2a9aa8', smith: true },
     { id: 'ce_bau', name: 'Baú do Aventureiro', icon: '📦', x: -14, z: -1148, col: '#8a6a43', tabs: ['bau'], greet: 'O mesmo baú da Vila Aurora: seus itens guardados aqui são compartilhados com todos os seus personagens.', chest: true },
     { id: 'ce_dg', name: 'Guardião das Nuvens', icon: '🗝️', x: 2, z: -1166, col: '#9fe7ff', tabs: ['dungeon'], greet: 'Cinco portas se abrem entre as nuvens. Vendo o ingresso de cada uma — o que espera do outro lado, só o vento sabe.', hat: '#e8c86a' },
     { id: 'ce_aura', name: 'Pastora Aura', icon: '🐑', x: Np('i1')[0], z: Np('i1')[1], col: '#f0f4f8', tabs: ['missoes'], greet: 'Minhas ovelhas pastam nas nuvens. Os grifos acham que elas são o almoço.', hat: '#7ae0e8' },
@@ -2105,6 +2185,7 @@ function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
   if (rar === 3) it.name = '★ ' + it.name;
   if (sl) it.sl = sl;            // encaixes (slots) para gemas — só caem em dungeons
   if (ax && ax.list.length) it.ax = ax.list;
+  if (CAMC) camRoll(it);   // v5.2.0
   return weaponLook(it);
 }
 
@@ -2238,6 +2319,7 @@ const GCAP = {}, GCAPL = {};
 const CRIT_CAP = 52;   // taxa crítica máxima base (%) — sobe com "Taxa Crítica Máxima", no máximo 95%
 const GEMD = {};
 for (const g of GEMS) { GEMD[g.id] = g; MATS['g_' + g.id] = { n: g.n, i: '📜', v: Math.round(GRADES[g.g].p * .1), gem: g.id }; }
+MATS.pcaminho = { n: 'Pedra do Caminho', i: '🧭', v: 1e5 };   // v5.2.0
 MATS.g_ext = { n: 'Extensor de Slot', i: '🔳', v: Math.round(EXT_PRICE * .1), ext: 1 };
 /* ====================== MASCOTES (v1.80) ======================
    Item k:'pet' (não empilha). Até 2 equipados por personagem (c.pets). Cada mascote tem engastes (◇) próprios: começa com
@@ -2335,6 +2417,16 @@ Object.assign(FZS, {
   w88: { n: 'Escudo Celta', i: '🛡️', rar: 2, wv: 88, cl: ['cavaleiro'], sh: 1 },
   w99: { n: 'Escudo de Espinhos', i: '🛡️', rar: 3, wv: 99, cl: ['cavaleiro'], sh: 1 },
   /* v4.66.0: modelos próprios (armas_kg.glb) para todas as classes */
+  /* v5.1.0: visual novo de cada classe (em teste, só GM) */
+  warlord: { n: 'Senhor da Guerra', i: '⚔️', rar: 3, m: 'Guerreiro: placas vermelhas, pele de fera e duas espadas nas costas', f: 'Guerreira: placas vermelhas, pele de fera e duas espadas nas costas', gm: 1 },
+  leao: { n: 'Leão da Aurora', i: '🦁', rar: 3, m: 'Cavaleiro: placas brancas, leões de ouro nos ombros', f: 'Cavaleira: placas brancas, leões de ouro nos ombros', gm: 1 },
+  colosso: { n: 'Colosso Rúnico', i: '🗿', rar: 3, m: 'Tanque: armadura de rocha com runas acesas', f: 'Tanque: armadura de rocha com runas acesas', gm: 1 },
+  gaviao: { n: 'Olho de Gavião', i: '🪶', rar: 3, m: 'Arqueiro: couro, manto de penas e coroa de folhas', f: 'Arqueira: couro, manto de penas e coroa de folhas', gm: 1 },
+  eclipse: { n: 'Lua Negra', i: '🌒', rar: 3, m: 'Assassino: azul-noite com lua crescente de prata', f: 'Assassina: azul-noite com lua crescente de prata', gm: 1 },
+  arquimago: { n: 'Arquimago das Runas', i: '🔮', rar: 3, m: 'Mago: manto rúnico, cristais e aro dourado nas costas', f: 'Maga: manto rúnico, cristais e aro dourado nas costas', gm: 1 },
+  arlequim: { n: 'Arlequim Real', i: '🃏', rar: 3, m: 'Pierrot: losangos vermelhos e chapéu de guizos', f: 'Pierrot: losangos vermelhos e chapéu de guizos', gm: 1 },
+  ossario: { n: 'Senhor do Ossário', i: '💀', rar: 3, m: 'Necromante: costelas de osso, caveiras e coroa de ossos', f: 'Necromante: costelas de osso, caveiras e coroa de ossos', gm: 1 },
+  ancestral: { n: 'Guardião Ancestral', i: '🦌', rar: 3, m: 'Druida: casca de árvore, folhas e galhada', f: 'Druida: casca de árvore, folhas e galhada', gm: 1 },
   w128: { n: 'Cajado da Fênix', i: '🪄', rar: 3, wv: 128, cl: ['mago'] },
   w129: { n: 'Cajado da Lua de Prata', i: '🌙', rar: 2, wv: 129, cl: ['mago'] },
   w130: { n: 'Cajado do Dragão de Jade', i: '🐉', rar: 3, wv: 130, cl: ['mago'] },
@@ -2361,6 +2453,7 @@ Object.assign(FZS, {
   w150: { n: 'Martelo da Alvorada', i: '🔨', rar: 3, wv: 150, cl: ['tanque'], fx: 'luz' },
   w151: { n: 'Machado da Trovoada', i: '🪓', rar: 3, wv: 151, cl: ['druida'], fx: 'raio' },
   w152: { n: 'Cetro do Vazio', i: '🕳️', rar: 3, wv: 152, cl: ['pierrot'], fx: 'vazio' } });
+const wfCls = (c) => ({ lanceiro: 'guerreiro', artifice: 'tanque', bardo: 'mago', xama: 'mago', clerigo: 'mago', monge: 'assassino' })[c] || c;   // v5.1.0: fantasias de arma das classes novas
 const FWK = Object.keys(FZS).filter(k => FZS[k].wv && !FZS[k].gm);
 const WVN = {'1':'Montante de placas','2':'Espada longa','3':'Montante rúnico','4':'Montante rúnico','5':'Espada curta','6':'Espada longa','7':'Espada vazada','8':'Espada vazada','9':'Adaga reta','10':'Punhal','12':'Lâmina meia-lua','13':'Arco de galho','14':'Arco de caça','15':'Arco curvo','16':'Arco curvo','17':'Cajado de orbe','18':'Cajado arcano','19':'Cajado arcano','20':'Cajado arcano','21':'Martelo de guerra','22':'Machado duplo','23':'Martelo com espigão','24':'Martelo de guerra','25':'Escudo redondo','26':'Escudo de brasão','27':'Escudo da estrela','28':'Escudo da estrela','29':'Escudo de brasão','30':'Escudo de brasão','31':'Espada longa','32':'Espada longa','33':'Espada vazada','34':'Espada vazada','35':'Montante rúnico','36':'Montante rúnico','37':'Escudo de brasão','38':'Escudo da estrela','39':'Escudo da estrela','40':'Escudo redondo','41':'Escudo redondo','42':'Escudo redondo','43':'Machado duplo','44':'Montante de placas','45':'Martelo com espigão','46':'Lâmina meia-lua','48':'Cajado de orbe','49':'Arco curvo','51':'Arco de galho','52':'Adaga reta','53':'Adaga de aço','54':'Lança','55':'Foice','56':'Machado de lenhador','57':'Flecha','59':'Espada serrilhada','60':'Espada serrilhada dourada','61':'Espada larga','62':'Espada larga dourada','63':'Adaga curva','64':'Machado de ferro','65':'Machado dourado','66':'Machado de duas lâminas','67':'Martelo duplo','68':'Martelo duplo dourado','69':'Arco de madeira escura','70':'Arco dourado','71':'Flecha de aço','72':'Flecha dourada','73':'Escudo do Leão','74':'Escudo Real Ornamentado','75':'Escudo de Cristal','76':'Escudo de aço','77':'Adaga serrilhada','78':'Adaga serrilhada larga','79':'Espada da gema azul','80':'Espada da gema rubra','81':'Lâminas da Meia-Lua','82':'Sai ornamentado','83':'Adaga fina','84':'Faca curva','88':'Escudo Celta','89':'Adaga longa','90':'Espada do Rubi','92':'Arco de Cristal de Gelo','93':'Arco Florido','94':'Montante Rúnico Sombrio','95':'Montante Sagrado','96':'Espada de Gelo Eterno','97':'Espada de Lava','98':'Espada Rúnica Larga','99':'Escudo de Espinhos','100':'Escudo de madeira','101':'Escudo do sol','102':'Adaga da noite','103':'Adaga dourada','104':'Faca de caça','105':'Machado de guerra','106':'Machado de batalha','107':'Arco sombrio','108':'Arco de ouro','109':'Arco simples','110':'Arco de freixo','111':'Claymore','112':'Adaga simples','113':'Adaga de guarda','114':'Adaga de ouro','115':'Martelo de ferro','116':'Marreta','117':'Cajado de aprendiz','118':'Cajado de gelo','119':'Cajado de madeira','120':'Espada de soldado','121':'Espada de guarda','122':'Montante de ferro','123':'Montante de ouro','124':'Lança do guardião','125':'Lança dourada','126':'Foice sombria','127':'Foice carmesim','128':'Cajado da Fênix','129':'Cajado da Lua de Prata','130':'Cajado do Dragão de Jade','131':'Cetro do Rei Caveira','132':'Foice da Colheita Sombria','133':'Martelo do Trovão','134':'Marreta do Titã de Magma','135':'Âncora do Leviatã','136':'Machado do Cervo Ancestral','137':'Machado do Coração de Âmbar','138':'Cetro do Coringa','139':'Florete do Baile de Máscaras','140':'Presas da Naja','141':'Garras de Obsidiana','142':'Arco do Dragão Rubro','143':'Arco Asa do Sol','144':'Montante da Tempestade','145':'Lâmina das Cinzas','146':'Garras do Choque','147':'Arco da Nevasca','148':'Cajado do Inferno','149':'Foice da Peste','150':'Martelo da Alvorada','151':'Machado da Trovoada','152':'Cetro do Vazio'};
 const WVP = {guerreiro:[[1,122,121,61,111],[2,31,32,59,44,55],[3,35,79,80,55,126],[4,36,62,123,127]],cavaleiro:[[5,120,54],[6,34,59,54],[7,33,80,124],[8,60,79,125]],assassino:[[9,112,53,89,83],[10,84,77,78,104],[52,102,63,113,82],[12,46,103,114]],arqueiro:[[13,109,110,69],[14,51],[15,49,107],[16,70,108]],mago:[[17,119],[18,48,117],[19,118],[20]],tanque:[[21,115,105,56],[22,64,106,67],[23,45,66,116],[24,43,65,68]]}, WVE = [[25,40,41,100],[26,42,38,76],[27,37,39,28],[29,30,101]];
@@ -2369,9 +2462,9 @@ const LANCA = [54, 124, 125], FOICE = [55, 126, 127];
 function weaponLook(it) { if (it.slot !== 'weapon' || !WVP[it.cls] || (OG[it.mo] && OG[it.mo].vset === 2)) return it; it.mv = pick(WVP[it.cls][it.rar]); if (it.cls === 'cavaleiro') it.sv = pick(WVE[it.rar]);
   if (LANCA.includes(it.mv)) { it.name = it.name.replace(/(Espada|Lâmina)/, 'Lança'); it.icon = '🔱🛡️'; }
   else if (FOICE.includes(it.mv)) { it.name = it.name.replace(/Montante( [A-ZÀ-Ý][^ ]*o(?= |$))?/, (m, a) => 'Foice' + (a ? a.slice(0, -1) + 'a' : '')); it.icon = '☠️'; } return it; }
-const fwOk = (c, z, sh) => !!(z && FZS[z.id] && FZS[z.id].wv && !!FZS[z.id].sh === !!sh && FZS[z.id].cl.includes(c.cls));
+const fwOk = (c, z, sh) => !!(z && FZS[z.id] && FZS[z.id].wv && !!FZS[z.id].sh === !!sh && FZS[z.id].cl.includes(wfCls(c.cls)));
 /** fantasia de arma ao concluir um calabouço: 80% das vezes é da classe do jogador */
-function rollFw(c) { const mine = FWK.filter(k => FZS[k].cl.includes(c.cls)); return newFz(pick(mine.length && Math.random() < .8 ? mine : FWK)); }
+function rollFw(c) { const mine = FWK.filter(k => FZS[k].cl.includes(wfCls(c.cls))); return newFz(pick(mine.length && Math.random() < .8 ? mine : FWK)); }
 /* ====================== MONTARIAS (v2.2.9) ======================
    v2.3.0: off: 1 = fora da loja por enquanto (modelos sendo refeitos com textura); quem já tem continua com o item, mas não chama.
    Item k:'mt' (n = 1, não empilha, vinculado: não vende, não troca, não vai a leilão). Compradas com DIAMANTES na loja 💎 (GM: grátis).
@@ -2840,7 +2933,7 @@ function formaTrava(cls, i, form) { if (cls !== 'druida' || !form) return ''; co
 function skForma(cls, i, sk, form) { const v = cls === 'druida' && form && FORMA_SK[form] && FORMA_SK[form][i]; if (!v || !sk) return sk; const r = { ...sk, ...v, fm: form }; delete r.x; delete r.t; if (v.x) for (const k in v.x) if (sk[k]) r[k] = sk[k] * v.x[k]; if (v.clones) r.cloneN = v.clones; return r; }
 /* v4.98.1: equilíbrio do dano das habilidades por classe, medido em 1 minuto contra um alvo só (nível 400, melhor equipamento, árvore completa).
    Vale contra MONSTROS; em PvP o skPvp desfaz o fator (os duelos já tinham o equilíbrio próprio deles em pvpK). */
-const SK_DMG = { assassino: .8, guerreiro: 1.9, cavaleiro: .55, tanque: 4.9 }, SK_DMG1 = { assassino: 1, cavaleiro: .8 };   // SK_DMG1 = no rank 1: a redução cresce com o rank, quem está começando quase não sente
+const SK_DMG = { assassino: .8, guerreiro: 1.9, cavaleiro: .55, tanque: 4.9, lanceiro: 1.45, bardo: 1.45, xama: 1.55, clerigo: 1.3 }, SK_DMG1 = { assassino: 1, cavaleiro: .8 };   // SK_DMG1 = no rank 1: a redução cresce com o rank, quem está começando quase não sente
 const skDmg = (cls, rank) => { const k = SK_DMG[cls] || 1, a = SK_DMG1[cls]; return a ? a + (k - a) * Math.min(1, Math.max(0, ((rank || 1) - 1) / 19)) : k; };
 const skPvp = (cls, rank) => (cls === 'assassino' ? 1.4 : 1) / skDmg(cls, rank);
 function skStat(cls, i, rank) {
@@ -2976,10 +3069,10 @@ const dgDiffChance = lv => DG_DIFF.top * Math.max(0, Math.min(DG_DIFF.max, lv | 
 function dgDiffBoost(it, lv, cls) {
   if (!it || it.k !== 'eq' || it.slot === 'cape') return it; const c = dgDiffChance(lv); if (c <= 0) return it;
   if (Math.random() < c) { const want = Math.random() < .5 ? 3 : 2;
-    if (want > (it.rar | 0)) { const keep = { plus: it.plus, sl: it.sl, ax: it.ax };
+    if (want > (it.rar | 0)) { const keep = { plus: it.plus, sl: it.sl, ax: it.ax, xc: it.xc, cm: it.cm };
       const n = genItem(it.slot, it.ilvl, want, it.slot === 'weapon' ? it.cls : undefined, cls, it.sl || 0, it.mo);
       for (const k of Object.keys(it)) delete it[k]; Object.assign(it, n); if (keep.plus) it.plus = keep.plus; if (keep.sl) it.sl = Math.max(it.sl || 0, keep.sl);
-      if ((!it.ax || !it.ax.length) && keep.ax && keep.ax.length) it.ax = keep.ax; dgAttrBoost(it); } }
+      if ((!it.ax || !it.ax.length) && keep.ax && keep.ax.length) it.ax = keep.ax; if (keep.xc) it.xc = keep.xc; if (keep.cm) it.cm = keep.cm; dgAttrBoost(it); } }
   if (Array.isArray(it.ax) && it.ax.length && !axPerfect(it) && Math.random() < c) { const e = it.ax[Math.floor(Math.random() * it.ax.length)], g = GEMD[e[0]]; if (g) e[1] = g.v; }
   return it;
 }
@@ -2997,6 +3090,7 @@ function rollLoot(T, mlvl, cls, luck) {
   if (Math.random() < T.eq * (1 + luck / 100) * (T.dg ? 1.3 : 1)) { const slot = pick(slotPool(cls)); let rar = rarRoll((T.rb || 0) + (T.dg ? .35 : 0) + luck / 50); if (T.boss) rar = Math.max(2, rar); const lk = 1 + luck / 50, sl = T.dg ? (Math.random() < .022 * lk ? 2 : Math.random() < .11 * lk ? 1 : 0) : 0; { const it = genItem(slot, Math.max(1, mlvl + ri(T.dg ? 1 : 0, 2)), rar, undefined, cls, sl, astralMo(T.id, T.dg ? 'dg' : T.boss ? 'boss' : 'mob')); if (luck > 0 && rar === 3) it.plus = ri(0, 4); if (T.dg) dgAttrBoost(it); if (T.boss) rollBossAttr(it, cls); out.push(it); } }
   if (mlvl >= 6 && Math.random() < (T.boss ? .05 : T.dg ? .004 : .0025) * (1 + luck / 100)) out.push(genCape(mlvl + ri(0, 2), cls));
   if (T.boss && !T.chest && Math.random() < (T.dg ? .035 : .02) * (1 + luck / 100)) out.push(rollScroll(cls, mlvl));   // pergaminho de opção: chance mínima em chefes
+  if (CAMC && T.boss && !T.chest && mlvl >= CAM.lv && Math.random() < CAM.boss) out.push({ k: 'mat', id: 'pcaminho', n: 1 });   // v5.2.0
   if (Math.random() < T.pot) out.push({ k: 'pot', id: (Math.random() < .65 ? 'hp' : 'mp') + (T.lv[0] >= 50 ? '2' : ''), n: ri(1, T.boss ? 4 : 1) });
   return out;
 }
@@ -3290,7 +3384,73 @@ const TK = {
     'U:Uivo Maior,Rei da Matilha,Uivo Longo|G:Uivo que Cura,Lua Protetora,Uivo de Guerra|N:Uivo que Fere,Onda do Uivo,Chamado da Lua',
     'J:Toque Profundo,Árvore da Vida,Seiva|G:Chuva Mansa,Primavera,Colheita|N:Pólen Ardente,Flor Explosiva,Ciclo da Vida',
     'H:Mais Trovões,Tempestade Eterna,Raio Verde|S:Raio que Salta,Rede da Tempestade,Raio Vivo|Z:Chuva Elétrica,Lago de Raios,Olho da Tempestade',
-    'H:Mais Fúria,Fúria sem Fim,Fúria Pura|Z:Terra Zangada,Chão que Morde,Garganta da Mata|P:Coração da Mata,Lobo Ancestral^5,Peso da Mata'] };
+    'H:Mais Fúria,Fúria sem Fim,Fúria Pura|Z:Terra Zangada,Chão que Morde,Garganta da Mata|P:Coração da Mata,Lobo Ancestral^5,Peso da Mata'],
+  monge: [
+    'P:Punho Fechado,Quebra-Rocha,Punho Perfeito|E:Mão Dupla,Quatro Mãos,Eco do Punho|F:Punho Pesado,Parar o Sangue,Montanha no Punho',
+    'P:Chegada Forte,Bico da Garça,Queda da Nuvem|E:Passo Duplo,Vendaval da Garça,Nuvem que Volta|K:Sem Parar,Correnteza,Passos sem Fim',
+    'A:Perna Longa,Ciclone do Templo,Roda do Vento|E:Dois Giros,Redemoinho de Pernas,Giro Eterno|R:Chute que Corta,Lâmina do Vento,Rasgo do Giro',
+    'U:Garra do Tigre,Fúria do Tigre,Caça do Tigre|W:Presença do Tigre,Tigre Faminto,Rei da Montanha|N:Rugido do Tigre,Salto do Tigre,Tigre Paciente',
+    'S:Trovão que Salta,Cem Trovões,Palma Viva|F:Palma Pesada,Sino do Templo,Silêncio do Trovão|R:Onda Longa,Palma sem Fim,Romper o Ar',
+    'J:Ar Puro,Mar Calmo,Meditação|O:Fôlego Curto,Muralha de Ar,Sopro da Vida|N:Soltar o Ar,Tempestade Interior,Vazio',
+    'V:Pele de Bronze,Estátua Viva,Mil Dias de Treino|W:Aura do Templo,Peso do Templo,Sino Dourado|T:Calma na Luta,Equilíbrio,Raiz da Montanha',
+    'A:Queda Larga,Avalanche do Templo,Segunda Montanha|Z:Chão Partido,Vale Profundo,Terra que Treme|P:Queda Certeira,Fim da Montanha,Peso do Céu',
+    'R:Voo do Dragão,Dragão Dourado^2,Garra Longa|X:Chama Interior,Brasa Viva,Fogo do Templo|E:Dois Dragões,Dragões Gêmeos,Cauda do Dragão',
+    'H:Mais Punhos,Dois Mil Punhos,Punhos sem Fim|C:Chuva de Punhos,Cem Estrelas,Céu Rachado|M:Ponto Fraco,Mil Marcas,Último Punho'],
+  lanceiro: [
+    'R:Lança Longa,Fio Infinito,Atravessar Tudo|P:Ponta Afiada,Olho do Dragão,Estocada Real|X:Ponta Farpada,Ferida Aberta,Sangue na Haste',
+    'A:Giro Largo,Roda da Lança,Vento Cortado|E:Volta Dupla,Hélice,Giro do Dragão|F:Pancada da Haste,Varrer o Chão,Quebra-Joelhos',
+    'A:Queda Larga,Cratera do Dragão,Asas Abertas|P:Mergulho,Presa do Dragão,Queda Mortal|K:Saltar de Novo,Voo sem Fim,Caçada do Céu',
+    'V:Escama Grossa,Couro Antigo,Coração de Pedra|W:Escama Afiada,Espinhos Vivos,Medo do Dragão|U:Sangue Fervendo,Ira Antiga,Pulso do Dragão',
+    'P:Mira do Caçador,Lança do Destino,Um Só Golpe|S:Lança que Volta,Raio em Cadeia,Relâmpago|D:Lança com Sede,Beber a Força,Sangue do Alvo',
+    'U:Voz do Dragão,Rugido do Rei,Chamado Antigo|G:Sangue Unido,Ninho,Pacto das Escamas|N:Rugido que Fere,Onda do Rugido,Ira do Ninho',
+    'F:Lanças Fundas,Jaula de Aço,Prisão de Lanças|Z:Campo de Lanças,Bosque de Aço,Chão Armado|H:Mais Lanças,Mil Pontas,Exército de Aço',
+    'O:Pulso Forte,Renascer,Coração Blindado|U:Fúria do Coração,Chama do Peito,Batalha Longa|G:Sangue Partilhado,Calor do Ninho,Promessa',
+    'R:Sopro Longo,Dragão de Jade^2,Mar de Fogo|X:Fogo Vivo,Cinzas Quentes,Incêndio|A:Boca Larga,Garganta de Fogo,Segundo Sopro',
+    'H:Mais Lanças do Céu,Tempestade de Lanças,Lança Final|C:Chuva Larga,Céu de Lanças,Estrelas de Aço|M:Marca do Dragão,Sentença do Dragão,Caça Real'],
+  bardo: [
+    'R:Nota Longa,Grito Agudo,Corda Partida|S:Nota que Salta,Eco da Sala,Canto em Roda|E:Nota Dupla,Refrão,Bis',
+    'U:Tambor Forte,Marcha dos Heróis,Hino|G:Coro,Vozes Unidas,Canto da Estrada|W:Ritmo Cortante,Batida Viva,Compasso',
+    'A:Som Largo,Praça Cheia,Barulho|X:Nota Suja,Veneno no Ouvido,Corda Podre|F:Som Pesado,Ouvido Surdo,Queda do Tom',
+    'T:Voz Doce,Acalanto,Fonte de Som|G:Cura em Coro,Roda de Amigos,Canção da Casa|N:Última Nota,Brilho da Voz,Despertar',
+    'S:Raio em Cadeia,Cordas de Raio,Faísca|Z:Chão que Vibra,Palco Elétrico,Zumbido|P:Acorde Cheio,Nota do Trovão,Solo de Raio',
+    'Q:Pé Leve,Sapateado,Dança da Estrada|U:Compasso Rápido,Virtuose,Ritmo Quente|N:Giro no Palco,Entrada Triunfal,Saída de Cena',
+    'F:Sono Pesado,Mil Noites,Pesadelo|A:Sala Inteira,Vila Adormecida,Eco do Sono|M:Sonho Marcado,Ovelha Negra,Fim do Sonho',
+    'B:Mais um Músico,Orquestra,Turnê Longa|Y:Músicos de Fama,Maestros,Banda Lendária|N:Abertura,Entrada da Banda,Aplausos',
+    'H:Mais uma Nota,Improviso,Solo sem Fim|X:Nota em Brasa,Corda em Chamas,Palco em Fogo|P:Nota Alta,Nota Perfeita^1,Voz de Ouro',
+    'H:Mais um Ato,Grande Final,Pedido de Bis|A:Teatro Cheio,Estádio,Onda de Som|Z:Palco Vivo,Chão de Luz,Vórtice Musical'],
+  artifice: [
+    'P:Martelo Pesado,Bate-Estaca,Peça Certa|F:Prego no Chão,Travar a Máquina,Marretada|E:Pistão Duplo,Martelo Automático,Repetição',
+    'R:Jato Longo,Alta Pressão,Rasgar o Metal|X:Vapor Fervendo,Queimadura,Óleo Quente|A:Boca Larga,Névoa Quente,Válvula Aberta',
+    'A:Mina Grande,Cratera de Aço,Segunda Carga|X:Óleo na Mina,Napalma,Fogo Grudento|C:Mais Minas,Campo Minado,Chuva de Pólvora',
+    'B:Mais um Autômato,Linha de Montagem,Bateria Nova|Y:Aço Reforçado,Modelo de Guerra,Peças de Mestre|N:Partida Forte,Descarga de Fumaça,Autodestruição',
+    'H:Mais Dentes,Engrenagem Mestra,Giro Total|A:Roda Grande,Máquina de Corte,Serra Viva|K:Bem Oleada,Sem Atrito,Movimento Perpétuo',
+    'V:Placa Dupla,Bunker,Aço Frio|W:Placa Quente,Caldeira Viva,Choque Térmico|T:Trava Segura,Contrapeso,Base Firme',
+    'U:Mais Pressão,Limite Vermelho,Motor de Guerra|W:Faíscas,Bobina Viva,Curto-Circuito|N:Descarga,Explodir a Caldeira,Reinício',
+    'J:Solda Boa,Peça de Reposição,Oficina|O:Remendo Rápido,Couraça Nova,Kit do Mestre|G:Consertar Todos,Equipe de Campo,Mãos à Obra',
+    'H:Mais Foguetes,Salva Total,Arsenal|C:Foguetes Soltos,Céu de Fogo,Fragmentos|S:Foguete Guiado,Perseguidor,Alvo Travado',
+    'A:Martelo Maior,Terra Prensada,Segundo Impacto|F:Peso Bruto,Esmagar,Bigorna|P:Pressão Máxima,Touro de Aço^6,Obra-Prima'],
+  xama: [
+    'S:Raio que Salta,Teia de Raios,Raio Antigo|P:Voz do Trovão,Raio do Avô,Olho do Céu|X:Raio Vivo,Pele Carregada,Tempestade Baixa',
+    'H:Fogo que Dura,Fogueira Eterna,Chama Alta|Z:Chão Quente,Círculo de Fogo,Boca do Vulcão|A:Fogueira Grande,Fogo na Mata,Vento Quente',
+    'T:Água Limpa,Nascente,Chuva Boa|G:Rio que Une,Cheia,Água da Aldeia|N:Onda,Maré Alta,Espelho d\'Água',
+    'V:Casca Grossa,Rocha Viva,Osso Antigo|W:Pedra Solta,Chuva de Pedras,Montanha Zangada|U:Sangue da Terra,Punho de Barro,Força do Chão',
+    'R:Corrida Longa,Lobo do Avô^5,Mata Aberta|D:Mordida,Presa Faminta,Fera Faminta|E:Dois Espíritos,Alcateia,Uivo Duplo',
+    'F:Raiz Funda,Terra Fechada,Punho da Terra|Z:Lama,Areia Movediça,Barro Vivo|M:Marca da Terra,Olho do Totem,Juízo do Totem',
+    'U:Vento Forte,Asas do Vento,Furacão Amigo|Q:Vento nos Pés,Pluma,Corrida do Vento|G:Brisa,Vento da Aldeia,Sopro dos Avós',
+    'B:Mais um Lobo,Grande Matilha,Lua Longa|Y:Lobos Antigos,Lobos de Pedra,Lobos do Avô|N:Uivo de Entrada,Emboscada Fria,Rastro',
+    'S:Mais Saltos,Céu Aberto,Raio sem Fim|K:Trovão Rápido,Nuvem Cheia,Ritmo da Chuva|P:Raio Mestre,Raio Final,Trovão Único',
+    'H:Mais uma Volta,Dança sem Fim,Roda Antiga|A:Roda Grande,Aldeia Inteira,Tambores|D:Dança da Vida,Beber a Lua,Banquete dos Avós'],
+  clerigo: [
+    'P:Luz Pura,Luz Certeira,Verdade|E:Luz Dupla,Reflexo,Vitral|D:Luz que Volta,Cálice,Comunhão',
+    'J:Mãos Quentes,Graça,Fonte Sagrada|G:Luz Partilhada,Procissão,Casa Aberta|O:Mão que Guarda,Manto,Refúgio',
+    'Z:Solo Vivo,Santuário,Jardim de Luz|H:Mais um Pulso,Luz sem Fim,Oração Longa|A:Círculo Maior,Catedral,Sinos',
+    'V:Fé Firme,Rocha da Fé,Vigília|W:Escudo Vivo,Guarda,Sentinela|N:Luz que Estoura,Aurora Súbita,Vitral Partido',
+    'F:Martelo Pesado,Joelhos no Chão,Peso da Lei|M:Marca do Culpado,Sentença,Tribunal|A:Martelo Maior,Praça da Justiça,Segundo Golpe',
+    'U:Graça da Luta,Cruzada,Estandarte|G:Pão e Vinho,Grande Família,Abraço|W:Aura Dourada,Coroa de Luz,Luz do Meio-Dia',
+    'I:Culpa,Confissão,Peso da Alma|D:Corrente que Cura,Laço,Resgate|K:Elos Leves,Correntes sem Fim,Chave do Templo',
+    'T:Milagre,Grande Milagre,Rio de Luz|G:Todos Juntos,Cem Velas,Coro de Luz|N:Luz do Alto,Alvorada Forte,Renovo',
+    'R:Raio Longo,Leão da Aurora^7,Horizonte|X:Luz que Queima,Meio-Dia,Sol na Pele|S:Raios da Manhã,Prisma,Sete Raios',
+    'H:Mais uma Coluna,Céu em Chamas,Último Juízo|C:Chuva de Luz,Estrelas Santas,Mil Velas|Z:Chão Sagrado,Portão do Céu,Olho do Sol'] };
 const TKCR = { 1: ['ave', 'uma fênix', '🐦‍🔥'], 2: ['dragao', 'um dragão', '🐉'], 3: ['aguia', 'uma ave gigante', '🦅'], 4: ['caveira', 'o Senhor da Morte', '💀'], 5: ['lobo', 'um lobo ancestral', '🐺'], 6: ['touro', 'um touro titânico', '🐂'], 7: ['leao', 'um leão sagrado', '🦁'], 8: ['mascara', 'a Máscara Final', '🎭'] };
 /** efeito do elemento: fogo e luz queimam, gelo e água congelam, raio e arcano saltam, natureza e sombra envenenam, o resto sangra */
 const TKEL = { fire: 'q', holy: 'l', ice: 'gl', water: 'gl', lightning: 'z', arcane: 'z', nature: 'v', shadow: 'v' };
@@ -3310,7 +3470,7 @@ const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de rec
   rc: v => `cada inimigo atingido tira ${vg(v)}s da recarga (até 1,5s)`, rz: v => `ao usar, tira ${v}s da recarga das outras habilidades`, fd: v => `+${v}% de dano por 5s depois de usar`, sh: v => `recebe ${v}% menos dano por 4s depois de usar`,
   fo: v => ['', 'vira 3 bolas (36% do dano cada) que buscam inimigos diferentes', 'vira uma bola enorme e lenta que explode em área de 3 m (95% do dano)', 'vira um jato em linha reta que atravessa todos (40% do dano depois do primeiro)'][v], fl: v => `+${v} bola${v > 1 ? 's' : ''} no leque (dano total +${8 * v}%)`, fr: v => `+${v}% na área da explosão`,
   bs: v => `+${v}% de redução de dano`, bd: v => `+${v}% de dano durante o efeito`, bc: v => `+${v}% de crítico durante o efeito`, bv: v => `+${v}% de esquiva durante o efeito`, ha: v => `+${v}% de velocidade durante o efeito`, mr: v => `recupera ${vg(v)}% da mana por segundo durante o efeito`,
-  no: v => `explode em volta de você (${v}% da 1ª habilidade)`, au: v => `fere quem estiver perto a cada segundo (${v}% da 1ª habilidade)`, hl: v => `+${v}% da vida máxima curada`, hs: v => `+${v}% na cura contínua`, gp: v => `cura o grupo por perto em ${v}% da sua vida máxima`,
+  asK: v => `poder final ${Math.round((v - 1) * 100)}% mais forte`, no: v => `explode em volta de você (${v}% da 1ª habilidade)`, au: v => `fere quem estiver perto a cada segundo (${v}% da 1ª habilidade)`, hl: v => `+${v}% da vida máxima curada`, hs: v => `+${v}% na cura contínua`, gp: v => `cura o grupo por perto em ${v}% da sua vida máxima`,
   cm: v => `+${v}% de dano dos invocados`, cn: v => `+${v} invocado (dano total +8%)`, hc: v => `+${v}% de vida dos invocados`, de: v => `+${v}% de redução da defesa do alvo`, dd: v => `a maldição dura mais ${v}s`, bi: v => `50% de chance de nascer ${TKCR[v][1]} do golpe, com mais 25% do dano em volta`,
   /* v4.98.0 */
   pv: v => `+${v}% de dano em quem está com mais de 80% da vida`, lg: v => `+${v}% de dano em alvos a mais de 6 m`, pt: v => `+${v}% de dano em alvos colados em você (até 3 m)`, cf: v => `+${v}% de dano em chefes`,
@@ -3376,7 +3536,13 @@ const TKA = {
   tanque: ['15 16 pv:20,ad:4 km:2,ex:12 12 nr:14', '8 18 ch:4 21 9 24', '19 bv:7,cu:2 1 40 nf:40 no:35,st:0.4', 'rt:0.8,af:8 13 6 ef:2,d:4 25 10', '28 cg:30 2 gi:5 5 cz:4', 'rv:0.8,mr:0.4 44 22 47 41 43', 'so:14,d:4 ds:13 3 23 sh:8,d:4 14', 'on:16 zo:4 eco:14 4 d:5 17', '26 7 11 em:3,bm:10 27 20'],
   pierrot: ['so:14,d:4 25 ef:2,d:4 9 1 13', 'ds:13 28 4 sa:3 10 46', 'bv:7,cu:2 ha:12,vc:12 px:2,no:25 22 cd:-10 bc:7', '42 18 41 nf:40 44 sh:9,cu:2', '17 3 al:1,ef:1,af:6 mt:25,d:4 19 nr:14', '40 45 hc:30,cm:4 cm:11 no:35,st:0.4 47', 'zo:4 2 24 eco:14 15 14', 'bm:16 cg:30 12 21 27 16', 'h:1,ds:6 20 23 on:16 d:5 26', '11 7 ch:4 cz:4 6 8'],
   necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', '15 dr:4,pd:14 13 sa:3 mk:3,cr:5 12', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 gp:9 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
-  druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 rv:0.8,mr:0.4 18 px:2,no:25', '12 hs:50 gp:9 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'] };/*FTKF*/
+  druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 rv:0.8,mr:0.4 18 px:2,no:25', '12 hs:50 gp:9 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'],
+  monge: ['ds:13 cg:30 10 on:16 21 20', 'km:2,ex:12 ch:4 28 27 12 9', '8 2 13 4 26 22', '45 46 40 41 19 18', '17 sa:3 7 em:3,bm:10 14 vt:16', 'hs:50 hl:8 nf:40 sh:9,cu:2 px:2,no:25 no:35,st:0.4', 'bs:6 bv:7,cu:2 43 47 23 44', '3 zo:4 5 16 so:14,d:4 15', 'd:5 25 al:1,ef:1,af:6 ef:2,d:4 eco:14 1', '24 h:1,ds:6 cz:4 11 6 mk:3,cr:5'],
+  lanceiro: ['4 26 3 km:2,ex:12 ef:2,d:4 mt:25,d:4', '2 22 10 vt:16 21 23', 'on:16 8 15 20 1 nr:14', 'bv:7,cu:2 44 41 43 45 47', 'cg:30 ds:13 17 rc:0.4,cd:-6 13 14', '19 42 40 gp:9 18 no:35,st:0.4', '5 rt:0.8,af:8 zo:4 16 24 h:1,ds:6', 'sh:9,cu:2 hl:8 bc:7 46 12 fd:9', 'd:5 ro:16 al:1,ef:1,af:6 27 25 eco:14', '28 7 11 ch:4 6 mk:3,cr:5'],
+  bardo: ['ro:16 26 10 2 1 vt:16', 'du:5,bd:1 bc:7 gp:9 41 47 43', '25 on:16 27 al:1,ef:1,af:6 21 20', '23 4 19 fd:9 no:35,st:0.4 22', 'sa:3 17 5 zo:4 ds:13 28', 'bv:7,cu:2 44 42 bd:5 rz:1.5 px:2,no:25', 'em:3,bm:10 13 3 18 6 12', 'cn:1,cm:4 45 46 hc:30,cm:4 nf:40 40', 'h:1,ds:6 8 mt:25,d:4 7 d:5 15', '11 24 gi:5 cz:4 16 9'],
+  artifice: ['ds:13 cg:30 em:3,bm:10 rt:0.8,af:8 17 4', 'vt:16 26 27 mt:25,d:4 on:16 2', 'zo:4 3 14 6 21 ch:4', '45 cn:1,cm:4 46 42 nf:40 no:35,st:0.4', 'h:1,ds:6 8 25 22 12 1', 'bv:7,cu:2 44 41 au:5 18 23', 'bc:7 bd:5 43 40 px:2,no:25 19', 'hs:50 hl:8 24 sh:9,cu:2 fd:9 gp:9', '7 28 11 cz:4 13 bm:16', '16 10 20 5 d:5 15'],
+  xama: ['13 sa:3 cg:30 3 ef:2,d:4 27', '11 7 zo:4 16 cz:4 on:16', 'px:2,no:25 23 rz:1.5 fd:9 18 no:35,st:0.4', 'sh:9,cu:2 bs:6 40 41 bc:7 46', 'd:5 5 15 dr:4,pd:14 vt:16 10', '20 21 19 2 mk:3,cr:5 6', 'bd:5 22 43 44 gp:9 4', '45 cn:1,cm:4 42 24 47 nf:40', '1 17 12 nr:14 so:14,d:4 ds:13', '8 28 25 gi:5 26 14'],
+  clerigo: ['28 cg:30 eco:14 10 dr:4,pd:14 26', 'hs:50 23 rz:1.5 19 sh:9,cu:2 hl:8', 'zo:4 2 8 7 on:16 gi:5', 'bs:6 47 41 au:5 22 nf:40', '16 rt:0.8,af:8 pv:20,ad:4 11 25 cz:4', '45 42 4 44 43 40', 'de:5 14 13 15 pr:12,mn:4 12', '24 px:2,no:25 gp:9 fd:9 no:35,st:0.4 18', 'd:5 vt:16 27 al:1,ef:1,af:6 1 17', 'h:1,ds:6 6 20 21 5 3'] };/*FTKF*/
 const TKC = {};
 /** o bônus serve para este tipo de habilidade? */
 function tkVale(k, sk, cls) {
@@ -3416,9 +3582,46 @@ const tkUsed = c => { let n = 0; if (c.tk) for (const k in c.tk) n += c.tk[k].le
 const TKO = new Map();
 /** soma dos efeitos do caminho escolhido para a habilidade (null = nenhum) */
 function tkOps(c, i) {
-  const p = tvOn(c) && c.tk && c.tk[i]; if (!p) return null; const K = c.cls + i + p; if (TKO.has(K)) return TKO.get(K);
+  const p = tvOn(c) && c.tk && c.tk[i]; if (!p) return null; const K = c.cls + i + p; if (TKO.has(K)) return camAplica(c, i, p, TKO.get(K));
   const N = tkNos(c.cls, i), o = {}; if (!N) return null; for (let k = 1; k <= p.length; k++) { const q = N[p.slice(0, k)]; if (!q) return null; for (const e in q.op) o[e] = Math.round(((o[e] || 0) + q.op[e]) * 100) / 100; }
-  TKO.set(K, o); return o;
+  TKO.set(K, o); return camAplica(c, i, p, o);
+}
+/* ====================== v5.2.0: ITENS DO CAMINHO ======================
+   Equipamento de nível 100+ pode cair com uma habilidade (it.cm = {i}) e um bônus para CADA um dos 3 ramos dela na árvore; só vale o do ramo
+   que o jogador escolheu. Arma, armadura, elmo e botas também passam a ter classe própria (it.xc). Joias servem a todos: o bônus vale para a
+   habilidade de mesmo número da classe de quem usa. Junto com a árvore: enquanto ela é só do GM, os itens também são (tvOn). */
+const CAM = { lv: 100, p: [0, .3, .65, 1], x: [0, .08, .12, .16], max: 3, own: .7, duel: .5, gold: 3e6, stone: 1e7, boss: .12 };
+const CAMI = new Set(['h', 'sa', 'ch', 'cz', 'px', 'al', 'bi', 'fo', 'fl', 'cn', 'em']);   // números inteiros: viram +% de dano
+const CAMJ = new Set(['ring', 'bracelet', 'earring']);
+let CAMC = null; const DUELO = { on: 0, s: new WeakSet() };
+/** quem está recebendo itens agora (o servidor liga antes de sortear e desliga depois) */
+const camCtx = c => { CAMC = c && tvOn(c) ? c : null; if (CAMC) Promise.resolve().then(() => { CAMC = null; }); };   // só vale até o fim da ação atual
+function camRoll(it) {
+  const c = CAMC; if (!c || !it || it.k !== 'eq' || it.ilvl < CAM.lv || it.slot === 'cape' || it.slot === 'shield') return it;
+  const own = c.cls, L = Object.keys(CLASSES).filter(k => TK[k] && !CLASSES[k].gm && !CLS_OFF[k]);
+  if (!CAMJ.has(it.slot)) { if (it.slot === 'weapon') { const M = L.filter(k => wcOf(k) === it.cls); it.xc = it.cls === wcOf(own) ? own : pick(M) || it.cls; } else it.xc = Math.random() < CAM.own ? own : pick(L); }
+  if (Math.random() < CAM.p[it.rar | 0]) it.cm = { i: Math.floor(Math.random() * TK[it.xc || own].length) };
+  return it;
+}
+const camOk = it => !!(it && it.k === 'eq' && it.cm && it.ilvl >= CAM.lv && it.rar > 0);
+/** força somada das peças equipadas para a habilidade i (as 3 melhores) */
+function camX(c, i) {
+  let L = null; for (const k in c.eq || {}) { const it = c.eq[k]; if (camOk(it) && it.cm.i === i && (!it.xc || it.xc === c.cls)) (L = L || []).push(CAM.x[it.rar | 0]); }
+  if (!L) return 0; L.sort((a, b) => b - a); const s = L.slice(0, CAM.max).reduce((a, b) => a + b, 0); return Math.round(s * (DUELO.on || DUELO.s.has(c) ? CAM.duel : 1) * 1000) / 1000;
+}
+const camSoma = (o, op, k, sk, cls) => { for (const e in op) { if (e === 'as' || e === 'ab') { o.asK = Math.round(((o.asK || 1) + k) * 100) / 100; continue; }
+  if (CAMI.has(e)) { const z = sk.mult ? 'd' : 'cd'; o[z] = Math.round(((o[z] || 0) + (z === 'd' ? 1 : -1) * k * 8) * 10) / 10; } else o[e] = Math.round(((o[e] || 0) + op[e] * k) * 10) / 10; } return o; };
+/** de onde sai o extra de cada ramo: a raiz; se ela for um número inteiro (saltos, golpes…) ou repetir a de outro ramo, um passo do próprio ramo */
+const CAMB = {};
+function camBase(cls, i, l) {
+  const K = cls + i; if (!CAMB[K]) { const N = tkNos(cls, i), us = new Set(), o = CAMB[K] = {}; for (const b of 'abc') { const L = [b, b + '1', b + '2', b + '1x', b + '1y', b + '2x', b + '2y'].map(k => N[k] && N[k].op).filter(Boolean), kk = q => Object.keys(q).filter(e => !CAMI.has(e) && e !== 'as' && e !== 'ab');
+    let q = L.find(q => kk(q).length && !us.has(kk(q)[0])) || L.find(q => kk(q).length) || L[0]; const e = kk(q)[0]; o[b] = e ? { [e]: q[e] } : q; us.add(e); } } return CAMB[K][l]; }
+/** bônus de UM ramo (a, b ou c): { n: nome do ramo, op: extra do ramo, f: [os 2 poderes finais], x: força do final em % } */
+function camRamo(cls, i, l, x) { const N = tkNos(cls, i), sk = CLASSES[cls].skills[i]; if (!N) return null; return { n: N[l].n, i: N[l].i, op: camSoma({}, camBase(cls, i, l), x * 5, sk, cls), f: [N[l + '1xf'].n, N[l + '2xf'].n], x: Math.round(x * 125) }; }
+function camAplica(c, i, p, o) {
+  const x = camX(c, i); if (!x) return o; const K = 'c' + c.cls + i + p + '|' + x; if (TKO.has(K)) return TKO.get(K);
+  const N = tkNos(c.cls, i), sk = CLASSES[c.cls].skills[i], q = { ...o }; camSoma(q, camBase(c.cls, i, p[0]), x * 5, sk, c.cls); if (p.length > 3) camSoma(q, N[p].op, x * 1.25, sk, c.cls);
+  TKO.set(K, q); return q;
 }
 /** forma da Bola de Fogo ('' = normal) */
 const tvForma = c => { const o = c.cls === 'mago' && tkOps(c, 0); return o && o.fo ? ['', 'f_leque', 'f_gig', 'f_fura'][o.fo] : ''; };
@@ -3634,6 +3837,8 @@ function cleanItem(it) {
   dkFix(it);   // v3.5: Sombrio
   if (it.bd) { it.bd = 1; if (!(Number.isFinite(it.bx) && it.bx > 0)) delete it.bx; it.exp = it.bx || EVT.end; } else { delete it.bd; delete it.exp; delete it.bx; }   // item de evento: vinculado + validade (v3.8.0: bx = validade própria, ex.: 7 dias da Caça aos Baús)
   if (it.slot === 'weapon' && WVP[it.cls]) { if (!WVP[it.cls].some(a => a.includes(it.mv))) delete it.mv; if (it.cls !== 'cavaleiro' || !WVE.some(a => a.includes(it.sv))) delete it.sv; } else { delete it.mv; delete it.sv; }   // v4.30.0
+  if (!(it.xc && TK[it.xc] && it.ilvl >= CAM.lv && it.slot !== 'cape' && !CAMJ.has(it.slot) && (it.slot !== 'weapon' || wcOf(it.xc) === it.cls))) delete it.xc;   // v5.2.0
+  if (it.cm && Number.isInteger(it.cm.i) && it.cm.i >= 0 && it.cm.i < SK_MAX && it.rar > 0 && it.ilvl >= CAM.lv && it.slot !== 'cape' && (it.xc || CAMJ.has(it.slot))) it.cm = { i: it.cm.i }; else delete it.cm;
   if (typeof it.name !== 'string') it.name = SLOTS[it.slot];
   it.name = it.name.slice(0, 60);
   if (it.slot === 'weapon' && !CLASSES[it.cls]) return null;
@@ -3801,6 +4006,7 @@ function breakReturn(it) {
     if (it.rar >= 2) add(b.r, it.rar - 1);
     if (it.rar >= 3) add(b.m[2], 1);
   }
+  if (camOk(it) && it.rar === 3) add('pcaminho', 1);   // v5.2.0
   for (const g of (it.gm || [])) if (g && GEMD[g] && MATS['g_' + g]) add('g_' + g, 1);   // gemas engastadas voltam como pergaminho
   let fe = 0, es = 0;
   for (let p = 0; p < (it.plus || 0); p++) { const u = upCost({ plus: p }); fe += u.ferro; es += u.essencia; }
@@ -3857,6 +4063,7 @@ function act(sess, m, ctx) {
   if (t === 'equip') {
     if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'eq') return fail();
     if (c.level < it.req) return fail('Nível ' + it.req + ' necessário');
+    if (it.xc && it.xc !== c.cls) return fail('Item exclusivo da classe ' + CLASSES[it.xc].n);   // v5.2.0
     if (it.cls && it.cls !== wcOf(c.cls)) return fail('Item de outra classe');
     if (it.slot === 'cape' && it.cs !== capeKind(c.cls)) return fail((it.cs === 'm' ? 'Estola azul' : it.cs === 'a' ? 'Manto encapuzado' : 'Capa vermelha') + ': só para ' + CAPEWHO[it.cs]);
     const key = eqKey(c, it, m.key); const old = c.eq[key]; c.eq[key] = it; c.inv[m.i] = old || null; F('equip'); T('Equipado: ' + nm(it)); return done();
@@ -3961,7 +4168,7 @@ function act(sess, m, ctx) {
   }
   if (t === 'fzeq') {                                                     // veste uma fantasia da mochila (só 1; a anterior volta para o mesmo espaço)
     if (!intIn(m.i, 0, c.inv.length)) return fail(); const it = c.inv[m.i]; if (!it || it.k !== 'fz' || !FZS[it.id]) return fail('Escolha uma fantasia.');
-    if (FZS[it.id].wv) { const Z = FZS[it.id], k = Z.sh ? 'sfq' : 'wfq'; if (!Z.cl.includes(c.cls)) return fail('Essa fantasia é de outra classe: ' + Z.cl.map(x => CLASSES[x].n).join(', ')); const o2 = c[k] || null; c[k] = newFz(it.id); c.inv[m.i] = o2; T(Z.i + ' Visual da arma: ' + Z.n); return done(); }
+    if (FZS[it.id].wv) { const Z = FZS[it.id], k = Z.sh ? 'sfq' : 'wfq'; if (!Z.cl.includes(wfCls(c.cls))) return fail('Essa fantasia é de outra classe: ' + Z.cl.map(x => CLASSES[x].n).join(', ')); const o2 = c[k] || null; c[k] = newFz(it.id); c.inv[m.i] = o2; T(Z.i + ' Visual da arma: ' + Z.n); return done(); }
     const old = c.fzq || null; c.fzq = newFz(it.id); c.inv[m.i] = old; T('🎭 Vestindo: ' + FZS[it.id].n); return done();
   }
   if (t === 'fwun') { const k = m.s ? 'sfq' : 'wfq'; if (!c[k]) return fail(); if (!addItem(c.inv, c[k])) return fail('Mochila cheia!'); T('⚔️ Fantasia de arma guardada na mochila'); delete c[k]; return done(); }
@@ -4066,11 +4273,20 @@ function act(sess, m, ctx) {
     if (!st || st.done || st.n < q.qty) return fail();
     st.done = true; F('questDone'); c.gold += q.rw.gold; if (q.rw.sp) c.sp += q.rw.sp; if (q.rw.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + q.rw.dia);
     const give = it => { if (!addItem(c.inv, it)) spawn.push({ item: it, life: 0 }); };
-    if (q.rw.pot) give({ k: 'pot', id: q.rec >= 150 ? 'hp2' : 'hp', n: q.rw.pot.hp }); if (q.rw.wfz) { const K = FWK.filter(k => FZS[k].cl.includes(c.cls) && FZS[k].rar === 3); if (K.length) give(newFz(pick(K))); } if (q.rw.eq) give(genItem(q.rw.eq.slot, q.rw.eq.ilvl, q.rw.eq.rar, c.cls, c.cls, 0, true));
+    if (q.rw.pot) give({ k: 'pot', id: q.rec >= 150 ? 'hp2' : 'hp', n: q.rw.pot.hp }); if (q.rw.wfz) { const K = FWK.filter(k => FZS[k].cl.includes(wfCls(c.cls)) && FZS[k].rar === 3); if (K.length) give(newFz(pick(K))); } if (q.rw.eq) give(genItem(q.rw.eq.slot, q.rw.eq.ilvl, q.rw.eq.rar, c.cls, c.cls, 0, true));
     L(`<span style="color:#6fdc7f">📜 Missão "${q.t}" concluída! Recompensa recebida.</span>`); T('Missão entregue!');
     if (gainXp(c, q.rw.xp)) out.push({ lvl: c.level });
     if (q.main) { const nx = storyNext(c), ae = !nx || nx.act !== q.act; L(ae ? `<span style="color:#ffe28a">📖 <b>${STORY_ACTS[q.act]}</b> concluído!${nx ? ' Começa o <b>' + STORY_ACTS[nx.act] + '</b>: fale com ' + npcById(nx.npc).name + ' (Nv ' + nx.need + ').' : ' O céu está em silêncio pela primeira vez em mil anos. A história continua em breve.'}</span>` : `<span style="color:#ffe28a">📖 Próximo capítulo: fale com <b>${npcById(nx.npc).name}</b>${c.level < nx.need ? ' (a partir do Nv ' + nx.need + ')' : ''}.</span>`); }
     return done();
+  }
+  if (t === 'cam_buy' || t === 'cam_set') {   // v5.2.0: Pedra do Caminho (ferreiros)
+    if (!npcFor('caminho')) return fail('Chegue perto de um Ferreiro.'); if (!tvOn(c)) return fail('A árvore de habilidades ainda não está disponível.');
+    if (t === 'cam_buy') { if (!c.gm && c.gold < CAM.stone) return fail('São necessários ' + fmtN(CAM.stone) + ' 💰.'); if (!addItem(c.inv, { k: 'mat', id: 'pcaminho', n: 1 })) return fail('Mochila cheia!'); if (!c.gm) c.gold -= CAM.stone; F('buy'); return done(); }
+    const ref = String(m.ref || ''), i = +ref.slice(4), it = ref.startsWith('eq:') ? validKey(ref.slice(3)) && c.eq[ref.slice(3)] : ref.startsWith('inv:') && intIn(i, 0, c.inv.length) ? c.inv[i] : null;
+    if (!camOk(it)) return fail('Escolha um item com Caminho (nível 100+).'); const cl = it.xc || c.cls; if (!intIn(m.i, 0, TK[cl].length)) return fail('Escolha a habilidade.'); if (it.cm.i === m.i) return fail('O item já é dessa habilidade.');
+    const pi = c.inv.findIndex(s => s && s.k === 'mat' && s.id === 'pcaminho'); if (pi < 0) return fail('Você precisa de uma Pedra do Caminho.'); if (!c.gm && c.gold < CAM.gold) return fail('São necessários ' + fmtN(CAM.gold) + ' 💰.');
+    if (!c.gm) c.gold -= CAM.gold; c.inv[pi].n--; if (c.inv[pi].n <= 0) c.inv[pi] = null; it.cm = { i: m.i };
+    F('upOk'); T('🧭 ' + nm(it) + ': ' + CLASSES[cl].skills[m.i].n); return done();
   }
   if (t === 'socket' || t === 'extend') {
     if (!npcFor('engastar')) return fail('Chegue perto de um Gemólogo.');
@@ -4213,6 +4429,9 @@ const pvpK = (cls, lv) => {
   for (let i = 1; i < a.length; i++) if (L <= a[i][0]) { const f = (L - a[i - 1][0]) / (a[i][0] - a[i - 1][0]); k = a[i - 1][1] + (a[i][1] - a[i - 1][1]) * f; break; }
   return k * (PVP.cm[cls] || 1);
 };
+/* mortos-vivos (bônus do Clérigo) */
+const MORTOV = {}, mortoVivo = (ty) => MORTOV[ty] === undefined ? (MORTOV[ty] = /esquelet|caveir|zumbi|múmia|cripta|espectr|fantasma|necr|lich|osso|vampir|morto|cadáver|carniçal|alma/i.test((MT[ty] && MT[ty].n) || '')) : MORTOV[ty];
+const DUEL_NO = ['buff', 'pbuff', 'transform'], duelNo = (sk) => DUEL_NO.includes(sk.type) && !!(sk.buffs || sk.ward);   // v5.1.0: PvP (duelo) = sem buffs e sem poções de vida/mana • PK (Arena PK e guerra das nações) = vale tudo
 const DUEL = { ask: 20000, count: 5000, limit: 300000, r: 32, maxDist: 45, out: 6000, spam: 1500, decl: 20000 };   // pedido vale 20 s • contagem 5 s • luta até 5 min • área de 32 m • 45 m para pedir • 6 s fora da área = derrota
 const ARENA = { x: 1800, z: 0, r: 36, minLv: 20, prot: 5000, resp: 5000, leave: 8000, spawnR: 27, exit: { x: 1800, z: -31 },
   pts: { kill: 10, streak: 2, cap: 10, same: 3, sameMs: 600000 },    // 10 pts por abate + 2 por abate seguido (até 10) • no máximo 3 abates da mesma vítima a cada 10 min
@@ -4398,7 +4617,7 @@ const OF_SHOP = [
   { id: 'ess', n: '5 essências', i: '✨', c: 6, r: 1, mk: () => ({ k: 'mat', id: 'essencia', n: 5 }) },
   { id: 'eq', n: 'Equipamento Raro+ do seu nível', i: '🎁', c: 25, r: 2, mk: c => genItem(pick(slotPool(c.cls)), Math.max(1, c.level | 0), Math.max(2, rarRoll(2)), c.cls, c.cls, 0, true) },
   { id: 'scr', n: 'Pergaminho de gema', i: '📜', c: 40, r: 3, lv: 50, mk: c => rollScroll(c.cls, c.level) },
-  { id: 'fw', n: 'Fantasia de arma da sua classe', i: '⚔️', c: 400, r: 4, mk: c => newFz(pick(FWK.filter(k => FZS[k].cl.includes(c.cls)))) },
+  { id: 'fw', n: 'Fantasia de arma da sua classe', i: '⚔️', c: 400, r: 4, mk: c => newFz(pick(FWK.filter(k => FZS[k].cl.includes(wfCls(c.cls))))) },
   { id: 'pet', n: 'Mascote surpresa', i: '🐾', c: 600, r: 5, mk: () => rollPet() }];
 const ofO = c => { if (!c.of || typeof c.of !== 'object') c.of = { g: {}, sh: '' }; if (!c.of.g) c.of.g = {}; return c.of; };
 /** um evento do jogo avança as missões ativas (kill traz o tipo em a.tp) */
@@ -4486,7 +4705,7 @@ function twClear(c, f, secs, tot) {
   out.push(...questKill(c, '@tw'));
   if (f % 10 === 0) { t.tm = t.tm || {}; if (!t.tm[f] || tot < t.tm[f]) t.tm[f] = tot; }
   if (f > (t.m | 0) || (f === t.m && (!t.mt || tot < t.mt))) { t.mt = tot; r.rec = 1; }
-  if (f > (t.m | 0)) { t.m = f; r.first = 1; r.gold += P.gold; r.dia = twFirst(f); if (r.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + r.dia); if (f % 25 === 0) { put(newFz(pick(FWK.filter(k => FZS[k].cl.includes(c.cls) && (f >= 75 ? FZS[k].rar === 3 : 1))))); } }
+  if (f > (t.m | 0)) { t.m = f; r.first = 1; r.gold += P.gold; r.dia = twFirst(f); if (r.dia) c.dia = Math.min(DIA_MAX, (c.dia | 0) + r.dia); if (f % 25 === 0) { put(newFz(pick(FWK.filter(k => FZS[k].cl.includes(wfCls(c.cls)) && (f >= 75 ? FZS[k].rar === 3 : 1))))); } }
   if (f > (t.bf | 0) || (f === t.bf && tot < t.bt)) { t.bf = f; t.bt = tot; r.best = 1; }
   if (!c.gm) c.gold = Math.min(GOLD_MAX, c.gold + r.gold); if (r.xp && gainXp(c, r.xp)) { r.lvl = c.level; out.push({ lvl: c.level }); }
   chkTitles(c, out); return { r, out };
@@ -4739,7 +4958,7 @@ R.passAt = (x, z) => WORLD.walk(x, z) || R.waterAt(x, z);
 R.freeAt = (x, z, fx, fz) => { if (!WORLD.walk(x, z)) return false; const i = WORLD.cell(x, z); return !WORLD.SOL[i] || (fx !== undefined && WORLD.SOL[WORLD.cell(fx, fz)] === 1); };
 
 /* v4.43.0: toda tabela por classe que tem 'mago' passa a valer também para as classes de teste */
-R.FORMA_SK = FORMA_SK; R.skForma = skForma; R.formaTrava = formaTrava; R.bcOf = bcOf; R.wcOf = wcOf; R.AXW = AXW; R.CLS_GM = CLS_GM; R.CLS_BC = CLS_BC;
+R.mortoVivo = mortoVivo; R.CAM = CAM; R.CAMJ = CAMJ; R.camCtx = camCtx; R.camRoll = camRoll; R.camOk = camOk; R.camX = camX; R.camRamo = camRamo; R.DUELO = DUELO; R.wfCls = wfCls; R.duelNo = duelNo; R.FORMA_SK = FORMA_SK; R.skForma = skForma; R.formaTrava = formaTrava; R.bcOf = bcOf; R.wcOf = wcOf; R.AXW = AXW; R.CLS_GM = CLS_GM; R.CLS_BC = CLS_BC;
 { const vis = new Set(), anda = (o, n) => { if (!o || typeof o !== 'object' || vis.has(o) || n > 3 || o === WORLD || o === CLASSES || o === MT || ArrayBuffer.isView(o)) return; vis.add(o); if (!Array.isArray(o) && o.mago !== undefined) for (const k of CLS_BC) if (o[k] === undefined) o[k] = o[bcOf(k)]; if (Array.isArray(o) && o.length > 300) return; for (const k in o) anda(o[k], n + 1); };
   for (const k in R) if (typeof R[k] === 'object') anda(R[k], 0); for (const o of [WN, XN, AXN, WXN, SXN]) anda(o, 0); }
 

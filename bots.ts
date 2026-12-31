@@ -238,10 +238,10 @@ class Bot {
     if (mi >= 0) this.act({ t: "mteq", i: mi });
   }
   power(c: any) { const d = R.stats(c); return (d.dmg || d.atk || 1) * (1 + Math.min(d.crit || 0, 60) / 100 * ((d.critMul || 1.5) - 1)) * (d.atkSpd || 1) + (d.def || 0) * 1.4 + (d.maxHp || 0) * 0.07; }
-  usable(it: any) { const c = this.c; return it && it.k === "eq" && c.level >= (it.req || 0) && (!it.cls || it.cls === R.wcOf(c.cls)) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)); }
+  usable(it: any) { const c = this.c; return it && it.k === "eq" && c.level >= (it.req || 0) && (!it.cls || it.cls === R.wcOf(c.cls)) && (!it.xc || it.xc === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)); }
   /** índice do item da mochila que deixa o personagem mais forte (ou -1) — "sabe" o que é item bom ou ruim */
   /** v4.9.1: raro (roxo+) ou perfeito da própria classe: o bot guarda para usar/aprimorar em vez de vender */
-  keepRare(it: any) { const c = this.c; return !!it && it.k === "eq" && !it.bd && (R.axPerfect(it) || (it.rar | 0) >= 3) && (!it.cls || it.cls === R.wcOf(c.cls)) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)) && (it.req || 0) <= c.level + 25; }
+  keepRare(it: any) { const c = this.c; return !!it && it.k === "eq" && !it.bd && (R.axPerfect(it) || (it.rar | 0) >= 3) && (!it.cls || it.cls === R.wcOf(c.cls)) && (!it.xc || it.xc === c.cls) && (it.slot !== "cape" || it.cs === R.capeKind(c.cls)) && (it.req || 0) <= c.level + 25; }
   bestUpgrade() {
     const c = this.c, base = this.power(c); let bi = -1, bg = base * 1.01;
     (c.inv || []).forEach((it: any, i: number) => { if (!this.usable(it)) return; const k = R.eqKey(c, it), cur = c.eq && c.eq[k], p = this.power({ ...c, eq: { ...c.eq, [k]: it } });
