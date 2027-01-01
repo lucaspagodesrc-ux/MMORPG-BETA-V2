@@ -234,16 +234,16 @@ CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪓', main: 'int', base: { str:
 CLASSES.monge = { n: 'Monge', i: '👊', wi: '👊', main: 'agi', base: { str: 6, agi: 10, int: 2, vit: 6 }, range: 2.5, ranged: false, pcol: '#ffd98a', bc: 'assassino', gm: 1,
   d: 'Luta com as mãos: socos, chutes e a força interior. Cada golpe básico junta FOCO (+4% de dano por golpe, até +20%, por 5s).',
   skills: [
-   { n: 'Punho de Pedra', i: '👊', lv: 1, cd: 3, mp: 8, type: 'multi', hits: 3, fixHits: 1, mult: .95, range: 3.4, color: '#e0b070', fx: 'earth', d: 'Três socos pesados seguidos no alvo.' },
-   { n: 'Passo de Nuvem', i: '☁️', lv: 3, cd: 7, mp: 12, type: 'dash', mult: 1.7, range: 9, color: '#dfeef5', fx: 'wind', d: 'Desliza como uma nuvem até o alvo, a até 9 m, e golpeia ao chegar.' },
-   { n: 'Chute Giratório', i: '🌀', lv: 5, cd: 7, mp: 16, type: 'aoeSelf', mult: 2.3, radius: 4, delay: 250, color: '#ffc46a', fx: 'wind', d: 'Gira no ar com a perna estendida e acerta todos em volta.' },
-   { n: 'Postura do Tigre', i: '🐯', lv: 8, cd: 45, cdMin: 45, mp: 24, type: 'buff', buffs: { dmg: .3, crit: .1, aspd: .2 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ff9a3a', fx: 'fire', d: 'Por 15s: +30% de dano, +10% de crítico e +20% de velocidade de ataque.' },
-   { n: 'Palma do Trovão', i: '🖐️', lv: 12, cd: 10, mp: 26, type: 'wave', mult: 2.5, range: 6.5, w: 3, delay: 240, stun: 1200, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: 'Uma palma aberta solta uma onda de choque: fere e atordoa por 1,2s quem estiver na frente.' },
-   { n: 'Respiração Interior', i: '🧘', lv: 15, cd: 40, cdMin: 40, mp: 28, type: 'buff', buffs: { haste: .2, evade: .2, crit: .08 }, fixBuff: 1, dur: 14, fixDur: 1, color: '#8fe0b0', fx: 'nature', d: 'Controla a respiração por 14s: +20% de velocidade, +20% de esquiva e +8% de crítico.' },
-   { n: 'Corpo de Ferro', i: '🛡️', lv: 20, cd: 45, cdMin: 45, mp: 30, type: 'buff', buffs: { shield: .4, evade: .1 }, fixBuff: 1, dur: 12, fixDur: 1, color: '#c9b48a', fx: 'steel', d: 'Endurece o corpo por 12s: -40% de dano recebido e +10% de esquiva.' },
-   { n: 'Queda da Montanha', i: '⛰️', lv: 25, cd: 18, mp: 45, type: 'aoeSelf', mult: 4.6, radius: 5, delay: 650, stun: 1000, fixStun: 1, anim: 'jump', color: '#c08a4a', fx: 'earth', d: 'Salta bem alto e cai com os dois punhos: o chão se parte, fere e atordoa por 1s.' },
-   { n: 'Punho do Dragão', i: '🐉', lv: 30, cd: 16, mp: 55, type: 'wave', mult: 5.6, range: 12, w: 2.6, delay: 300, color: '#ffb03a', fx: 'fire', d: 'O soco solta a força interior em chamas, que atravessa tudo por 12 m.' },
-   { n: 'Mil Punhos', i: '💥', lv: 35, cd: 40, mp: 95, type: 'aoeMulti', hits: 7, fixHits: 1, gap: 190, mult: 1.75, radius: 5.5, color: '#ffd98a', fx: 'arcane', d: 'Uma chuva de socos rápidos demais para o olho: 7 ondas de golpes em volta de você.' }] };
+   { n: 'Punho de Pedra', i: '👊', lv: 1, cd: 3, mp: 8, type: 'multi', hits: 3, fixHits: 1, mult: .95, range: 3.4, color: '#e0b070', fx: 'impacto', d: 'Três socos pesados seguidos no alvo.' },
+   { n: 'Voadora', i: '🦶', lv: 3, cd: 7, mp: 12, type: 'dash', mult: 1.7, range: 9, color: '#efe6d2', fx: 'impacto', d: 'Salta com a perna esticada até o alvo, a até 9 m, e acerta com a sola do pé.' },
+   { n: 'Chute Rodado', i: '🌀', lv: 5, cd: 7, mp: 16, type: 'aoeSelf', mult: 2.3, radius: 4, delay: 250, color: '#ffc46a', fx: 'impacto', d: 'Dois giros no ar com a perna esticada: acerta todos em volta.' },
+   { n: 'Postura do Tigre', i: '🐯', lv: 8, cd: 45, cdMin: 45, mp: 24, type: 'buff', buffs: { dmg: .3, crit: .1, aspd: .2 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#f0c890', fx: 'impacto', d: 'Por 15s: +30% de dano, +10% de crítico e +20% de velocidade de ataque.' },
+   { n: 'Chute de Ruptura', i: '💢', lv: 12, cd: 10, mp: 26, type: 'wave', mult: 2.5, range: 6.5, w: 3, delay: 240, stun: 1200, fixStun: 1, color: '#f0e2c4', fx: 'impacto', d: 'Gira e chuta de frente com tanta força que o ar empurrado fere e atordoa por 1,2s quem estiver na frente.' },
+   { n: 'Respiração Interior', i: '🧘', lv: 15, cd: 40, cdMin: 40, mp: 28, type: 'buff', buffs: { haste: .2, evade: .2, crit: .08 }, fixBuff: 1, dur: 14, fixDur: 1, color: '#8fe0b0', fx: 'impacto', d: 'Controla a respiração por 14s: +20% de velocidade, +20% de esquiva e +8% de crítico.' },
+   { n: 'Corpo de Ferro', i: '🛡️', lv: 20, cd: 45, cdMin: 45, mp: 30, type: 'buff', buffs: { shield: .4, evade: .1 }, fixBuff: 1, dur: 12, fixDur: 1, color: '#c9b48a', fx: 'impacto', d: 'Endurece o corpo por 12s: -40% de dano recebido e +10% de esquiva.' },
+   { n: 'Calcanhar da Montanha', i: '⛰️', lv: 25, cd: 18, mp: 45, type: 'aoeSelf', mult: 4.6, radius: 5, delay: 650, stun: 1000, fixStun: 1, anim: 'jump', color: '#c08a4a', fx: 'impacto', d: 'Mortal bem alto e o calcanhar desce como um machado: o chão se parte, fere e atordoa por 1s.' },
+   { n: 'Punho do Dragão', i: '🐉', lv: 30, cd: 16, mp: 55, type: 'wave', mult: 5.6, range: 12, w: 2.6, delay: 300, color: '#ffb03a', fx: 'impacto', d: 'Um único soco perfeito: a pressão do ar abre um sulco no chão e atravessa tudo por 12 m.' },
+   { n: 'Mil Golpes', i: '💥', lv: 35, cd: 40, mp: 95, type: 'aoeMulti', hits: 7, fixHits: 1, gap: 190, mult: 1.75, radius: 5.5, color: '#ffd98a', fx: 'impacto', d: 'Socos e chutes rápidos demais para o olho: 7 ondas de golpes em volta de você, fechando com o calcanhar.' }] };
 CLASSES.lanceiro = { n: 'Lanceiro Dracônico', i: '🔱', wi: '🔱', main: 'str', base: { str: 11, agi: 5, int: 2, vit: 7 }, range: 3.6, ranged: false, pcol: '#8fe0e0', bc: 'guerreiro', gm: 1,
   d: 'Lança longa e sangue de dragão: ataca de mais longe que os outros guerreiros, em linha reta e em volta.',
   skills: [
@@ -2841,7 +2841,7 @@ function stats(c) {
   for (const k in c.eq) { const it = c.eq[k]; if (!it) continue; atk += eff(it, 'atk'); def += eff(it, 'def'); hp += it.hp || 0; for (const s in it.bon) st[s] += it.bon[s]; }
   if (c.gm) for (const k of ['str', 'agi', 'int', 'vit']) st[k] *= 20;   // GM: atributos ×20
   if (gm) { st.str += 100; st.agi += 100; st.int += 100; st.vit += 100; }
-  const kn = c.cls === 'cavaleiro', as = c.cls === 'assassino', tk = c.cls === 'tanque', pr = c.cls === 'pierrot';
+  const kn = c.cls === 'cavaleiro', as = c.cls === 'assassino', tk = c.cls === 'tanque', pr = c.cls === 'pierrot', cz = c.cls === 'clerigo';   // v6.1.0: o Clérigo tem o mesmo corte de dano do Tanque (o papel dele é curar)
   // gemas engastadas + bônus de conjunto (peças com a mesma origem)
   const sch = schoolOf(c.cls), G = gemTotals(c), SB = setBonus(c).tot, sb = k => SB[k] || 0;
   atk += sch === 'M' ? G.atkM : G.atkE; def += G.def; hp += G.hp;
@@ -2850,7 +2850,7 @@ function stats(c) {
   return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d > Date.now() ? NWB_V : 0), hpBonus: hp,
     maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.3 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
     maxMp: Math.round((30 + st.int * 5 + c.level * 3 + (C.main === 'int' ? 20 : 0) + (kn ? 25 : as ? 20 : tk ? 15 : pr ? 10 : 0) + G.mp) * (1 + sb('mpP') / 100)) + (gm ? 1000 : 0),
-    dmg: (st[C.main] * (tk ? .8 : 1.0) + atk + c.level * 1.2) * (tk ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a > Date.now() ? NWB_V : 0),
+    dmg: (st[C.main] * (tk || cz ? .8 : 1.0) + atk + c.level * 1.2) * (tk || cz ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a > Date.now() ? NWB_V : 0),
     luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Impacto Crítico vem das gemas
     // Retornos decrescentes: crítico/esquiva/velocidade nunca disparam, por mais pontos que se invista.
     crit: 3 + (as ? 3 : 0) + (pr ? 5 : 0) + 10 * st.agi / (st.agi + 400) + G.crit + sb('crit'),   // v1.71: AGI dá bem pouco crítico (máx. ~10%); o forte são as gemas
@@ -2933,20 +2933,24 @@ function formaTrava(cls, i, form) { if (cls !== 'druida' || !form) return ''; co
 function skForma(cls, i, sk, form) { const v = cls === 'druida' && form && FORMA_SK[form] && FORMA_SK[form][i]; if (!v || !sk) return sk; const r = { ...sk, ...v, fm: form }; delete r.x; delete r.t; if (v.x) for (const k in v.x) if (sk[k]) r[k] = sk[k] * v.x[k]; if (v.clones) r.cloneN = v.clones; return r; }
 /* v4.98.1: equilíbrio do dano das habilidades por classe, medido em 1 minuto contra um alvo só (nível 400, melhor equipamento, árvore completa).
    Vale contra MONSTROS; em PvP o skPvp desfaz o fator (os duelos já tinham o equilíbrio próprio deles em pvpK). */
-const SK_DMG = { assassino: .8, guerreiro: 1.9, cavaleiro: .55, tanque: 4.9, lanceiro: 1.45, bardo: 1.45, xama: 1.55, clerigo: 1.3 }, SK_DMG1 = { assassino: 1, cavaleiro: .8 };   // SK_DMG1 = no rank 1: a redução cresce com o rank, quem está começando quase não sente
+const SK_DMG = { assassino: .8, guerreiro: 1.9, cavaleiro: .55, tanque: 4.9, lanceiro: 1.45, bardo: 1.45, xama: 1.55, clerigo: 1.15 }, SK_DMG1 = { assassino: 1, cavaleiro: .8 };   // SK_DMG1 = no rank 1: a redução cresce com o rank, quem está começando quase não sente
 const skDmg = (cls, rank) => { const k = SK_DMG[cls] || 1, a = SK_DMG1[cls]; return a ? a + (k - a) * Math.min(1, Math.max(0, ((rank || 1) - 1) / 19)) : k; };
 const skPvp = (cls, rank) => (cls === 'assassino' ? 1.4 : 1) / skDmg(cls, rank);
 function skStat(cls, i, rank) {
   const r = skStat0(cls, i, rank), k = skDmg(cls, rank); if (k === 1) return r;
   if (r.mult) r.mult *= k; if (r.jmult) r.jmult *= k; return r;
 }
+/* v6.1.0: consumo de mana por classe (pedido do dono): Mago e Clérigo gastam mais, depois Necromante, Druida, Pierrot, Cavaleiro, Assassino, Arqueiro e, por último, Guerreiro.
+   [no rank 1, no rank 20] — cresce com o rank porque a mana de quem usa Inteligência cresce muito com o nível */
+const MP_K = { mago: [1.15, 2.3], clerigo: [1.5, 2.9], necromante: [1.15, 2.25], druida: [1, 2.2], bardo: [1, 2.1], xama: [1.1, 2.2], pierrot: [1, 1], cavaleiro: [.72, .62], assassino: [.72, .65], artifice: [.7, .7], arqueiro: [.52, .58], lanceiro: [.6, .6], monge: [.62, .62], tanque: [.75, .73], guerreiro: [.68, .78] };
+const mpK = (cls, rank) => { const k = MP_K[cls]; return k ? k[0] + (k[1] - k[0]) * Math.min(1, Math.max(0, ((rank || 1) - 1) / 19)) : 1; };
 function skStat0(cls, i, rank) {
   const s = CLASSES[cls].skills[i], k = Math.max(1, rank || 0) - 1;
   const bf = {}; if (s.buffs) for (const a in s.buffs) bf[a] = Math.min((s.bcap && s.bcap[a]) || BCAP[a] || 9, s.buffs[a] * (s.fixBuff ? 1 : 1 + ph(k, .15, .05)));   // bcap: teto próprio da habilidade (Fúria do Bárbaro)
   if (s.flatMin != null) bf.flat = s.flatMin + (s.flatMax - s.flatMin) * Math.min(1, k / (MAXRANK - 1));
   if (s.evMin != null && bf.evade != null) bf.evade = s.evMin + (s.evMax - s.evMin) * Math.min(1, k / (MAXRANK - 1));
   const cc = x => x ? Math.round(x * Math.min(1.6, 1 + .05 * k)) : 0;
-  return { ...s, mult: s.mult ? s.mult * (1 + ph(k, .2, .08)) * (AOE_T[s.type] ? AOE_K : 1) : 0, mp: Math.round(s.mp * (1 + ph(k, .06, .03))), cd: s.cdMin != null ? s.cd - (s.cd - s.cdMin) * Math.min(1, k / (MAXRANK - 1)) : s.cd * (1 - Math.min(.5, ph(k, .04, .015))), radius: s.radius ? (s.radius + ph(k, .25, .1)) * (s.mult ? AOE_R : 1) : 0, pct: s.pct ? (s.fixPct ? s.pct : Math.min(.9, s.pct * (1 + ph(k, .15, .05)))) : 0, dur: s.dur ? (s.fixDur ? s.dur : s.dur * (1 + ph(k, .1, .03))) : 0, buffs: s.buffs ? bf : null, dag: s.dagMax ? s.dagMin + Math.round((s.dagMax - s.dagMin) * Math.min(1, k / (MAXRANK - 1))) : 0, slow: s.slow ? s.slow * (1 + ph(k, .1, .03)) : 0, defMult: s.defMult ? s.defMult * (1 + ph(k, .2, .08)) : 0, hits: s.hits ? (s.fixHits ? s.hits : s.hits + (k >= 4 ? 1 : 0) + (k >= 10 ? 1 : 0) + (k >= 16 ? 1 : 0)) : 0, stun: s.fixStun ? s.stun : cc(s.stun), root: s.fixRoot ? s.root : cc(s.root), lift: cc(s.lift), clones: s.cloneN || (s.cloneMult ? 1 + Math.floor(k / 4) : 0), cloneMult: s.cloneMult ? s.cloneMult * (1 + ph(k, .05, .02)) : 0 };
+  return { ...s, mult: s.mult ? s.mult * (1 + ph(k, .2, .08)) * (AOE_T[s.type] ? AOE_K : 1) : 0, mp: Math.max(1, Math.round(s.mp * mpK(cls, rank) * (1 + ph(k, .06, .03)))), cd: s.cdMin != null ? s.cd - (s.cd - s.cdMin) * Math.min(1, k / (MAXRANK - 1)) : s.cd * (1 - Math.min(.5, ph(k, .04, .015))), radius: s.radius ? (s.radius + ph(k, .25, .1)) * (s.mult ? AOE_R : 1) : 0, pct: s.pct ? (s.fixPct ? s.pct : Math.min(.9, s.pct * (1 + ph(k, .15, .05)))) : 0, dur: s.dur ? (s.fixDur ? s.dur : s.dur * (1 + ph(k, .1, .03))) : 0, buffs: s.buffs ? bf : null, dag: s.dagMax ? s.dagMin + Math.round((s.dagMax - s.dagMin) * Math.min(1, k / (MAXRANK - 1))) : 0, slow: s.slow ? s.slow * (1 + ph(k, .1, .03)) : 0, defMult: s.defMult ? s.defMult * (1 + ph(k, .2, .08)) : 0, hits: s.hits ? (s.fixHits ? s.hits : s.hits + (k >= 4 ? 1 : 0) + (k >= 10 ? 1 : 0) + (k >= 16 ? 1 : 0)) : 0, stun: s.fixStun ? s.stun : cc(s.stun), root: s.fixRoot ? s.root : cc(s.root), lift: cc(s.lift), clones: s.cloneN || (s.cloneMult ? 1 + Math.floor(k / 4) : 0), cloneMult: s.cloneMult ? s.cloneMult * (1 + ph(k, .05, .02)) : 0 };
 }
 
 /** Dano de um golpe. d = stats(); o = {mult, defMult, exec, marked, buffs:{dmg,defdmg,crit,combo}}; mon = {def, hp, maxHp}. */
@@ -3389,15 +3393,15 @@ const TK = {
     'H:Mais Fúria,Fúria sem Fim,Fúria Pura|Z:Terra Zangada,Chão que Morde,Garganta da Mata|P:Coração da Mata,Lobo Ancestral^5,Peso da Mata'],
   monge: [
     'P:Punho Fechado,Quebra-Rocha,Punho Perfeito|E:Mão Dupla,Quatro Mãos,Eco do Punho|F:Punho Pesado,Parar o Sangue,Montanha no Punho',
-    'P:Chegada Forte,Bico da Garça,Queda da Nuvem|E:Passo Duplo,Vendaval da Garça,Nuvem que Volta|K:Sem Parar,Correnteza,Passos sem Fim',
+    'P:Chegada Forte,Bico da Garça,Sola de Ferro|E:Voadora Dupla,Vendaval da Garça,Pé que Volta|K:Sem Parar,Correnteza,Passos sem Fim',
     'A:Perna Longa,Ciclone do Templo,Roda do Vento|E:Dois Giros,Redemoinho de Pernas,Giro Eterno|R:Chute que Corta,Lâmina do Vento,Rasgo do Giro',
     'U:Garra do Tigre,Fúria do Tigre,Caça do Tigre|W:Presença do Tigre,Tigre Faminto,Rei da Montanha|N:Rugido do Tigre,Salto do Tigre,Tigre Paciente',
-    'S:Trovão que Salta,Cem Trovões,Palma Viva|F:Palma Pesada,Sino do Templo,Silêncio do Trovão|R:Onda Longa,Palma sem Fim,Romper o Ar',
+    'S:Chute que Salta,Cem Pés,Perna Viva|F:Chute Pesado,Sino do Templo,Silêncio do Mestre|R:Onda Longa,Chute sem Fim,Romper o Ar',
     'Q:Ar Puro,Mar Calmo,Meditação|V:Fôlego Curto,Muralha de Ar,Pulmão de Aço|N:Soltar o Ar,Tempestade Interior,Vazio',
     'V:Pele de Bronze,Estátua Viva,Mil Dias de Treino|W:Aura do Templo,Peso do Templo,Sino Dourado|T:Calma na Luta,Equilíbrio,Raiz da Montanha',
     'A:Queda Larga,Avalanche do Templo,Segunda Montanha|Z:Chão Partido,Vale Profundo,Terra que Treme|P:Queda Certeira,Fim da Montanha,Peso do Céu',
-    'R:Voo do Dragão,Dragão Dourado^2,Garra Longa|X:Chama Interior,Brasa Viva,Fogo do Templo|E:Dois Dragões,Dragões Gêmeos,Cauda do Dragão',
-    'H:Mais Punhos,Dois Mil Punhos,Punhos sem Fim|C:Chuva de Punhos,Cem Estrelas,Céu Rachado|M:Ponto Fraco,Mil Marcas,Último Punho'],
+    'R:Voo do Dragão,Dragão Dourado^2,Garra Longa|X:Dor que Fica,Costela Partida,Golpe Interno|E:Dois Dragões,Dragões Gêmeos,Cauda do Dragão',
+    'H:Mais Golpes,Dois Mil Golpes,Golpes sem Fim|C:Chuva de Punhos,Cem Estrelas,Céu Rachado|M:Ponto Fraco,Mil Marcas,Último Punho'],
   lanceiro: [
     'R:Lança Longa,Fio Infinito,Atravessar Tudo|P:Ponta Afiada,Olho do Dragão,Estocada Real|X:Ponta Farpada,Ferida Aberta,Sangue na Haste',
     'A:Giro Largo,Roda da Lança,Vento Cortado|E:Volta Dupla,Hélice,Giro do Dragão|F:Pancada da Haste,Varrer o Chão,Quebra-Joelhos',
