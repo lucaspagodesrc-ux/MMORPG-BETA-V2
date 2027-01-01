@@ -239,7 +239,7 @@ CLASSES.monge = { n: 'Monge', i: '👊', wi: '👊', main: 'agi', base: { str: 6
    { n: 'Chute Giratório', i: '🌀', lv: 5, cd: 7, mp: 16, type: 'aoeSelf', mult: 2.3, radius: 4, delay: 250, color: '#ffc46a', fx: 'wind', d: 'Gira no ar com a perna estendida e acerta todos em volta.' },
    { n: 'Postura do Tigre', i: '🐯', lv: 8, cd: 45, cdMin: 45, mp: 24, type: 'buff', buffs: { dmg: .3, crit: .1, aspd: .2 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ff9a3a', fx: 'fire', d: 'Por 15s: +30% de dano, +10% de crítico e +20% de velocidade de ataque.' },
    { n: 'Palma do Trovão', i: '🖐️', lv: 12, cd: 10, mp: 26, type: 'wave', mult: 2.5, range: 6.5, w: 3, delay: 240, stun: 1200, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: 'Uma palma aberta solta uma onda de choque: fere e atordoa por 1,2s quem estiver na frente.' },
-   { n: 'Respiração Interior', i: '🧘', lv: 15, cd: 30, mp: 28, type: 'heal', pct: .3, fixPct: 1, hot: 50, hotDur: 5, color: '#8fe0b0', fx: 'nature', d: 'Recupera 30% da vida e mais 50 por segundo durante 5s.' },
+   { n: 'Respiração Interior', i: '🧘', lv: 15, cd: 40, cdMin: 40, mp: 28, type: 'buff', buffs: { haste: .2, evade: .2, crit: .08 }, fixBuff: 1, dur: 14, fixDur: 1, color: '#8fe0b0', fx: 'nature', d: 'Controla a respiração por 14s: +20% de velocidade, +20% de esquiva e +8% de crítico.' },
    { n: 'Corpo de Ferro', i: '🛡️', lv: 20, cd: 45, cdMin: 45, mp: 30, type: 'buff', buffs: { shield: .4, evade: .1 }, fixBuff: 1, dur: 12, fixDur: 1, color: '#c9b48a', fx: 'steel', d: 'Endurece o corpo por 12s: -40% de dano recebido e +10% de esquiva.' },
    { n: 'Queda da Montanha', i: '⛰️', lv: 25, cd: 18, mp: 45, type: 'aoeSelf', mult: 4.6, radius: 5, delay: 650, stun: 1000, fixStun: 1, anim: 'jump', color: '#c08a4a', fx: 'earth', d: 'Salta bem alto e cai com os dois punhos: o chão se parte, fere e atordoa por 1s.' },
    { n: 'Punho do Dragão', i: '🐉', lv: 30, cd: 16, mp: 55, type: 'wave', mult: 5.6, range: 12, w: 2.6, delay: 300, color: '#ffb03a', fx: 'fire', d: 'O soco solta a força interior em chamas, que atravessa tudo por 12 m.' },
@@ -254,46 +254,46 @@ CLASSES.lanceiro = { n: 'Lanceiro Dracônico', i: '🔱', wi: '🔱', main: 'str
    { n: 'Lança Arremessada', i: '☄️', lv: 12, cd: 9, mp: 24, type: 'single', mult: 4, range: 12, pierce: .3, pre: 250, proj: 'arrow', anim: 'throw', color: '#dff6ff', fx: 'lightning', d: 'Arremessa a lança carregada de raios no alvo, a até 12 m: ignora 30% da defesa.' },
    { n: 'Rugido Ancestral', i: '📣', lv: 15, cd: 60, cdMin: 60, mp: 35, type: 'pbuff', buffs: { pdmg: .15, pcrit: .05 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#ff9a5a', fx: 'fire', d: 'Você e o grupo por perto: +15% de dano e +5% de crítico por 30s.' },
    { n: 'Muralha de Lanças', i: '🏹', lv: 20, cd: 16, mp: 40, type: 'nuke', mult: 1.7, hits: 3, fixHits: 1, gap: 300, delay: 400, radius: 4, range: 9, stun: 600, fixStun: 1, color: '#a8d8e0', fx: 'steel', d: 'Lanças brotam do chão em volta do alvo, 3 vezes: ferem e atordoam por 0,6s.' },
-   { n: 'Coração Dracônico', i: '❤️‍🔥', lv: 25, cd: 45, cdMin: 45, mp: 32, type: 'heal', pct: .32, fixPct: 1, buffs: { dmg: .1 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ff7a5a', fx: 'blood', d: 'Recupera 32% da vida e ganha +10% de dano por 15s.' },
+   { n: 'Coração Dracônico', i: '❤️‍🔥', lv: 25, cd: 45, cdMin: 45, mp: 32, type: 'buff', buffs: { dmg: .25, crit: .08 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ff7a5a', fx: 'blood', d: 'O coração do dragão bate junto com o seu por 15s: +25% de dano e +8% de crítico.' },
    { n: 'Sopro do Dragão', i: '🔥', lv: 30, cd: 18, mp: 60, type: 'wave', mult: 7, range: 11, w: 3.6, delay: 320, color: '#ff8a3a', fx: 'fire', d: 'Solta o fogo do dragão pela ponta da lança: uma rajada larga que varre 11 m.' },
    { n: 'Fúria Dracônica', i: '⚡', lv: 35, cd: 42, mp: 95, type: 'nuke', mult: 2.4, hits: 6, fixHits: 1, gap: 280, delay: 600, radius: 6, range: 11, color: '#7fe8ff', fx: 'lightning', d: 'Uma chuva de lanças de raio cai do céu na área do alvo, 6 vezes.' }] };
 CLASSES.bardo = { n: 'Bardo', i: '🎻', wi: '🎻', main: 'int', base: { str: 2, agi: 6, int: 10, vit: 5 }, range: 9, ranged: true, proj: 'orb', pcol: '#ffd98a', bc: 'mago', gm: 1,
-  d: 'A música é a arma: canções que fortalecem e curam o grupo e notas que cortam, confundem e adormecem.',
+  d: 'A música é a arma: canções que fortalecem e protegem o grupo e notas que cortam, confundem e adormecem.',
   skills: [
    { n: 'Nota Cortante', i: '🎵', lv: 1, cd: 3, mp: 9, type: 'wave', mult: 2.2, range: 10, w: 2, delay: 200, color: '#ffd98a', fx: 'arcane', d: 'Uma onda de som afiada corta em linha reta por 10 m.' },
    { n: 'Canção de Guerra', i: '🥁', lv: 3, cd: 45, cdMin: 45, mp: 28, type: 'pbuff', buffs: { pdmg: .2, pcrit: .05 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#ff9a5a', fx: 'fire', d: 'Você e o grupo por perto: +20% de dano e +5% de crítico por 30s.' },
    { n: 'Dissonância', i: '🎶', lv: 5, cd: 9, mp: 20, type: 'nuke', mult: 1.15, hits: 3, fixHits: 1, gap: 320, delay: 350, radius: 4.4, range: 9.35, slow: 2500, color: '#b07aff', fx: 'shadow', d: 'Acordes desafinados explodem em volta do alvo, 3 vezes: ferem e deixam lento.' },
-   { n: 'Balada Serena', i: '🎼', lv: 8, cd: 22, cdMin: 22, mp: 30, type: 'pbuff', heal: 700, radius: 17, color: '#8fe0c0', fx: 'nature', d: 'Recupera 700 de vida em você e no grupo por perto.' },
+   { n: 'Balada Serena', i: '🎼', lv: 8, cd: 45, cdMin: 45, mp: 30, type: 'pbuff', buffs: { pshd: .12, pev: .12 }, fixBuff: 1, dur: 20, fixDur: 1, radius: 17, color: '#8fe0c0', fx: 'nature', d: 'Uma melodia calma protege você e o grupo por perto por 20s: -12% de dano recebido e +12% de esquiva.' },
    { n: 'Acorde Trovejante', i: '🎸', lv: 12, cd: 10, mp: 30, type: 'arcRay', mult: 3, range: 10, radius: 3.6, dot: 180, dotDur: 4, slow: 2000, color: '#9fd8ff', fx: 'lightning', d: 'Um acorde vira raio no alvo: dano em área, 180 por segundo durante 4s e lentidão.' },
    { n: 'Marcha Ligeira', i: '👟', lv: 15, cd: 45, cdMin: 45, mp: 26, type: 'buff', buffs: { haste: .3, evade: .15, crit: .1 }, fixBuff: 1, dur: 20, fixDur: 1, color: '#c8f0d8', fx: 'wind', d: 'Por 20s: +30% de velocidade, +15% de esquiva e +10% de crítico.' },
    { n: 'Canção de Ninar', i: '🌙', lv: 20, cd: 18, mp: 38, type: 'aoeTarget', sem: 1, mult: 1.5, radius: 4, range: 9.35, stun: 2500, fixStun: 1, color: '#8fa8ff', fx: 'arcane', d: 'Uma melodia lenta adormece os inimigos da área por 2,5s.' },
-   { n: 'Banda Fantasma', i: '👥', lv: 25, cd: 40, cdMin: 40, mp: 45, type: 'clone', cloneN: 3, cloneMult: .55, seek: 12, dur: 18, fixDur: 1, color: '#e0c4ff', fx: 'arcane', d: '3 músicos fantasmas iguais a você tocam e atacam ao seu lado por 18s.' },
+   { n: 'Serenata Fantasma', i: '👻', lv: 25, cd: 20, mp: 46, type: 'nuke', mult: 1.6, hits: 5, fixHits: 1, gap: 260, delay: 500, radius: 5, range: 10, color: '#e0c4ff', fx: 'arcane', d: 'Cordas de outro mundo ressoam na área do alvo: 5 ondas de som que ferem todos.' },
    { n: 'Solo Virtuoso', i: '🎺', lv: 30, cd: 14, mp: 55, type: 'multi', hits: 6, fixHits: 1, mult: 1.2, range: 10, color: '#ffb84a', fx: 'fire', d: '6 notas em chamas, uma atrás da outra, no mesmo alvo.' },
    { n: 'Grande Concerto', i: '🎆', lv: 35, cd: 42, mp: 105, type: 'aoeMulti', hits: 5, fixHits: 1, gap: 420, mult: 2.7, radius: 6.5, slow: 2500, color: '#ffd24a', fx: 'holy', d: 'O final do espetáculo: 5 ondas de som e luz saem de você, cada vez mais fortes.' }] };
 CLASSES.artifice = { n: 'Artífice', i: '🔧', wi: '🔧', main: 'str', base: { str: 9, agi: 5, int: 4, vit: 7 }, range: 2.9, ranged: false, pcol: '#ffb46a', bc: 'guerreiro', gm: 1,
-  d: 'Inventor de campo: martelo a vapor, minas, autômatos e bombas. Prepara o terreno e deixa as máquinas trabalharem.',
+  d: 'Inventor de campo: martelo a vapor, minas, serras e bombas. Prepara o terreno e deixa as máquinas trabalharem.',
   skills: [
    { n: 'Golpe de Martelo', i: '🔨', lv: 1, cd: 4, mp: 9, type: 'single', mult: 2.8, range: 3.4, stun: 400, fixStun: 1, color: '#e0a060', fx: 'steel', d: 'Uma martelada pesada no alvo, que fica atordoado por 0,4s.' },
    { n: 'Jato de Vapor', i: '♨️', lv: 3, cd: 6, mp: 14, type: 'wave', mult: 2.3, range: 7, w: 3.6, delay: 220, slow: 1500, color: '#e8f0f2', fx: 'water', d: 'Vapor fervendo sai da mochila em um cone largo de 7 m: fere e deixa lento.' },
    { n: 'Mina a Vapor', i: '💣', lv: 5, cd: 9, mp: 20, type: 'bomb', anim: 'throw', mult: 3.4, radius: 4, range: 9, fuse: 1.5, color: '#ff9a4a', fx: 'fire', d: 'Joga uma mina que apita por 1,5s e explode em área.' },
-   { n: 'Autômatos de Guerra', i: '🤖', lv: 8, cd: 40, cdMin: 40, mp: 35, type: 'clone', cloneN: 2, cloneMult: .9, seek: 14, dur: 25, fixDur: 1, vis: 'automato', ck: 't', shp: .6, prov: .7, color: '#c8a060', fx: 'steel', d: '2 autômatos montados na hora lutam ao seu lado por 25s. Cada um tem 60% da sua vida e chama a atenção dos monstros.' },
+   { n: 'Serra Mecânica', i: '🪚', lv: 8, cd: 9, mp: 22, type: 'wave', mult: 2.7, range: 10, w: 2.2, delay: 220, anim: 'throw', color: '#c8a060', fx: 'steel', d: 'Lança uma serra a vapor que corre pelo chão por 10 m e corta tudo no caminho.' },
    { n: 'Engrenagens Cortantes', i: '⚙️', lv: 12, cd: 10, mp: 28, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 260, mult: .95, radius: 4.4, color: '#d9b45a', fx: 'steel', d: 'Engrenagens afiadas giram em volta de você: 4 cortes em área.' },
    { n: 'Blindagem Térmica', i: '🛡️', lv: 15, cd: 45, cdMin: 45, mp: 26, type: 'buff', buffs: { shield: .38 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#ffb46a', fx: 'earth', d: 'Placas se fecham em volta do corpo por 15s: -38% de dano recebido.' },
    { n: 'Sobrecarga', i: '🔋', lv: 20, cd: 50, cdMin: 50, mp: 34, type: 'buff', buffs: { dmg: .35, aspd: .25 }, fixBuff: 1, dur: 14, fixDur: 1, color: '#7fd8ff', fx: 'lightning', d: 'A caldeira passa do limite por 14s: +35% de dano e +25% de velocidade de ataque.' },
-   { n: 'Reparo de Emergência', i: '🧰', lv: 25, cd: 35, mp: 32, type: 'heal', pct: .35, fixPct: 1, hot: 60, hotDur: 5, color: '#8fe0a0', fx: 'nature', d: 'Recupera 35% da vida e mais 60 por segundo durante 5s.' },
+   { n: 'Barreira de Placas', i: '🧰', lv: 25, cd: 50, cdMin: 50, mp: 34, type: 'buff', ward: 1600, dur: 20, fixDur: 1, color: '#d9b45a', fx: 'steel', d: 'Placas montadas na hora absorvem 1600 de dano por 20s, em você e no grupo por perto. Não funciona em duelo.' },
    { n: 'Bombardeio', i: '🚀', lv: 30, cd: 22, mp: 62, type: 'nuke', mult: 1.75, hits: 5, fixHits: 1, gap: 260, delay: 500, radius: 5, range: 10, color: '#ff7a3a', fx: 'fire', d: 'Foguetes saem da mochila e caem na área do alvo: 5 explosões.' },
    { n: 'Martelo Colossal', i: '🏗️', lv: 35, cd: 42, mp: 98, type: 'nuke', mult: 11, hits: 1, delay: 1000, radius: 6.5, range: 10, stun: 1200, fixStun: 1, color: '#ffc46a', fx: 'earth', d: 'Um martelo a vapor gigante cai do céu sobre o alvo: dano enorme em área e atordoa por 1,2s.' }] };
 CLASSES.xama = { n: 'Xamã', i: '🪶', wi: '🪶', main: 'int', base: { str: 3, agi: 4, int: 10, vit: 6 }, range: 9, ranged: true, proj: 'orb', pcol: '#7fe8d8', bc: 'mago', gm: 1,
-  d: 'Fala com os ancestrais e com os elementos: finca totens de fogo, água, terra e vento e chama os espíritos das feras.',
+  d: 'Fala com os ancestrais e com os elementos: finca totens de fogo, água, terra e vento e solta os espíritos das feras.',
   skills: [
    { n: 'Raio Ancestral', i: '⚡', lv: 1, cd: 3, mp: 10, type: 'single', mult: 2.5, range: 10, proj: 'orb', color: '#7fe8ff', fx: 'lightning', d: 'Um raio chamado pelos ancestrais acerta o alvo.' },
    { n: 'Totem de Fogo', i: '🔥', lv: 3, cd: 10, mp: 20, type: 'nuke', mult: .85, hits: 5, fixHits: 1, gap: 700, delay: 450, radius: 4, range: 9.35, color: '#ff8a3a', fx: 'fire', d: 'Finca um totem perto do alvo: 5 ondas de fogo queimam a área.' },
-   { n: 'Totem de Água', i: '💧', lv: 5, cd: 22, cdMin: 22, mp: 28, type: 'pbuff', heal: 650, radius: 17, color: '#7fc8ff', fx: 'water', d: 'A água do totem cura 650 de vida em você e no grupo por perto.' },
+   { n: 'Totem de Água', i: '💧', lv: 5, cd: 14, mp: 26, type: 'nuke', mult: .95, hits: 4, fixHits: 1, gap: 600, delay: 450, radius: 4.2, range: 9.35, slow: 2500, color: '#7fc8ff', fx: 'water', d: 'Finca um totem perto do alvo: 4 ondas de água ferem a área e deixam os inimigos lentos.' },
    { n: 'Pele de Pedra', i: '🪨', lv: 8, cd: 45, cdMin: 45, mp: 24, type: 'buff', buffs: { shield: .35, dmg: .08 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#c0a070', fx: 'earth', d: 'A terra cobre o corpo por 15s: -35% de dano recebido e +8% de dano.' },
    { n: 'Espírito da Fera', i: '🐺', lv: 12, cd: 9, mp: 28, type: 'wave', mult: 3.2, range: 11, w: 2.8, delay: 240, color: '#7fe8d8', fx: 'nature', d: 'O espírito de um grande lobo corre em linha reta por 11 m e fere tudo no caminho.' },
    { n: 'Totem de Terra', i: '🗿', lv: 15, cd: 16, mp: 32, type: 'aoeTarget', sem: 1, mult: 1.5, radius: 4, range: 9.35, stun: 2000, fixStun: 1, color: '#c08a4a', fx: 'earth', d: 'O totem prende os inimigos da área ao chão por 2s.' },
    { n: 'Totem de Vento', i: '🍃', lv: 20, cd: 60, cdMin: 60, mp: 38, type: 'pbuff', buffs: { pdmg: .15, pev: .1 }, fixBuff: 1, dur: 30, fixDur: 1, radius: 17, color: '#c8f0d8', fx: 'wind', d: 'Você e o grupo por perto: +15% de dano e +10% de esquiva por 30s.' },
-   { n: 'Matilha dos Ancestrais', i: '👻', lv: 25, cd: 40, cdMin: 40, mp: 45, type: 'clone', cloneN: 2, cloneMult: .8, seek: 16, dur: 25, fixDur: 1, vis: 'lobo', ck: 'w', shp: .45, prov: .5, color: '#7fe8d8', fx: 'shadow', d: '2 lobos ancestrais lutam ao seu lado por 25s. Cada um tem 45% da sua vida.' },
+   { n: 'Caçada Ancestral', i: '👻', lv: 25, cd: 20, mp: 48, type: 'nuke', mult: 1.6, hits: 5, fixHits: 1, gap: 260, delay: 500, radius: 5, range: 10, color: '#7fe8d8', fx: 'shadow', d: 'Espíritos de lobos atravessam a área do alvo, um depois do outro: 5 investidas em todos.' },
    { n: 'Corrente de Raios', i: '🌩️', lv: 30, cd: 18, mp: 60, type: 'arcRay', mult: 6, range: 10, radius: 5, dot: 300, dotDur: 4, slow: 2500, color: '#9fd8ff', fx: 'lightning', d: 'Raios saltam entre os inimigos: dano em área e 300 por segundo durante 4s.' },
    { n: 'Dança dos Ancestrais', i: '🌟', lv: 35, cd: 42, mp: 105, type: 'aoeMulti', hits: 6, fixHits: 1, gap: 380, mult: 2.2, radius: 6.5, color: '#5fe0d0', fx: 'arcane', d: 'Os espíritos dançam em volta de você e atacam tudo por perto, 6 vezes.' }] };
 CLASSES.clerigo = { n: 'Clérigo', i: '☀️', wi: '☀️', main: 'int', base: { str: 2, agi: 4, int: 10, vit: 7 }, range: 9, ranged: true, proj: 'orb', pcol: '#fff0b0', bc: 'mago', gm: 1,
@@ -3214,7 +3214,7 @@ const SPECS = {
  assassino: [
   { id: 'sombra', n: 'Sombra Mortal', i: '🌑', c: '#8a7aff', t: 'O Silencioso', d: 'Furtividade e golpes críticos fulminantes, surgindo do nada.' },
   { id: 'veneno', n: 'Mestre dos Venenos', i: '☠️', c: '#5adf6a', t: 'O Peçonhento', d: 'Lâminas envenenadas e armadilhas: dano contínuo que se acumula no alvo.' },
-  { id: 'fantasma', n: 'Lâmina Fantasma', i: '🌀', c: '#7fe0ff', t: 'O Intocável', d: 'Esquiva e mobilidade extremas, com clones de sombra que confundem o inimigo.' }],
+  { id: 'fantasma', n: 'Lâmina Fantasma', i: '🌀', c: '#7fe0ff', t: 'O Intocável', d: 'Esquiva e mobilidade extremas, sumindo e reaparecendo antes do golpe.' }],
  cavaleiro: [
   { id: 'paladino', n: 'Paladino da Aurora', i: '✨', c: '#ffe28a', t: 'A Luz', d: 'Luz sagrada: proteção, cura de aliados e golpes que queimam os profanos.' },
   { id: 'lanceiro', n: 'Lanceiro Real', i: '🐎', c: '#ffb347', t: 'A Carga', d: 'Investidas devastadoras e golpes de impacto: o cavaleiro que ataca primeiro.' },
@@ -3391,7 +3391,7 @@ const TK = {
     'A:Perna Longa,Ciclone do Templo,Roda do Vento|E:Dois Giros,Redemoinho de Pernas,Giro Eterno|R:Chute que Corta,Lâmina do Vento,Rasgo do Giro',
     'U:Garra do Tigre,Fúria do Tigre,Caça do Tigre|W:Presença do Tigre,Tigre Faminto,Rei da Montanha|N:Rugido do Tigre,Salto do Tigre,Tigre Paciente',
     'S:Trovão que Salta,Cem Trovões,Palma Viva|F:Palma Pesada,Sino do Templo,Silêncio do Trovão|R:Onda Longa,Palma sem Fim,Romper o Ar',
-    'J:Ar Puro,Mar Calmo,Meditação|O:Fôlego Curto,Muralha de Ar,Sopro da Vida|N:Soltar o Ar,Tempestade Interior,Vazio',
+    'Q:Ar Puro,Mar Calmo,Meditação|V:Fôlego Curto,Muralha de Ar,Pulmão de Aço|N:Soltar o Ar,Tempestade Interior,Vazio',
     'V:Pele de Bronze,Estátua Viva,Mil Dias de Treino|W:Aura do Templo,Peso do Templo,Sino Dourado|T:Calma na Luta,Equilíbrio,Raiz da Montanha',
     'A:Queda Larga,Avalanche do Templo,Segunda Montanha|Z:Chão Partido,Vale Profundo,Terra que Treme|P:Queda Certeira,Fim da Montanha,Peso do Céu',
     'R:Voo do Dragão,Dragão Dourado^2,Garra Longa|X:Chama Interior,Brasa Viva,Fogo do Templo|E:Dois Dragões,Dragões Gêmeos,Cauda do Dragão',
@@ -3404,40 +3404,40 @@ const TK = {
     'P:Mira do Caçador,Lança do Destino,Um Só Golpe|S:Lança que Volta,Raio em Cadeia,Relâmpago|D:Lança com Sede,Beber a Força,Sangue do Alvo',
     'U:Voz do Dragão,Rugido do Rei,Chamado Antigo|G:Sangue Unido,Ninho,Pacto das Escamas|N:Rugido que Fere,Onda do Rugido,Ira do Ninho',
     'F:Lanças Fundas,Jaula de Aço,Prisão de Lanças|Z:Campo de Lanças,Bosque de Aço,Chão Armado|H:Mais Lanças,Mil Pontas,Exército de Aço',
-    'O:Pulso Forte,Renascer,Coração Blindado|U:Fúria do Coração,Chama do Peito,Batalha Longa|G:Sangue Partilhado,Calor do Ninho,Promessa',
+    'V:Pulso Forte,Sangue de Pedra,Coração Blindado|U:Fúria do Coração,Chama do Peito,Batalha Longa|W:Sangue Quente,Calor do Ninho,Promessa',
     'R:Sopro Longo,Dragão de Jade^2,Mar de Fogo|X:Fogo Vivo,Cinzas Quentes,Incêndio|A:Boca Larga,Garganta de Fogo,Segundo Sopro',
     'H:Mais Lanças do Céu,Tempestade de Lanças,Lança Final|C:Chuva Larga,Céu de Lanças,Estrelas de Aço|M:Marca do Dragão,Sentença do Dragão,Caça Real'],
   bardo: [
     'R:Nota Longa,Grito Agudo,Corda Partida|S:Nota que Salta,Eco da Sala,Canto em Roda|E:Nota Dupla,Refrão,Bis',
     'U:Tambor Forte,Marcha dos Heróis,Hino|G:Coro,Vozes Unidas,Canto da Estrada|W:Ritmo Cortante,Batida Viva,Compasso',
     'A:Som Largo,Praça Cheia,Barulho|X:Nota Suja,Veneno no Ouvido,Corda Podre|F:Som Pesado,Ouvido Surdo,Queda do Tom',
-    'T:Voz Doce,Acalanto,Fonte de Som|G:Cura em Coro,Roda de Amigos,Canção da Casa|N:Última Nota,Brilho da Voz,Despertar',
+    'V:Voz Doce,Acalanto,Muro de Som|W:Coro Firme,Roda de Amigos,Canção da Casa|N:Última Nota,Brilho da Voz,Despertar',
     'S:Raio em Cadeia,Cordas de Raio,Faísca|Z:Chão que Vibra,Palco Elétrico,Zumbido|P:Acorde Cheio,Nota do Trovão,Solo de Raio',
     'Q:Pé Leve,Sapateado,Dança da Estrada|U:Compasso Rápido,Virtuose,Ritmo Quente|N:Giro no Palco,Entrada Triunfal,Saída de Cena',
     'F:Sono Pesado,Mil Noites,Pesadelo|A:Sala Inteira,Vila Adormecida,Eco do Sono|M:Sonho Marcado,Ovelha Negra,Fim do Sonho',
-    'B:Mais um Músico,Orquestra,Turnê Longa|Y:Músicos de Fama,Maestros,Banda Lendária|N:Abertura,Entrada da Banda,Aplausos',
+    'H:Mais uma Corda,Orquestra,Turnê Longa|A:Salão Maior,Teatro Assombrado,Último Eco|P:Abertura,Nota Gelada,Aplausos',
     'H:Mais uma Nota,Improviso,Solo sem Fim|X:Nota em Brasa,Corda em Chamas,Palco em Fogo|P:Nota Alta,Nota Perfeita^1,Voz de Ouro',
     'H:Mais um Ato,Grande Final,Pedido de Bis|A:Teatro Cheio,Estádio,Onda de Som|Z:Palco Vivo,Chão de Luz,Vórtice Musical'],
   artifice: [
     'P:Martelo Pesado,Bate-Estaca,Peça Certa|F:Prego no Chão,Travar a Máquina,Marretada|E:Pistão Duplo,Martelo Automático,Repetição',
     'R:Jato Longo,Alta Pressão,Rasgar o Metal|X:Vapor Fervendo,Queimadura,Óleo Quente|A:Boca Larga,Névoa Quente,Válvula Aberta',
     'A:Mina Grande,Cratera de Aço,Segunda Carga|X:Óleo na Mina,Napalma,Fogo Grudento|C:Mais Minas,Campo Minado,Chuva de Pólvora',
-    'B:Mais um Autômato,Linha de Montagem,Bateria Nova|Y:Aço Reforçado,Modelo de Guerra,Peças de Mestre|N:Partida Forte,Descarga de Fumaça,Autodestruição',
+    'R:Serra Longa,Linha de Corte,Rasto de Aço|X:Dente Farpado,Lâmina Quente,Óleo em Chamas|E:Serra Dupla,Partida Dupla,Motor sem Fim',
     'H:Mais Dentes,Engrenagem Mestra,Giro Total|A:Roda Grande,Máquina de Corte,Serra Viva|K:Bem Oleada,Sem Atrito,Movimento Perpétuo',
     'V:Placa Dupla,Bunker,Aço Frio|W:Placa Quente,Caldeira Viva,Choque Térmico|T:Trava Segura,Contrapeso,Base Firme',
     'U:Mais Pressão,Limite Vermelho,Motor de Guerra|W:Faíscas,Bobina Viva,Curto-Circuito|N:Descarga,Explodir a Caldeira,Reinício',
-    'J:Solda Boa,Peça de Reposição,Oficina|O:Remendo Rápido,Couraça Nova,Kit do Mestre|G:Consertar Todos,Equipe de Campo,Mãos à Obra',
+    'V:Solda Boa,Peça de Reposição,Oficina|N:Rebites Soltos,Couraça Explosiva,Kit do Mestre|Q:Placas Leves,Equipe de Campo,Mãos à Obra',
     'H:Mais Foguetes,Salva Total,Arsenal|C:Foguetes Soltos,Céu de Fogo,Fragmentos|S:Foguete Guiado,Perseguidor,Alvo Travado',
     'A:Martelo Maior,Terra Prensada,Segundo Impacto|F:Peso Bruto,Esmagar,Bigorna|P:Pressão Máxima,Touro de Aço^6,Obra-Prima'],
   xama: [
     'S:Raio que Salta,Teia de Raios,Raio Antigo|P:Voz do Trovão,Raio do Avô,Olho do Céu|X:Raio Vivo,Pele Carregada,Tempestade Baixa',
     'H:Fogo que Dura,Fogueira Eterna,Chama Alta|Z:Chão Quente,Círculo de Fogo,Boca do Vulcão|A:Fogueira Grande,Fogo na Mata,Vento Quente',
-    'T:Água Limpa,Nascente,Chuva Boa|G:Rio que Une,Cheia,Água da Aldeia|N:Onda,Maré Alta,Espelho d\'Água',
+    'F:Água Pesada,Nascente Funda,Enxurrada|Z:Lama Fria,Cheia,Água da Aldeia|A:Onda Larga,Maré Alta,Espelho d\'Água',
     'V:Casca Grossa,Rocha Viva,Osso Antigo|W:Pedra Solta,Chuva de Pedras,Montanha Zangada|U:Sangue da Terra,Punho de Barro,Força do Chão',
     'R:Corrida Longa,Lobo do Avô^5,Mata Aberta|D:Mordida,Presa Faminta,Fera Faminta|E:Dois Espíritos,Alcateia,Uivo Duplo',
     'F:Raiz Funda,Terra Fechada,Punho da Terra|Z:Lama,Areia Movediça,Barro Vivo|M:Marca da Terra,Olho do Totem,Juízo do Totem',
     'U:Vento Forte,Asas do Vento,Furacão Amigo|Q:Vento nos Pés,Pluma,Corrida do Vento|G:Brisa,Vento da Aldeia,Sopro dos Avós',
-    'B:Mais um Lobo,Grande Matilha,Lua Longa|Y:Lobos Antigos,Lobos de Pedra,Lobos do Avô|N:Uivo de Entrada,Emboscada Fria,Rastro',
+    'H:Mais um Lobo,Grande Matilha,Lua Longa|P:Presa Antiga,Lobos de Pedra,Lobos do Avô|E:Uivo de Entrada,Emboscada Fria,Rastro',
     'S:Mais Saltos,Céu Aberto,Raio sem Fim|K:Trovão Rápido,Nuvem Cheia,Ritmo da Chuva|P:Raio Mestre,Raio Final,Trovão Único',
     'H:Mais uma Volta,Dança sem Fim,Roda Antiga|A:Roda Grande,Aldeia Inteira,Tambores|D:Dança da Vida,Beber a Lua,Banquete dos Avós'],
   clerigo: [
@@ -3500,7 +3500,7 @@ const TKA = {
   7: ['🪭', 'cinco estilhaços saem em leque da sua mão e atravessam tudo (5% cada)'],
   8: ['🌀', 'uma espiral de três braços se abre a partir do golpe (até 3 acertos de 5%)'],
   9: ['👣', 'por 5s o chão por onde você passa fica ativo e fere quem pisa nele (3% por segundo)'],
-  10: ['👥', 'duas sombras suas surgem dos lados do alvo e o golpeiam (7,5% cada)'],
+  10: ['⚔️', 'dois cortes surgem dos lados do alvo, um depois do outro (7,5% cada)'],
   11: ['🗼', 'quatro lanças caem do céu, uma de cada vez, nos inimigos em volta (4% cada)'],
   12: ['🪤', 'deixa três armadilhas no chão por 8s, que estouram quando um inimigo chega perto (5% cada)'],
   13: ['⛓️', 'prende até 4 inimigos por elos, que queimam todos ao mesmo tempo por 3s (5% por segundo)'],
@@ -3537,11 +3537,11 @@ const TKA = {
   pierrot: ['so:14,d:4 25 ef:2,d:4 9 1 13', 'ds:13 28 4 sa:3 10 46', 'bv:7,cu:2 ha:12,vc:12 px:2,no:25 22 cd:-10 bc:7', '42 18 41 nf:40 44 sh:9,cu:2', '17 3 al:1,ef:1,af:6 mt:25,d:4 19 nr:14', '40 45 hc:30,cm:4 cm:11 no:35,st:0.4 47', 'zo:4 2 24 eco:14 15 14', 'bm:16 cg:30 12 21 27 16', 'h:1,ds:6 20 23 on:16 d:5 26', '11 7 ch:4 cz:4 6 8'],
   necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', '15 dr:4,pd:14 13 sa:3 mk:3,cr:5 12', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 gp:9 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
   druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 rv:0.8,mr:0.4 18 px:2,no:25', '12 hs:50 gp:9 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'],
-  monge: ['ds:13 cg:30 10 on:16 21 20', 'km:2,ex:12 ch:4 28 27 12 9', '8 2 13 4 26 22', '45 46 40 41 19 18', '17 sa:3 7 em:3,bm:10 14 vt:16', 'hs:50 hl:8 nf:40 sh:9,cu:2 px:2,no:25 no:35,st:0.4', 'bs:6 bv:7,cu:2 43 47 23 44', '3 zo:4 5 16 so:14,d:4 15', 'd:5 25 al:1,ef:1,af:6 ef:2,d:4 eco:14 1', '24 h:1,ds:6 cz:4 11 6 mk:3,cr:5'],
-  lanceiro: ['4 26 3 km:2,ex:12 ef:2,d:4 mt:25,d:4', '2 22 10 vt:16 21 23', 'on:16 8 15 20 1 nr:14', 'bv:7,cu:2 44 41 43 45 47', 'cg:30 ds:13 17 rc:0.4,cd:-6 13 14', '19 42 40 gp:9 18 no:35,st:0.4', '5 rt:0.8,af:8 zo:4 16 24 h:1,ds:6', 'sh:9,cu:2 hl:8 bc:7 46 12 fd:9', 'd:5 ro:16 al:1,ef:1,af:6 27 25 eco:14', '28 7 11 ch:4 6 mk:3,cr:5'],
-  bardo: ['ro:16 26 10 2 1 vt:16', 'du:5,bd:1 bc:7 gp:9 41 47 43', '25 on:16 27 al:1,ef:1,af:6 21 20', '23 4 19 fd:9 no:35,st:0.4 22', 'sa:3 17 5 zo:4 ds:13 28', 'bv:7,cu:2 44 42 bd:5 rz:1.5 px:2,no:25', 'em:3,bm:10 13 3 18 6 12', 'cn:1,cm:4 45 46 hc:30,cm:4 nf:40 40', 'h:1,ds:6 8 mt:25,d:4 7 d:5 15', '11 24 gi:5 cz:4 16 9'],
-  artifice: ['ds:13 cg:30 em:3,bm:10 rt:0.8,af:8 17 4', 'vt:16 26 27 mt:25,d:4 on:16 2', 'zo:4 3 14 6 21 ch:4', '45 cn:1,cm:4 46 42 nf:40 no:35,st:0.4', 'h:1,ds:6 8 25 22 12 1', 'bv:7,cu:2 44 41 au:5 18 23', 'bc:7 bd:5 43 40 px:2,no:25 19', 'hs:50 hl:8 24 sh:9,cu:2 fd:9 gp:9', '7 28 11 cz:4 13 bm:16', '16 10 20 5 d:5 15'],
-  xama: ['13 sa:3 cg:30 3 ef:2,d:4 27', '11 7 zo:4 16 cz:4 on:16', 'px:2,no:25 23 rz:1.5 fd:9 18 no:35,st:0.4', 'sh:9,cu:2 bs:6 40 41 bc:7 46', 'd:5 5 15 dr:4,pd:14 vt:16 10', '20 21 19 2 mk:3,cr:5 6', 'bd:5 22 43 44 gp:9 4', '45 cn:1,cm:4 42 24 47 nf:40', '1 17 12 nr:14 so:14,d:4 ds:13', '8 28 25 gi:5 26 14'],
+  monge: ['ds:13 cg:30 10 on:16 21 20', 'km:2,ex:12 ch:4 28 27 12 9', '8 2 13 4 26 22', '45 46 40 41 19 18', '17 sa:3 7 em:3,bm:10 14 vt:16', 'ha:12,vc:12 42 sh:9,cu:2 nf:40 px:2,no:25 no:35,st:0.4', 'bs:6 bv:7,cu:2 43 47 23 44', '3 zo:4 5 16 so:14,d:4 15', 'd:5 25 al:1,ef:1,af:6 ef:2,d:4 eco:14 1', '24 h:1,ds:6 cz:4 11 6 mk:3,cr:5'],
+  lanceiro: ['4 26 3 km:2,ex:12 ef:2,d:4 mt:25,d:4', '2 22 10 vt:16 21 23', 'on:16 8 15 20 1 nr:14', 'bv:7,cu:2 44 41 43 45 47', 'cg:30 ds:13 17 rc:0.4,cd:-6 13 14', '19 42 40 gp:9 18 no:35,st:0.4', '5 rt:0.8,af:8 zo:4 16 24 h:1,ds:6', 'sh:9,cu:2 bs:6 bc:7 46 12 fd:9', 'd:5 ro:16 al:1,ef:1,af:6 27 25 eco:14', '28 7 11 ch:4 6 mk:3,cr:5'],
+  bardo: ['ro:16 26 10 2 1 vt:16', 'du:5,bd:1 bc:7 gp:9 41 47 43', '25 on:16 27 al:1,ef:1,af:6 21 20', '23 4 19 fd:9 no:35,st:0.4 22', 'sa:3 17 5 zo:4 ds:13 28', 'bv:7,cu:2 44 42 bd:5 rz:1.5 px:2,no:25', 'em:3,bm:10 13 3 18 6 12', 'eco:14 bm:16 cg:30 so:14,d:4 pv:20,ad:4 km:2,ex:12', 'h:1,ds:6 8 mt:25,d:4 7 d:5 15', '11 24 gi:5 cz:4 16 9'],
+  artifice: ['ds:13 cg:30 em:3,bm:10 rt:0.8,af:8 17 4', 'vt:16 26 27 mt:25,d:4 on:16 2', 'zo:4 3 14 6 21 ch:4', 'ro:16 9 ef:2,d:4 al:1,ef:1,af:6 eco:14 nr:14', 'h:1,ds:6 8 25 22 12 1', 'bv:7,cu:2 44 41 au:5 18 23', 'bc:7 bd:5 43 40 px:2,no:25 19', 'bs:6 sh:9,cu:2 nf:40 no:35,st:0.4 ha:12,vc:12 24', '7 28 11 cz:4 13 bm:16', '16 10 20 5 d:5 15'],
+  xama: ['13 sa:3 cg:30 3 ef:2,d:4 27', '11 7 zo:4 16 cz:4 on:16', 'rt:0.8,af:8 23 9 em:3,bm:10 18 eco:14', 'sh:9,cu:2 bs:6 40 41 bc:7 46', 'd:5 5 15 dr:4,pd:14 vt:16 10', '20 21 19 2 mk:3,cr:5 6', 'bd:5 22 43 44 gp:9 4', 'h:1,ds:6 24 pv:20,ad:4 km:2,ex:12 bm:16 mt:25,d:4', '1 17 12 nr:14 so:14,d:4 ds:13', '8 28 25 gi:5 26 14'],
   clerigo: ['28 cg:30 eco:14 10 dr:4,pd:14 26', 'hs:50 23 rz:1.5 19 sh:9,cu:2 hl:8', 'zo:4 2 8 7 on:16 gi:5', 'bs:6 47 41 au:5 22 nf:40', '16 rt:0.8,af:8 pv:20,ad:4 11 25 cz:4', '45 42 4 44 43 40', 'de:5 14 13 15 pr:12,mn:4 12', '24 px:2,no:25 gp:9 fd:9 no:35,st:0.4 18', 'd:5 vt:16 27 al:1,ef:1,af:6 1 17', 'h:1,ds:6 6 20 21 5 3'] };/*FTKF*/
 const TKC = {};
 /** o bônus serve para este tipo de habilidade? */
@@ -3573,7 +3573,7 @@ function tkNos(cls, i) {
       const q = L[0]; let [k, v] = q.t.split(':'); v = +v; while (visto.has(JSON.stringify({ [k]: v }))) v = Math.round(v * 1.5 * 10) / 10; visto.add(JSON.stringify({ [k]: v })); aqui.add(k); usoA[q.t] = (usoA[q.t] || 0) + 1; o[k0 + sf] = { n: TKP[k][0], i: TKP[k][1], op: { [k]: v } }; } });
   return TKC[cls + i];
 }
-const tkTxt = op => { const t = Object.keys(op).filter(k => op[k]).map(k => TKD[k](op[k])).join('; ').replace(/(\d)\.(\d)/g, '$1,$2'); return t ? t[0].toUpperCase() + t.slice(1) + '.' : ''; };
+const tkTxt = op => { const t = Object.keys(op).filter(k => op[k] && TKD[k]).map(k => TKD[k](op[k])).join('; ').replace(/(\d)\.(\d)/g, '$1,$2'); return t ? t[0].toUpperCase() + t.slice(1) + '.' : ''; };
 /** a árvore vale para este personagem? */
 const tvOn = c => !!(c && TK[c.cls] && (c.gm || (!TV_GM && c.level >= TV_LV)));
 const tkMax = cls => TK[cls].length * 4;
@@ -3581,8 +3581,19 @@ const tkMax = cls => TK[cls].length * 4;
 const TKR = [5, 10, 15, 20], TKPC = 5;
 const tkUsed = c => { let n = 0; if (c.tk) for (const k in c.tk) n += c.tk[k].length; return n; };
 const TKO = new Map();
+/* v5.9.2: VIDA NA ÁRVORE — os bônus que recuperam vida (dreno, cura ao usar, regeneração, cura do grupo, almas) só funcionam com um atributo de vida no
+   equipamento: Roubo de Vida, Vida por Golpe ou Recuperação de Vida (gemas, conjuntos). As habilidades que já são de cura ou de dreno ficam de fora da regra. */
+const TKVIDA = ['dr', 'cu', 'rv', 'gp'], tkCura = sk => !!sk && (sk.type === 'heal' || !!sk.heal || !!sk.drain), TVM = new WeakMap();
+const tkDaVida = op => !!op && (TKVIDA.some(k => op[k]) || op.as === 14 || op.ab === 46);
+function temVida(c) {
+  const a = TVM.get(c), n = Date.now(); if (a && n - a.t < 400) return a.v; let v = false;
+  try { const G = gemTotals(c), B = setBonus(c).tot; v = (G.lhp || 0) + (G.lhpUp || 0) + (G.lhpLim || 0) + (G.rhp || 0) + (B.lhp || 0) + (B.rhp || 0) > 0; } catch (e) {} TVM.set(c, { t: n, v }); return v;
+}
+/** sv = o caminho tem bônus de vida, mas falta o atributo no equipamento */
+function tkSemVida(o) { if (!o._sv) { const q = { ...o, sv: 1 }; for (const k of TKVIDA) delete q[k]; Object.defineProperty(o, '_sv', { value: q }); } return o._sv; }
 /** soma dos efeitos do caminho escolhido para a habilidade (null = nenhum) */
-function tkOps(c, i) {
+function tkOps(c, i) { const o = tkOps0(c, i); return o && tkDaVida(o) && !tkCura(CLASSES[c.cls].skills[i]) && !temVida(c) ? tkSemVida(o) : o; }
+function tkOps0(c, i) {
   const p = tvOn(c) && c.tk && c.tk[i]; if (!p) return null; const K = c.cls + i + p; if (TKO.has(K)) return camAplica(c, i, p, TKO.get(K));
   const N = tkNos(c.cls, i), o = {}; if (!N) return null; for (let k = 1; k <= p.length; k++) { const q = N[p.slice(0, k)]; if (!q) return null; for (const e in q.op) o[e] = Math.round(((o[e] || 0) + q.op[e]) * 100) / 100; }
   TKO.set(K, o); return camAplica(c, i, p, o);
@@ -4843,7 +4854,7 @@ function anAct(c, m, H) {
   return fail(); }
 { const n = NPCS.find(n => n.id === 'evento'); n.tabs.push('anovo'); }
 Object.assign(R, { GH, ghEnd, ghOn, ghK, ghNext, IV, ivNext, ivPay, ivAtk, evClock, ANV, anOn, AN_M, anTxt });
-Object.assign(R, { TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, TKR, TKPC, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { tkCura, tkDaVida, temVida, TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, TKR, TKPC, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FXN, mkNav, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).

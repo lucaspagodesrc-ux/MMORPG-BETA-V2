@@ -1,7 +1,7 @@
 /* v5.0.0: ASSINATURAS — o poder final de cada caminho da árvore é um efeito próprio, que acontece de um jeito diferente (R.TKA).
    Tudo aqui é EXTRA: o golpe normal da habilidade continua no cast(). M = dano total do golpe; as frações são as do texto em rules.js. */
 export interface SigCtx {
-  n: number; s: any; M: number; el: string; inst: number; T0: number; R: number; ux: number; uz: number; dur: number; base: boolean;
+  n: number; s: any; M: number; el: string; inst: number; T0: number; R: number; ux: number; uz: number; dur: number; base: boolean; sv?: boolean;
   tgt: any; ok: () => boolean; cen: () => { x: number; z: number }; o: () => any;
 }
 const CH = [40, 41, 42, 43, 44, 45, 46, 47];
@@ -38,7 +38,7 @@ export function tkSig(W: any, c: SigCtx) {
       case 12: { const V = [0, 1, 2].map((j) => ({ x: C.x + Math.cos(j * 2.094 + 0.5) * 1.5, z: C.z + Math.sin(j * 2.094 + 0.5) * 1.5, u: 0 })); fx({ p: V.map((q) => [q.x, q.z]), ms: 8000, x: C.x, z: C.z });
           for (let t = 900; t <= 8000; t += 350) L(t, () => { const v = V.findIndex((q) => !q.u && perto(q.x, q.z, 1.3).length > 0); if (v < 0) return; V[v].u = 1; fx({ e: 1, j: v, x: V[v].x, z: V[v].z }); area(V[v].x, V[v].z, 2, 0.05); }); break; }
       case 13: { const t0 = alvo(); if (!t0) break; const Q = [t0, ...W.tvPerto(s, t0.m.x, t0.m.z, 7, t0).slice(0, 3)]; fx({ x: C.x, z: C.z, ids: Q.map(idOf), ms: 3200 }); for (let j = 1; j <= 3; j++) L(j * 1000, () => Q.forEach((q: any) => um(q, 0.05))); break; }
-      case 14: { const Q = perto(C.x, C.z, R0).slice(0, 5); if (!Q.length) break; Q.forEach((q: any) => um(q, 0.1)); fx({ x: C.x, z: C.z, p: Q.map((q: any) => [q.m.x, q.m.z]) }); L(650, () => { const v = 0.012 * Q.length; W.pvp.heal(s, Math.round(W.stats(s).maxHp * v)); s.client.send("tkb", { k: "cu", v, i: 0 }); }); break; }
+      case 14: { const Q = perto(C.x, C.z, R0).slice(0, 5); if (!Q.length) break; Q.forEach((q: any) => um(q, 0.1)); fx({ x: C.x, z: C.z, p: Q.map((q: any) => [q.m.x, q.m.z]) }); if (!c.sv) L(650, () => { const v = 0.012 * Q.length; W.pvp.heal(s, Math.round(W.stats(s).maxHp * v)); s.client.send("tkb", { k: "cu", v, i: 0 }); }); break; }
       case 15: { const q = alvo(); if (!q) break; fx({ x: q.m.x, z: q.m.z, id: idOf(q) }); L(380, () => { um(q, 0.13); if (q.m.alive && puxavel(q) && !q.T.wb && !q.T.chest && !q.T.iv && q.m.hp < q.m.maxHp * 0.1) W.dot(s, q, Math.ceil(q.m.hp), 0, "x"); }); break; }
       case 16: { fx({ ...C, r: 2, ms: 2400 }); for (let j = 0; j < 3; j++) L(200 + j * 750, () => area(C.x, C.z, 2, 0.05, j ? null : { stun: 250 })); break; }
       case 17: { const a = Math.hypot(C.x - P.x, C.z - P.z) > 0.6 ? Math.atan2(C.z - P.z, C.x - P.x) : Math.atan2(uz, ux), seen = new Set(), F: number[][] = []; for (let j = -1; j <= 1; j++) { const b = a + j * 0.75, m = ate(C, Math.cos(b), Math.sin(b), 3.2), f = ate(m, Math.cos(b + j * 0.35 + 0.3), Math.sin(b + j * 0.35 + 0.3), 3), g = ate(m, Math.cos(b + j * 0.35 - 0.3), Math.sin(b + j * 0.35 - 0.3), 3); F.push([m.x, m.z, f.x, f.z, g.x, g.z]); linha(C, m, 1, 16, 0.13, seen); L(200, () => { linha(m, f, 1, 16, 0.13, seen); linha(m, g, 1, 16, 0.13, seen); }); } fx({ ...C, p: F }); break; }
@@ -68,7 +68,7 @@ export function tkSig(W: any, c: SigCtx) {
     if (n === 43) for (let t = 0.5; t < D; t += 0.5) viva(t * 1000, () => { const p = eu(); fx({ e: 1, x: p.x, z: p.z, r: 1.2, ms: 1800 }); if (t % 1 === 0) area(p.x, p.z, 2.4, 0.05); });
     if (n === 44) for (let t = 3; t < D; t += 3) viva(t * 1000, () => { const p = eu(); fx({ e: 1, x: p.x, z: p.z }); for (let j = 0; j < s.cd.length; j++) if ((s.cd[j] || 0) > Date.now() && j !== s.lastBuffI) W.tkCd(s, j, 300); });
     if (n === 45) for (let t = 1, v = 0; t < D; t += 2) viva(t * 1000, () => { v = Math.min(0.08, v + 0.01); W.addBuff(s, "tkd", v, 2.6); s.client.send("tkb", { k: "tkd", v, d: 2.6, i: 0 }); const p = eu(); fx({ e: 1, x: p.x, z: p.z, v: Math.round(v * 100) }); });
-    if (n === 46) s.tkMat = { u: Date.now() + D * 1000, f: (x: number, z: number) => { const p = eu(); if (!p) return; fx({ e: 1, x, z }); L(420, () => { W.pvp.heal(s, Math.round(W.stats(s).maxHp * 0.02)); s.client.send("tkb", { k: "cu", v: 0.02, i: 0 }); W.addBuff(s, "tkd", 0.04, 6); s.client.send("tkb", { k: "tkd", v: 0.04, d: 6, i: 0 }); }); } };
+    if (n === 46) s.tkMat = { u: Date.now() + D * 1000, f: (x: number, z: number) => { const p = eu(); if (!p) return; fx({ e: 1, x, z }); L(420, () => { if (!c.sv) { W.pvp.heal(s, Math.round(W.stats(s).maxHp * 0.02)); s.client.send("tkb", { k: "cu", v: 0.02, i: 0 }); } W.addBuff(s, "tkd", 0.04, 6); s.client.send("tkb", { k: "tkd", v: 0.04, d: 6, i: 0 }); }); } };
     if (n === 47) for (let t = 0.6; t < D; t += 4) viva(t * 1000, () => { const p = eu(); fx({ e: 1, x: p.x, z: p.z, r: 4.6 }); L(150, () => area(p.x, p.z, 4.6, 0.14, { slow: 1500 })); });
   }
 }

@@ -611,7 +611,7 @@ export class WorldRoom extends Room<WorldState> {
       if (K.au) { const n = Math.min(75, Math.round(sk.dur || 10)), k = K.au / 100, tk = ((s as any).tkAu = ((s as any).tkAu || 0) + 1); this.tkFx(s, { k: "au", ms: n * 1000, el }); for (let j = 1; j <= n; j++) this.later(j * 1000, () => { if (!ok() || (s as any).tkAu !== tk) return; const q = this.playerOf(s)!; this.hitArea(s, q.x, q.z, 3.5, bm * k, a(k)); }); }
     }
     const nc = !sk.mult || !mult, sg = K.as || (nc ? K.ab : 0);      // v5.0.0: assinatura do poder final (tksig.ts)
-    if (sg && (nc || sg >= 40)) { const [bm, bd] = this.tkBase(s); tkSig(this, { n: sg, s, M: bm * (K.asK || 1), el, inst, T0: 200, R: 3.2, ux, uz, dur: sk.dur || sk.hotDur || 0, base: true, tgt, ok, cen: () => { const q = tgt && !tgt.virt && tgt.m.alive ? tgt.m : this.playerOf(s)!; return { x: q.x, z: q.z }; }, o: () => ({ el, sem: 1, defMult: bd || undefined, sr: so.sr, K: { mt: 0 } }) }); }
+    if (sg && (nc || sg >= 40)) { const [bm, bd] = this.tkBase(s); tkSig(this, { sv: !!K.sv, n: sg, s, M: bm * (K.asK || 1), el, inst, T0: 200, R: 3.2, ux, uz, dur: sk.dur || sk.hotDur || 0, base: true, tgt, ok, cen: () => { const q = tgt && !tgt.virt && tgt.m.alive ? tgt.m : this.playerOf(s)!; return { x: q.x, z: q.z }; }, o: () => ({ el, sem: 1, defMult: bd || undefined, sr: so.sr, K: { mt: 0 } }) }); }
     if (!sk.mult && K.px) this.tkPuxa(s, x0, z0, 6, K.px, inst, el);
     if (!sk.mult || !mult) return;
     /* centro, raio, hora do impacto e dano total do golpe, por tipo de habilidade */
@@ -623,7 +623,7 @@ export class WorldRoom extends Room<WorldState> {
     const N = ({ stab3: 3, multi: H, nuke: H, aoeMulti: H, roll: 4, shieldBeam: 6, shieldThrow: 3, daggerFan: 1.5 } as any)[ty] || 1, M = mult * N, Rr = Math.max(2.4, f === "f_gig" ? 3 * (1 + (K.fr || 0) / 100) : sk.radius || (sk.starR || 0) * 0.62 || (ty === "wave" ? 3 : 2.6));
     const area = (x: number, z: number, r: number, k: number, e = 0) => this.hitArea(s, x, z, r, M * k, e ? so : sem());
     const cen = () => { if (self) { const q = this.playerOf(s)!; return { x: q.x, z: q.z }; } return C; };
-    if (sg && sg < 40) tkSig(this, { n: sg, s, M: M * (K.asK || 1), el, inst, T0, R: Rr, ux, uz, dur: 0, base: false, tgt, ok, cen, o: sem });
+    if (sg && sg < 40) tkSig(this, { sv: !!K.sv, n: sg, s, M: M * (K.asK || 1), el, inst, T0, R: Rr, ux, uz, dur: 0, base: false, tgt, ok, cen, o: sem });
     if (K.px) this.later(Math.max(0, T0 - 380), () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "px", ...c, r: Rr + 2, el }); const L = this.tvPerto(s, c.x, c.z, Rr + 1 + K.px).filter((q) => !q.pv && !q.boss && !q.T.dummy && !q.T.node && !q.T.gate);
       const st = L.map((q) => ({ x: q.m.x, z: q.m.z })); for (let n = 1; n <= 5; n++) this.later(n * 60, () => L.forEach((q, j) => { if (!q.m.alive) return; const a = j * 2.4, u = n / 5, nx = st[j].x + (c.x + Math.cos(a) * 0.9 - st[j].x) * u, nz = st[j].z + (c.z + Math.sin(a) * 0.9 - st[j].z) * u; if (this.livre(inst, q.m.x, q.m.z, nx, nz)) { q.m.x = nx; q.m.z = nz; } })); });
     if (K.mk || K.rc) this.later(T0 + 60, () => { if (!ok()) return; const c = cen(), L = this.tvPerto(s, c.x, c.z, Rr); if (K.mk) { for (const q of L) q.markUntil = Math.max(q.markUntil || 0, Date.now() + K.mk * 1000); this.tkFx(s, { k: "mk", ids: L.filter((q) => !q.pv).slice(0, 12).map((q) => q.m.id), ms: K.mk * 1000 }); } if (K.rc && L.length) this.tkCd(s, i, Math.min(1.5, L.length * K.rc) * 1000); });
