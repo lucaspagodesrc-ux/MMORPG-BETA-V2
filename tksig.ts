@@ -21,7 +21,8 @@ export function tkSig(W: any, c: SigCtx) {
   L(T0 + 90, () => {
     const C = { ...c.cen() }, P = eu();
     switch (n) {
-      case 1: { fx({ x: P.x, z: P.z, ms: 4600 }); for (let j = 0; j < 3; j++) L(1500 + j * 1500, () => { const p = eu(), q = perto(p.x, p.z, 10)[0]; if (!q) return; fx({ e: 1, x: p.x, z: p.z, id: idOf(q), j }); L(260, () => um(q, 0.05)); }); break; }
+      case 1: { fx({ x: P.x, z: P.z, ms: 15000 }); let n1 = 0, prox = 0; const B = s.tkSg || (s.tkSg = {}), tk = (B[1] = (B[1] || 0) + 1);   // v6.2.0: consumíveis — cada esfera acerta uma vez e some; usar de novo troca as que sobraram
+          for (let t = 900; t <= 15000; t += 300) L(t, () => { if (B[1] !== tk || n1 >= 3 || t < prox) return; const p = eu(), q = perto(p.x, p.z, 8)[0]; if (!q) return; prox = t + 800; fx({ e: 1, x: p.x, z: p.z, id: idOf(q), j: n1++ }); L(260, () => um(q, 0.05)); }); break; }
       case 2: { const v = { ...C }; let de = { ...C }; fx({ ...C, ms: 4000 }); for (let j = 1; j <= 8; j++) L(j * 500, () => { const q = perto(v.x, v.z, 8).find((w: any) => Math.hypot(w.m.x - v.x, w.m.z - v.z) > 0.6 || j % 2) as any; de = { ...v };
           if (q) { const dx = q.m.x - v.x, dz = q.m.z - v.z, D = Math.hypot(dx, dz) || 1, a = Math.min(1.5, D); const x = v.x + dx / D * a, z = v.z + dz / D * a; if (W.livre(inst, v.x, v.z, x, z)) { v.x = x; v.z = z; } } fx({ e: 1, x: de.x, z: de.z, x2: v.x, z2: v.z }); area(v.x, v.z, 1.9, 0.02); }); break; }
       case 3: { fx({ ...C, r: R0 + 1, ms: 1200 }); const Q = perto(C.x, C.z, R0 + 2).filter(puxavel); for (let j = 1; j <= 10; j++) L(j * 100, () => Q.forEach((q: any, k: number) => { if (q.m.alive) { const a = k * 2.4, gx = C.x + Math.cos(a) * 0.9, gz = C.z + Math.sin(a) * 0.9; move(q, q.m.x + (gx - q.m.x) * 0.22, q.m.z + (gz - q.m.z) * 0.22); } })); L(1200, () => area(C.x, C.z, R0, 0.15)); break; }

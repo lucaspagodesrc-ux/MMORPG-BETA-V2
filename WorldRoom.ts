@@ -605,7 +605,7 @@ export class WorldRoom extends Room<WorldState> {
   /** dano da 1ª habilidade da classe: base das explosões e auras dos buffs */
   private tkBase(s: Sess): [number, number] { const k: any = R.skStat(s.c.cls, 0, Math.max(1, s.c.sk[0] || 1)), n = k.type === "stab3" ? 3 : 1; return [(k.mult || 1) * n, k.defMult || 0]; }
   private tkExtra(s: Sess, i: number, sk: any, K: any, mult: number, so: any, tgt: any, f: string, ux: number, uz: number, hc: any, roda: (m: number, o: any) => void, fx: any) {
-    const p = this.playerOf(s); if (!p) return; const inst = p.inst || 0, el = R.tkFx(s.c.cls, i), x0 = p.x, z0 = p.z, ty = sk.type;
+    const p = this.playerOf(s); if (!p) return; const inst = p.inst || 0, el = K.md ? (R as any).mdSk(K.md).fx : R.tkFx(s.c.cls, i), x0 = p.x, z0 = p.z, ty = sk.type;
     const sem = () => ({ ...so, sem: 1, stun: 0, root: 0, lift: 0, pull: 0 });
     const ok = () => { const q = this.playerOf(s); return !!q && !q.dead && (q.inst || 0) === inst; };
     if (K.rz) for (let j = 0; j < R.CLASSES[s.c.cls].skills.length; j++) if (j !== i && (s.cd[j] || 0) > Date.now()) this.tkCd(s, j, K.rz * 1000);
@@ -836,14 +836,15 @@ export class WorldRoom extends Room<WorldState> {
     if (c.cls === "druida" && Date.now() < (s.fkU || 0) - 300 && R.formaTrava(c.cls, i, s.fk || "")) return;   // v4.51.0: lobisomem não vira urso nem chama lobos; urso só ataque básico
     if (s.form && Date.now() < s.form) return;                         // Metamorfose: só ataque básico
     if (this.isPaused(p)) return;
-    if (s.pv && s.pv.mode === "duel" && R.duelNo(C.skills[i])) return;   // v5.1.0: duelo sem buffs
-    if (C.skills[i].type === "foilStep" && s.foil && !s.foil.used && Date.now() < s.foil.until) {   // Passo de Bailarino de novo: troca de lugar com o florete cravado
+    const MD: any = (() => { const o: any = c.tk ? R.tkOps(c, i) : null; return o && o.md ? (R as any).mdSk(o.md) : null; })(), S0: any = MD || C.skills[i];   // v6.2.0: caminho que muda o estilo da habilidade
+    if (s.pv && s.pv.mode === "duel" && R.duelNo(S0)) return;   // v5.1.0: duelo sem buffs
+    if (S0.type === "foilStep" && s.foil && !s.foil.used && Date.now() < s.foil.until) {   // Passo de Bailarino de novo: troca de lugar com o florete cravado
       const f = s.foil; if ((p.inst || 0) !== f.inst || cx(f.x) !== cx(p.x)) { s.foil = undefined; return; }
       const ox = p.x, oz = p.z; p.x = f.x; p.z = f.z; f.x = ox; f.z = oz; f.used = true; s.tpAt = Date.now(); s.t = Date.now();
       this.broadcast("fx", { by: s.client.sessionId, i, rc: 1, x: p.x, z: p.z, fx: ox, fz: oz }, { except: s.client });
       return;
     }
-    if (C.skills[i].type === "mark" && s.markT && Date.now() < s.markT.until) {   // v1.89 Marca da Morte de novo: voa até o alvo marcado (até 20 m)
+    if (S0.type === "mark" && s.markT && Date.now() < s.markT.until) {   // v1.89 Marca da Morte de novo: voa até o alvo marcado (até 20 m)
       const q = s.markT.q, lim = (C.skills[i] as any).recall || 20; s.markT = undefined;
       if (q && q.m.alive && (q.inst || 0) === (p.inst || 0) && cx(q.m.x) === cx(p.x)) {
         const dx = q.m.x - p.x, dz = q.m.z - p.z, d = Math.hypot(dx, dz) || 1;
@@ -852,7 +853,7 @@ export class WorldRoom extends Room<WorldState> {
       }
       return;
     }
-    if (C.skills[i].type === "cloak" && (s.cloakUntil || 0) > Date.now()) {   // v1.89 Manto Fumaça de novo: salta no monstro mais próximo e o manto acaba
+    if (S0.type === "cloak" && (s.cloakUntil || 0) > Date.now()) {   // v1.89 Manto Fumaça de novo: salta no monstro mais próximo e o manto acaba
       const sk0: any = C.skills[i], lim = sk0.jrange || 12; s.cloakUntil = 0;
       delete s.buffs.haste; this.sim.hidden.delete(s.client.sessionId);
       let q: any = (s.pv && s.pv.mode && m?.pid) ? this.pvp.target(s, String(m.pid)) : this.sim.byId.get(Number(m?.tid));
@@ -933,7 +934,7 @@ export class WorldRoom extends Room<WorldState> {
       if (ft) { const dl = Math.hypot(ft.m.x - p.x, ft.m.z - p.z); if (dl > 0.01) { ux = (ft.m.x - p.x) / dl; uz = (ft.m.z - p.z) / dl; } }
     }
     const pq: any = tgt && (tgt as any).pv ? tgt : ft && ft.pv ? ft : star.find((q: any) => q.pv);          // alvo jogador (PvP)
-    this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tv: tvB || undefined, tn: TK && (TK.h || TK.fl) ? (TK.h || TK.fl) : undefined, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
+    this.broadcast("fx", { by: s.client.sessionId, i, tid: tgt && !(tgt as any).pv ? tgt.m.id : ft && !ft.pv ? ft.m.id : 0, ptid: pq ? pq.sid : undefined, x: p.x, z: p.z, dx: ux, dz: uz, cx: hc ? hc.x : undefined, cz: hc ? hc.z : undefined, n: sk.dag || 0, tv: tvB || undefined, md: (TK && TK.md) || undefined, tn: TK && (TK.h || TK.fl) ? (TK.h || TK.fl) : undefined, tids: star.filter((q: any) => !q.pv).map((q) => q.m.id) }, { except: s.client });
     const pr = (sk as any).mel ? null : sk.proj || (C.ranged ? C.proj : null), so: any = { sr: rank, drain: (sk as any).drain, slow: sk.slow, defMult: sk.defMult, exec: sk.exec, stun: sk.stun, root: sk.root, rootCap: (sk as any).rootCap, lift: sk.lift, pull: sk.pull, forceCrit: sk.forceCrit, pierce: sk.pierce, el: (sk as any).fx };
 if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = Math.max(so.root || 0, TK.rt * 1000); if (TK.dr) so.drain = (so.drain || 0) + TK.dr / 100; if (TK.q || TK.l || TK.sg || TK.v || TK.gl || TK.z) so.fx = { q: TK.q, l: TK.l, sg: TK.sg, v: TK.v, gl: TK.gl, z: TK.z, al: TK.al }; }
     const flight = tgt ? Math.max(0.2, Math.hypot(tgt.m.x - p.x, tgt.m.z - p.z)) / 24 * 1000 : 0;
@@ -984,6 +985,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
       case "taunt": {
         for (const k in sk.buffs) this.addBuff(s, k, sk.buffs[k], sk.dur);
         for (const sim of this.sim.list) if (sim.m.alive && sim.inst === p.inst && cx(sim.m.x) === cx(p.x) && Math.hypot(sim.m.x - px, sim.m.z - pz) <= sk.radius) this.sim.taunt(sim, s.client.sessionId, sk.dur * 1000);
+        if ((sk as any).grp) this.partyBuff(s, { radius: 17, buffs: (sk as any).grp, dur: sk.dur }, i);   // v6.2.0: o Tanque protege o grupo
         break;
       }
       case "clone": {                       // Clones Ilusórios: 3 clones em volta do dono
@@ -1113,7 +1115,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
         break;
       }
       case "dashBack": case "buff": case "transform": case "heal": for (const k in sk.buffs) this.addBuff(s, k, sk.buffs[k], sk.dur);
-        if ((sk as any).ward) this.giveWard(s, (sk as any).ward, sk.dur, i); if (sk.type === "heal") this.pvp.onHealSkill(s, sk); break;
+        if ((sk as any).grp) this.partyBuff(s, { radius: 17, buffs: (sk as any).grp, dur: sk.dur }, i); if ((sk as any).ward) this.giveWard(s, (sk as any).ward, sk.dur, i); if (sk.type === "heal") this.pvp.onHealSkill(s, sk); break;
     } };
     roda(mult, so);
     if (TK) this.tkExtra(s, i, sk, TK, mult, so, tgt, tvB, ux, uz, hc, roda, { i });

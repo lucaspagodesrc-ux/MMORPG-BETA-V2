@@ -132,14 +132,14 @@ const CLASSES={
    {n:'Raio do Escudo',i:'🔆',lv:25,cd:22,mp:45,type:'shieldBeam',mult:.9,defMult:1.6,range:15,pierce:.5,dur:1.5,beam:1.5,anim:'beam',color:'#fff2a8',d:'Bate a espada no escudo e solta um raio concentrado por 1,5s à frente, causando dano perfurante em tudo que ele atravessa.'},
    {n:'Égide do Guardião',i:'🔰',lv:30,cd:60,cdMin:60,mp:50,type:'buff',ward:3000,dur:30,fixDur:1,color:'#7fd8ff',d:'Cria um escudo que absorve 3000 de dano por 30s: você só perde vida depois que o escudo quebrar. Em grupo, todos os membros próximos também recebem o escudo. Funciona na Arena PK; não funciona em duelo (é cancelado quando o duelo começa).'}]},
  tanque:{n:'Tanque',i:'⛓️',wi:'🔨',main:'vit',base:{str:6,agi:2,int:2,vit:14},range:2.8,ranged:false,
-  d:'O mais resistente: DEFESA +75%, vida +30%. Puxa, atordoa, imobiliza, levanta e PROVOCA os monstros para levar o dano.',
+  d:'O mais resistente: DEFESA em dobro, vida +50%. Puxa, atordoa, PROVOCA os monstros para levar o dano e protege o grupo por perto.',
   skills:[
    {n:'Gancho de Corrente',i:'🎣',lv:1,cd:7,mp:10,type:'single',mult:.9,range:10,proj:'hook',pull:true,stun:1200,color:'#9fb4c8',d:'Arremessa o gancho, PUXA o alvo até você e o atordoa.'},
    {n:'Pisão Sísmico',i:'🦶',lv:3,cd:9,mp:14,type:'aoeSelf',mult:.5,radius:4,stun:1000,anim:'stomp',color:'#c9a56b',d:'Pisa com força: pedras sobem do chão e o chão racha (efeito de 2s). Dano em área e ATORDOA os inimigos.'},
-   {n:'Provocar',i:'📢',lv:5,cd:16,mp:16,type:'taunt',radius:9,buffs:{shield:.35},dur:8,color:'#ff7a5a',d:'Provoca todos ao redor: eles passam a te focar. -35% de dano recebido.'},
+   {n:'Provocar',i:'📢',lv:5,cd:16,mp:16,type:'taunt',radius:9,buffs:{shield:.35},grp:{pshd:.15},dur:8,color:'#d8b98a',d:'Provoca todos ao redor: eles passam a te focar. -35% de dano recebido para você e -15% para o grupo por perto, por 8s.'},
    {n:'Correntes de Aço',i:'🔗',lv:8,cd:13,mp:22,type:'chainPull',mult:.4,range:10,radius:6,cnt:5,stun:3000,pvpStun:1000,color:'#8fb0d0',d:'Lança correntes que prendem até 5 monstros e os juntam no centro, atordoando-os por 3s (1s em jogadores, quando o PvP existir).'},
    {n:'Golpe Ascendente',i:'⏫',lv:12,cd:15,mp:28,type:'aoeSelf',mult:.8,radius:4.5,lift:1600,delay:600,anim:'sumo',color:'#ffd27a',d:'Bate mãos e pés no chão como um lutador de sumô e lança os inimigos para o alto, atordoados. Alvos com esquiva alta podem escapar.'},
-   {n:'Muralha de Ferro',i:'🧱',lv:15,cd:180,cdMin:180,cdAlly:360,mp:30,type:'buff',ally:1,buffs:{shield:.5,evade:.1},evMin:.1,evMax:.3,fixBuff:1,dur:20,fixDur:1,color:'#7fa6d9',d:'Buff de 20s: -50% de dano recebido e +10% de esquiva (até +30% no nível máximo). Recarga 180s. Também pode ser lançada em outro jogador (clique no personagem dele), com recarga de 360s.'},
+   {n:'Muralha de Ferro',i:'🧱',lv:15,cd:180,cdMin:180,cdAlly:360,mp:30,type:'buff',ally:1,buffs:{shield:.5,evade:.1},grp:{pshd:.2},evMin:.1,evMax:.3,fixBuff:1,dur:20,fixDur:1,color:'#a8b4bc',d:'Buff de 20s: -50% de dano recebido e +10% de esquiva (até +30% no nível máximo). O grupo por perto recebe -20% de dano. Recarga 180s. Também pode ser lançada em outro jogador (clique no personagem dele), com recarga de 360s.'},
    {n:'Sentença do Colosso',i:'🗿',lv:25,cd:40,mp:55,type:'roll',mult:.6,radius:2.4,range:10,dur:4,fixDur:1,stun:500,color:'#fff2a8',d:'Rola pelo mapa por 4s batendo nos monstros. Ao bater em parede, pedra ou árvore, ricocheteia e muda de sentido.'}]}, pierrot:{n:'Pierrot',i:'🤡',wi:'🤺',main:'agi',base:{str:3,agi:12,int:4,vit:4},range:2.6,ranged:false,
   d:'Palhaço acrobata: frágil, mas com CRÍTICO alto e muita SORTE (mais raros, engastes e épicos +0~+4). Florete, estocadas e CLONES. Golpe final de habilidade em chefe ou baú: +50% de sorte no drop.',
   skills:[
@@ -156,7 +156,7 @@ const CLASSES={
 /* Elemento visual de cada habilidade (efeitos no chão, partículas): wind, fire, ice, water, lightning, earth, poison, shadow, holy, blood, steel, arcane, nature, circus */
 const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','steel'],arqueiro:['wind','water','wind','fire','wind','ice','lightning','shadow'],
  mago:['fire','ice','arcane','fire','lightning','nature','ice','fire'],assassino:['shadow','shadow','steel','wind','blood','shadow','lightning','shadow'],
- cavaleiro:['steel','earth','holy','holy','earth','nature','holy','holy'],tanque:['steel','earth','fire','steel','earth','steel','shadow','earth'],
+ cavaleiro:['steel','earth','holy','holy','earth','nature','holy','holy'],tanque:['impacto','impacto','impacto','impacto','impacto','impacto','impacto','impacto'],
  pierrot:['circus','wind','circus','nature','circus','arcane','wind','fire']};
 /* v3.7.0: +2 habilidades de dano por classe (golpes finais), buffs de grupo (Cavaleiro, Arqueiro, Mago) e debuffs do Assassino.
    Tipos novos: wave (corte/onda em linha à frente), nuke (área no alvo, em pulsos), pbuff (buff/cura em você e no grupo por perto), debuff (no alvo: prende, tira mana, tira defesa).
@@ -192,7 +192,7 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
       {n:'Grande Final',i:'🎆',lv:30,cd:22,mp:60,type:'aoeMulti',hits:4,fixHits:1,gap:350,mult:1.6,radius:5,anim:'spin3',color:'#ff7ad9',d:'O espetáculo termina com 4 explosões de fogos em volta do Pierrot, ferindo todos ao redor.'},
       {n:'Chuva de Facas',i:'🃏',lv:35,cd:20,mp:55,type:'nuke',mult:1.3,hits:5,gap:200,delay:400,radius:4.5,range:10,color:'#ffd27a',d:'Joga facas de circo para o alto: 5 chuvas de facas caem na área do alvo.'}]
   };
-  const FX = { guerreiro: ['fire', 'earth'], arqueiro: ['lightning', 'lightning', 'nature', 'wind'], mago: ['lightning', 'fire', 'arcane'], assassino: ['shadow', 'shadow', 'shadow', 'blood'], cavaleiro: ['holy', 'holy', 'holy', 'water'], tanque: ['earth', 'steel'], pierrot: ['circus', 'circus'] };
+  const FX = { guerreiro: ['fire', 'earth'], arqueiro: ['lightning', 'lightning', 'nature', 'wind'], mago: ['lightning', 'fire', 'arcane'], assassino: ['shadow', 'shadow', 'shadow', 'blood'], cavaleiro: ['holy', 'holy', 'holy', 'water'], tanque: ['impacto', 'impacto'], pierrot: ['circus', 'circus'] };
   for (const k in ADD) { const n = CLASSES[k].skills.length; SKFX[k].length = Math.min(SKFX[k].length, n); while (SKFX[k].length < n) SKFX[k].push('holy'); CLASSES[k].skills.push(...ADD[k]); SKFX[k].push(...FX[k]); }
 }
 for(const k in SKFX)CLASSES[k].skills.forEach((s,i)=>{s.fx=SKFX[k][i];});
@@ -2847,8 +2847,8 @@ function stats(c) {
   atk += sch === 'M' ? G.atkM : G.atkE; def += G.def; hp += G.hp;
   // v2.3.7: Potência vira ATAQUE — cada 8 de Potência (gemas, itens de chefe e conjuntos) = +100 de Ataque (Espada ou Mágico); vale em tudo, inclusive no ataque básico
   const ampPts = (sch === 'M' ? G.ampM : G.ampE) + sb('ampX'), ampAtk = ampPts * AMP_ATK / 8; atk += ampAtk;
-  return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 1.75 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d > Date.now() ? NWB_V : 0), hpBonus: hp,
-    maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.3 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
+  return { ...st, gm, atk, def: (def + st.vit * .4) * (tk ? 2 : kn ? 1.4 : pr ? .8 : 1) * (1 + sb('defP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.d > Date.now() ? NWB_V : 0), hpBonus: hp,
+    maxHp: Math.round((50 + st.vit * 10 + c.level * 8 + hp) * (tk ? 1.5 : kn ? 1.15 : as ? .9 : pr ? .85 : 1) * (1 + sb('hpP') / 100)) + (gm ? 1000 : 0),
     maxMp: Math.round((30 + st.int * 5 + c.level * 3 + (C.main === 'int' ? 20 : 0) + (kn ? 25 : as ? 20 : tk ? 15 : pr ? 10 : 0) + G.mp) * (1 + sb('mpP') / 100)) + (gm ? 1000 : 0),
     dmg: (st[C.main] * (tk || cz ? .8 : 1.0) + atk + c.level * 1.2) * (tk || cz ? .85 : pr ? .85 : as ? .8 : 1) * (1 + sb('dmgP') / 100) + (gm ? 200 : 0) + (c.nwb && c.nwb.a > Date.now() ? NWB_V : 0),
     luck: pr ? Math.round((10 + c.level * .3 + st.agi * .05) * 10) / 10 : 0, critMul: (pr ? 1.15 : 1.1) + (G.cdmg + sb('cdmg')) / 100,   // v1.72: base baixa (+10%, Pierrot +15%); o Impacto Crítico vem das gemas
@@ -2936,16 +2936,16 @@ function skForma(cls, i, sk, form) { const v = cls === 'druida' && form && FORMA
 const SK_DMG = { assassino: .8, guerreiro: 1.9, cavaleiro: .55, tanque: 4.9, lanceiro: 1.45, bardo: 1.45, xama: 1.55, clerigo: 1.15 }, SK_DMG1 = { assassino: 1, cavaleiro: .8 };   // SK_DMG1 = no rank 1: a redução cresce com o rank, quem está começando quase não sente
 const skDmg = (cls, rank) => { const k = SK_DMG[cls] || 1, a = SK_DMG1[cls]; return a ? a + (k - a) * Math.min(1, Math.max(0, ((rank || 1) - 1) / 19)) : k; };
 const skPvp = (cls, rank) => (cls === 'assassino' ? 1.4 : 1) / skDmg(cls, rank);
-function skStat(cls, i, rank) {
-  const r = skStat0(cls, i, rank), k = skDmg(cls, rank); if (k === 1) return r;
+function skStat(cls, i, rank, s0) {
+  const r = skStat0(cls, i, rank, s0), k = skDmg(cls, rank); if (k === 1) return r;
   if (r.mult) r.mult *= k; if (r.jmult) r.jmult *= k; return r;
 }
 /* v6.1.0: consumo de mana por classe (pedido do dono): Mago e Clérigo gastam mais, depois Necromante, Druida, Pierrot, Cavaleiro, Assassino, Arqueiro e, por último, Guerreiro.
    [no rank 1, no rank 20] — cresce com o rank porque a mana de quem usa Inteligência cresce muito com o nível */
 const MP_K = { mago: [1.15, 2.3], clerigo: [1.5, 2.9], necromante: [1.15, 2.25], druida: [1, 2.2], bardo: [1, 2.1], xama: [1.1, 2.2], pierrot: [1, 1], cavaleiro: [.72, .62], assassino: [.72, .65], artifice: [.7, .7], arqueiro: [.52, .58], lanceiro: [.6, .6], monge: [.62, .62], tanque: [.75, .73], guerreiro: [.68, .78] };
 const mpK = (cls, rank) => { const k = MP_K[cls]; return k ? k[0] + (k[1] - k[0]) * Math.min(1, Math.max(0, ((rank || 1) - 1) / 19)) : 1; };
-function skStat0(cls, i, rank) {
-  const s = CLASSES[cls].skills[i], k = Math.max(1, rank || 0) - 1;
+function skStat0(cls, i, rank, s0) {
+  const s = s0 || CLASSES[cls].skills[i], k = Math.max(1, rank || 0) - 1;
   const bf = {}; if (s.buffs) for (const a in s.buffs) bf[a] = Math.min((s.bcap && s.bcap[a]) || BCAP[a] || 9, s.buffs[a] * (s.fixBuff ? 1 : 1 + ph(k, .15, .05)));   // bcap: teto próprio da habilidade (Fúria do Bárbaro)
   if (s.flatMin != null) bf.flat = s.flatMin + (s.flatMax - s.flatMin) * Math.min(1, k / (MAXRANK - 1));
   if (s.evMin != null && bf.evade != null) bf.evade = s.evMin + (s.evMax - s.evMin) * Math.min(1, k / (MAXRANK - 1));
@@ -3352,7 +3352,7 @@ const TK = {
     'P:Soco de Pedra,Direto ao Céu,Queixada|A:Impulso Largo,Terra que Sobe,Segundo Impulso|T:Pose de Titã,Corpo de Rocha,Revide',
     'V:Ferro Fundido,Muralha Eterna,Forja Interior|N:Muralha que Estoura,Aço em Pedaços,Guarda Constante|W:Muralha em Brasa,Fornalha,Aço Quente',
     'P:Rolo Pesado,Bola de Demolição,Sem Perdão|F:Rolo Esmagador,Panqueca,Atropelar|T:Casco de Colosso,Colosso Imortal,Embalo',
-    'A:Martelo Maior,Mundo Partido,Terceira Batida|E:Bate e Volta,Quatro Marteladas,Bigorna|R:Martelo que Corre,Touro do Titã^6,Martelo do Fim',
+    'A:Martelo Maior,Mundo Partido,Terceira Batida|E:Bate e Volta,Quatro Marteladas,Bigorna|R:Martelo que Corre,Touro do Titã,Martelo do Fim',
     'R:Avalanche Longa,Deslizamento,Soterrar|F:Avalanche Presa,Preso até o Pescoço,Arrastar|C:Elos Caindo,Chuva de Ferro,Queda Livre'],
   pierrot: [
     'P:Estocada Fina,Touché,Ponta Mágica|X:Florete Farpado,Nariz Vermelho,Piada Sangrenta|S:Estocada Saltitante,Pula-Pula,Truque Certeiro',
@@ -3466,7 +3466,7 @@ const TKFX = { guerreiro7: 'lightning', arqueiro1: 'steel', necromante9: 'shadow
 const tkFx = (cls, i) => TKFX[cls + i] || CLASSES[cls].skills[i].fx;
 const vg = v => String(v).replace('.', ',');
 /** o que cada efeito faz (texto da janela) */
-const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de recarga`, r: v => `+${v}% de área`, mp: v => `${v}% de custo de mana`, sl: v => `deixa lento por mais ${vg(v)}s`, st: v => `atordoa por mais ${vg(v)}s`,
+const TKD = { md: v => { const m = MDL[v]; return `a habilidade muda de estilo: ${m.d.slice(0, -1).replace(/^./, x => x.toLowerCase())}. Você perde ${m.perde}; recarga de ${m.cd}s`; }, d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de recarga`, r: v => `+${v}% de área`, mp: v => `${v}% de custo de mana`, sl: v => `deixa lento por mais ${vg(v)}s`, st: v => `atordoa por mais ${vg(v)}s`,
   cr: v => `+${v}% de chance de crítico`, ex: v => `+${v}% de dano em alvos com menos de 40% da vida`, du: v => `dura mais ${v}s`, h: v => `+${v} golpe${v > 1 ? 's' : ''} (dano total +${7 * v}%)`,
   q: v => `incendeia: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, l: v => `queima com luz: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, sg: v => `faz sangrar: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, v: v => `envenena: cada dose tira ${vg(.4 * v)}% do golpe por segundo e 2% da defesa (até 5 doses, 6s)`,
   gl: v => `deixa lento, e o 3º golpe congela por ${vg((.8 + .2 * v).toFixed(1))}s`, z: v => `um raio salta para 2 inimigos perto (${5 * v}% do dano)`, al: () => 'quem morre com o efeito passa ele para 2 inimigos perto',
@@ -3488,7 +3488,7 @@ const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de rec
   as: v => TKA[v][1], ab: v => TKA[v][1],
   rv: v => `recupera ${vg(v)}% da vida por segundo durante o efeito`, nf: v => `quando o efeito acaba, explode em volta (${v}% da 1ª habilidade)` };
 /** nome e ícone dos passos do meio, pelo efeito principal */
-const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['Sem Piedade', '🗡️'], r: ['Alcance Maior', '⭕'], zo: ['Marca no Chão', '🕳️'], st: ['Impacto', '💫'], px: ['Atração', '🧲'], ch: ['Mais Impactos', '🌠'], sa: ['Mais um Salto', '🔗'], dr: ['Dreno', '🩸'], fe: ['Mais um Feixe', '🩸'], cd: ['Ritmo', '⏱️'], rc: ['Embalo', '🔁'],
+const TKP = { md: ['Outro Estilo', '🔀'], d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['Sem Piedade', '🗡️'], r: ['Alcance Maior', '⭕'], zo: ['Marca no Chão', '🕳️'], st: ['Impacto', '💫'], px: ['Atração', '🧲'], ch: ['Mais Impactos', '🌠'], sa: ['Mais um Salto', '🔗'], dr: ['Dreno', '🩸'], fe: ['Mais um Feixe', '🩸'], cd: ['Ritmo', '⏱️'], rc: ['Embalo', '🔁'],
   mk: ['Marca Longa', '📍'], sl: ['Peso', '🐌'], h: ['Mais um Golpe', '⚔️'], eco: ['Eco', '📢'], ro: ['Avanço', '➡️'], on: ['Segunda Onda', '🌊'], fl: ['Mais uma Bola', '🎆'], fr: ['Explosão Maior', '💥'], sh: ['Guarda', '🛡️'], fd: ['Embalo de Guerra', '😠'], bc: ['Golpe Certo', '🎯'], bd: ['Fúria', '🔥'], bs: ['Guarda Firme', '🛡️'], bv: ['Esquiva', '💨'], du: ['Mais Tempo', '⏳'],
   mr: ['Fôlego', '💧'], rz: ['Prontidão', '⚡'], no: ['Estouro', '💥'], au: ['Aura', '🌀'], hl: ['Cura Maior', '💚'], hs: ['Cura Constante', '🌿'], gp: ['Cura do Grupo', '🤝'], ha: ['Pés Leves', '👟'], cm: ['Invocado Forte', '💪'], cn: ['Mais um', '➕'], hc: ['Invocado Resistente', '❤️'], de: ['Fraqueza', '📉'], dd: ['Maldição Longa', '⏳'], pv: ['Primeiro Sangue', '🩹'], lg: ['Longo Alcance', '🏹'], pt: ['Corpo a Corpo', '🥊'], cf: ['Mata-Chefes', '👹'], af: ['Oportunista', '😈'], so: ['Duelo', '🤺'], pd: ['Desespero', '💔'], ds: ['Golpe de Sorte', '🎲'], cg: ['Golpe Carregado', '🔋'], nr: ['Sem Descanso', '♻️'], pr: ['Preparação', '⏫'],
   vc: ['Arranque', '💨'], cu: ['Fôlego de Vida', '💗'], mn: ['Mana de Volta', '🔷'], em: ['Empurrão', '🫸'], ad: ['Rasga-Armadura', '🪓'], bm: ['Carga', '💣'], mt: ['Morte Explosiva', '☠️'], km: ['Ceifador', '⚰️'], cz: ['Cruz', '✴️'], vt: ['Vai e Volta', '🔄'], gi: ['Lâminas Giratórias', '🌪️'], rt: ['Raízes', '🌱'], rv: ['Regeneração', '💞'], nf: ['Último Estouro', '🎇'],
@@ -3497,7 +3497,7 @@ const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['S
 /* v5.0.0: ASSINATURAS dos poderes finais: cada uma acontece de um jeito diferente (servidor: tksig.ts; visual: ARV.sig). % = do dano da habilidade; nos buffs e curas, da 1ª habilidade da classe.
    número: [ícone, texto] */
 const TKA = {
-  1: ['🪐', 'três esferas giram em volta de você e, uma por vez, se atiram no inimigo mais perto (5% cada)'],
+  1: ['🪐', 'três esferas giram em volta de você por até 15s; cada uma se atira em um inimigo perto, acerta uma vez (5%) e some'],
   2: ['🌪️', 'solta um redemoinho que anda sozinho atrás dos inimigos por 4s (2% a cada meio segundo)'],
   3: ['🕳️', 'abre um vórtice que suga todos para o centro e implode 1,2s depois (15%)'],
   4: ['🪃', 'arremessa um bumerangue que faz a curva e volta para a sua mão, batendo na ida e na volta (7% cada)'],
@@ -3537,7 +3537,7 @@ const TKA = {
   guerreiro: ['25 cg:30 eco:14 4 9 14', '22 2 28 1 27 al:1,ef:1,af:6', 'em:3,bm:10 pv:20,ad:4 13 26 5 sh:8,d:4', '41 bc:7 bv:7,cu:2 47 nf:40 no:35,st:0.4', 'cz:4 8 15 21 19 vt:16', '46 sh:9,bv:4 bd:5 42 fd:9 rz:1.5', '45 du:5,bd:1 44 bs:6 43 40', 'zo:4 gi:5 17 sa:3 6 12', 'd:5 7 ef:2,d:4 rt:0.8,af:8 10 18', '11 24 16 3 20 23'],
   arqueiro: ['ds:13 cg:30 7 4 eco:14 1', '11 ch:4 23 cf:16 mk:3,cr:5 pv:20,ad:4', 'bv:7,cu:2 ha:12,vc:12 no:35,st:0.4 mr:0.9,mn:4 bc:7 22', '45 46 24 43 47 nf:40', '8 sa:3 25 ef:2,d:4 km:2,ex:12 rc:0.4,cd:-6', 'em:3,bm:10 3 2 sh:8,d:4 27 mt:25,d:4', '13 17 on:16 18 lg:15 15', 'so:14,d:4 14 16 al:1,ef:1,af:6 26 ro:16', 'gi:5 h:1,ds:6 21 cz:4 5 zo:4', 'd:5 20 10 28 pr:12,mn:4 6', 'gp:9 fd:9 19 12 cd:-10 px:2,no:25', '42 41 bs:6 44 40 bd:5'],
   mago: ['27 so:14,d:4 16 28 7 25', '8 10 eco:14 1 5 sh:8,d:4', '44 bs:6 22 43 px:2,no:25 47', 'gi:5 20 cz:4 ch:4 d:5 vt:16', '13 sa:3 23 ef:2,d:4 14 dr:4,pd:14', 'hs:50 hl:8 fd:9 sh:9,cu:2 nf:40 no:35,st:0.4', 'd:5 2 24 bm:16 rt:0.8,af:8 21', '6 11 ds:13 cg:30 nr:14 pr:12,mn:4', 'mk:3,cr:5 h:1,ds:6 12 15 d:5 17', '3 em:3,bm:10 26 km:2,ex:12 19 18', 'bd:5 45 40 41 4 46'],
-  assassino: ['so:14,d:4 cg:30 al:1,ef:1,af:6 27 25 eco:14', 'km:2,ex:12 9 pr:12,mn:4 19 10 gi:5', '11 28 26 mt:25,d:4 rt:0.8,af:8 mk:3,cr:5', 'cz:4 zo:4 4 25 dr:4,pd:14 7', '6 pv:20,ad:4 em:3,bm:10 rc:0.4,cd:-6 sh:8,d:4 sa:3', '42 45 bs:6 47 cd:-10 44', '17 28 10 5 18 22', '23 20 ds:13 bm:16 ch:4 2', '8 3 22 h:1,ds:6 on:16 15', 'd:5 ro:16 vt:16 1 14 21', '13 6 lg:15 cf:16 12 24', 'dd:2,de:3 de:5 16 ef:2,d:4 24 nr:14'],
+  assassino: ['so:14,d:4 cg:30 al:1,ef:1,af:6 27 25 eco:14', 'km:2,ex:12 9 pr:12,mn:4 19 10 gi:5', '11 28 26 mt:25,d:4 rt:0.8,af:8 mk:3,cr:5', 'cz:4 zo:4 4 cr:7,ex:14 dr:4,pd:14 7', '6 pv:20,ad:4 em:3,bm:10 rc:0.4,cd:-6 sh:8,d:4 sa:3', '42 45 bs:6 47 cd:-10 44', '17 28 10 5 18 22', '23 20 ds:13 bm:16 ch:4 2', '8 3 22 h:1,ds:6 on:16 15', 'd:5 ro:16 vt:16 1 14 21', '13 6 lg:15 cf:16 12 24', 'dd:2,de:3 de:5 16 ef:2,d:4 24 nr:14'],
   cavaleiro: ['km:2,ex:12 25 em:3,bm:10 bm:16 cg:30 sh:8,d:4', '9 15 20 5 vt:16 mk:3,cr:5', '44 19 40 41 px:2,no:25 47', 'bd:5 46 ha:12,vc:12 45 no:35,st:0.4 nf:40', 'on:16 zo:4 21 3 ch:4 24', 'sh:9,cu:2 hl:8 11 fd:9 cd:-10 1', '23 7 pr:12,mn:4 4 mt:25,d:4 6', '28 pv:20,ad:4 al:1,ef:1,af:6 lg:15 14 dr:4,pd:14', '22 12 au:5 43 bs:6 42', '8 10 cz:4 27 d:5 ds:13', 'gi:5 rt:0.8,af:8 18 eco:14 rc:0.4,cd:-6 13', 'bs:6 bv:7,cu:2 rz:1.5 mr:0.9,mn:4 16 bc:7', '26 ro:16 ef:2,d:4 17 cf:16 2'],
   tanque: ['15 16 pv:20,ad:4 km:2,ex:12 12 nr:14', '8 18 ch:4 21 9 24', '19 bv:7,cu:2 1 40 nf:40 no:35,st:0.4', 'rt:0.8,af:8 13 6 ef:2,d:4 25 10', '28 cg:30 2 gi:5 5 cz:4', 'rv:0.8,mr:0.4 44 22 47 41 43', 'so:14,d:4 ds:13 3 23 sh:8,d:4 14', 'on:16 zo:4 eco:14 4 d:5 17', '26 7 11 em:3,bm:10 27 20'],
   pierrot: ['so:14,d:4 25 ef:2,d:4 9 1 13', 'ds:13 28 4 sa:3 10 46', 'bv:7,cu:2 ha:12,vc:12 px:2,no:25 22 cd:-10 bc:7', '42 18 41 nf:40 44 sh:9,cu:2', '17 3 al:1,ef:1,af:6 mt:25,d:4 19 nr:14', '40 45 hc:30,cm:4 cm:11 no:35,st:0.4 47', 'zo:4 2 24 eco:14 15 14', 'bm:16 cg:30 12 21 27 16', 'h:1,ds:6 20 23 on:16 d:5 26', '11 7 ch:4 cz:4 6 8'],
@@ -3556,7 +3556,7 @@ function tkVale(k, sk, cls) {
   if (sk.type === 'dreno') return ['fe', 'h', 'd', 'cr', 'ex', 'pv', 'so', 'cf', 'ds', 'pd', 'af', 'cd', 'mp', 'mn', 'dr', 'km', 'pr', 'sh', 'vc'].includes(k); if (k === 'fe') return false;   // v5.9.3: o Dreno só suga (nada de explosões e armadilhas)
   if (sk.type === 'cloak' && ['d', 'cr', 'ex', 'pv', 'af', 'so', 'ds', 'cf', 'pt'].includes(k)) return true;
   switch (k) {
-    case 'gp': return cls === 'arqueiro' || cls === 'clerigo';   // v5.9.5: curar o grupo é só do Arqueiro e do Clérigo
+    case 'md': return true; case 'gp': return cls === 'arqueiro' || cls === 'clerigo';   // v5.9.5: curar o grupo é só do Arqueiro e do Clérigo
     case 'cd': case 'mp': case 'sh': case 'vc': case 'mn': case 'cu': case 'nr': case 'pr': case 'rz': case 'fd': case 'no': case 'as': case 'ab': return true;
     case 'nf': return dur || clo || sk.type === 'cloak' || !!sk.hotDur; case 'bs': case 'bv': case 'bc': case 'bd': case 'ha': case 'rv': case 'mr': case 'au': return dur || sk.type === 'cloak' && k !== 'mr' || sk.type === 'foilStep' && k !== 'mr';
     case 'du': return dur || clo || !!sk.hotDur; case 'hl': return sk.type === 'heal'; case 'hs': return !!sk.hot; case 'cm': case 'cn': case 'hc': return clo;
@@ -3564,6 +3564,35 @@ function tkVale(k, sk, cls) {
     case 'de': case 'dd': return sk.type === 'debuff'; default: return dano;
   }
 }
+/* ====== v6.2.0: HABILIDADES DIFÍCEIS DE RAMIFICAR (pedido do dono) ======
+   Bônus, curas, invocações, maldições, disfarces e o Dreno: no máximo 2 caminhos, cada um com UM poder final, sem repetir dentro da classe.
+   Caminho a = reforça a habilidade (o ramo e o final escolhidos do desenho antigo). Caminho b = MUDA O ESTILO da magia: vira um ataque e perde o efeito original.
+   [ramo+final mantido, [nome, ícone, modo, elemento, cor, 'o que ela passa a fazer', {extras}] ou nada]
+   modo: b = esfera que estoura no alvo • o = onda em linha • n = explosão em volta de você • c = 4 rajadas na área do alvo */
+const TKH = {
+  guerreiro: { 3: ['a2', ['Berro de Guerra', '📢', 'n', 'earth', '#e0b070', 'o grito vira um golpe que racha o chão em volta de você', { stun: 800 }]], 5: ['b2', ['Lâmina de Sangue', '🩸', 'o', 'blood', '#ff4a4a', 'um corte de sangue atravessa tudo em linha reta']], 6: ['a1'] },
+  arqueiro: { 2: ['a1', ['Salva de Flechas', '🏹', 'c', 'wind', '#9fe7b0', 'você fica firme no lugar e 4 salvas de flechas de vento caem no alvo']], 3: ['a1', ['Tiro Mortal', '🎯', 'o', 'fire', '#ff7a5a', 'uma única flecha em chamas atravessa todos em linha reta']], 10: ['a1', ['Chuva de Espinhos', '🌵', 'c', 'nature', '#6fdc7f', '4 chuvas de espinhos caem na área do alvo', { slow: 2000 }]], 11: ['a1', ['Mergulho do Falcão', '🦅', 'b', 'wind', '#dff0e8', 'um falcão de vento mergulha e estoura no alvo', { stun: 600 }]] },
+  mago: { 2: ['a1', ['Estilhaço Arcano', '💠', 'n', 'arcane', '#c79bff', 'o escudo estoura em volta de você', { slow: 2500 }]], 5: ['a2'], 10: ['a1', ['Orbe Arcano', '🔮', 'b', 'arcane', '#b07aff', 'todo o poder se junta em um orbe que estoura no alvo']] },
+  assassino: { 5: ['a1', ['Lâminas do Véu', '🗡️', 'c', 'shadow', '#7a6aff', '4 chuvas de lâminas de sombra caem na área do alvo']], 6: ['a1', ['Bomba de Fumaça', '💣', 'b', 'shadow', '#9a90c0', 'você arremessa a fumaça: ela estoura no alvo', { slow: 3000 }]], 10: ['a1', ['Fenda Sombria', '🌑', 'o', 'shadow', '#7a6aff', 'uma fenda de sombra corre em linha reta']], 11: ['a2', ['Explosão de Sangue', '🩸', 'n', 'blood', '#ff4a6a', 'o sangue em volta de você explode e fere todos por perto']] },
+  cavaleiro: { 2: ['a1', ['Lâmina de Luz', '⚔️', 'o', 'holy', '#ffe08a', 'um corte de luz atravessa tudo em linha reta']], 3: ['a1', ['Queda do Bastião', '🏰', 'c', 'holy', '#ffd27a', '4 blocos de luz caem sobre a área do alvo', { stun: 300 }]], 5: ['a2'], 8: ['c1', ['Estouro da Égide', '💥', 'n', 'holy', '#ffe9a0', 'a égide explode em volta de você', { stun: 800 }]], 11: ['b2'] },
+  tanque: { 2: ['a2'], 5: ['a1', ['Estilhaços de Ferro', '🔩', 'n', 'impacto', '#c8c0b0', 'a muralha se parte e os pedaços voam em volta de você', { stun: 1200 }]] },
+  pierrot: { 2: ['a2', ['Bomba de Confete', '🎉', 'b', 'circus', '#ff7ad9', 'em vez do passo, uma bomba de confete estoura no alvo']], 3: ['a1', ['Chuva de Cartas', '🃏', 'c', 'circus', '#ffd27a', '4 chuvas de cartas cortantes caem na área do alvo']], 5: ['b1'] },
+  necromante: { 1: ['b1', ['Lança de Ossos', '🦴', 'o', 'earth', '#e0d4b0', 'os ossos viram uma lança que atravessa tudo em linha reta']], 3: ['a1', ['Bola de Sangue', '🩸', 'b', 'blood', '#d03030', 'em vez do feixe, uma bola de sangue estoura no alvo e fere todos em volta']], 4: ['a1', ['Praga', '☣️', 'b', 'nature', '#9adf4a', 'a maldição vira um frasco de praga que estoura no alvo', { slow: 2500 }]], 5: ['a1', ['Estouro de Ossos', '💀', 'n', 'earth', '#e0d4b0', 'a armadura explode e os ossos voam em volta de você']], 7: ['a1', ['Mãos da Cova', '🪦', 'c', 'earth', '#b0b890', 'mãos mortas rompem o chão 4 vezes na área do alvo', { slow: 2500 }]], 10: ['a2', ['Sol Negro', '🌑', 'b', 'shadow', '#8a5cf0', 'o pacto vira uma esfera de sombra que desaba no alvo']] },
+  druida: { 1: ['a1'], 2: ['b1'], 7: ['a1'], 8: ['b2', ['Uivo Cortante', '🐺', 'o', 'wind', '#dfe8d8', 'o uivo vira uma rajada que atravessa tudo em linha reta', { slow: 2000 }]], 9: ['a2', ['Farpas de Carvalho', '🌳', 'n', 'nature', '#9ad070', 'a casca estoura e as farpas voam em volta de você']] },
+  monge: { 3: ['a1', ['Patada do Tigre', '🐾', 'o', 'impacto', '#f0c890', 'a força da postura sai em um só golpe de ar, em linha reta']], 5: ['a1'], 6: ['a1', ['Pisão de Ferro', '🦶', 'n', 'impacto', '#d8c09a', 'você pisa com todo o peso e o chão em volta cede', { stun: 800 }]] },
+  lanceiro: { 3: ['a1', ['Escamas Lançadas', '🐲', 'c', 'steel', '#8fd0d0', 'as escamas se soltam e caem 4 vezes na área do alvo']], 5: ['a2', ['Sopro Ancestral', '🔥', 'o', 'fire', '#ff9a5a', 'o rugido vira um sopro de fogo em linha reta']], 7: ['b1', ['Batida do Coração', '❤️‍🔥', 'n', 'blood', '#ff6a5a', 'uma batida do coração do dragão explode em volta de você']] },
+  bardo: { 1: ['a2', ['Tambor de Guerra', '🥁', 'n', 'som', '#ffb07a', 'a canção vira uma batida que explode em volta de você', { stun: 500 }]], 3: ['b2', ['Nota Grave', '🎼', 'b', 'som', '#8fe0c0', 'uma nota pesada viaja e estoura no alvo', { slow: 2500 }]], 5: ['a1', ['Compasso Cortante', '🎵', 'o', 'som', '#c8f0d8', 'o ritmo vira uma onda de som em linha reta']] },
+  artifice: { 5: ['a2', ['Jato da Caldeira', '♨️', 'o', 'steel', '#e0d0c0', 'a caldeira solta um jato de vapor em linha reta']], 6: ['a2', ['Curto-Circuito', '⚡', 'n', 'lightning', '#9fd8ff', 'a sobrecarga estoura em volta de você', { stun: 700 }]], 7: ['a1', ['Chuva de Sucata', '🔩', 'c', 'steel', '#c0b0a0', 'as placas são lançadas e caem 4 vezes na área do alvo']] },
+  xama: { 3: ['a2', ['Rocha Rolante', '🪨', 'b', 'earth', '#c0a070', 'uma rocha enorme voa e se parte no alvo', { stun: 800 }]], 6: ['a1', ['Rajada dos Avós', '🌬️', 'o', 'wind', '#dff0ea', 'o totem sopra uma rajada em linha reta', { slow: 2000 }]] },
+  clerigo: { 1: ['c2'], 3: ['a1', ['Luz Partida', '💥', 'n', 'holy', '#fff0b0', 'o escudo se parte em luz em volta de você']], 5: ['a1', ['Sentença', '📖', 'c', 'holy', '#ffe08a', '4 raios de luz caem na área do alvo']], 6: ['a1', ['Lança das Correntes', '⛓️', 'o', 'holy', '#ffe9a8', 'as correntes viram uma lança de luz em linha reta']], 7: ['b1'] } };
+const MDK = { guerreiro: 1.15, mago: .75, assassino: .7, necromante: .85, druida: .78, pierrot: .8, monge: .7, artifice: .78, tanque: .85, clerigo: .8, cavaleiro: .11 };   // força dos ataques novos no mesmo nível dos outros da classe
+const MDL = [null], MDIX = {}, MDP = { buff: 'o bônus', pbuff: 'o bônus do grupo', dreno: 'o roubo de vida', clone: 'os invocados', debuff: 'a maldição', cloak: 'a invisibilidade', dashBack: 'o recuo', foilStep: 'o passo', taunt: 'a provocação', heal: 'a cura' };
+for (const c in TKH) for (const i in TKH[c]) { const m = TKH[c][i][1], s = CLASSES[c].skills[i]; if (!m) continue;
+  const cd = Math.max(12, Math.min(40, s.cd)), T = (1.2 + .24 * cd) / (SK_DMG[c] || 1) * (MDK[c] || 1), k = m[2], f = k === 'b' ? { type: 'nuke', hits: 1, fixHits: 1, mult: T, radius: 4, range: 10, delay: 520 } : k === 'c' ? { type: 'nuke', hits: 4, fixHits: 1, gap: 300, delay: 420, mult: T * .28, radius: 4.4, range: 10 } : k === 'n' ? { type: 'aoeSelf', mult: T * 1.05, radius: 4.8, delay: 320 } : { type: 'wave', mult: T * 1.05, range: 11, w: 2.8, delay: 300 };
+  MDIX[c + i] = MDL.length; MDL.push({ n: m[0], i: m[1], lv: s.lv, cd, mp: s.mp, ...f, ...(m[6] || {}), ...(m[6] && m[6].stun ? { fixStun: 1 } : {}), ...(c === 'cavaleiro' ? { defMult: 4 } : {}), color: m[4], fx: m[3], alt: k, sem: 1, d: m[5][0].toUpperCase() + m[5].slice(1) + '.', perde: MDP[s.type] || 'o efeito normal', cls: c, ix: +i }); }
+const mdSk = id => MDL[id] || null;
+/* poderes do caminho b: [passo, atalho de dano, atalho de utilidade] — variam por habilidade; o final usa uma assinatura que a classe ainda não tem */
+const MDA = ['d:6', 'pv:10', 'ex:10', 'cr:5', 'ad:5', 'af:8', 'so:7'], MDX = ['cr:3', 'd:4', 'af:5', 'so:6', 'pv:6', 'ad:3', 'ex:6'], MDY = ['cd:-5', 'vc:12', 'sh:5', 'mn:3', 'pr:5', 'fd:3', 'km:1'], MDF = ['ds:13', 'cg:30', 'so:14,d:4', 'km:2,ex:12', 'pv:20,ad:4', 'ef:2,d:4', 'al:1,ef:1,af:6', 'rt:0.8,af:8'];
 const TKTROCA = { lg: 'pt', pt: 'lg', dr: 'cu', cg: 'pr', km: 'cd', mr: 'mn', nf: 'no' }, TKVAL = { cd: -3 };
 function tkNos(cls, i) {
   if (TKC[cls + i]) return TKC[cls + i]; if (!TK[cls] || !TK[cls][i] || !CLASSES[cls].skills[i]) return null;
@@ -3579,6 +3608,14 @@ function tkNos(cls, i) {
     for (const [sf, P] of [['x', TKSO], ['y', TKSU]]) for (const k0 of fila) {                       // o menos usado na classe primeiro; nunca igual a outro bônus da mesma habilidade
       const L = P.map((t, m) => ({ t, k: t.split(':')[0], o: (usoA[t] || 0) * 100 + (m * 7 + chave * 5 + n * 3) % P.length })).filter(q => tkVale(q.k, sk, cls) && (q.k !== 'st' || bate)); L.sort((a, b) => (aqui.has(a.k) ? 1e4 : 0) + a.o - (aqui.has(b.k) ? 1e4 : 0) - b.o);
       const q = L[0]; let [k, v] = q.t.split(':'); v = +v; while (visto.has(JSON.stringify({ [k]: v }))) v = Math.round(v * 1.5 * 10) / 10; visto.add(JSON.stringify({ [k]: v })); aqui.add(k); usoA[q.t] = (usoA[q.t] || 0) + 1; o[k0 + sf] = { n: TKP[k][0], i: TKP[k][1], op: { [k]: v } }; } });
+  if (TKH[cls]) {   // v6.2.0
+    const us = new Set(), tx = new Set(), H = TKH[cls]; TK[cls].forEach((_, n) => { const o = TKC[cls + n], h = H[n]; for (const k in o) if (k.endsWith('xf') && (!h || k.startsWith(h[0]))) { if (o[k].op.as) us.add(o[k].op.as); tx.add(JSON.stringify(o[k].op)); } });
+    const livre = [9, 12, 22, 18, 19, 5, 16, 6, 17, 13, 24, 23, 11, 4, 1, 21, 10, 3, 7, 8, 20, 25].filter(x => !us.has(x)), ops = MDF.slice(); let g = 0;
+    TK[cls].forEach((_, n) => { const h = H[n]; if (!h) return; const o = TKC[cls + n], z = {}, [l, j] = h[0]; for (const [a, b] of [['', l], ['1', l + j], ['1x', l + j + 'x'], ['1y', l + j + 'y'], ['1xf', l + j + 'xf'], ['1yf', l + j + 'yf']]) z['a' + a] = o[b];
+      if (h[1]) { const sk = MDL[MDIX[cls + n]], el = tkEl(sk.fx), le = t => { const op = {}; for (const q of t.split(',')) { let [k, v] = q.split(':'); if (k === 'al' && (el === 'gl' || el === 'z')) { k = 'mt'; v = 12; } op[k === 'ef' ? el : k] = +v; } return op; }, no = t => { const op = le(t), p = TKP[Object.keys(op)[0]]; return { n: p[0], i: p[1], op }; }, a = MDA[(g + chave) % 7]; let x = (g * 2 + chave + 1) % 7; while (MDX[x].split(':')[0] === a.split(':')[0]) x = (x + 1) % 7;
+        z.b = { n: h[1][0], i: h[1][1], op: { md: MDIX[cls + n] } }; z.b1 = no(a); z.b1x = no(MDX[x]); z.b1y = no(MDY[(g + chave) % 7]); let f; if (livre.length) { const q = livre.shift(); f = { as: q }; } else { let t; do { t = ops.shift(); } while (t && tx.has(JSON.stringify(le(t)))); f = le(t || 'ds:10,d:5'); }
+        z.b1xf = z.b1yf = { n: h[1][0] + ': Auge', i: f.as ? TKA[f.as][0] : TKP[Object.keys(f)[0]][1], op: f, fim: 1 }; g++; }
+      TKC[cls + n] = z; }); }
   return TKC[cls + i];
 }
 const tkTxt = op => { const t = Object.keys(op).filter(k => op[k] && TKD[k]).map(k => TKD[k](op[k])).join('; ').replace(/(\d)\.(\d)/g, '$1,$2'); return t ? t[0].toUpperCase() + t.slice(1) + '.' : ''; };
@@ -3611,7 +3648,7 @@ function tkOps0(c, i) {
    que o jogador escolheu. Arma, armadura, elmo e botas também passam a ter classe própria (it.xc). Joias servem a todos: o bônus vale para a
    habilidade de mesmo número da classe de quem usa. Junto com a árvore: enquanto ela é só do GM, os itens também são (tvOn). */
 const CAM = { lv: 100, p: [0, .3, .65, 1], x: [0, .08, .12, .16], max: 3, own: .7, duel: .5, gold: 3e6, stone: 1e7, boss: .12 };
-const CAMI = new Set(['fe', 'h', 'sa', 'ch', 'cz', 'px', 'al', 'bi', 'fo', 'fl', 'cn', 'em']);   // números inteiros: viram +% de dano
+const CAMI = new Set(['md', 'fe', 'h', 'sa', 'ch', 'cz', 'px', 'al', 'bi', 'fo', 'fl', 'cn', 'em']);   // números inteiros: viram +% de dano
 const CAMJ = new Set(['ring', 'bracelet', 'earring']);
 let CAMC = null; const DUELO = { on: 0, s: new WeakSet() };
 /** quem está recebendo itens agora (o servidor liga antes de sortear e desliga depois) */
@@ -3634,10 +3671,10 @@ const camSoma = (o, op, k, sk, cls) => { for (const e in op) { if (e === 'as' ||
 /** de onde sai o extra de cada ramo: a raiz; se ela for um número inteiro (saltos, golpes…) ou repetir a de outro ramo, um passo do próprio ramo */
 const CAMB = {};
 function camBase(cls, i, l) {
-  const K = cls + i; if (!CAMB[K]) { const N = tkNos(cls, i), us = new Set(), o = CAMB[K] = {}; for (const b of 'abc') { const L = [b, b + '1', b + '2', b + '1x', b + '1y', b + '2x', b + '2y'].map(k => N[k] && N[k].op).filter(Boolean), kk = q => Object.keys(q).filter(e => !CAMI.has(e) && e !== 'as' && e !== 'ab');
+  const K = cls + i; if (!CAMB[K]) { const N = tkNos(cls, i), us = new Set(), o = CAMB[K] = {}; for (const b of 'abc') { if (!N[b]) continue; const L = [b, b + '1', b + '2', b + '1x', b + '1y', b + '2x', b + '2y'].map(k => N[k] && N[k].op).filter(Boolean), kk = q => Object.keys(q).filter(e => !CAMI.has(e) && e !== 'as' && e !== 'ab');
     let q = L.find(q => kk(q).length && !us.has(kk(q)[0])) || L.find(q => kk(q).length) || L[0]; const e = kk(q)[0]; o[b] = e ? { [e]: q[e] } : q; us.add(e); } } return CAMB[K][l]; }
 /** bônus de UM ramo (a, b ou c): { n: nome do ramo, op: extra do ramo, f: [os 2 poderes finais], x: força do final em % } */
-function camRamo(cls, i, l, x) { const N = tkNos(cls, i), sk = CLASSES[cls].skills[i]; if (!N) return null; return { n: N[l].n, i: N[l].i, op: camSoma({}, camBase(cls, i, l), x * 5, sk, cls), f: [N[l + '1xf'].n, N[l + '2xf'].n], x: Math.round(x * 125) }; }
+function camRamo(cls, i, l, x) { const N = tkNos(cls, i), sk = CLASSES[cls].skills[i]; if (!N || !N[l]) return null; return { n: N[l].n, i: N[l].i, op: camSoma({}, camBase(cls, i, l), x * 5, sk, cls), f: [N[l + '1xf'], N[l + '2xf']].filter(Boolean).map(q => q.n), x: Math.round(x * 125) }; }
 function camAplica(c, i, p, o) {
   const x = camX(c, i); if (!x) return o; const K = 'c' + c.cls + i + p + '|' + x; if (TKO.has(K)) return TKO.get(K);
   const N = tkNos(c.cls, i), sk = CLASSES[c.cls].skills[i], q = { ...o }; camSoma(q, camBase(c.cls, i, p[0]), x * 5, sk, c.cls); if (p.length > 3) camSoma(q, N[p].op, x * 1.25, sk, c.cls);
@@ -3663,7 +3700,7 @@ function tkClean(c) {
 }
 /** a habilidade com o caminho escolhido aplicado: cliente e servidor usam a mesma conta */
 function tvSk(c, i, sk) {
-  const o = sk && tkOps(c, i); if (!o) return sk; const q = { ...sk }, k = 1 + (o.d || 0) / 100;
+  const o = sk && tkOps(c, i); if (!o) return sk; if (o.md && MDL[o.md]) { const m = MDL[o.md]; if (c.cls !== m.cls) return sk; sk = skStat(c.cls, i, (c.sk && c.sk[i]) || 1, m); } const q = { ...sk }, k = 1 + (o.d || 0) / 100;
   if (o.d) { if (q.mult) q.mult *= k; if (q.jmult) q.jmult *= k; }
   if (o.cd) q.cd *= 1 + o.cd / 100; if (o.mp) q.mp = Math.round(q.mp * (1 + o.mp / 100)); if (o.r) { if (q.radius) q.radius *= 1 + o.r / 100; if (q.starR) q.starR *= 1 + o.r / 100; if (q.type === 'wave') q.w = (q.w || 2.4) * (1 + o.r / 50); }
   if (o.sl) q.slow = (q.slow || 0) + o.sl * 1000; if (o.st) q.stun = (q.stun || 0) + o.st * 1000;
@@ -3905,6 +3942,7 @@ function migrate(c) {
       const v = t.sv; if (v && typeof v === 'object' && I(v.f, TWN) > 0) c.tw.sv = { f: I(v.f, TWN), from: Math.max(1, I(v.from, TWN)), base: I(v.base, 999999), tot: I(v.tot, 999999), used: I(v.used, 9999), lives: I(v.lives, 20), bl: (Array.isArray(v.bl) ? v.bl : []).filter(x => TW_BL.some(b => b.id === x)).slice(0, 20), op: v.op ? 1 : 0, mobs: Array.isArray(v.mobs) ? v.mobs.filter(x => Array.isArray(x) && MT[x[0]]).slice(0, 40).map(x => [x[0], x[1] ? 1 : 0, Math.max(.01, Math.min(1, Number(x[2]) || 1))]) : null }; } }   // v4.85.0: tempos e subida pausada
   { const sl = SPECS[c.cls]; c.spec = typeof c.spec === 'string' && sl && sl.some(x => x.id === c.spec) ? c.spec : ''; if (!c.spec) delete c.spec;
     const q = c.spq; if (q && typeof q === 'object' && q.on) c.spq = { on: 1, k: Math.max(0, Math.min(SPQ.kills, Math.floor(q.k) || 0)), d: q.d ? 1 : 0, w: Math.max(0, Math.min(SPQ.wb, Math.floor(q.w) || 0)), ok: q.ok ? 1 : 0 }; else delete c.spq; }
+  if (!c.tkh) { c.tkh = 1; if (c.tk && typeof c.tk === 'object' && TKH[c.cls]) { c.tk = { ...c.tk }; for (const i in TKH[c.cls]) if (typeof c.tk[i] === 'string') { if (!c.gm) c.sp = (c.sp || 0) + c.tk[i].length * (c.tks === 2 ? TKPC : 1); delete c.tk[i]; } if (!Object.keys(c.tk).length) delete c.tk; } }   // v6.2.0: esses caminhos mudaram: os pontos voltam
   if (c.tv || c.tk) tkClean(c); c.tks = 2;   // v4.97.0; tks: 1 = passos pagos a 1 ponto (v5.6.0), 2 = a TKPC pontos (v5.6.1)
   { const n0 = v => Math.max(0, Math.min(99999999, Math.floor(v) || 0));
     if (c.dl && typeof c.dl === 'object') c.dl = { w: n0(c.dl.w), l: n0(c.dl.l) }; else delete c.dl;                                          // duelos: vitórias e derrotas
@@ -4863,7 +4901,7 @@ function anAct(c, m, H) {
   return fail(); }
 { const n = NPCS.find(n => n.id === 'evento'); n.tabs.push('anovo'); }
 Object.assign(R, { GH, ghEnd, ghOn, ghK, ghNext, IV, ivNext, ivPay, ivAtk, evClock, ANV, anOn, AN_M, anTxt });
-Object.assign(R, { tkCura, tkDaVida, temVida, TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, TKR, TKPC, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
+Object.assign(R, { TKH, MDL, MDIX, mdSk, tkCura, tkDaVida, temVida, TK, TKA, TKF, TKCR, TV_LV, TV_RESET, tvOn, tvForma, tvSk, tkNos, tkTxt, TKR, TKPC, tkMax, tkUsed, tkOps, tkWhy, tkClean, tkFx, tkVale });Object.assign(R, { DEBUFFS });Object.assign(R, { SKY, raceStep, windBest, WXN, CE_REG, DG_DIFF, dgDiffXp, dgDiffGold, dgDiffChance, dgDiffBoost, organizeList, axPerfect, HUNT, huntItem, huntRoll, REGN, WINGS, WG_MAXSL, WG_IL, WGEMS, newWg, wbq, wgUnlocked, wgBossKill, SK_SLOW, skSlow, LOOK, LK_DEF, LOOK_VER, lkCanEdit, lkOk, lkParse, lkStr, lkFix, AXN, ASTRAL, setOG, ASTRAL_P, ASTRAL_V, astralMo, rollAstralAttr, astralBest, astralBestAttr, axList, NATIONS, NAT_LV, NAT_RW, WAR, warIn, MAINQ, qChain, qOpen, storyNext, STORY_ACTS, EVT, evtOn, evtPack, purgeExp, PVP, pvpK, DUEL, ARENA, arenaIn, arenaPrize, weekEnd, guildPrize, SPEC_LV, SPEC_COST, SPEC_RESET, SPQ, SPECS, specOf, spEv, GUILD, GP, GTIERS, guildLv, guildCap, guildChest, guildNeed, guildNameOk, guildTagOk, dgGrid, dgCell, dgWalk, dgRoomAt, dgPorts, DGCS, WBOSS, wbSlots, wbCur, wbNext, wbById, genRelic, rarOf, DWT, DCH, WCH, REGN, dayKey, weekKey, dwSync, dwEv, dwChestLoot, dwSecs, dwGold, regOf, hkeyOf, GRADES, GEMS, GEMD, GCAP, GCAPL, EXT_PRICE, MAX_SLOTS, gemVal, gemTxt, gemCat, schoolOf, gemTotals, rollScroll, OGK, SETB, BLAB, setBonus, setCounts, setInfo, setTf, GOLD_MAX, animMs, castMs, tierOf, TIERC, TIERC2, ANIM, GM_GOLD, gmChar, titleList, titleInfo, titleHave, dgDone, brightProg, MAXPLUS, TCOL, genCape, isMag, capeKind, CAPEWHO, CPN, CMN, defBar, cleanBar, skCost, luckOf, canSkillUp, OG, keyBase, validKey, eqKey, apOf, originFor, BRN, ERN, DUNGEONS, dgChestLoot, xpNeed, PTS_PER_LEVEL, MAX_LEVEL, GOLD_CAP_PER_LEVEL, XN, RAR, SLOTS, STN, WN, AN, HN, BN, RN, SHN, SUF, MATS, POTS, MAXRANK, CLASSES, MT, ZONES, QUESTS, QNAME, RECIPES, NPCS,
   SK_MAX, XBAG_N, XBAG_MS, bagFit, SHOPS, eff, nm, sellPrice, tixHave, tixTake, tixGive, PETS, PRAR, PGEMS, FZS, FXN, mkNav, FWK, FW_DROP, rollFw, WVN, WVP, WVE, LANCA, FOICE, FZ_PRICE, fzPrice, newFz, MTS, MT_PRICE, MT_SPD, mtPrice, mtSpd, newMt, DIA_MAX, DIA_GOLD, DIA_XMAX, AMP_ATK, CLS_OFF, PET_IL, PET_MAXSL, PET_EQ, PET_DROP, PET_DROP_LV, newPet, rollPet, petWants, cleanPcf, PCF0, breakReturn, rollBossAttr, XA, xaName, xaEff, defRoll, flatRed, leech, CRIT_CAP, upRate, upCost, slotPool, rarRoll, genItem, canAdd, addItem, have, take, stats, skStat, FINISH_LUCK, TIX_DG, BASIC_HI, INV_SIZE, STASH_SIZE, UP_DROP, hitDamage, xpFor, rollLoot, gainXp, questKill, newChar, cleanItem, migrate, migrateStash, act, npcById });
 root.RULES = R;
 /* v4.3: monstros maiores em relação ao personagem. MON_SZ = fator de tamanho por monstro (1.5 = +50%; 2.25 = +50% duas vezes).
