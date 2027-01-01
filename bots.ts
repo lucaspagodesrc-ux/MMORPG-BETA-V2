@@ -71,7 +71,7 @@ const regOf = (x: number, z = 0) => R.regAt(x, z);   // v3.0.0: região pelo lug
 const hyp = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z);
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const TARGETED = ["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay", "nuke", "debuff"];
+const TARGETED = ["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay", "nuke", "debuff", "dreno"];
 const DIRECTED = ["shieldThrow", "shieldBeam", "daggerFan", "roll", "stab3", "foilThrow", "xslash", "wave"];
 const SELFBUFF = ["buff", "pbuff", "transform", "clone"];
 /* zonas de caça (sem chefes, sem chefes de mundo, sem bonecos de treino) */

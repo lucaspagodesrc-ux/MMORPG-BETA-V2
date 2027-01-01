@@ -460,7 +460,7 @@ export class WorldRoom extends Room<WorldState> {
   private hit(s: Sess, sim: Sim, mult: number, o: any = {}) {
     if ((sim as any).virt) return;                                          // ponto no chão (habilidade lançada sem alvo no PvP)
     const TV = !o.basic && !o.clone && (!!s.c.tk && R.tvOn(s.c));             // v4.95.0: árvore de habilidades
-    if ((sim as any).pv) { const d: any = this.pvp.hit(s, sim as any, TV ? mult * this.tvMult(s, sim, o) : mult, o); if (TV && d > 0) this.tvHit(s, sim, d, o); return; }      // alvo é um jogador (duelo / Arena PK)
+    if ((sim as any).pv) { const d: any = this.pvp.hit(s, sim as any, TV ? mult * this.tvMult(s, sim, o) : mult, o); if (TV && d > 0) this.tvHit(s, sim, d, o); if (d > 0 && o.dv) { const mx = this.stats(s).maxHp, v = Math.min(d * (o.drain || 0), mx * o.dv); this.pvp.heal(s, Math.round(v)); s.client.send("tkb", { k: "cu", v: v / mx, i: o.ski || 0 }); } return; }      // alvo é um jogador (duelo / Arena PK)
     if (s.pv && s.pv.mode === "duel") return;                               // em duelo: monstros ficam de fora (nem batem, nem apanham)
     if (!sim.m.alive) return;
     const sid = s.client.sessionId, p = this.state.players.get(sid);
@@ -482,7 +482,7 @@ export class WorldRoom extends Room<WorldState> {
     if ((sim.T as any).iv) { r.dmg = r.crit ? 2 : 1; if (sim.m.alive) this.ev.hit(s, Math.min(r.dmg, hp0)); }   // v4.71.0: invasão: cada golpe vale 1 (crítico 2)
     const died = this.sim.damage(sid, sim, r.dmg, o.slow || 0);
     if ((sim.T as any).nw) this.nw.onDmg(s, sim, Math.min(r.dmg, hp0));
-    this.broadcast("dmg", o.drain ? { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid, v: Math.round(Math.min(r.dmg, hp0) * o.drain) } : { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });   // v = vida sugada (Necromante e Druida)
+    this.broadcast("dmg", o.drain ? { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid, v: Math.round(Math.min(r.dmg, hp0) * o.drain), vc: o.dv } : { id: sim.m.id, d: r.dmg, c: r.crit ? 1 : 0, by: sid });   // v = vida sugada (Necromante e Druida)
     this.hitXp(s, sim, Math.min(r.dmg, hp0), o);                // XP a cada golpe (não só ao matar)
     if (!o.basic && !o.clone && !sim.T.chest && !(sim.T as any).nw) this.techXp(s);   // v2.5.2: XP técnica (só golpes de habilidade; vale no fantoche)
     { const a: any = s; if (r.crit && a.tkCrt && !o.sem) { const n = Date.now(); if (n < a.tkCrt.u && n - a.tkCrt.t > 700) { a.tkCrt.t = n; a.tkCrt.f(sim); } } if (died && a.tkMat && Date.now() < a.tkMat.u && !sim.T.chest) a.tkMat.f(sim.m.x, sim.m.z); }   // v5.0.0
@@ -586,6 +586,18 @@ export class WorldRoom extends Room<WorldState> {
       const ux = (tx - x0) / d, uz = (tz - z0) / d, seen = new Set<Sim>(); let L = 1; while (L < sk.range + 2.5 && this.livre(inst, x0, z0, x0 + ux * (L + 0.5), z0 + uz * (L + 0.5))) L += 0.5; L = Math.max(L, Math.min(d, sk.range + 2.5));
       for (let q = 0; q <= L; q += 1) this.later(W0 + q / 22 * 1000, () => ok() && this.hitNear(s, x0 + ux * q, z0 + uz * q, 1, mult * (seen.size ? 0.4 : 1), so, seen));
     }
+  }
+  /** v5.9.3: Dreno de Vida: feixes contínuos do alvo até o Necromante. 1 feixe; a árvore (fe) dá mais, cada um em outro inimigo. Alvo morto ou longe: o feixe procura outro */
+  private feixes(s: Sess, i: number, sk: any, mult: number, so: any, tgt: any, K: any) {
+    const p = this.playerOf(s); if (!p || tgt.virt) return; const inst = p.inst || 0, N = 1 + Math.min(6, (K && K.fe) || 0), H = sk.hits || 5, gap = sk.gap || 320, alc = sk.range + 2.5, B: any[] = [tgt];
+    const serve = (q: any, me: any) => !!q && q.m.alive && !q.T?.chest && !q.T?.node && Math.hypot(q.m.x - me.x, q.m.z - me.z) <= alc + bodyR(q.bs || 1);
+    for (let h = 0; h < H; h++) this.later(260 + h * gap, () => {
+      const me = this.playerOf(s); if (!me || me.dead || (me.inst || 0) !== inst) return; const novo: any[] = [];
+      for (let j = 0; j < N; j++) { if (h && j < B.length && serve(B[j], me)) continue; if (!h && !j && serve(tgt, me)) { novo.push([0, tgt]); continue; }
+        const q = this.tvPerto(s, me.x, me.z, sk.range).filter((w: any) => serve(w, me) && !B.includes(w) && (w.pv || this.livre(inst, me.x, me.z, w.m.x, w.m.z))).sort((a: any, b: any) => Math.hypot(a.m.x - me.x, a.m.z - me.z) - Math.hypot(b.m.x - me.x, b.m.z - me.z))[0]; B[j] = q || null; if (q) novo.push([j, q]); }
+      if (novo.length) this.tkFx(s, { k: "dre", ms: (H - h) * gap + 120, n: N, L: novo.map(([j, q]) => [j, q.pv ? "p" + q.pv.client.sessionId : q.m.id]) });
+      B.slice(0, N).forEach((q, j) => { if (q) this.hit(s, q, mult * (j ? 0.6 : 1), { ...so, dv: j ? 0.024 : 0.04 }); });
+    });
   }
   /** v4.96.0: caminho da magia (R.TK). T0 = ms até o impacto; tudo aqui é EXTRA: o golpe normal da magia continua em cast(). */
   private tkFx(s: Sess, m: any) { const p = this.playerOf(s); if (p) this.nearSend(p, "tkf", { by: s.client.sessionId, ...m }); }
@@ -873,7 +885,7 @@ export class WorldRoom extends Room<WorldState> {
     if (off && R.inTown(p.x, p.z)) return;
     if ((sk as any).ward && s.pv && s.pv.mode === "duel") return;       // Égide: não funciona em duelo
     let tgt: Sim | undefined;
-    if (["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay", "nuke", "debuff"].includes(sk.type)) {
+    if (["single", "dash", "aoeTarget", "multi", "barrage", "mark", "chainPull", "thunder", "arcRay", "nuke", "debuff", "dreno"].includes(sk.type)) {
       tgt = (s.pv && s.pv.mode && m?.pid) ? (this.pvp.target(s, String(m.pid)) as any) : this.sim.byId.get(Number(m?.tid));      // alvo: monstro ou, em duelo / Arena, outro jogador
       if (!tgt && s.pv && s.pv.mode && sk.type !== "chainPull") {   // v1.78: no PvP dá para lançar sem alvo — mira um ponto à frente (área acerta quem estiver lá)
         let gx = Number(m?.gx), gz = Number(m?.gz);
@@ -928,6 +940,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
     const roda = (mult: number, so: any) => {                             // o golpe em si (o Eco da árvore roda de novo, mais fraco)
     const px = p.x, pz = p.z;
     if (tvB && tgt) this.tvBola(s, tgt, mult, so, sk, tvB); else switch (sk.type) {
+      case "dreno": if (tgt) this.feixes(s, i, sk, mult, so, tgt, TK); break;
       case "single": this.later((pr ? flight : 150) + (sk.pre || 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
       case "multi": for (let h = 0; h < sk.hits; h++) this.later(h * (sk.fan ? 60 : 190) + (pr ? flight : 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
       case "aoeSelf": this.later(sk.delay || 200, () => { const q = this.playerOf(s); this.hitArea(s, sk.delay && q ? q.x : px, sk.delay && q ? q.z : pz, sk.radius, mult, so); }); break;

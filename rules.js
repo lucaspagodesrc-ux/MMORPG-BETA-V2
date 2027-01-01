@@ -84,7 +84,7 @@ const CLASSES={
    {n:'Investida',i:'🐗',lv:5,cd:8,mp:12,type:'dash',mult:2.88,range:10,color:'#8fd3ff',d:'Avança até o alvo e ataca.'},
    {n:'Grito de Guerra',i:'📣',lv:8,cd:60,cdMin:60,mp:20,type:'buff',buffs:{dmg:.35,shield:.15},dur:12,color:'#ff9f5a',d:'+35% dano e -15% dano recebido. Recarga: 60s.'},
    {n:'Terremoto',i:'🌋',lv:12,cd:10,cdMin:10,mp:28,type:'aoeSelf',mult:3.52,radius:5,slow:3000,color:'#c9a56b',d:'Finca a espada no chão: dano em área e lentidão.'},
-   {n:'Sangue de Guerra',i:'🩸',lv:15,cd:60,cdMin:60,mp:25,type:'heal',pct:.35,buffs:{dmg:.1},fixBuff:1,dur:20,fixDur:1,color:'#ff6b6b',d:'Auto buff: recupera 35% da vida máxima e dá +10% de dano base por 20s.'},
+   {n:'Sangue de Guerra',i:'🩸',lv:15,cd:60,cdMin:60,mp:25,type:'buff',buffs:{dmg:.2,crit:.08},fixBuff:1,dur:20,fixDur:1,color:'#ff6b6b',d:'O sangue ferve por 20s: +20% de dano e +8% de crítico.'},
    {n:'Fúria do Bárbaro',i:'😡',lv:20,cd:120,cdMin:120,mp:35,type:'transform',buffs:{haste:.2,aspd:.5,crit:.1,flat:10,dmg:8},bcap:{dmg:30},flatMin:10,flatMax:100,fixBuff:1,dur:15,fixDur:1,color:'#d83a2a',d:'Forma bárbara por 15s: o personagem fica maior, exala fumaça vermelha e a espada pega fogo. +10 de dano base no nível 1 (até +100 no nível 20), +800% de dano (9× o dano normal), +10% de crítico, +50% de velocidade de ataque e +20% de velocidade de movimento. Só o ataque básico funciona nessa forma.'},
    {n:'Trovão',i:'🌩️',lv:25,cd:45,cdMin:45,mp:40,type:'thunder',mult:9.6,range:8,radius:4.5,dot:240,dotDur:8,anim:'sky',color:'#bfe3ff',d:'Aponta a espada para o céu e faz cair um raio no alvo: dano em área e depois dano contínuo de 240 por segundo durante 8s nos atingidos.'}]}, arqueiro:{n:'Arqueiro',i:'🏹',wi:'🏹',main:'agi',base:{str:4,agi:11,int:3,vit:6},range:9.5,ranged:true,proj:'arrow',pcol:'#e8e0b0',
   d:'Ataque à distância. Crítico alto e mobilidade.',
@@ -198,14 +198,14 @@ const SKFX={guerreiro:['steel','wind','wind','fire','earth','blood','fire','stee
 for(const k in SKFX)CLASSES[k].skills.forEach((s,i)=>{s.fx=SKFX[k][i];});
 /* ===== v4.43.0: NECROMANTE e DRUIDA (v4.52.0: abertos a todos) =====
    bc = classe de base: usam as armas, os equipamentos e as tabelas do Mago; gm = não aparecem na criação de personagem nem no sorteio de armas.
-   vis = quem são os invocados (clone); mel = golpe corpo a corpo mesmo sendo classe à distância; sem = área sem os projéteis antigos; form = transformação; drain = parte do dano vira vida */
+   vis = quem são os invocados (clone); mel = golpe corpo a corpo mesmo sendo classe à distância; sem = área sem os projéteis antigos; form = transformação; drain = parte do dano vira vida; dreno = feixe contínuo (hits pulsos a cada gap ms) */
 CLASSES.necromante = { n: 'Necromante', i: '💀', wi: '🪄', main: 'int', base: { str: 2, agi: 4, int: 11, vit: 5 }, range: 9, ranged: true, proj: 'orb', pcol: '#8fe0a0', bc: 'mago',
   d: 'Magia sombria: lanças de osso, maldições e um exército de esqueletos e zumbis que lutam por você.',
   skills: [
    { n: 'Lança de Osso', i: '🦴', lv: 1, cd: 3, mp: 10, type: 'wave', mult: 2.3, range: 9.5, w: 1.8, delay: 220, color: '#d8cda8', fx: 'shadow', d: 'Uma lança de osso atravessa em linha reta tudo o que estiver no caminho, por 9,5 m.' },
    { n: 'Erguer Esqueletos', i: '☠️', lv: 3, cd: 25, cdMin: 25, mp: 25, type: 'clone', cloneN: 3, cloneMult: .4, seek: 16, dur: 20, fixDur: 1, vis: 'esq', ck: 's', shp: .30, prov: .5, color: '#8fe0a0', fx: 'shadow', d: '3 esqueletos guerreiros saem da terra e lutam por você. Cada um tem vida própria (30% da sua) e chama a atenção dos monstros: cai quando a vida acaba ou depois de 20s.' },
    { n: 'Explosão de Cadáver', i: '💥', lv: 5, cd: 7, mp: 18, type: 'nuke', mult: 3, hits: 1, fixHits: 1, delay: 450, radius: 3.6, range: 9.35, color: '#b03a30', fx: 'blood', d: 'Restos mortais brotam sob o alvo e explodem, ferindo todos em volta.' },
-   { n: 'Dreno de Vida', i: '🩸', lv: 8, cd: 9, mp: 20, type: 'single', mult: 2.8, range: 9.35, drain: .35, color: '#c03a3a', fx: 'blood', d: 'Suga a força vital do alvo: 35% do dano volta como vida para você.' },
+   { n: 'Dreno de Vida', i: '🩸', lv: 8, cd: 9, mp: 20, type: 'dreno', mult: .56, hits: 5, fixHits: 1, gap: 320, range: 9.35, drain: .35, color: '#c03a3a', fx: 'blood', d: 'Um feixe de sangue prende o alvo e suga a vida dele para você em 5 pulsos: 35% do dano volta como vida (até 4% da sua vida por pulso). Se o alvo morrer, o feixe passa para outro inimigo perto. A árvore pode dar mais feixes.' },
    { n: 'Maldição da Fraqueza', i: '👁️', lv: 12, cd: 18, mp: 25, type: 'debuff', mult: .6, range: 10, ddown: .35, ddur: 8, color: '#8a5cf0', fx: 'shadow', d: 'Amaldiçoa o alvo: -35% de defesa por 8s.' },
    { n: 'Armadura de Ossos', i: '🦴', lv: 15, cd: 45, cdMin: 45, mp: 30, type: 'buff', buffs: { shield: .4, dmg: .1 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#d8cda8', fx: 'earth', d: 'Ossos giram ao seu redor por 15s: -40% de dano recebido e +10% de dano.' },
    { n: 'Prisão de Ossos', i: '⛓️', lv: 20, cd: 18, mp: 40, type: 'aoeTarget', sem: 1, mult: 1.7, radius: 3.6, range: 9.35, stun: 2200, fixStun: 1, color: '#d8cda8', fx: 'shadow', d: 'Garras de osso saem do chão, ferem e prendem os inimigos da área por 2,2s.' },
@@ -220,13 +220,13 @@ CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪓', main: 'int', base: { str:
    { n: 'Espinho da Terra', i: '🪨', lv: 1, cd: 3, mp: 10, type: 'wave', mult: 2.2, range: 8.5, w: 2, delay: 220, color: '#b08a5a', fx: 'earth', d: 'Pontas de rocha rasgam o chão em linha reta por 8,5 m.' },
    { n: 'Forma de Lobisomem', i: '🐺', lv: 3, cd: 40, cdMin: 40, mp: 20, type: 'transform', form: 'lobo', buffs: { haste: .3, aspd: .4, crit: .15, evade: .12 }, fixBuff: 1, dur: 30, fixDur: 1, color: '#9aa4b0', fx: 'nature', d: 'Vira lobisomem por 30s — AGILIDADE: +30% de velocidade, +40% de velocidade de ataque, +15% de crítico e +12% de esquiva. Ataca com as garras e lança as outras magias, que ficam mais rápidas e com recarga menor. Nesta forma não vira urso nem chama a matilha.' },
    { n: 'Forma de Urso', i: '🐻', lv: 20, cd: 120, cdMin: 120, mp: 35, type: 'transform', form: 'urso', buffs: { haste: .2, aspd: .5, crit: .1, flat: 10, dmg: 8, shield: .35 }, bcap: { dmg: 30 }, flatMin: 10, flatMax: 100, fixBuff: 1, dur: 30, fixDur: 1, color: '#a8703a', fx: 'nature', d: 'Vira um urso em pé por 30s, com a força da Fúria do Bárbaro: +10 de dano base no nível 1 (até +100 no nível 20), +800% de dano (9× o dano normal), +10% de crítico, +50% de velocidade de ataque, +20% de velocidade e -35% de dano recebido. Só o ataque básico funciona nesta forma.' },
-   { n: 'Dilacerar', i: '🩸', lv: 8, cd: 6, mp: 18, type: 'multi', mel: 1, hits: 4, fixHits: 1, mult: .95, range: 3.8, drain: .15, color: '#c03a3a', fx: 'blood', d: '4 golpes de garra no alvo; 15% do dano volta como vida.' },
+   { n: 'Dilacerar', i: '🐾', lv: 8, cd: 6, mp: 18, type: 'multi', mel: 1, hits: 4, fixHits: 1, mult: 1.05, range: 3.8, color: '#c03a3a', fx: 'blood', d: '4 golpes de garra rápidos e pesados no alvo.' },
    { n: 'Pulverizar', i: '🐾', lv: 12, cd: 10, mp: 28, type: 'aoeSelf', mult: 2.4, radius: 5, delay: 450, stun: 900, fixStun: 1, anim: 'stomp', color: '#b08a5a', fx: 'earth', d: 'Golpeia o chão com as duas patas: fere e atordoa todos ao redor.' },
    { n: 'Vinhas Prendedoras', i: '🌱', lv: 15, cd: 16, mp: 32, type: 'aoeTarget', sem: 1, mult: 1.3, radius: 3.8, range: 9.35, stun: 2500, fixStun: 1, color: '#6fae4a', fx: 'nature', d: 'Raízes brotam na área do alvo e prendem os inimigos por 2,5s.' },
    { n: 'Tornado', i: '🌪️', lv: 20, cd: 14, mp: 40, type: 'wave', mult: 3.4, range: 12, w: 3.2, delay: 260, color: '#c8d8cc', fx: 'wind', d: 'Um tornado avança 12 m e fere tudo no caminho.' },
    { n: 'Chamado da Matilha', i: '🐾', lv: 22, cd: 40, cdMin: 40, mp: 45, type: 'clone', cloneN: 3, cloneMult: .55, seek: 17, dur: 60, fixDur: 1, vis: 'lobo', ck: 'w', shp: .40, prov: .4, color: '#9aa4b0', fx: 'nature', d: '3 lobos lutam ao seu lado. Cada um tem vida própria (40% da sua): some quando ela acaba ou depois de 60s. Só pode ser usado fora das formas de lobisomem e de urso.' },
    { n: 'Uivo Selvagem', i: '🌕', lv: 18, cd: 60, cdMin: 60, mp: 40, type: 'pbuff', buffs: { pdmg: .15, pcrit: .08 }, fixBuff: 1, dur: 25, fixDur: 1, radius: 17, color: '#d8c89a', fx: 'nature', d: 'Você e o grupo por perto: +15% de dano e +8% de crítico por 25s.' },
-   { n: 'Toque da Natureza', i: '💚', lv: 10, cd: 25, mp: 30, type: 'heal', pct: .45, fixPct: 1, hot: 50, hotDur: 5, color: '#6fdc7f', fx: 'nature', d: 'Recupera 45% da vida e mais um pouco por 5s.' },
+   { n: 'Casca de Carvalho', i: '🌳', lv: 10, cd: 40, cdMin: 40, mp: 30, type: 'buff', buffs: { shield: .3, evade: .08 }, fixBuff: 1, dur: 14, fixDur: 1, color: '#6fdc7f', fx: 'nature', d: 'A casca de um carvalho antigo cobre o corpo por 14s: -30% de dano recebido e +8% de esquiva.' },
    { n: 'Tempestade Viva', i: '⛈️', lv: 30, cd: 24, mp: 70, type: 'nuke', mult: 2.2, hits: 5, fixHits: 1, gap: 260, delay: 450, radius: 4.5, range: 10.2, stun: 400, fixStun: 1, color: '#9fd8ff', fx: 'lightning', d: '5 raios caem na área do alvo.' },
    { n: 'Fúria da Natureza', i: '🌋', lv: 35, cd: 45, mp: 110, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 400, radius: 6.5, mult: 2.4, stun: 700, fixStun: 1, color: '#6fae4a', fx: 'earth', d: 'Terremoto, raízes, vento e raios em volta de você: 4 ondas de dano.' }] };
 /* ===== v5.1.0: 6 CLASSES NOVAS (em teste: só a conta GM cria) =====
@@ -2921,9 +2921,9 @@ for (const k of ['arqueiro', 'mago']) {
 /* v3.2.7: ajuste de dano das habilidades por classe (multiplica o dano de todas as habilidades da classe) */
 /* v4.48.0: as magias do Druida mudam conforme a forma. x = multiplica (dano, recarga); o resto substitui. t = texto para a tela de habilidades */
 const FORMA_SK = {
-  lobo: { 0: { x: { mult: .8, cd: .5 }, w: 1.6, t: 'recarga pela metade, corte estreito' }, 3: { hits: 6, x: { mult: .85, cd: .8 }, drain: .25, t: '6 golpes, 25% volta como vida' }, 4: { x: { mult: .85, cd: .55 }, radius: 4, stun: 400, t: 'recarga quase pela metade, área menor' },
+  lobo: { 0: { x: { mult: .8, cd: .5 }, w: 1.6, t: 'recarga pela metade, corte estreito' }, 3: { hits: 6, x: { mult: .85, cd: .8 }, t: '6 golpes, recarga menor' }, 4: { x: { mult: .85, cd: .55 }, radius: 4, stun: 400, t: 'recarga quase pela metade, área menor' },
     5: { x: { mult: 1.8, cd: .75 }, stun: 1400, t: 'espinhos: +80% de dano, prende menos' }, 6: { x: { mult: .9, cd: .65 }, range: 15, w: 2.6, t: 'vai a 15 m, recarga menor' },
-    8: { buffs: { pdmg: .10, pcrit: .16 }, t: '+16% de crítico e +10% de dano' }, 9: { pct: .3, x: { cd: .55 }, t: 'cura 30%, recarga quase pela metade' }, 10: { hits: 8, gap: 170, x: { mult: .75 }, t: '8 raios rápidos' }, 11: { hits: 6, gap: 260, x: { mult: .78 }, t: '6 ondas rápidas' } },
+    8: { buffs: { pdmg: .10, pcrit: .16 }, t: '+16% de crítico e +10% de dano' }, 9: { x: { cd: .7 }, t: 'recarga 30% menor' }, 10: { hits: 8, gap: 170, x: { mult: .75 }, t: '8 raios rápidos' }, 11: { hits: 6, gap: 260, x: { mult: .78 }, t: '6 ondas rápidas' } },
   urso: {} };
 /* v4.51.0: trava das formas. Lobisomem: ataque básico e as outras magias, menos virar urso e chamar a matilha. Urso: só o ataque básico (como a Fúria do Bárbaro). Devolve o aviso, ou '' se pode usar */
 function formaTrava(cls, i, form) { if (cls !== 'druida' || !form) return ''; const sk = CLASSES.druida.skills[i]; if (!sk) return '';
@@ -3260,6 +3260,7 @@ const TKM = {
   H: ['h:1|d:3|h:1,ef:1|cr:4|d:6', 'h:1|af:5|h:1,af:6|ds:3|ds:5,cz:1', 'h:1|cg:10|h:1,cg:10|km:1|pr:8,ch:1'],                                                                                                          // mais golpes
   X: ['ef:1|d:4|ef:2|cr:4|ef:1,al:1', 'ef:1|af:6|ef:1,af:8|mt:15|mt:20,al:1', 'ef:2|dr:1|ef:1,dr:1,d:4|ad:4|al:1,ad:5', 'ef:1|bm:8|ef:1,bm:12|pv:6|al:1,pv:10', 'af:6|ef:1|ef:1,cr:5|km:1|al:1,ef:1,km:1', 'ef:1|ex:8|ef:1,ex:12|sl:1|al:1,zo:2', 'ef:1|cf:5|ef:1,cf:8|pt:4|al:1,mt:15'],   // elemento
   T: ['sh:5|dr:1|sh:6,dr:1|cd:-4|fd:5,sh:4', 'sh:5|em:2|sh:5,em:1|cu:1|cu:2,sh:4'],                                                                                                                                    // proteção depois do golpe
+  L: ['fe:1|fe:1|fe:2|dr:4|fe:1,dr:5', 'dr:5|fe:1|fe:1,dr:6|d:5|dr:10,d:4', 'h:1|fe:1|fe:1,h:1|dr:4|h:2,d:6'],                                                                                                                      // feixes do Dreno
   1: ['fo:1|fl:1|fl:1,ef:1|af:6|sa:1,af:6'], 2: ['fo:2|fr:12|zo:4|st:0.3|bm:15'], 3: ['fo:3|pv:8|eco:10|ad:4|ex:10,rc:0.3'],                                                                                          // formas da Bola de Fogo
   U: ['bd:2|bc:2|bd:2,bc:2|du:2|bd:3', 'bc:2|vc:12|bc:2,ha:6|pr:6|bd:2,pr:8', 'bd:2|rv:0.3|bd:2,rv:0.4|mr:0.4|bc:3,mr:0.4'],                                                                                           // buff de ataque
   V: ['bs:3|bv:2|bs:4|mr:0.5|bs:2,mr:0.5', 'bs:2|rv:0.3|bs:3,rv:0.4|cu:2|bv:3,cu:3'],                                                                                                                                  // buff de defesa
@@ -3281,7 +3282,7 @@ const TK = {
     'P:Impacto Pesado,Aríete,Quebra-Linhas|R:Sem Freio,Atropelo,Carga Mortal|T:Avanço Protegido,Muro que Avança,Coragem',
     'U:Voz de Guerra,Brado do Rei,Eco do Exército|V:Peito Aberto,Pele de Ferro,Espírito Inabalável|N:Grito que Fere,Onda de Fúria,Comando de Guerra',
     'A:Fenda Maior,Chão Partido,Abalo Secundário|F:Tremor,Terra Presa,Garganta da Terra|R:Rachadura,Falha Geológica,Mordida da Terra',
-    'O:Sangue Quente,Segunda Vida,Ferida Fechada|U:Sede de Sangue,Frenesi,Vingança|G:Sangue de Irmãos,Pacto de Guerra,Juramento',
+    'V:Sangue Quente,Couro Grosso,Ferida Fechada|U:Sede de Sangue,Frenesi,Vingança|W:Sangue que Queima,Pacto de Guerra,Juramento',
     'U:Raiva Cega,Fúria Primordial,Raiva sem Fim|V:Couro Grosso,Imparável,Dor é Combustível|W:Calor da Fúria,Inferno Vivo,Presença Brutal',
     'A:Tempestade Aberta,Campo de Trovão,Segundo Trovão|S:Raio que Salta,Rede de Trovões,Descarga|M:Marca do Trovão,Sentença do Céu,Ira do Trovão',
     'R:Voo do Dragão,Dragão de Fogo^2,Garra do Dragão|X:Lâmina em Chamas,Fogo de Dragão,Incêndio|E:Duas Cabeças,Dragão Gêmeo,Rugido',
@@ -3363,7 +3364,7 @@ const TK = {
     'P:Osso Afiado,Lança do Túmulo,Osso Certeiro|R:Lança sem Fim,Coluna de Ossos,Empalar|E:Duas Lanças,Fileira de Lanças,Ossário',
     'B:Mais Ossos,Batalhão,Vigília dos Mortos|Y:Ossos de Guerra,Guarda Real,Ossos Duros|N:Despertar Violento,Tumba Aberta,Chamado Rápido',
     'A:Explosão Maior,Vala Comum,Segunda Explosão|X:Sangue Podre,Carnificina,Contágio|P:Cadáver Fresco,Explosão Perfeita,Banquete Macabro',
-    'D:Sede,Vampirismo,Fome Eterna|S:Dreno em Corrente,Laço de Sangue,Sugar Todos|M:Marca do Sangue,Vítima Escolhida,Sangue Fraco',
+    'L:Segundo Feixe,Sugar Todos,Laço de Sangue|L:Sede,Dois Bebem Mais,Vampirismo|L:Feixe Longo,Teia de Sangue,Fome Eterna',
     'I:Fraqueza Profunda,Ruína Total,Condenado|X:Maldição Tóxica,Corpo Podre,Epidemia|K:Maldição Breve,Ladainha,Prazer Cruel',
     'V:Ossos Grossos,Trono de Ossos,Medula|W:Costelas Vivas,Mandíbulas,Roda de Ossos|N:Ossos que Estouram,Estilhaços de Osso,Remontar',
     'F:Prisão Funda,Sepultura,Aperto|Z:Chão de Ossos,Cemitério,Areia Movediça|A:Prisão Larga,Catacumba,Segunda Jaula',
@@ -3381,8 +3382,8 @@ const TK = {
     'F:Vinhas Fortes,Jaula Verde,Abraço Verde|X:Vinhas Venenosas,Planta Carnívora,Hera Viva|Z:Mato Alto,Selva,Pântano Verde',
     'R:Tornado Solto,Furacão,Olho do Tornado|E:Dois Tornados,Ventania,Tromba|A:Tornado Largo,Vento sem Fim,Vento de Volta',
     'B:Mais um Lobo,Matilha Completa,Caçada Longa|Y:Lobos Alfa,Lobos Gigantes,Lobos Antigos|N:Uivo de Chegada,Emboscada,Matilha Pronta',
-    'U:Uivo Maior,Rei da Matilha,Uivo Longo|G:Uivo que Cura,Lua Protetora,Uivo de Guerra|N:Uivo que Fere,Onda do Uivo,Chamado da Lua',
-    'J:Toque Profundo,Árvore da Vida,Seiva|G:Chuva Mansa,Primavera,Colheita|N:Pólen Ardente,Flor Explosiva,Ciclo da Vida',
+    'U:Uivo Maior,Rei da Matilha,Uivo Longo|Q:Uivo do Vento,Lua Protetora,Uivo de Guerra|N:Uivo que Fere,Onda do Uivo,Chamado da Lua',
+    'V:Casca Grossa,Tronco Antigo,Seiva|W:Farpas,Primavera Brava,Colheita|N:Pólen Ardente,Flor Explosiva,Ciclo da Vida',
     'H:Mais Trovões,Tempestade Eterna,Raio Verde|S:Raio que Salta,Rede da Tempestade,Raio Vivo|Z:Chuva Elétrica,Lago de Raios,Olho da Tempestade',
     'H:Mais Fúria,Fúria sem Fim,Fúria Pura|Z:Terra Zangada,Chão que Morde,Garganta da Mata|P:Coração da Mata,Lobo Ancestral^5,Peso da Mata'],
   monge: [
@@ -3464,7 +3465,7 @@ const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de rec
   cr: v => `+${v}% de chance de crítico`, ex: v => `+${v}% de dano em alvos com menos de 40% da vida`, du: v => `dura mais ${v}s`, h: v => `+${v} golpe${v > 1 ? 's' : ''} (dano total +${7 * v}%)`,
   q: v => `incendeia: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, l: v => `queima com luz: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, sg: v => `faz sangrar: ${vg(1.2 * v)}% do golpe por segundo, por 4s`, v: v => `envenena: cada dose tira ${vg(.4 * v)}% do golpe por segundo e 2% da defesa (até 5 doses, 6s)`,
   gl: v => `deixa lento, e o 3º golpe congela por ${vg((.8 + .2 * v).toFixed(1))}s`, z: v => `um raio salta para 2 inimigos perto (${5 * v}% do dano)`, al: () => 'quem morre com o efeito passa ele para 2 inimigos perto',
-  dr: v => `recupera ${v}% do dano em vida`, eco: v => `se repete logo depois com ${v}% do dano`, on: v => `uma segunda onda, 50% maior, com ${v}% do dano`,
+  dr: v => `recupera ${v}% do dano em vida`, fe: v => `+${v} feixe${v > 1 ? 's' : ''}: suga mais ${v} inimigo${v > 1 ? 's' : ''} ao mesmo tempo (cada um com 60% da força)`, eco: v => `se repete logo depois com ${v}% do dano`, on: v => `uma segunda onda, 50% maior, com ${v}% do dano`,
   zo: v => `deixa o chão ativo por 4s: ${v}% do dano por segundo em quem ficar`, px: () => 'puxa os inimigos para o centro', sa: v => `salta em corrente para mais ${v} inimigos (15% do dano)`,
   ch: v => `+${v} impactos menores em volta (10% do dano cada)`, ro: v => `segue em linha reta com ${v}% do dano`, mk: v => `marca os atingidos por ${v}s (recebem 35% a mais de dano)`,
   rc: v => `cada inimigo atingido tira ${vg(v)}s da recarga (até 1,5s)`, rz: v => `ao usar, tira ${v}s da recarga das outras habilidades`, fd: v => `+${v}% de dano por 5s depois de usar`, sh: v => `recebe ${v}% menos dano por 4s depois de usar`,
@@ -3482,7 +3483,7 @@ const TKD = { d: v => `${v > 0 ? '+' : ''}${v}% de dano`, cd: v => `${v}% de rec
   as: v => TKA[v][1], ab: v => TKA[v][1],
   rv: v => `recupera ${vg(v)}% da vida por segundo durante o efeito`, nf: v => `quando o efeito acaba, explode em volta (${v}% da 1ª habilidade)` };
 /** nome e ícone dos passos do meio, pelo efeito principal */
-const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['Sem Piedade', '🗡️'], r: ['Alcance Maior', '⭕'], zo: ['Marca no Chão', '🕳️'], st: ['Impacto', '💫'], px: ['Atração', '🧲'], ch: ['Mais Impactos', '🌠'], sa: ['Mais um Salto', '🔗'], dr: ['Dreno', '🩸'], cd: ['Ritmo', '⏱️'], rc: ['Embalo', '🔁'],
+const TKP = { d: ['Mais Força', '💪'], cr: ['Olho Clínico', '🎯'], ex: ['Sem Piedade', '🗡️'], r: ['Alcance Maior', '⭕'], zo: ['Marca no Chão', '🕳️'], st: ['Impacto', '💫'], px: ['Atração', '🧲'], ch: ['Mais Impactos', '🌠'], sa: ['Mais um Salto', '🔗'], dr: ['Dreno', '🩸'], fe: ['Mais um Feixe', '🩸'], cd: ['Ritmo', '⏱️'], rc: ['Embalo', '🔁'],
   mk: ['Marca Longa', '📍'], sl: ['Peso', '🐌'], h: ['Mais um Golpe', '⚔️'], eco: ['Eco', '📢'], ro: ['Avanço', '➡️'], on: ['Segunda Onda', '🌊'], fl: ['Mais uma Bola', '🎆'], fr: ['Explosão Maior', '💥'], sh: ['Guarda', '🛡️'], fd: ['Embalo de Guerra', '😠'], bc: ['Golpe Certo', '🎯'], bd: ['Fúria', '🔥'], bs: ['Guarda Firme', '🛡️'], bv: ['Esquiva', '💨'], du: ['Mais Tempo', '⏳'],
   mr: ['Fôlego', '💧'], rz: ['Prontidão', '⚡'], no: ['Estouro', '💥'], au: ['Aura', '🌀'], hl: ['Cura Maior', '💚'], hs: ['Cura Constante', '🌿'], gp: ['Cura do Grupo', '🤝'], ha: ['Pés Leves', '👟'], cm: ['Invocado Forte', '💪'], cn: ['Mais um', '➕'], hc: ['Invocado Resistente', '❤️'], de: ['Fraqueza', '📉'], dd: ['Maldição Longa', '⏳'], pv: ['Primeiro Sangue', '🩹'], lg: ['Longo Alcance', '🏹'], pt: ['Corpo a Corpo', '🥊'], cf: ['Mata-Chefes', '👹'], af: ['Oportunista', '😈'], so: ['Duelo', '🤺'], pd: ['Desespero', '💔'], ds: ['Golpe de Sorte', '🎲'], cg: ['Golpe Carregado', '🔋'], nr: ['Sem Descanso', '♻️'], pr: ['Preparação', '⏫'],
   vc: ['Arranque', '💨'], cu: ['Fôlego de Vida', '💗'], mn: ['Mana de Volta', '🔷'], em: ['Empurrão', '🫸'], ad: ['Rasga-Armadura', '🪓'], bm: ['Carga', '💣'], mt: ['Morte Explosiva', '☠️'], km: ['Ceifador', '⚰️'], cz: ['Cruz', '✴️'], vt: ['Vai e Volta', '🔄'], gi: ['Lâminas Giratórias', '🌪️'], rt: ['Raízes', '🌱'], rv: ['Regeneração', '💞'], nf: ['Último Estouro', '🎇'],
@@ -3528,15 +3529,15 @@ const TKA = {
   46: ['⚰️', 'durante o efeito, cada inimigo morto solta uma alma: cura 2% da vida e dá +4% de dano por 6s'],
   47: ['💓', 'durante o efeito, a cada 4s uma onda sai de você, fere e deixa lento quem está perto (14%)'] };
 /*TKF*/const TKF = {
-  guerreiro: ['25 cg:30 eco:14 4 9 14', '22 2 28 1 27 al:1,ef:1,af:6', 'em:3,bm:10 pv:20,ad:4 13 26 5 sh:8,d:4', '41 bc:7 bv:7,cu:2 47 nf:40 no:35,st:0.4', 'cz:4 8 15 21 19 vt:16', '46 sh:9,cu:2 bd:5 42 fd:9 gp:9', '45 du:5,bd:1 44 bs:6 43 40', 'zo:4 gi:5 17 sa:3 6 12', 'd:5 7 ef:2,d:4 rt:0.8,af:8 10 18', '11 24 16 3 20 23'],
+  guerreiro: ['25 cg:30 eco:14 4 9 14', '22 2 28 1 27 al:1,ef:1,af:6', 'em:3,bm:10 pv:20,ad:4 13 26 5 sh:8,d:4', '41 bc:7 bv:7,cu:2 47 nf:40 no:35,st:0.4', 'cz:4 8 15 21 19 vt:16', '46 sh:9,bv:4 bd:5 42 fd:9 rz:1.5', '45 du:5,bd:1 44 bs:6 43 40', 'zo:4 gi:5 17 sa:3 6 12', 'd:5 7 ef:2,d:4 rt:0.8,af:8 10 18', '11 24 16 3 20 23'],
   arqueiro: ['ds:13 cg:30 7 4 eco:14 1', '11 ch:4 23 cf:16 mk:3,cr:5 pv:20,ad:4', 'bv:7,cu:2 ha:12,vc:12 no:35,st:0.4 mr:0.9,mn:4 bc:7 22', '45 46 24 43 47 nf:40', '8 sa:3 25 ef:2,d:4 km:2,ex:12 rc:0.4,cd:-6', 'em:3,bm:10 3 2 sh:8,d:4 27 mt:25,d:4', '13 17 on:16 18 lg:15 15', 'so:14,d:4 14 16 al:1,ef:1,af:6 26 ro:16', 'gi:5 h:1,ds:6 21 cz:4 5 zo:4', 'd:5 20 10 28 pr:12,mn:4 6', 'gp:9 fd:9 19 12 cd:-10 px:2,no:25', '42 41 bs:6 44 40 bd:5'],
   mago: ['27 so:14,d:4 16 28 7 25', '8 10 eco:14 1 5 sh:8,d:4', '44 bs:6 22 43 px:2,no:25 47', 'gi:5 20 cz:4 ch:4 d:5 vt:16', '13 sa:3 23 ef:2,d:4 14 dr:4,pd:14', 'hs:50 hl:8 fd:9 gp:9 nf:40 no:35,st:0.4', 'd:5 2 24 bm:16 rt:0.8,af:8 21', '6 11 ds:13 cg:30 nr:14 pr:12,mn:4', 'mk:3,cr:5 h:1,ds:6 12 15 d:5 17', '3 em:3,bm:10 26 km:2,ex:12 19 18', 'bd:5 45 40 41 4 46'],
   assassino: ['so:14,d:4 cg:30 al:1,ef:1,af:6 27 25 eco:14', 'km:2,ex:12 9 pr:12,mn:4 19 10 gi:5', '11 28 26 mt:25,d:4 rt:0.8,af:8 mk:3,cr:5', 'cz:4 zo:4 4 25 dr:4,pd:14 7', '6 pv:20,ad:4 em:3,bm:10 rc:0.4,cd:-6 sh:8,d:4 sa:3', '42 45 bs:6 47 cd:-10 44', '17 28 10 5 18 22', '23 20 ds:13 bm:16 ch:4 2', '8 3 22 h:1,ds:6 on:16 15', 'd:5 ro:16 vt:16 1 14 21', '13 6 lg:15 cf:16 12 24', 'dd:2,de:3 de:5 16 ef:2,d:4 24 nr:14'],
   cavaleiro: ['km:2,ex:12 25 em:3,bm:10 bm:16 cg:30 sh:8,d:4', '9 15 20 5 vt:16 mk:3,cr:5', '44 19 40 41 px:2,no:25 47', 'bd:5 46 ha:12,vc:12 45 no:35,st:0.4 nf:40', 'on:16 zo:4 21 3 ch:4 24', 'sh:9,cu:2 hl:8 11 fd:9 cd:-10 1', '23 7 pr:12,mn:4 4 mt:25,d:4 6', '28 pv:20,ad:4 al:1,ef:1,af:6 lg:15 14 dr:4,pd:14', '22 12 au:5 43 gp:9 42', '8 10 cz:4 27 d:5 ds:13', 'gi:5 rt:0.8,af:8 18 eco:14 rc:0.4,cd:-6 13', 'bs:6 bv:7,cu:2 rz:1.5 mr:0.9,mn:4 16 bc:7', '26 ro:16 ef:2,d:4 17 cf:16 2'],
   tanque: ['15 16 pv:20,ad:4 km:2,ex:12 12 nr:14', '8 18 ch:4 21 9 24', '19 bv:7,cu:2 1 40 nf:40 no:35,st:0.4', 'rt:0.8,af:8 13 6 ef:2,d:4 25 10', '28 cg:30 2 gi:5 5 cz:4', 'rv:0.8,mr:0.4 44 22 47 41 43', 'so:14,d:4 ds:13 3 23 sh:8,d:4 14', 'on:16 zo:4 eco:14 4 d:5 17', '26 7 11 em:3,bm:10 27 20'],
   pierrot: ['so:14,d:4 25 ef:2,d:4 9 1 13', 'ds:13 28 4 sa:3 10 46', 'bv:7,cu:2 ha:12,vc:12 px:2,no:25 22 cd:-10 bc:7', '42 18 41 nf:40 44 sh:9,cu:2', '17 3 al:1,ef:1,af:6 mt:25,d:4 19 nr:14', '40 45 hc:30,cm:4 cm:11 no:35,st:0.4 47', 'zo:4 2 24 eco:14 15 14', 'bm:16 cg:30 12 21 27 16', 'h:1,ds:6 20 23 on:16 d:5 26', '11 7 ch:4 cz:4 6 8'],
-  necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', '15 dr:4,pd:14 13 sa:3 mk:3,cr:5 12', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 gp:9 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
-  druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 rv:0.8,mr:0.4 18 px:2,no:25', '12 hs:50 gp:9 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'],
+  necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', 'fe:2 fe:1,dr:5 fe:2,dr:3 dr:10,d:4 fe:2,h:1 h:2,d:6', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 gp:9 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
+  druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 mr:0.9,mn:4 18 px:2,no:25', '12 bs:6 nf:40 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'],
   monge: ['ds:13 cg:30 10 on:16 21 20', 'km:2,ex:12 ch:4 28 27 12 9', '8 2 13 4 26 22', '45 46 40 41 19 18', '17 sa:3 7 em:3,bm:10 14 vt:16', 'ha:12,vc:12 42 sh:9,cu:2 nf:40 px:2,no:25 no:35,st:0.4', 'bs:6 bv:7,cu:2 43 47 23 44', '3 zo:4 5 16 so:14,d:4 15', 'd:5 25 al:1,ef:1,af:6 ef:2,d:4 eco:14 1', '24 h:1,ds:6 cz:4 11 6 mk:3,cr:5'],
   lanceiro: ['4 26 3 km:2,ex:12 ef:2,d:4 mt:25,d:4', '2 22 10 vt:16 21 23', 'on:16 8 15 20 1 nr:14', 'bv:7,cu:2 44 41 43 45 47', 'cg:30 ds:13 17 rc:0.4,cd:-6 13 14', '19 42 40 gp:9 18 no:35,st:0.4', '5 rt:0.8,af:8 zo:4 16 24 h:1,ds:6', 'sh:9,cu:2 bs:6 bc:7 46 12 fd:9', 'd:5 ro:16 al:1,ef:1,af:6 27 25 eco:14', '28 7 11 ch:4 6 mk:3,cr:5'],
   bardo: ['ro:16 26 10 2 1 vt:16', 'du:5,bd:1 bc:7 gp:9 41 47 43', '25 on:16 27 al:1,ef:1,af:6 21 20', '23 4 19 fd:9 no:35,st:0.4 22', 'sa:3 17 5 zo:4 ds:13 28', 'bv:7,cu:2 44 42 bd:5 rz:1.5 px:2,no:25', 'em:3,bm:10 13 3 18 6 12', 'eco:14 bm:16 cg:30 so:14,d:4 pv:20,ad:4 km:2,ex:12', 'h:1,ds:6 8 mt:25,d:4 7 d:5 15', '11 24 gi:5 cz:4 16 9'],
@@ -3547,6 +3548,7 @@ const TKC = {};
 /** o bônus serve para este tipo de habilidade? */
 function tkVale(k, sk, cls) {
   const dano = !!(sk.mult || sk.jmult) && sk.type !== 'cloak', dur = !!sk.dur && ['buff', 'pbuff', 'transform', 'dashBack', 'heal', 'taunt'].includes(sk.type), perto = ['aoeSelf', 'aoeMulti', 'stab3', 'xslash', 'roll', 'dash'].includes(sk.type) || (sk.range || 9) <= 5, clo = sk.type === 'clone' || !!sk.cloneMult;
+  if (sk.type === 'dreno') return ['fe', 'h', 'd', 'cr', 'ex', 'pv', 'so', 'cf', 'ds', 'pd', 'af', 'cd', 'mp', 'mn', 'dr', 'km', 'pr', 'sh', 'vc'].includes(k); if (k === 'fe') return false;   // v5.9.3: o Dreno só suga (nada de explosões e armadilhas)
   if (sk.type === 'cloak' && ['d', 'cr', 'ex', 'pv', 'af', 'so', 'ds', 'cf', 'pt'].includes(k)) return true;
   switch (k) {
     case 'cd': case 'mp': case 'sh': case 'vc': case 'mn': case 'cu': case 'nr': case 'pr': case 'rz': case 'fd': case 'gp': case 'no': case 'as': case 'ab': return true;
@@ -3603,7 +3605,7 @@ function tkOps0(c, i) {
    que o jogador escolheu. Arma, armadura, elmo e botas também passam a ter classe própria (it.xc). Joias servem a todos: o bônus vale para a
    habilidade de mesmo número da classe de quem usa. Junto com a árvore: enquanto ela é só do GM, os itens também são (tvOn). */
 const CAM = { lv: 100, p: [0, .3, .65, 1], x: [0, .08, .12, .16], max: 3, own: .7, duel: .5, gold: 3e6, stone: 1e7, boss: .12 };
-const CAMI = new Set(['h', 'sa', 'ch', 'cz', 'px', 'al', 'bi', 'fo', 'fl', 'cn', 'em']);   // números inteiros: viram +% de dano
+const CAMI = new Set(['fe', 'h', 'sa', 'ch', 'cz', 'px', 'al', 'bi', 'fo', 'fl', 'cn', 'em']);   // números inteiros: viram +% de dano
 const CAMJ = new Set(['ring', 'bracelet', 'earring']);
 let CAMC = null; const DUELO = { on: 0, s: new WeakSet() };
 /** quem está recebendo itens agora (o servidor liga antes de sortear e desliga depois) */
@@ -4533,6 +4535,7 @@ const castMs = (cls, i, x) => {
     case 'nuke': t = (s.delay || 500) + ((s.hits || 1) - 1) * (s.gap || 300) + 300; break;   // v3.7.0
     case 'wave': t = (s.delay || 250) + 400; break;
     case 'debuff': t = 450; break;
+    case 'dreno': t = 700; break;
     default: t = 500;                                                                 // buff, cura, provocar, clones, metamorfose, manto, marca
   }
   return Math.round(Math.max(a, t) * skSlow(cls));
