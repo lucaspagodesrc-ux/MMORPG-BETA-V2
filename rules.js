@@ -105,7 +105,7 @@ const CLASSES={
    {n:'Escudo Arcano',i:'💠',lv:5,cd:45,cdMin:45,mp:20,type:'buff',buffs:{shield:.35,dmg:.2},fixBuff:1,dur:10,fixDur:1,color:'#c79bff',d:'Por 10s: reduz 35% do dano recebido e aumenta em 20% o seu dano.'},
    {n:'Meteoro',i:'☄️',lv:8,cd:18,mp:45,type:'aoeTarget',meteor:true,mult:3.4,radius:4,range:11,color:'#ff6a2a',d:'Um meteoro devastador na área.'},
    {n:'Raio Arcano',i:'⚡',lv:12,cd:8,mp:26,type:'arcRay',mult:3,range:10.5,radius:3.5,dot:200,dotDur:4,slow:3000,color:'#9fc4ff',d:'Um raio arcano vai até os monstros: dano em área, 200 de dano por segundo durante 4s e lentidão.'},
-   {n:'Cura Arcana',i:'💚',lv:15,cd:28,mp:30,type:'heal',pct:.6,fixPct:1,hot:50,hotDur:5,color:'#6fdc7f',d:'Recupera 60% da vida máxima e depois cura 50 de vida por segundo durante 5s.'},
+   {n:'Cura Arcana',i:'💚',lv:15,cd:60,cdMin:60,mp:30,type:'heal',pct:.35,fixPct:1,hot:50,hotDur:5,color:'#6fdc7f',d:'Recupera 35% da sua vida máxima e depois cura 50 de vida por segundo durante 5s. Cura só você.'},
    {n:'Tempestade de Gelo',i:'🌨️',lv:20,cd:16,mp:50,type:'aoeTarget',mult:2.4,radius:5.5,range:11,slow:3500,stun:1500,fixStun:1,ice:1,color:'#8fe3ff',d:'Nevasca em grande área: pedras de gelo prendem os monstros atingidos, petrificando-os por 1,5s.'},
    {n:'Apocalipse',i:'🌌',lv:25,cd:40,mp:90,type:'aoeTarget',meteor:true,balls:3,gap:420,mult:7,radius:6.5,range:12,color:'#ff3a2a',d:'Três bolas de fogo caem em sequência, pela diagonal, na área (dano total mantido).'}]},
  assassino:{n:'Assassino',i:'🥷',wi:'🔪',main:'agi',base:{str:4,agi:12,int:4,vit:5},range:2.4,ranged:false,combo:true,
@@ -3307,7 +3307,7 @@ const TK = {
     'V:Barreira Forte,Fortaleza Arcana,Fluxo Infinito|W:Lâminas em Órbita,Órbita Cortante,Giro Arcano|N:Escudo Explosivo,Colapso do Escudo,Domínio',
     'A:Impacto Maior,Mar de Lava,Cataclismo|C:Chuva de Meteoros,Céu em Chamas,Estrelas Cadentes|R:Meteoro Rolante,Fênix do Meteoro^1,Esmagamento',
     'S:Raio em Corrente,Teia de Raios,Descarga Total|X:Campo Elétrico,Campo Eterno,Gaiola de Trovões|D:Raio Sifão,Vampiro Arcano,Raio Perpétuo',
-    'J:Cura Plena,Renascer,Fonte da Vida|G:Luz para Todos,Milagre,Oração de Guerra|N:Luz que Fere,Aurora Cortante,Vida Infinita',
+    'J:Cura Plena,Renascer,Fonte da Vida|4:Luz Interior,Milagre,Oração de Guerra|N:Luz que Fere,Aurora Cortante,Vida Infinita',
     'Z:Nevasca Longa,Dragão do Inverno^2,Olho do Furacão|C:Granizo,Mil Lâminas,Queda de Geleira|F:Prisão Gelada,Estátuas,Quebrar o Gelo',
     'C:Mais Fogo,Fim dos Tempos,Céu Vermelho|P:Força do Fim,Juízo Final,Foco Sombrio|K:Ritual Rápido,Apocalipse sem Fim,Pacto de Cinzas',
     'H:Mais Raios,Ira dos Céus,Olho do Trovão|M:Sentença,Réu Condenado,Tribunal de Raios|S:Corrente,Águia da Tempestade^3,Rede de Trovões',
@@ -3404,14 +3404,14 @@ const TK = {
     'A:Queda Larga,Cratera do Dragão,Asas Abertas|P:Mergulho,Presa do Dragão,Queda Mortal|K:Saltar de Novo,Voo sem Fim,Caçada do Céu',
     'V:Escama Grossa,Couro Antigo,Coração de Pedra|W:Escama Afiada,Espinhos Vivos,Medo do Dragão|U:Sangue Fervendo,Ira Antiga,Pulso do Dragão',
     'P:Mira do Caçador,Lança do Destino,Um Só Golpe|S:Lança que Volta,Raio em Cadeia,Relâmpago|D:Lança com Sede,Beber a Força,Sangue do Alvo',
-    'U:Voz do Dragão,Rugido do Rei,Chamado Antigo|G:Sangue Unido,Ninho,Pacto das Escamas|N:Rugido que Fere,Onda do Rugido,Ira do Ninho',
+    'U:Voz do Dragão,Rugido do Rei,Chamado Antigo|Q:Sangue Veloz,Ninho,Pacto das Escamas|N:Rugido que Fere,Onda do Rugido,Ira do Ninho',
     'F:Lanças Fundas,Jaula de Aço,Prisão de Lanças|Z:Campo de Lanças,Bosque de Aço,Chão Armado|H:Mais Lanças,Mil Pontas,Exército de Aço',
     'V:Pulso Forte,Sangue de Pedra,Coração Blindado|U:Fúria do Coração,Chama do Peito,Batalha Longa|W:Sangue Quente,Calor do Ninho,Promessa',
     'R:Sopro Longo,Dragão de Jade^2,Mar de Fogo|X:Fogo Vivo,Cinzas Quentes,Incêndio|A:Boca Larga,Garganta de Fogo,Segundo Sopro',
     'H:Mais Lanças do Céu,Tempestade de Lanças,Lança Final|C:Chuva Larga,Céu de Lanças,Estrelas de Aço|M:Marca do Dragão,Sentença do Dragão,Caça Real'],
   bardo: [
     'R:Nota Longa,Grito Agudo,Corda Partida|S:Nota que Salta,Eco da Sala,Canto em Roda|E:Nota Dupla,Refrão,Bis',
-    'U:Tambor Forte,Marcha dos Heróis,Hino|G:Coro,Vozes Unidas,Canto da Estrada|W:Ritmo Cortante,Batida Viva,Compasso',
+    'U:Tambor Forte,Marcha dos Heróis,Hino|Q:Coro,Vozes Unidas,Canto da Estrada|W:Ritmo Cortante,Batida Viva,Compasso',
     'A:Som Largo,Praça Cheia,Barulho|X:Nota Suja,Veneno no Ouvido,Corda Podre|F:Som Pesado,Ouvido Surdo,Queda do Tom',
     'V:Voz Doce,Acalanto,Muro de Som|W:Coro Firme,Roda de Amigos,Canção da Casa|N:Última Nota,Brilho da Voz,Despertar',
     'S:Raio em Cadeia,Cordas de Raio,Faísca|Z:Chão que Vibra,Palco Elétrico,Zumbido|P:Acorde Cheio,Nota do Trovão,Solo de Raio',
@@ -3438,7 +3438,7 @@ const TK = {
     'V:Casca Grossa,Rocha Viva,Osso Antigo|W:Pedra Solta,Chuva de Pedras,Montanha Zangada|U:Sangue da Terra,Punho de Barro,Força do Chão',
     'R:Corrida Longa,Lobo do Avô^5,Mata Aberta|D:Mordida,Presa Faminta,Fera Faminta|E:Dois Espíritos,Alcateia,Uivo Duplo',
     'F:Raiz Funda,Terra Fechada,Punho da Terra|Z:Lama,Areia Movediça,Barro Vivo|M:Marca da Terra,Olho do Totem,Juízo do Totem',
-    'U:Vento Forte,Asas do Vento,Furacão Amigo|Q:Vento nos Pés,Pluma,Corrida do Vento|G:Brisa,Vento da Aldeia,Sopro dos Avós',
+    'U:Vento Forte,Asas do Vento,Furacão Amigo|Q:Vento nos Pés,Pluma,Corrida do Vento|T:Brisa,Vento da Aldeia,Sopro dos Avós',
     'H:Mais um Lobo,Grande Matilha,Lua Longa|P:Presa Antiga,Lobos de Pedra,Lobos do Avô|E:Uivo de Entrada,Emboscada Fria,Rastro',
     'S:Mais Saltos,Céu Aberto,Raio sem Fim|K:Trovão Rápido,Nuvem Cheia,Ritmo da Chuva|P:Raio Mestre,Raio Final,Trovão Único',
     'H:Mais uma Volta,Dança sem Fim,Roda Antiga|A:Roda Grande,Aldeia Inteira,Tambores|D:Dança da Vida,Beber a Lua,Banquete dos Avós'],
@@ -3532,18 +3532,18 @@ const TKA = {
 /*TKF*/const TKF = {
   guerreiro: ['25 cg:30 eco:14 4 9 14', '22 2 28 1 27 al:1,ef:1,af:6', 'em:3,bm:10 pv:20,ad:4 13 26 5 sh:8,d:4', '41 bc:7 bv:7,cu:2 47 nf:40 no:35,st:0.4', 'cz:4 8 15 21 19 vt:16', '46 sh:9,bv:4 bd:5 42 fd:9 rz:1.5', '45 du:5,bd:1 44 bs:6 43 40', 'zo:4 gi:5 17 sa:3 6 12', 'd:5 7 ef:2,d:4 rt:0.8,af:8 10 18', '11 24 16 3 20 23'],
   arqueiro: ['ds:13 cg:30 7 4 eco:14 1', '11 ch:4 23 cf:16 mk:3,cr:5 pv:20,ad:4', 'bv:7,cu:2 ha:12,vc:12 no:35,st:0.4 mr:0.9,mn:4 bc:7 22', '45 46 24 43 47 nf:40', '8 sa:3 25 ef:2,d:4 km:2,ex:12 rc:0.4,cd:-6', 'em:3,bm:10 3 2 sh:8,d:4 27 mt:25,d:4', '13 17 on:16 18 lg:15 15', 'so:14,d:4 14 16 al:1,ef:1,af:6 26 ro:16', 'gi:5 h:1,ds:6 21 cz:4 5 zo:4', 'd:5 20 10 28 pr:12,mn:4 6', 'gp:9 fd:9 19 12 cd:-10 px:2,no:25', '42 41 bs:6 44 40 bd:5'],
-  mago: ['27 so:14,d:4 16 28 7 25', '8 10 eco:14 1 5 sh:8,d:4', '44 bs:6 22 43 px:2,no:25 47', 'gi:5 20 cz:4 ch:4 d:5 vt:16', '13 sa:3 23 ef:2,d:4 14 dr:4,pd:14', 'hs:50 hl:8 fd:9 gp:9 nf:40 no:35,st:0.4', 'd:5 2 24 bm:16 rt:0.8,af:8 21', '6 11 ds:13 cg:30 nr:14 pr:12,mn:4', 'mk:3,cr:5 h:1,ds:6 12 15 d:5 17', '3 em:3,bm:10 26 km:2,ex:12 19 18', 'bd:5 45 40 41 4 46'],
+  mago: ['27 so:14,d:4 16 28 7 25', '8 10 eco:14 1 5 sh:8,d:4', '44 bs:6 22 43 px:2,no:25 47', 'gi:5 20 cz:4 ch:4 d:5 vt:16', '13 sa:3 23 ef:2,d:4 14 dr:4,pd:14', 'hs:50 hl:8 fd:9 sh:9,cu:2 nf:40 no:35,st:0.4', 'd:5 2 24 bm:16 rt:0.8,af:8 21', '6 11 ds:13 cg:30 nr:14 pr:12,mn:4', 'mk:3,cr:5 h:1,ds:6 12 15 d:5 17', '3 em:3,bm:10 26 km:2,ex:12 19 18', 'bd:5 45 40 41 4 46'],
   assassino: ['so:14,d:4 cg:30 al:1,ef:1,af:6 27 25 eco:14', 'km:2,ex:12 9 pr:12,mn:4 19 10 gi:5', '11 28 26 mt:25,d:4 rt:0.8,af:8 mk:3,cr:5', 'cz:4 zo:4 4 25 dr:4,pd:14 7', '6 pv:20,ad:4 em:3,bm:10 rc:0.4,cd:-6 sh:8,d:4 sa:3', '42 45 bs:6 47 cd:-10 44', '17 28 10 5 18 22', '23 20 ds:13 bm:16 ch:4 2', '8 3 22 h:1,ds:6 on:16 15', 'd:5 ro:16 vt:16 1 14 21', '13 6 lg:15 cf:16 12 24', 'dd:2,de:3 de:5 16 ef:2,d:4 24 nr:14'],
   cavaleiro: ['km:2,ex:12 25 em:3,bm:10 bm:16 cg:30 sh:8,d:4', '9 15 20 5 vt:16 mk:3,cr:5', '44 19 40 41 px:2,no:25 47', 'bd:5 46 ha:12,vc:12 45 no:35,st:0.4 nf:40', 'on:16 zo:4 21 3 ch:4 24', 'sh:9,cu:2 hl:8 11 fd:9 cd:-10 1', '23 7 pr:12,mn:4 4 mt:25,d:4 6', '28 pv:20,ad:4 al:1,ef:1,af:6 lg:15 14 dr:4,pd:14', '22 12 au:5 43 bs:6 42', '8 10 cz:4 27 d:5 ds:13', 'gi:5 rt:0.8,af:8 18 eco:14 rc:0.4,cd:-6 13', 'bs:6 bv:7,cu:2 rz:1.5 mr:0.9,mn:4 16 bc:7', '26 ro:16 ef:2,d:4 17 cf:16 2'],
   tanque: ['15 16 pv:20,ad:4 km:2,ex:12 12 nr:14', '8 18 ch:4 21 9 24', '19 bv:7,cu:2 1 40 nf:40 no:35,st:0.4', 'rt:0.8,af:8 13 6 ef:2,d:4 25 10', '28 cg:30 2 gi:5 5 cz:4', 'rv:0.8,mr:0.4 44 22 47 41 43', 'so:14,d:4 ds:13 3 23 sh:8,d:4 14', 'on:16 zo:4 eco:14 4 d:5 17', '26 7 11 em:3,bm:10 27 20'],
   pierrot: ['so:14,d:4 25 ef:2,d:4 9 1 13', 'ds:13 28 4 sa:3 10 46', 'bv:7,cu:2 ha:12,vc:12 px:2,no:25 22 cd:-10 bc:7', '42 18 41 nf:40 44 sh:9,cu:2', '17 3 al:1,ef:1,af:6 mt:25,d:4 19 nr:14', '40 45 hc:30,cm:4 cm:11 no:35,st:0.4 47', 'zo:4 2 24 eco:14 15 14', 'bm:16 cg:30 12 21 27 16', 'h:1,ds:6 20 23 on:16 d:5 26', '11 7 ch:4 cz:4 6 8'],
-  necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', 'fe:2 fe:1,dr:5 fe:2,dr:3 dr:10,d:4 fe:2,h:1 h:2,d:6', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 gp:9 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
+  necromante: ['11 cg:30 ro:16 em:3,bm:10 vt:16 25', '24 41 hc:30,cm:4 42 px:2,no:25 fd:9', 'on:16 2 so:14,d:4 16 28 ds:13', 'fe:2 fe:1,dr:5 fe:2,dr:3 dr:10,d:4 fe:2,h:1 h:2,d:6', 'de:5 6 mt:25,d:4 ef:2,d:4 km:2,ex:12 pr:12,mn:4', 'bv:7,cu:2 44 au:5 47 22 18', 'rt:0.8,af:8 3 21 zo:4 23 nr:14', 'cn:1,cm:4 45 46 cm:11 rz:1.5 nf:40', '27 9 20 26 ch:4 7', '4 1 10 8 14 al:1,ef:1,af:6', 'du:5,bd:1 bd:5 40 43 no:35,st:0.4 ha:12,vc:12', 'gi:5 h:1,ds:6 19 5 d:5 17'],
   druida: ['so:14,d:4 ds:13 16 ro:16 6 mt:25,d:4', 'bd:5 du:5,bd:1 bv:7,cu:2 44 43 41', 'bc:7 42 bs:6 sh:9,cu:2 au:5 40', '25 cg:30 14 15 al:1,ef:1,af:6 ef:2,d:4', '19 10 23 3 eco:14 bm:16', 'rt:0.8,af:8 em:3,bm:10 11 13 5 zo:4', '26 2 vt:16 4 22 8', 'cn:1,cm:4 24 hc:30,cm:4 cm:11 nf:40 45', '46 47 1 mr:0.9,mn:4 18 px:2,no:25', '12 bs:6 nf:40 fd:9 no:35,st:0.4 rz:1.5', '27 28 ch:4 sa:3 17 km:2,ex:12', '7 h:1,ds:6 21 9 d:5 20'],
   monge: ['ds:13 cg:30 10 on:16 21 20', 'km:2,ex:12 ch:4 28 27 12 9', '8 2 13 4 26 22', '45 46 40 41 19 18', '17 sa:3 7 em:3,bm:10 14 vt:16', 'ha:12,vc:12 42 sh:9,cu:2 nf:40 px:2,no:25 no:35,st:0.4', 'bs:6 bv:7,cu:2 43 47 23 44', '3 zo:4 5 16 so:14,d:4 15', 'd:5 25 al:1,ef:1,af:6 ef:2,d:4 eco:14 1', '24 h:1,ds:6 cz:4 11 6 mk:3,cr:5'],
-  lanceiro: ['4 26 3 km:2,ex:12 ef:2,d:4 mt:25,d:4', '2 22 10 vt:16 21 23', 'on:16 8 15 20 1 nr:14', 'bv:7,cu:2 44 41 43 45 47', 'cg:30 ds:13 17 rc:0.4,cd:-6 13 14', '19 42 40 gp:9 18 no:35,st:0.4', '5 rt:0.8,af:8 zo:4 16 24 h:1,ds:6', 'sh:9,cu:2 bs:6 bc:7 46 12 fd:9', 'd:5 ro:16 al:1,ef:1,af:6 27 25 eco:14', '28 7 11 ch:4 6 mk:3,cr:5'],
-  bardo: ['ro:16 26 10 2 1 vt:16', 'du:5,bd:1 bc:7 gp:9 41 47 43', '25 on:16 27 al:1,ef:1,af:6 21 20', '23 4 19 fd:9 no:35,st:0.4 22', 'sa:3 17 5 zo:4 ds:13 28', 'bv:7,cu:2 44 42 bd:5 rz:1.5 px:2,no:25', 'em:3,bm:10 13 3 18 6 12', 'eco:14 bm:16 cg:30 so:14,d:4 pv:20,ad:4 km:2,ex:12', 'h:1,ds:6 8 mt:25,d:4 7 d:5 15', '11 24 gi:5 cz:4 16 9'],
+  lanceiro: ['4 26 3 km:2,ex:12 ef:2,d:4 mt:25,d:4', '2 22 10 vt:16 21 23', 'on:16 8 15 20 1 nr:14', 'bv:7,cu:2 44 41 43 45 47', 'cg:30 ds:13 17 rc:0.4,cd:-6 13 14', '19 42 40 fd:9 18 no:35,st:0.4', '5 rt:0.8,af:8 zo:4 16 24 h:1,ds:6', 'sh:9,cu:2 bs:6 bc:7 46 12 fd:9', 'd:5 ro:16 al:1,ef:1,af:6 27 25 eco:14', '28 7 11 ch:4 6 mk:3,cr:5'],
+  bardo: ['ro:16 26 10 2 1 vt:16', 'du:5,bd:1 bc:7 ha:12,vc:12 41 47 43', '25 on:16 27 al:1,ef:1,af:6 21 20', '23 4 19 fd:9 no:35,st:0.4 22', 'sa:3 17 5 zo:4 ds:13 28', 'bv:7,cu:2 44 42 bd:5 rz:1.5 px:2,no:25', 'em:3,bm:10 13 3 18 6 12', 'eco:14 bm:16 cg:30 so:14,d:4 pv:20,ad:4 km:2,ex:12', 'h:1,ds:6 8 mt:25,d:4 7 d:5 15', '11 24 gi:5 cz:4 16 9'],
   artifice: ['ds:13 cg:30 em:3,bm:10 rt:0.8,af:8 17 4', 'vt:16 26 27 mt:25,d:4 on:16 2', 'zo:4 3 14 6 21 ch:4', 'ro:16 9 ef:2,d:4 al:1,ef:1,af:6 eco:14 nr:14', 'h:1,ds:6 8 25 22 12 1', 'bv:7,cu:2 44 41 au:5 18 23', 'bc:7 bd:5 43 40 px:2,no:25 19', 'bs:6 sh:9,cu:2 nf:40 no:35,st:0.4 ha:12,vc:12 24', '7 28 11 cz:4 13 bm:16', '16 10 20 5 d:5 15'],
-  xama: ['13 sa:3 cg:30 3 ef:2,d:4 27', '11 7 zo:4 16 cz:4 on:16', 'rt:0.8,af:8 23 9 em:3,bm:10 18 eco:14', 'sh:9,cu:2 bs:6 40 41 bc:7 46', 'd:5 5 15 dr:4,pd:14 vt:16 10', '20 21 19 2 mk:3,cr:5 6', 'bd:5 22 43 44 gp:9 4', 'h:1,ds:6 24 pv:20,ad:4 km:2,ex:12 bm:16 mt:25,d:4', '1 17 12 nr:14 so:14,d:4 ds:13', '8 28 25 gi:5 26 14'],
+  xama: ['13 sa:3 cg:30 3 ef:2,d:4 27', '11 7 zo:4 16 cz:4 on:16', 'rt:0.8,af:8 23 9 em:3,bm:10 18 eco:14', 'sh:9,cu:2 bs:6 40 41 bc:7 46', 'd:5 5 15 dr:4,pd:14 vt:16 10', '20 21 19 2 mk:3,cr:5 6', 'bd:5 22 43 44 sh:9,cu:2 4', 'h:1,ds:6 24 pv:20,ad:4 km:2,ex:12 bm:16 mt:25,d:4', '1 17 12 nr:14 so:14,d:4 ds:13', '8 28 25 gi:5 26 14'],
   clerigo: ['28 cg:30 eco:14 10 dr:4,pd:14 26', 'hs:50 23 rz:1.5 19 sh:9,cu:2 hl:8', 'zo:4 2 8 7 on:16 gi:5', 'bs:6 47 41 au:5 22 nf:40', '16 rt:0.8,af:8 pv:20,ad:4 11 25 cz:4', '45 42 4 44 43 40', 'de:5 14 13 15 pr:12,mn:4 12', '24 px:2,no:25 gp:9 fd:9 no:35,st:0.4 18', 'd:5 vt:16 27 al:1,ef:1,af:6 1 17', 'h:1,ds:6 6 20 21 5 3'] };/*FTKF*/
 const TKC = {};
 /** o bônus serve para este tipo de habilidade? */
@@ -3552,7 +3552,7 @@ function tkVale(k, sk, cls) {
   if (sk.type === 'dreno') return ['fe', 'h', 'd', 'cr', 'ex', 'pv', 'so', 'cf', 'ds', 'pd', 'af', 'cd', 'mp', 'mn', 'dr', 'km', 'pr', 'sh', 'vc'].includes(k); if (k === 'fe') return false;   // v5.9.3: o Dreno só suga (nada de explosões e armadilhas)
   if (sk.type === 'cloak' && ['d', 'cr', 'ex', 'pv', 'af', 'so', 'ds', 'cf', 'pt'].includes(k)) return true;
   switch (k) {
-    case 'gp': return cls !== 'cavaleiro';   // v5.9.4: a cura do Cavaleiro Pesado é só dele
+    case 'gp': return cls === 'arqueiro' || cls === 'clerigo';   // v5.9.5: curar o grupo é só do Arqueiro e do Clérigo
     case 'cd': case 'mp': case 'sh': case 'vc': case 'mn': case 'cu': case 'nr': case 'pr': case 'rz': case 'fd': case 'no': case 'as': case 'ab': return true;
     case 'nf': return dur || clo || sk.type === 'cloak' || !!sk.hotDur; case 'bs': case 'bv': case 'bc': case 'bd': case 'ha': case 'rv': case 'mr': case 'au': return dur || sk.type === 'cloak' && k !== 'mr' || sk.type === 'foilStep' && k !== 'mr';
     case 'du': return dur || clo || !!sk.hotDur; case 'hl': return sk.type === 'heal'; case 'hs': return !!sk.hot; case 'cm': case 'cn': case 'hc': return clo;
