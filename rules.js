@@ -4593,7 +4593,7 @@ const ANIM = { shield: 300, jump: 800, beam: 750, throw: 450, spin: 700, spin3: 
 /* v2.3.2: classes mais lentas nas habilidades (animação e lançamento) — guerreiro +40% */
 // v2.3.6: Guerreiro com +60% de dano nas habilidades (Golpe 1.2, Giro 2.4, Investida 2.88, Terremoto 3.52, Trovão 9.6, Fúria +32%) e Chuva de Adagas do Assassino +50% (1.05)
 // v2.3.9: classes fora da criação de personagem por enquanto (os personagens que já existem continuam funcionando)
-const CLS_OFF = { tanque: 1 };
+const CLS_OFF = {};   // v6.6.2: Tanque liberado para todos
 const SK_SLOW = { guerreiro: 1.4 };
 const skSlow = cls => SK_SLOW[cls] || 1;
 const castMs = (cls, i, x) => {
