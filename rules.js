@@ -2152,7 +2152,10 @@ function rarRoll(b) { b = b || 0; const r = Math.random(), k = 1 + b; if (r < .0
 /* v2.3.3: o Cavaleiro não tem mais o espaço de escudo — a arma dele é "espada e escudo" num item só:
    ataque de arma + metade da defesa/vida que um escudo do mesmo nível daria. Escudos antigos somem (cleanItem). */
 const KS_SH = .5;
+/* v6.2.1: a arma do Clérigo é um livro (o item continua sendo da família do Mago) */
+const livroDe = it => { if (it && it.slot === 'weapon' && /Cajado/.test(it.name || '')) { it.name = it.name.replace('Cajado', 'Livro'); it.icon = '📖'; } return it; };
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
+  if (slot === 'weapon' && (cls || owner) === 'clerigo') return livroDe(genItem(slot, ilvl, rar, cls && 'mago', 'mago', sl, mo));
   if (slot === 'weapon' && (cls || owner) === 'druida' && (cls || Math.random() < .7)) return axw(genItem('weapon', ilvl, rar, 'tanque', 'tanque', sl, mo));   // v4.46.0
   if (cls) cls = bcOf(cls); if (owner) owner = bcOf(owner);   // v4.43.0: Necromante e Druida usam as armas do Mago
   rar = Math.max(0, Math.min(RAR.length - 1, rar | 0));   /* v4.6.3: raridade fora da tabela (ex.: 4) travava a entrega da missão */
@@ -3909,6 +3912,7 @@ function cleanItem(it) {
 }
 /** Atualiza personagens antigos para as regras atuais. Nunca apaga o personagem: só corrige/ajusta. */
 function migrate(c) {
+  if (c && c.cls === 'clerigo' && c.eq && c.eq.weapon) livroDe(c.eq.weapon);   // v6.2.1
   if (c && c.cls === 'druida' && c.eq && c.eq.weapon && c.eq.weapon.cls === 'mago') axw(c.eq.weapon);   // v4.46.0: o cajado do Druida virou machado
   if (!lkOk(c.lk)) delete c.lk; if (c.hh) c.hh = 1; else delete c.hh;   // v1.95: visual (sem visual = precisa personalizar antes de entrar)
   if (c.tut === undefined) c.tut = 99;   // v1.75: personagens que já existiam não fazem o tutorial
