@@ -2152,10 +2152,29 @@ function rarRoll(b) { b = b || 0; const r = Math.random(), k = 1 + b; if (r < .0
 /* v2.3.3: o Cavaleiro não tem mais o espaço de escudo — a arma dele é "espada e escudo" num item só:
    ataque de arma + metade da defesa/vida que um escudo do mesmo nível daria. Escudos antigos somem (cleanItem). */
 const KS_SH = .5;
-/* v6.2.1: a arma do Clérigo é um livro (o item continua sendo da família do Mago) */
-const livroDe = it => { if (it && it.slot === 'weapon' && /Cajado/.test(it.name || '')) { it.name = it.name.replace('Cajado', 'Livro'); it.icon = '📖'; } return it; };
+/* v6.6.1: CADA CLASSE COM A SUA ARMA. Bardo, Clérigo, Lanceiro e Monge usam os itens da família de outra classe (mesmos atributos, mesmo leilão),
+   mas o item aparece com o nome e o desenho da arma deles. cw = classe que dá o nome; quem é da família original volta a ver o nome original. */
+const ARMA = { clerigo: ['Livro', '📖'], bardo: ['Alaúde', '🎻'], lanceiro: ['Lança', '🔱'], monge: ['Faixa', '👊'] };
+const ARMAN = {
+  clerigo: ['Livro de Orações', 'Livro de Salmos', 'Livro Arcano', 'Livro Rúnico', 'Livro Estelar', 'Livro Abissal', 'Livro Dracônico'],
+  bardo: ['Alaúde de Madeira', 'Alaúde de Viagem', 'Alaúde Encantado', 'Alaúde Rúnico', 'Alaúde Estelar', 'Alaúde Abissal', 'Alaúde Dracônico'],
+  lanceiro: ['Lança Enferrujada', 'Lança de Ferro', 'Lança de Aço', 'Lança Rúnica', 'Lança Lendária', 'Lança Abissal', 'Lança Dracônica'],
+  monge: ['Faixa de Pano', 'Faixa de Couro', 'Faixa de Aço', 'Faixa Rúnica', 'Faixa do Eclipse', 'Faixa Abissal', 'Faixa Dracônica'] };
+let ARMAT = null;
+const armaT = () => { if (ARMAT) return ARMAT; ARMAT = {}; const gen = (n, w) => n.replace(/^\S+/, w).replace(/(Rúnic|Faraônic|Dracônic|Etern|Sombri|Alad|Solar)[oa]?\b/g, (m, q) => q === 'Solar' ? m : q + (/^(Lança|Faixa)/.test(w) ? 'a' : 'o'));
+  for (const c in ARMA) { const f = CLASSES[c].bc, B = [...WN[f], ...XN.weapon[f], AXN.weapon[f], WXN.weapon[f], SXN.weapon[f]], M = B.map((n, i) => i < 7 ? ARMAN[c][i] : gen(n, ARMA[c][0])), V = B.map(n => n.replace(/^Cajado/, 'Livro')); (ARMAT[f] = ARMAT[f] || { B, C: {} }).C[c] = M; if (c === 'clerigo') ARMAT[f].V = V; }
+  return ARMAT; };
+/** põe no item da família o nome, o ícone e a marca da arma da classe cls (ou devolve o nome original) */
+function armaDe(cls, it) {
+  if (!it || it.k !== 'eq' || it.slot !== 'weapon' || !it.cls || it.wb) return it; const F = armaT()[it.cls]; if (!F || wcOf(cls) !== it.cls) return it;
+  const al = ARMA[cls] ? cls : ''; if ((it.cw || '') === al && !(al === '' && /(^|★ )Livro /.test(it.name || ''))) return it;
+  const alvo = al ? F.C[al] : F.B; let k = -1, de = ''; for (const L of [F.B, ...Object.values(F.C), F.V || []]) L.forEach((n, i) => { if (n.length > de.length && String(it.name || '').includes(n)) { k = i; de = n; } });
+  if (k >= 0) it.name = it.name.replace(de, alvo[k]); else if (al) it.name = it.name.replace(/^(★ )?(Foice|Lâmina|Katana|Cajado|Montante|Adaga)\b/, '$1' + ARMA[al][0]); it.icon = al ? ARMA[al][1] : CLASSES[it.cls].wi; if (al) it.cw = al; else delete it.cw; return it;
+}
+/** mochila e equipamentos do personagem */
+const armasDe = c => { if (!c) return c; for (const L of [c.inv, c.eq && Object.values(c.eq)]) if (L) for (const it of L) if (it && it.slot === 'weapon') armaDe(c.cls, it); return c; };
 function genItem(slot, ilvl, rar, cls, owner, sl, mo) {
-  if (slot === 'weapon' && (cls || owner) === 'clerigo') return livroDe(genItem(slot, ilvl, rar, cls && 'mago', 'mago', sl, mo));
+  if (slot === 'weapon' && ARMA[cls || owner]) { const q = cls || owner; return armaDe(q, genItem(slot, ilvl, rar, cls && bcOf(q), bcOf(q), sl, mo)); }   // v6.6.1
   if (slot === 'weapon' && (cls || owner) === 'druida' && (cls || Math.random() < .7)) return axw(genItem('weapon', ilvl, rar, 'tanque', 'tanque', sl, mo));   // v4.46.0
   if (cls) cls = bcOf(cls); if (owner) owner = bcOf(owner);   // v4.43.0: Necromante e Druida usam as armas do Mago
   rar = Math.max(0, Math.min(RAR.length - 1, rar | 0));   /* v4.6.3: raridade fora da tabela (ex.: 4) travava a entrega da missão */
@@ -3933,7 +3952,7 @@ function cleanItem(it) {
 }
 /** Atualiza personagens antigos para as regras atuais. Nunca apaga o personagem: só corrige/ajusta. */
 function migrate(c) {
-  if (c && c.cls === 'clerigo' && c.eq && c.eq.weapon) livroDe(c.eq.weapon);   // v6.2.1
+  try { armasDe(c); } catch (e) {}   // v6.6.1
   if (c && c.cls === 'druida' && c.eq && c.eq.weapon && c.eq.weapon.cls === 'mago') axw(c.eq.weapon);   // v4.46.0: o cajado do Druida virou machado
   if (!lkOk(c.lk)) delete c.lk; if (c.hh) c.hh = 1; else delete c.hh;   // v1.95: visual (sem visual = precisa personalizar antes de entrar)
   if (c.tut === undefined) c.tut = 99;   // v1.75: personagens que já existiam não fazem o tutorial
@@ -4107,6 +4126,7 @@ function act(sess, m, ctx) {
   const c = sess.c, stash = sess.stash, out = [], spawn = [];
   const T = s => out.push({ toast: s }), L = s => out.push({ log: s }), L2 = L, F = s => out.push({ sfx: s });
   if (c.gm) c.gold = GM_GOLD;   // GM: dinheiro infinito
+  armasDe(c);   // v6.6.1: arma comprada, achada ou recebida ganha o nome da classe
   const fail = s => { if (s) T(s); if (c.gm) c.gold = GM_GOLD; return { ok: false, out, spawn }; };
   const done = () => { if (c.gm) c.gold = GM_GOLD; chkTitles(c, out); return { ok: true, out, spawn }; };
   const intIn = (v, a, b) => Number.isInteger(v) && v >= a && v < b;
@@ -4615,7 +4635,7 @@ const animMs = (cls, i) => { const s = CLASSES[cls] && CLASSES[cls].skills[i]; r
    (que passam de 1.500): o servidor e o cliente confundiam os dois (dano sumia, monstro do mundo deixava de apanhar). */
 const DG_ID0 = 1000000;
 for (const n of NPCS) if (n.tabs.includes('aprimorar') && !n.tabs.includes('tintas')) n.tabs.push('tintas');   // v3.5: Tintas do conjunto Sombrio
-Object.assign(R, { DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
+Object.assign(R, { ARMA, armaDe, armasDe, DKC, DYE_PRICE, SXN, isDk, dkName, shadowBest });
 Object.assign(R, { arenaWallAt, arenaPush, arenaBush, DG_ID0, SK_DMG, skDmg, skPvp, skNeed });
 Object.assign(R, { LKX, lkNew, lkMax, lkGMHair, lkNoGM });
 /** v3.9.9: debuffs que aparecem em cima da cabeça, no alvo e na barra lateral (bit = campo db de monstros e jogadores) */
