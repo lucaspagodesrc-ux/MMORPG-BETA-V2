@@ -47,7 +47,7 @@ export class MonsterData {
 }
 defineTypes(Monster, {
   id: "uint32", type: "string", lvl: "uint8", hp: "float32", maxHp: "float32",
-  x: "float32", z: "float32", rot: "float32", alive: "boolean", inst: "uint16", st: "uint8", db: "uint8"
+  x: "float32", z: "float32", rot: "float32", alive: "boolean", inst: "uint16", st: "uint8", db: "uint16"
 });
 
 export class WorldState extends Schema {

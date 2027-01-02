@@ -74,7 +74,7 @@ type Party = { id: number; key: string; leader: string; members: string[]; off: 
 const PARTY_OFF_MS = 180_000;
 
 /** v3.7.0: buffs de grupo têm chave própria e somam com o buff da classe de mesmo efeito */
-const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown", pdmg: "twdmg", pcrit: "twcrit", pev: "twev", pshd: "twshd", twshd: "twshd2" };   // tw* = bênçãos da Torre de Brutus
+const BUFF_ALIAS: Record<string, string> = { dmg: "pdmg", crit: "pcrit", evade: "pev", shield: "pshd", defloss: "ddown", pdmg: "twdmg", pcrit: "twcrit", pev: "twev", pshd: "twshd", twshd: "twshd2", aspd: "paspd", haste: "phaste" };   // tw* = bênçãos da Torre de Brutus
 
 export class WorldRoom extends Room<WorldState> {
   maxClients = 1500;   // v4.45.0: eram 100, contando os bots — o jogador nº 101 caía num mundo separado
@@ -650,6 +650,7 @@ export class WorldRoom extends Room<WorldState> {
     if (K.bm) this.later(T0 + 100, () => { if (!ok()) return; const c = tgt && tgt.m.alive && !self ? { x: tgt.m.x, z: tgt.m.z } : { ...cen() }; this.tkFx(s, { k: "bm", ...c, id: tgt && !tgt.pv && !self ? tgt.m.id : 0, el, ms: 2500 }); this.later(2500, () => { if (!ok()) return; const q = tgt && tgt.m.alive && !self ? tgt.m : c; area(q.x, q.z, Math.min(Rr, 3), K.bm / 100); }); });
     if (K.cz) for (let n = 0; n < 4; n++) this.later(T0 + 80 + n * 70, () => { if (!ok()) return; const c = cen(), g = Math.min(Rr * 0.55, 1.7), a = n * Math.PI / 2 + Math.PI / 4, q = { x: c.x + Math.cos(a) * g, z: c.z + Math.sin(a) * g }; this.tkFx(s, { k: "ch", ...q, el }); this.later(380, () => ok() && area(q.x, q.z, 2, K.cz / 100)); });
     if (K.vt) this.later(T0 + 260, () => { if (!ok()) return; const o = this.playerOf(s)!, c = { x: C.x, z: C.z }; if (self) { c.x = o.x + ux * 7; c.z = o.z + uz * 7; } const dx = o.x - c.x, dz = o.z - c.z, L = Math.hypot(dx, dz) || 1, seen = new Set<Sim>(); this.tkFx(s, { k: "ro", ...c, x2: o.x, z2: o.z, el }); for (let q = 0; q <= L; q += 0.8) this.later(q / 9 * 1000, () => ok() && this.hitNear(s, c.x + dx / L * q, c.z + dz / L * q, 1.7, M * K.vt / 100, sem(), seen)); });
+    if (K.lr) { const c = { x: C.x, z: C.z }; this.later(T0 + 60, () => ok() && this.tkFx(s, { k: "lr", ...c, ms: 3000 })); for (let n = 1; n <= 6; n++) this.later(T0 + n * 500, () => ok() && area(c.x, c.z, 3.2, K.lr / 100)); }   // v6.3.1: a lança fica girando no lugar
     if (K.gi) { this.later(T0 + 100, () => ok() && this.tkFx(s, { k: "au", ms: 3000, el })); for (let n = 1; n <= 3; n++) this.later(T0 + n * 1000, () => { if (!ok()) return; const o = this.playerOf(s)!; area(o.x, o.z, Math.max(3.5, Math.min(Rr, 5)), K.gi / 100); }); }
     if (K.bi && Math.random() < 0.5) this.later(T0 + 120, () => { if (!ok()) return; const c = cen(); this.tkFx(s, { k: "bi", b: K.bi, ...c, el }); this.later(350, () => ok() && area(c.x, c.z, Rr + 1.5, 0.25)); });   // v4.98.0: a criatura nasce em metade das vezes
     if (K.ch) for (let n = 0; n < K.ch; n++) { const a = n * 2.399 + Math.random(), g = Rr * (0.4 + Math.random() * 0.6); this.later(T0 + 60 + n * 150, () => { if (!ok()) return; const c = cen(), q = { x: c.x + Math.cos(a) * g, z: c.z + Math.sin(a) * g }; this.tkFx(s, { k: "ch", ...q, el }); this.later(380, () => ok() && area(q.x, q.z, 2.1, 0.1)); }); }
@@ -678,6 +679,12 @@ export class WorldRoom extends Room<WorldState> {
       const rx = q.m.x - x, rz = q.m.z - z, t = rx * ux + rz * uz, pd = Math.abs(rx * uz - rz * ux);
       if (t >= -0.5 && t <= len && pd <= w / 2 + 0.5) this.hit(s, q, mult, o);
     }
+  }
+  /** v6.3.1: canção de controle (Bardo): atordoa / adormece / confunde quem ouve, sem causar dano */
+  private canta(s: Sess, x: number, z: number, sk: any) {
+    const inst = this.playerOf(s)?.inst || 0;
+    for (const q of this.sim.list) if (q.m.alive && q.inst === inst && cx(q.m.x) === cx(x) && Math.hypot(q.m.x - x, q.m.z - z) <= sk.radius + bodyR(q.bs)) { if (sk.stun) this.sim.cc(q, { stun: sk.stun }, x, z); if (sk.conf) this.sim.confunde(q, (sk.stun || 0) * (q.boss ? 0.35 : 1) + sk.conf); if (!q.aggro) q.aggro = s.client.sessionId; }
+    if (s.pv && s.pv.mode) for (const q of this.pvp.foes(s)) if (Math.hypot(q.m.x - x, q.m.z - z) <= sk.radius + 0.5) { const ts = this.sess.get((q as any).sid); if (ts) this.pvp.cc(ts, { stun: sk.stun }); }
   }
   private hitArea(s: Sess, x: number, z: number, r: number, mult: number, o: any) {
     const inst = this.playerOf(s)?.inst || 0;
@@ -944,7 +951,7 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
       case "dreno": if (tgt) this.feixes(s, i, sk, mult, so, tgt, TK); break;
       case "single": this.later((pr ? flight : 150) + (sk.pre || 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
       case "multi": for (let h = 0; h < sk.hits; h++) this.later(h * (sk.fan ? 60 : 190) + (pr ? flight : 0), () => tgt && this.hit(s, tgt, mult, so)); if ((sk as any).echo) this.cloneEcho(s, sk, mult, so, tgt); break;
-      case "aoeSelf": this.later(sk.delay || 200, () => { const q = this.playerOf(s); this.hitArea(s, sk.delay && q ? q.x : px, sk.delay && q ? q.z : pz, sk.radius, mult, so); }); break;
+      case "aoeSelf": if ((sk as any).ctl) { this.later(sk.delay || 200, () => { const q = this.playerOf(s); if (q && !q.dead) this.canta(s, q.x, q.z, sk); }); break; } this.later(sk.delay || 200, () => { const q = this.playerOf(s); this.hitArea(s, sk.delay && q ? q.x : px, sk.delay && q ? q.z : pz, sk.radius, mult, so); }); break;
       case "shieldThrow": {                 // escudo voa (perfura), gira 2s no alcance máximo (área) e volta
         const SPD = (sk as any).fspd || 16, SPIN = ((sk as any).spin || 2) * 1000, NT = Math.max(1, Math.floor(SPIN / 400)), tOut = (sk.range / SPD) * 1000, sx = p.x, sz = p.z, ex = sx + ux * sk.range, ez = sz + uz * sk.range;
         const seen1 = new Set<Sim>(), seen2 = new Set<Sim>();
@@ -994,12 +1001,12 @@ if (TK) { if (TK.cr) so.cr = TK.cr; so.K = TK; so.ski = i; if (TK.rt) so.root = 
         this.cloneAdd(s, ck, Array.from({ length: n }, (_, q) => { const j = q + j0; const a = now * 0.0016 + j * 6.2832 / n; return { j, x: p.x + Math.cos(a) * 1.9, z: p.z + Math.sin(a) * 1.9, tid: null }; }), sk);
         break;
       }
-      case "aoeTarget": { const tx = tgt!.m.x, tz = tgt!.m.z; if (sk.balls) { for (let k = 0; k < sk.balls; k++) this.later(600 + k * sk.gap, () => this.hitArea(s, tx, tz, sk.radius, mult / sk.balls, so)); break; }
+      case "aoeTarget": { const tx = tgt!.m.x, tz = tgt!.m.z; if ((sk as any).ctl) { this.later(650, () => this.canta(s, tx, tz, sk)); break; } if (sk.balls) { for (let k = 0; k < sk.balls; k++) this.later(600 + k * sk.gap, () => this.hitArea(s, tx, tz, sk.radius, mult / sk.balls, so)); break; }
         this.later(sk.meteor ? 600 : 650, () => this.hitArea(s, tx, tz, sk.radius, mult, so)); break; }
       case "barrage": case "dash": {
         const dx = tgt!.m.x - p.x, dz = tgt!.m.z - p.z, d = Math.hypot(dx, dz) || 1, mv = Math.max(0, d - (sk.type === "dash" ? 1.7 : 1.6));
         { const ox = p.x, oz = p.z; p.x = clampX(p.x + (dx / d) * mv, p.x); p.z = clampZ(p.z + (dz / d) * mv, p.inst); this.dgClamp(p, ox, oz); } s.t = now;
-        if (sk.type === "dash") this.later(120, () => { if ((sk as any).knee && tgt && !(tgt as any).virt) this.hitAreaMax(s, tgt.m.x, tgt.m.z, (sk as any).aoeR || 1.6, mult, so, (sk as any).maxT || 3); else this.hit(s, tgt!, mult, so); });   // v1.89: joelhada (até 3 monstros colados)
+        if (sk.type === "dash") this.later((sk as any).hd || 120, () => { if ((sk as any).knee && tgt && !(tgt as any).virt) this.hitAreaMax(s, tgt.m.x, tgt.m.z, (sk as any).aoeR || 1.6, mult, so, (sk as any).maxT || 3); else this.hit(s, tgt!, mult, so); });   // v1.89: joelhada (até 3 monstros colados)
         else {
           for (let h = 0; h < sk.hits; h++) this.later(150 + h * 130, () => this.hit(s, tgt!, mult));
           this.later(200 + sk.hits * 130, () => { for (let j = 0; j < 8; j++) if (j !== i) s.cd[j] = 0; });

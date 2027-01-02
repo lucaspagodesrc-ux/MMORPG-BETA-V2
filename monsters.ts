@@ -153,6 +153,8 @@ export class MonsterSim {
   }
 
   /** Controle de grupo: atordoar, imobilizar, levantar e puxar. Chefes resistem (35% do tempo, sem puxar/levantar). */
+  /** v6.3.1: canções de controle do Bardo: atordoa e confunde, sem dano */
+  confunde(s: Sim, ms: number) { if (!s.m.alive || s.T.chest || s.T.dummy || s.T.node || s.T.gate) return; const a: any = s; a.confUntil = Math.max(a.confUntil || 0, Date.now() + ms * (s.boss ? 0.25 : 1)); a.confT = 0; }
   cc(s: Sim, o: any, px: number, pz: number) {
     if (!s.m.alive || s.T.chest || s.T.dummy) return;
     if (o.lift && Math.random() < (s.T.eva || 0)) return;          // esquiva alta: escapa de ser lançado/atordoado
@@ -283,8 +285,12 @@ export class MonsterSim {
     const lifted = now < s.liftUntil, stunned = lifted || now < s.stunUntil, rooted = now < s.rootUntil;
     if (s.dive && (stunned || now > s.dive.until)) s.dive = null;
     const fl = (stunned ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (s.immune ? 8 : 0) | (s.dive ? 16 : 0); if (m.st !== fl) m.st = fl;
-    { const a: any = s, db = (now < s.stunUntil ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (now < s.slowUntil ? 8 : 0) | (now < (a.ddUntil || 0) ? 16 : 0) | (now < s.markUntil ? 32 : 0) | (now < (a.dotUntil || 0) ? 64 : 0) | (now < s.tauntUntil ? 128 : 0); if ((m as any).db !== db) (m as any).db = db; }   // v3.9.9: debuffs para o cliente
+    { const a: any = s, db = (now < s.stunUntil ? 1 : 0) | (rooted ? 2 : 0) | (lifted ? 4 : 0) | (now < s.slowUntil ? 8 : 0) | (now < (a.ddUntil || 0) ? 16 : 0) | (now < s.markUntil ? 32 : 0) | (now < (a.dotUntil || 0) ? 64 : 0) | (now < s.tauntUntil ? 128 : 0) | (now < (a.confUntil || 0) ? 256 : 0); if ((m as any).db !== db) (m as any).db = db; }   // v3.9.9: debuffs para o cliente
     if (stunned) return;                    // atordoado/levantado: não anda nem ataca
+    if (now < ((s as any).confUntil || 0)) {   // v6.3.1: confuso (Canto da Confusão): vaga sem rumo e não ataca
+      const a: any = s; if (now > (a.confT || 0)) { a.confT = now + 500 + Math.random() * 600; a.confA = Math.random() * 6.283; }
+      if (!rooted) { const v = T.spd * 0.55 * (now < s.slowUntil ? 0.4 : 1) * dt, nx = m.x + Math.sin(a.confA) * v, nz = m.z + Math.cos(a.confA) * v; if (HY(nx - s.sx, nz - s.sz) < T.leash && !safe(nx, nz)) { m.x = nx; m.z = nz; } else a.confT = 0; m.rot = a.confA; }
+      return; }
     if (idle && ((m.id + this.tk) & 1)) return;
     if (!s.aggro && !s.returning && !awake(m, s.inst)) return;   // ninguém por perto: parado
     let tgt: { id: string; x: number; z: number } | null = null, best = Infinity;

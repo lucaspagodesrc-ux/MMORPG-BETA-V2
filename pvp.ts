@@ -178,7 +178,7 @@ export class Pvp {
     if (vm.mode === "war" && nwOf(this.P(sidB))) this.room.nw.pdmg(sidA, d);
   }
   /** controle de grupo em jogador: duração limitada, com imunidade logo depois (nada de "stun eterno") */
-  private cc(ts: any, o: any) {
+  cc(ts: any, o: any) {
     const vm = this.pv(ts), t = now(); let k = "", ms = 0;
     if (o.stun || o.lift) { k = "stun"; ms = Math.min(o.pvpStun || o.stun || o.lift || 0, PV.cc.stun); }
     else if (o.root) { k = "root"; ms = Math.min(o.root, o.rootCap || PV.cc.root); }   // v3.7.0: Correntes Sombrias prende 10s
