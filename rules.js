@@ -231,7 +231,7 @@ CLASSES.druida = { n: 'Druida', i: '🌿', wi: '🪓', main: 'int', base: { str:
    { n: 'Fúria da Natureza', i: '🌋', lv: 35, cd: 45, mp: 110, type: 'aoeMulti', hits: 4, fixHits: 1, gap: 400, radius: 6.5, mult: 2.4, stun: 700, fixStun: 1, color: '#6fae4a', fx: 'earth', d: 'Terremoto, raízes, vento e raios em volta de você: 4 ondas de dano.' }] };
 /* ===== v5.1.0: 6 CLASSES NOVAS (em teste: só a conta GM cria) =====
    gm = não aparece para os jogadores nem no sorteio • bc = classe de base (armas, equipamentos e tabelas) • a arma na mão é desenhada pela classe (CLW, no index.html) */
-CLASSES.monge = { n: 'Monge', i: '👊', wi: '👊', main: 'agi', base: { str: 6, agi: 10, int: 2, vit: 6 }, range: 2.5, ranged: false, pcol: '#ffd98a', bc: 'assassino', gm: 1,
+CLASSES.monge = { n: 'Monge', i: '👊', wi: '👊', main: 'agi', base: { str: 6, agi: 10, int: 2, vit: 6 }, range: 2.5, ranged: false, pcol: '#ffd98a', bc: 'assassino',
   d: 'Luta com as mãos: socos, chutes e a força interior. Cada golpe básico junta FOCO (+4% de dano por golpe, até +20%, por 5s).',
   skills: [
    { n: 'Punho de Pedra', i: '👊', lv: 1, cd: 3, mp: 8, type: 'multi', hits: 3, fixHits: 1, mult: .95, range: 3.4, color: '#e0b070', fx: 'impacto', d: 'Três socos pesados seguidos no alvo.' },
@@ -244,7 +244,7 @@ CLASSES.monge = { n: 'Monge', i: '👊', wi: '👊', main: 'agi', base: { str: 6
    { n: 'Calcanhar da Montanha', i: '⛰️', lv: 25, cd: 18, mp: 45, type: 'aoeSelf', mult: 4.6, radius: 5, delay: 650, stun: 1000, fixStun: 1, anim: 'jump', color: '#c08a4a', fx: 'impacto', d: 'Mortal bem alto e o calcanhar desce como um machado: o chão se parte, fere e atordoa por 1s.' },
    { n: 'Punho do Dragão', i: '🐉', lv: 30, cd: 16, mp: 55, type: 'wave', mult: 5.6, range: 12, w: 2.6, delay: 300, color: '#ffb03a', fx: 'impacto', d: 'Um único soco perfeito: a pressão do ar abre um sulco no chão e atravessa tudo por 12 m.' },
    { n: 'Mil Golpes', i: '💥', lv: 35, cd: 40, mp: 95, type: 'aoeMulti', hits: 7, fixHits: 1, gap: 190, mult: 1.75, radius: 5.5, color: '#ffd98a', fx: 'impacto', d: 'Socos e chutes rápidos demais para o olho: 7 ondas de golpes em volta de você, fechando com o calcanhar.' }] };
-CLASSES.lanceiro = { n: 'Lanceiro Dracônico', i: '🔱', wi: '🔱', main: 'str', base: { str: 11, agi: 5, int: 2, vit: 7 }, range: 3.6, ranged: false, pcol: '#8fe0e0', bc: 'guerreiro', gm: 1,
+CLASSES.lanceiro = { n: 'Lanceiro Dracônico', i: '🔱', wi: '🔱', main: 'str', base: { str: 11, agi: 5, int: 2, vit: 7 }, range: 3.6, ranged: false, pcol: '#8fe0e0', bc: 'guerreiro',
   d: 'Mestre da lança: estocadas, giros, arremessos e saltos. Bate de mais longe que os outros guerreiros, tudo no corpo a corpo.',
   skills: [
    { n: 'Estocada Longa', i: '🔱', lv: 1, cd: 3, mp: 8, type: 'wave', mult: 2.4, range: 7, w: 1.8, delay: 180, anim: 'stab', color: '#bfe8ee', fx: 'impacto', d: 'Uma estocada que atravessa todos em linha reta por 7 m.' },
@@ -257,7 +257,7 @@ CLASSES.lanceiro = { n: 'Lanceiro Dracônico', i: '🔱', wi: '🔱', main: 'str
    { n: 'Coração Dracônico', i: '❤️‍🔥', lv: 25, cd: 45, cdMin: 45, mp: 32, type: 'buff', buffs: { dmg: .25, crit: .08 }, fixBuff: 1, dur: 15, fixDur: 1, color: '#e0a890', fx: 'impacto', d: 'O coração do dragão bate junto com o seu por 15s: +25% de dano e +8% de crítico.' },
    { n: 'Voadora da Haste', i: '🦵', lv: 30, cd: 16, mp: 55, type: 'dash', mult: 7.4, range: 10, knee: 1, aoeR: 2.8, maxT: 4, hd: 430, stun: 1000, fixStun: 1, color: '#e6d6b4', fx: 'impacto', d: 'Finca a lança no chão, toma impulso nela e voa até o alvo, a até 10 m, com a perna direita esticada: fere até 4 inimigos e atordoa por 1s.' },
    { n: 'Cem Estocadas', i: '🔱', lv: 35, cd: 42, mp: 95, type: 'aoeMulti', hits: 7, fixHits: 1, gap: 200, mult: 1.95, radius: 6, color: '#e6ecea', fx: 'impacto', d: 'Estocadas, varridas e giros sem parar: 7 ondas de golpes em volta de você, e a última crava a lança e levanta a terra.' }] };
-CLASSES.bardo = { n: 'Bardo', i: '🎻', wi: '🎻', main: 'int', base: { str: 2, agi: 6, int: 10, vit: 5 }, range: 9, ranged: true, proj: 'orb', pcol: '#ffd98b', bc: 'mago', gm: 1,
+CLASSES.bardo = { n: 'Bardo', i: '🎻', wi: '🎻', main: 'int', base: { str: 2, agi: 6, int: 10, vit: 5 }, range: 9, ranged: true, proj: 'orb', pcol: '#ffd98b', bc: 'mago',
   d: 'A música é a arma: canções que encorajam e protegem o grupo, melodias que confundem e adormecem quem escuta e poucas notas que ferem.',
   skills: [
    { n: 'Nota Cortante', i: '🎵', lv: 1, cd: 3, mp: 9, type: 'wave', mult: 2.2, range: 10, w: 2, delay: 200, color: '#ffd98a', fx: 'som', d: 'Uma onda de som afiada corta em linha reta por 10 m.' },
@@ -296,7 +296,7 @@ CLASSES.xama = { n: 'Xamã', i: '🪶', wi: '🪶', main: 'int', base: { str: 3,
    { n: 'Caçada Ancestral', i: '👻', lv: 25, cd: 20, mp: 48, type: 'nuke', mult: 1.6, hits: 5, fixHits: 1, gap: 260, delay: 500, radius: 5, range: 10, color: '#7fe8d8', fx: 'shadow', d: 'Espíritos de lobos atravessam a área do alvo, um depois do outro: 5 investidas em todos.' },
    { n: 'Corrente de Raios', i: '🌩️', lv: 30, cd: 18, mp: 60, type: 'arcRay', mult: 6, range: 10, radius: 5, dot: 300, dotDur: 4, slow: 2500, color: '#9fd8ff', fx: 'lightning', d: 'Raios saltam entre os inimigos: dano em área e 300 por segundo durante 4s.' },
    { n: 'Dança dos Ancestrais', i: '🌟', lv: 35, cd: 42, mp: 105, type: 'aoeMulti', hits: 6, fixHits: 1, gap: 380, mult: 2.2, radius: 6.5, color: '#5fe0d0', fx: 'arcane', d: 'Os espíritos dançam em volta de você e atacam tudo por perto, 6 vezes.' }] };
-CLASSES.clerigo = { n: 'Clérigo', i: '☀️', wi: '☀️', main: 'int', base: { str: 2, agi: 4, int: 10, vit: 7 }, range: 9, ranged: true, proj: 'orb', pcol: '#fff0b0', bc: 'mago', gm: 1,
+CLASSES.clerigo = { n: 'Clérigo', i: '☀️', wi: '☀️', main: 'int', base: { str: 2, agi: 4, int: 10, vit: 7 }, range: 9, ranged: true, proj: 'orb', pcol: '#fff0b0', bc: 'mago',
   d: 'A luz que cura e a luz que queima: protege o grupo e causa +25% de dano em mortos-vivos.',
   skills: [
    { n: 'Raio Sagrado', i: '✨', lv: 1, cd: 3, mp: 10, type: 'single', mult: 2.4, range: 10, proj: 'orb', drain: .1, color: '#fff0b0', fx: 'holy', d: 'Um raio de luz no alvo; 10% do dano volta como vida para você.' },
@@ -309,7 +309,7 @@ CLASSES.clerigo = { n: 'Clérigo', i: '☀️', wi: '☀️', main: 'int', base:
    { n: 'Cura em Massa', i: '💛', lv: 25, cd: 30, cdMin: 30, mp: 50, type: 'pbuff', heal: 1300, radius: 20, color: '#ffe27a', fx: 'nature', d: 'Recupera 1300 de vida em você e no grupo por perto (até 20 m).' },
    { n: 'Lança da Aurora', i: '🌄', lv: 30, cd: 16, mp: 58, type: 'wave', mult: 6.2, range: 14, w: 2.4, delay: 320, color: '#ffe9a0', fx: 'holy', d: 'Uma lança feita de luz atravessa tudo em linha reta por 14 m.' },
    { n: 'Julgamento Final', i: '👼', lv: 35, cd: 42, mp: 110, type: 'nuke', mult: 3.4, hits: 4, fixHits: 1, gap: 400, delay: 600, radius: 6.5, range: 11, stun: 500, fixStun: 1, color: '#fff0b0', fx: 'fire', d: 'Quatro colunas de luz descem do céu sobre a área do alvo e queimam tudo.' }] };
-const bcOf = (c) => (CLASSES[c] && CLASSES[c].bc) || c, CLS_GM = Object.keys(CLASSES).filter((k) => CLASSES[k].gm), CLS_BC = Object.keys(CLASSES).filter((k) => CLASSES[k].bc);   // v4.52.0: Necromante e Druida abertos a todos; CLS_GM = ainda em teste (hoje nenhuma) • CLS_BC = usam as tabelas de outra classe
+const bcOf = (c) => (CLASSES[c] && CLASSES[c].bc) || c, CLS_GM = Object.keys(CLASSES).filter((k) => CLASSES[k].gm), CLS_BC = Object.keys(CLASSES).filter((k) => CLASSES[k].bc);   // v4.52.0: Necromante e Druida abertos a todos; CLS_GM = ainda em teste (v6.6.0: só Artífice e Xamã) • CLS_BC = usam as tabelas de outra classe
 /* v4.46.0: classe das ARMAS que cada um usa: o Druida luta de machado (armas do Tanque; no desenho é sempre um machado). AXW = machados por raridade (números da lista WVN) */
 const wcOf = (c) => (c === 'druida' ? 'tanque' : bcOf(c)), AXW = [[56, 105], [64, 106], [22, 66], [43, 65]];
 const axw = (it) => { if (!it || it.slot !== 'weapon') return it; it.cls = 'tanque'; it.mv = pick(AXW[Math.max(0, Math.min(3, it.rar | 0))]); it.icon = '🪓'; if (!/^Machado/.test(it.name || '')) it.name = /(Gancho|Cajado|Martelo|Marreta|Malho|Corrente)/.test(it.name || '') ? it.name.replace(/(Gancho|Cajado|Martelo|Marreta|Malho|Corrente)/, 'Machado') : String(it.name || 'Machado').replace(/^\S+/, 'Machado'); it.name = it.name.replace(/(Rúnic|Faraônic|Dracônic)a/, '$1o'); return it; };
